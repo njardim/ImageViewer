@@ -310,9 +310,8 @@ private:
     void toggleGallery();
     // The top overlay's facts for `fields`, in its order and wording; also the title's (D-58).
     QStringList overlayParts(const QList<OverlayField> &fields, int *nameIndex = nullptr) const;
-    // A gallery thumbnail's tooltip (D-116, D-117): the top overlay's chosen facts of its file, the
-    // name, dimensions, size and zoom (the one it would be shown at) on the first line, the others on
-    // the second.
+    // A gallery thumbnail's tooltip (D-116, D-117, D-120): the top overlay's chosen facts of its file,
+    // the name, dimensions and size on the first line, the others on the second; never the zoom.
     QString galleryTipText(int file) const;
     void updateTitle(); // per Settings::titleMode
     OverlayVisibility topOverlayMode() const; // for full screen or window, whichever applies
@@ -420,6 +419,7 @@ private:
     bool m_slideshowInMainToolbar = false; // as last laid out
     int m_toolbarMenuPress = -1;  // a row of the "…" panel pressed, a click when released on it
     QTimer m_tooltipTimer;        // a button's or a thumbnail's tooltip, once the pointer rests on it
+    QString m_galleryTipPath;     // the file under the pointer in the gallery, whose tooltip is due or shown (D-124)
     TipSource m_tipSource = TipSource::None; // the tooltip shown...
     QString m_tipText;
     QRectF m_tipAnchor;           // ...what it names, logical pixels...

@@ -265,8 +265,22 @@
         <translation>Άνοιγμα της τελευταίας εικόνας κατά την εκκίνηση</translation>
     </message>
     <message>
+        <source>Language</source>
+        <translation>Γλώσσα</translation>
+    </message>
+    <message>
+        <source>Startup</source>
+        <translation>Εκκίνηση</translation>
+    </message>
+    <message>
         <source>General</source>
         <translation>Γενικά</translation>
+    </message>
+    <message>
+        <source>Interface</source>
+        <comment>settings group</comment>
+        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
+        <translation>Διεπαφή</translation>
     </message>
     <message>
         <source>Black</source>
@@ -289,6 +303,16 @@
         <translation>Λευκό</translation>
     </message>
     <message>
+        <source>Overlay</source>
+        <comment>settings group</comment>
+        <extracomment>The Settings group of what is drawn over the image: the panels, the bars, the gallery, the buttons.</extracomment>
+        <translation>Επικάλυψη</translation>
+    </message>
+    <message>
+        <source>Auto-hide UI elements after:</source>
+        <translation>Αυτόματη απόκρυψη στοιχείων διεπαφής μετά από:</translation>
+    </message>
+    <message>
         <source>Colors</source>
         <comment>histogram</comment>
         <extracomment>The information panel&apos;s histogram: the red, green and blue channels.</extracomment>
@@ -307,8 +331,16 @@
         <translation>Κανένα</translation>
     </message>
     <message>
+        <source>Information overlay</source>
+        <translation>Επικάλυψη πληροφοριών</translation>
+    </message>
+    <message>
         <source>Display the overlay:</source>
         <translation>Εμφάνιση της επικάλυψης:</translation>
+    </message>
+    <message>
+        <source>Appearance</source>
+        <translation>Εμφάνιση</translation>
     </message>
     <message>
         <source>Toolbar</source>
@@ -325,10 +357,6 @@
     <message>
         <source>Background:</source>
         <translation>Φόντο:</translation>
-    </message>
-    <message>
-        <source>Language and text</source>
-        <translation>Γλώσσα και κείμενο</translation>
     </message>
     <message>
         <source>Small</source>
@@ -350,16 +378,8 @@
         <translation>Μέγεθος γραμματοσειράς:</translation>
     </message>
     <message>
-        <source>Startup and files</source>
-        <translation>Εκκίνηση και αρχεία</translation>
-    </message>
-    <message>
         <source>Show the welcome screen at startup</source>
         <translation>Εμφάνιση της οθόνης καλωσορίσματος κατά την εκκίνηση</translation>
-    </message>
-    <message>
-        <source>Over the image</source>
-        <translation>Πάνω από την εικόνα</translation>
     </message>
     <message>
         <source>Remember the window size and position</source>
@@ -396,12 +416,6 @@
     <message>
         <source>Enlarge images smaller than the window</source>
         <translation>Μεγέθυνση των εικόνων που είναι μικρότερες από το παράθυρο</translation>
-    </message>
-    <message>
-        <source>Window</source>
-        <comment>settings group</comment>
-        <extracomment>The group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
-        <translation>Παράθυρο</translation>
     </message>
     <message>
         <source>Keep its size</source>
@@ -459,10 +473,6 @@
     <message>
         <source>For everything set to auto-hide: the bars, the gallery, the overlay, the panel and the mouse pointer.</source>
         <translation>Για ό,τι έχει οριστεί να αποκρύπτεται αυτόματα: τις γραμμές, τη συλλογή, την επικάλυψη, τον πίνακα και τον δείκτη του ποντικιού.</translation>
-    </message>
-    <message>
-        <source>Auto-hide elements after:</source>
-        <translation>Αυτόματη απόκρυψη στοιχείων μετά από:</translation>
     </message>
     <message>
         <source>Window</source>
@@ -654,10 +664,6 @@
         <translation>Πεδία:</translation>
     </message>
     <message>
-        <source>Appearance of the panel and the overlay</source>
-        <translation>Εμφάνιση πίνακα και επικάλυψης</translation>
-    </message>
-    <message>
         <source> %</source>
         <extracomment>Unit after a percentage; keep the leading space if your language separates it.</extracomment>
         <translation>%</translation>
@@ -731,10 +737,6 @@
     <message>
         <source>The same as the overlay at the top</source>
         <translation>Ίδια με την επικάλυψη στην κορυφή</translation>
-    </message>
-    <message>
-        <source>Overlay at the top</source>
-        <translation>Επικάλυψη στην κορυφή</translation>
     </message>
     <message>
         <source>Start the slideshow in full screen</source>
@@ -1398,6 +1400,10 @@
     <message>
         <source>Zoom unlocked</source>
         <translation>Η μεγέθυνση ξεκλειδώθηκε</translation>
+    </message>
+    <message>
+        <source>Check for Updates</source>
+        <translation>Έλεγχος για ενημερώσεις</translation>
     </message>
     <message>
         <source>An image viewer you can trust. See every image exactly as its file defines it, pixel by pixel, and bit by bit, in SDR and HDR, on Windows, macOS and Linux.</source>

@@ -265,8 +265,22 @@
         <translation>Athoscail an íomhá dheireanach le linn tosaithe</translation>
     </message>
     <message>
+        <source>Language</source>
+        <translation>Teanga</translation>
+    </message>
+    <message>
+        <source>Startup</source>
+        <translation>Tosú</translation>
+    </message>
+    <message>
         <source>General</source>
         <translation>Ginearálta</translation>
+    </message>
+    <message>
+        <source>Interface</source>
+        <comment>settings group</comment>
+        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
+        <translation>Comhéadan</translation>
     </message>
     <message>
         <source>Black</source>
@@ -289,6 +303,16 @@
         <translation>Bán</translation>
     </message>
     <message>
+        <source>Overlay</source>
+        <comment>settings group</comment>
+        <extracomment>The Settings group of what is drawn over the image: the panels, the bars, the gallery, the buttons.</extracomment>
+        <translation>Forleagan</translation>
+    </message>
+    <message>
+        <source>Auto-hide UI elements after:</source>
+        <translation>Folaigh eilimintí an chomhéadain go huathoibríoch tar éis:</translation>
+    </message>
+    <message>
         <source>Colors</source>
         <comment>histogram</comment>
         <extracomment>The information panel&apos;s histogram: the red, green and blue channels.</extracomment>
@@ -307,8 +331,16 @@
         <translation>Dada</translation>
     </message>
     <message>
+        <source>Information overlay</source>
+        <translation>Forleagan faisnéise</translation>
+    </message>
+    <message>
         <source>Display the overlay:</source>
         <translation>Taispeáin an forleagan:</translation>
+    </message>
+    <message>
+        <source>Appearance</source>
+        <translation>Cuma</translation>
     </message>
     <message>
         <source>Toolbar</source>
@@ -325,10 +357,6 @@
     <message>
         <source>Background:</source>
         <translation>Cúlra:</translation>
-    </message>
-    <message>
-        <source>Language and text</source>
-        <translation>Teanga agus téacs</translation>
     </message>
     <message>
         <source>Small</source>
@@ -350,16 +378,8 @@
         <translation>Méid an chló:</translation>
     </message>
     <message>
-        <source>Startup and files</source>
-        <translation>Tosú agus comhaid</translation>
-    </message>
-    <message>
         <source>Show the welcome screen at startup</source>
         <translation>Taispeáin an scáileán fáilte ag an tosú</translation>
-    </message>
-    <message>
-        <source>Over the image</source>
-        <translation>Os cionn na híomhá</translation>
     </message>
     <message>
         <source>Remember the window size and position</source>
@@ -396,12 +416,6 @@
     <message>
         <source>Enlarge images smaller than the window</source>
         <translation>Méadaigh íomhánna atá níos lú ná an fhuinneog</translation>
-    </message>
-    <message>
-        <source>Window</source>
-        <comment>settings group</comment>
-        <extracomment>The group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
-        <translation>Fuinneog</translation>
     </message>
     <message>
         <source>Keep its size</source>
@@ -459,10 +473,6 @@
     <message>
         <source>For everything set to auto-hide: the bars, the gallery, the overlay, the panel and the mouse pointer.</source>
         <translation>Do gach rud atá socraithe le folú go huathoibríoch: na barraí, an gailearaí, an forleagan, an painéal agus pointeoir na luiche.</translation>
-    </message>
-    <message>
-        <source>Auto-hide elements after:</source>
-        <translation>Folaigh na heilimintí go huathoibríoch tar éis:</translation>
     </message>
     <message>
         <source>Window</source>
@@ -654,10 +664,6 @@
         <translation>Réimsí:</translation>
     </message>
     <message>
-        <source>Appearance of the panel and the overlay</source>
-        <translation>Cuma an phainéil agus an fhorleagain</translation>
-    </message>
-    <message>
         <source> %</source>
         <extracomment>Unit after a percentage; keep the leading space if your language separates it.</extracomment>
         <translation>%</translation>
@@ -731,10 +737,6 @@
     <message>
         <source>The same as the overlay at the top</source>
         <translation>Mar an gcéanna leis an bhforleagan ag an mbarr</translation>
-    </message>
-    <message>
-        <source>Overlay at the top</source>
-        <translation>Forleagan ag an mbarr</translation>
     </message>
     <message>
         <source>Start the slideshow in full screen</source>
@@ -1398,6 +1400,10 @@
     <message>
         <source>Zoom unlocked</source>
         <translation>Zúmáil díghlasáilte</translation>
+    </message>
+    <message>
+        <source>Check for Updates</source>
+        <translation>Seiceáil le haghaidh nuashonruithe</translation>
     </message>
     <message>
         <source>An image viewer you can trust. See every image exactly as its file defines it, pixel by pixel, and bit by bit, in SDR and HDR, on Windows, macOS and Linux.</source>

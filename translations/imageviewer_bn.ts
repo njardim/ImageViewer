@@ -245,6 +245,10 @@
         <translation>সেটিংস</translation>
     </message>
     <message>
+        <source>Language</source>
+        <translation>ভাষা</translation>
+    </message>
+    <message>
         <source>System default</source>
         <translation>সিস্টেম ডিফল্ট</translation>
     </message>
@@ -257,12 +261,22 @@
         <translation>ইংরেজি ছাড়া অন্যান্য ভাষা মেশিন অনুবাদ, যা মাতৃভাষীদের পর্যালোচনার অপেক্ষায় রয়েছে।</translation>
     </message>
     <message>
+        <source>Startup</source>
+        <translation>শুরু</translation>
+    </message>
+    <message>
         <source>Reopen the last image at startup</source>
         <translation>চালু হওয়ার সময় শেষ ছবিটি আবার খুলুন</translation>
     </message>
     <message>
         <source>General</source>
         <translation>সাধারণ</translation>
+    </message>
+    <message>
+        <source>Interface</source>
+        <comment>settings group</comment>
+        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
+        <translation>ইন্টারফেস</translation>
     </message>
     <message>
         <source>Black</source>
@@ -285,6 +299,16 @@
         <translation>সাদা</translation>
     </message>
     <message>
+        <source>Overlay</source>
+        <comment>settings group</comment>
+        <extracomment>The Settings group of what is drawn over the image: the panels, the bars, the gallery, the buttons.</extracomment>
+        <translation>ওভারলে</translation>
+    </message>
+    <message>
+        <source>Auto-hide UI elements after:</source>
+        <translation>ইন্টারফেসের উপাদানগুলো স্বয়ংক্রিয়ভাবে লুকান এর পরে:</translation>
+    </message>
+    <message>
         <source>Colors</source>
         <comment>histogram</comment>
         <extracomment>The information panel&apos;s histogram: the red, green and blue channels.</extracomment>
@@ -303,8 +327,16 @@
         <translation>কোনোটি নয়</translation>
     </message>
     <message>
+        <source>Information overlay</source>
+        <translation>তথ্য ওভারলে</translation>
+    </message>
+    <message>
         <source>Display the overlay:</source>
         <translation>ওভারলে দেখান:</translation>
+    </message>
+    <message>
+        <source>Appearance</source>
+        <translation>চেহারা</translation>
     </message>
     <message>
         <source>Toolbar</source>
@@ -390,10 +422,6 @@
         <translation> সেকেন্ড</translation>
     </message>
     <message>
-        <source>Language and text</source>
-        <translation>ভাষা ও লেখা</translation>
-    </message>
-    <message>
         <source>Small</source>
         <comment>font size</comment>
         <translation>ছোট</translation>
@@ -413,16 +441,8 @@
         <translation>ফন্টের আকার:</translation>
     </message>
     <message>
-        <source>Startup and files</source>
-        <translation>শুরু ও ফাইল</translation>
-    </message>
-    <message>
         <source>Show the welcome screen at startup</source>
         <translation>শুরুতে স্বাগত পর্দা দেখান</translation>
-    </message>
-    <message>
-        <source>Over the image</source>
-        <translation>ছবির উপরে</translation>
     </message>
     <message>
         <source>Fit to the window</source>
@@ -455,12 +475,6 @@
     <message>
         <source>Enlarge images smaller than the window</source>
         <translation>উইন্ডোর চেয়ে ছোট ছবি বড় করুন</translation>
-    </message>
-    <message>
-        <source>Window</source>
-        <comment>settings group</comment>
-        <extracomment>The group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
-        <translation>উইন্ডো</translation>
     </message>
     <message>
         <source>Keep its size</source>
@@ -524,24 +538,12 @@
         <translation>স্বয়ংক্রিয়ভাবে লুকানোর জন্য সেট করা সবকিছুর জন্য: বার, গ্যালারি, ওভারলে, প্যানেল ও মাউস পয়েন্টার।</translation>
     </message>
     <message>
-        <source>Auto-hide elements after:</source>
-        <translation>উপাদানগুলো স্বয়ংক্রিয়ভাবে লুকান এর পরে:</translation>
-    </message>
-    <message>
         <source>Information panel</source>
         <translation>তথ্য প্যানেল</translation>
     </message>
     <message>
         <source>Histogram:</source>
         <translation>হিস্টোগ্রাম:</translation>
-    </message>
-    <message>
-        <source>Overlay at the top</source>
-        <translation>উপরে ওভারলে</translation>
-    </message>
-    <message>
-        <source>Appearance of the panel and the overlay</source>
-        <translation>প্যানেল ও ওভারলের চেহারা</translation>
     </message>
     <message>
         <source>Auto-hide the information panel</source>
@@ -1368,6 +1370,10 @@
     <message>
         <source>Zoom unlocked</source>
         <translation>জুম আনলক করা হয়েছে</translation>
+    </message>
+    <message>
+        <source>Check for Updates</source>
+        <translation>আপডেট খুঁজুন</translation>
     </message>
     <message>
         <source>An image viewer you can trust. See every image exactly as its file defines it, pixel by pixel, and bit by bit, in SDR and HDR, on Windows, macOS and Linux.</source>

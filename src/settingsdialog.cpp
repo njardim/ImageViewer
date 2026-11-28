@@ -129,10 +129,11 @@ void SettingsDialog::buildUi()
     tabs->setUsesScrollButtons(false); // every tab in sight: the dialog widens to fit them
     m_tabs = tabs;
 
-    // General, in two groups (the owner, D-113, D-114): the language and the text; startup and files.
+    // General (the owner, D-113, D-114, D-124): the language, with the text's size; startup; then, on
+    // its own below them, the confirmation before the trash.
     auto *general = new QWidget;
     auto *generalLayout = new QVBoxLayout(general);
-    auto *languageBox = new QGroupBox(tr("Language and text"));
+    auto *languageBox = new QGroupBox(tr("Language"));
     auto *languageForm = new QFormLayout(languageBox);
     m_language = new QComboBox;
     m_language->addItem(tr("System default"), QString());
@@ -150,37 +151,25 @@ void SettingsDialog::buildUi()
     m_fontSize->addItem(tr("Large", "font size"), int(FontSize::Large));
     languageForm->addRow(tr("Font size:"), m_fontSize);
     generalLayout->addWidget(languageBox);
-    auto *startupBox = new QGroupBox(tr("Startup and files"));
+    auto *startupBox = new QGroupBox(tr("Startup"));
     auto *startupForm = new QFormLayout(startupBox);
     m_welcomeScreen = new QCheckBox(tr("Show the welcome screen at startup"));
     startupForm->addRow(m_welcomeScreen);
     m_reopenLast = new QCheckBox(tr("Reopen the last image at startup"));
     startupForm->addRow(m_reopenLast);
-    m_confirmTrash = new QCheckBox(tr("Confirm before moving an image to the trash"));
-    startupForm->addRow(m_confirmTrash);
     generalLayout->addWidget(startupBox);
+    m_confirmTrash = new QCheckBox(tr("Confirm before moving an image to the trash"));
+    generalLayout->addWidget(m_confirmTrash);
     generalLayout->addStretch();
     tabs->addTab(general, tr("General"));
 
-    // Window, in four groups (the owner, D-114, D-116): the colours; the window (after the colours, so
-    // that the tab's name and the group's are not one above the other); the zoom; what is drawn over
-    // the image, its opacity and its hiding, the one place for every element.
+    // Window, in four groups (the owner, D-114, D-116, D-124): the interface (the window's size, place
+    // and title bar); the colours; the zoom; the overlay, what is drawn over the image: its opacity
+    // and its hiding, the one place for every element.
     auto *window = new QWidget;
     auto *windowLayout = new QVBoxLayout(window);
-    auto *colorsBox = new QGroupBox(tr("Colors"));
-    auto *colorsForm = new QFormLayout(colorsBox);
-    const QString backgroundNames[] = {tr("Black"), tr("Dark gray"), tr("Gray"), tr("Light gray"), tr("White")};
-    colorsForm->addRow(tr("Background:"), colorRow(m_background, kBackgroundPresets, backgroundNames,
-                                                   int(std::size(kBackgroundPresets)), tr("Background Color")));
-    // The interface's accent over the image: the gallery's highlight, a toolbar's button (D-112, D-114).
-    const QString highlightNames[] = {tr("Ruby"), tr("Emerald"), tr("Sapphire"), tr("Gold"), tr("Diamond")};
-    colorsForm->addRow(tr("Highlight color:"), colorRow(m_highlight, kHighlightPresets, highlightNames,
-                                                        int(std::size(kHighlightPresets)), tr("Highlight Color")));
-    m_checkerboard = new QCheckBox; // its text names the command's shortcut (refreshShortcutTexts)
-    colorsForm->addRow(m_checkerboard);
-    windowLayout->addWidget(colorsBox);
-    //: The group of the window's own options: its size, its position, its title bar.
-    auto *frameBox = new QGroupBox(tr("Window", "settings group"));
+    //: The Settings group of the window's own options: its size, its position, its title bar.
+    auto *frameBox = new QGroupBox(tr("Interface", "settings group"));
     auto *frameForm = new QFormLayout(frameBox);
     m_rememberGeometry = new QCheckBox(tr("Remember the window size and position"));
     frameForm->addRow(m_rememberGeometry);
@@ -202,6 +191,18 @@ void SettingsDialog::buildUi()
     m_titleMode->addItem(tr("The same as the overlay at the top"), int(TitleMode::Overlay));
     frameForm->addRow(tr("Title bar:"), m_titleMode);
     windowLayout->addWidget(frameBox);
+    auto *colorsBox = new QGroupBox(tr("Colors"));
+    auto *colorsForm = new QFormLayout(colorsBox);
+    const QString backgroundNames[] = {tr("Black"), tr("Dark gray"), tr("Gray"), tr("Light gray"), tr("White")};
+    colorsForm->addRow(tr("Background:"), colorRow(m_background, kBackgroundPresets, backgroundNames,
+                                                   int(std::size(kBackgroundPresets)), tr("Background Color")));
+    // The interface's accent over the image: the gallery's highlight, a toolbar's button (D-112, D-114).
+    const QString highlightNames[] = {tr("Ruby"), tr("Emerald"), tr("Sapphire"), tr("Gold"), tr("Diamond")};
+    colorsForm->addRow(tr("Highlight color:"), colorRow(m_highlight, kHighlightPresets, highlightNames,
+                                                        int(std::size(kHighlightPresets)), tr("Highlight Color")));
+    m_checkerboard = new QCheckBox; // its text names the command's shortcut (refreshShortcutTexts)
+    colorsForm->addRow(m_checkerboard);
+    windowLayout->addWidget(colorsBox);
     // D-51: the zoom of a new image.
     auto *zoomBox = new QGroupBox(QStringLiteral("Zoom")); // a technical name, never translated (D-59)
     auto *zoomForm = new QFormLayout(zoomBox);
@@ -219,7 +220,8 @@ void SettingsDialog::buildUi()
     windowLayout->addWidget(zoomBox);
     // One opacity for every background and one for every text and icon over the image, and one
     // delay for everything that hides while the pointer is still (D-113, D-114).
-    auto *overImageBox = new QGroupBox(tr("Over the image"));
+    //: The Settings group of what is drawn over the image: the panels, the bars, the gallery, the buttons.
+    auto *overImageBox = new QGroupBox(tr("Overlay", "settings group"));
     auto *overImageForm = new QFormLayout(overImageBox);
     m_backgroundOpacity = sizeBox(0, 100, percent());
     m_backgroundOpacity->setToolTip(tr("The panels, the overlay, the gallery, the toolbars and the side buttons"));
@@ -231,7 +233,7 @@ void SettingsDialog::buildUi()
     m_autoHide = secondsBox(Settings::kMinAutoHideMs / 1000.0, Settings::kMaxAutoHideMs / 1000.0);
     m_autoHide->setToolTip(tr("For everything set to auto-hide: the bars, the gallery, the overlay, the panel "
                               "and the mouse pointer."));
-    overImageForm->addRow(tr("Auto-hide elements after:"), m_autoHide);
+    overImageForm->addRow(tr("Auto-hide UI elements after:"), m_autoHide);
     windowLayout->addWidget(overImageBox);
     windowLayout->addStretch();
     tabs->addTab(window, tr("Window"));
@@ -252,7 +254,7 @@ void SettingsDialog::buildUi()
     m_histogram->addItem(tr("None", "histogram"), int(HistogramMode::Off));
     panelForm->addRow(tr("Histogram:"), m_histogram);
     informationLayout->addWidget(panelBox);
-    auto *overlayBox = new QGroupBox(tr("Overlay at the top"));
+    auto *overlayBox = new QGroupBox(tr("Information overlay"));
     auto *overlayForm = new QFormLayout(overlayBox);
     m_showOverlay = new QCheckBox; // its text names the command's shortcut (updateShortcutLabels)
     overlayForm->addRow(m_showOverlay);
@@ -280,7 +282,7 @@ void SettingsDialog::buildUi()
     overlayForm->addRow(tr("Fields:"), fieldsRow);
     informationLayout->addWidget(overlayBox);
     // One look for both panels (D-49).
-    auto *styleBox = new QGroupBox(tr("Appearance of the panel and the overlay"));
+    auto *styleBox = new QGroupBox(tr("Appearance"));
     auto *styleForm = new QFormLayout(styleBox);
     m_overlayOutline = new QCheckBox(tr("Outline the text"));
     styleForm->addRow(m_overlayOutline);
@@ -308,16 +310,17 @@ void SettingsDialog::buildUi()
     sortRow->addWidget(m_sortDescending);
     sortRow->addStretch();
     imagesForm->addRow(tr("Sort images by:"), sortRow);
+    // Everything that steps through the folder follows the loop (D-117).
+    m_loop = new QCheckBox(tr("After the last image, continue with the first"));
+    imagesForm->addRow(m_loop);
+    m_preload = new QCheckBox(tr("Load the next and previous images in advance"));
+    imagesForm->addRow(m_preload);
+    // The side zones and their width the group's last rows (the owner, D-124).
     m_sideZones = new QCheckBox(tr("Click the left or right side of the window for the previous or next image"));
     imagesForm->addRow(m_sideZones);
     m_sideZoneWidth = sizeBox(Settings::kMinSideZoneWidth, Settings::kMaxSideZoneWidth, pixels());
     imagesForm->addRow(tr("Width of each side:"), m_sideZoneWidth);
     connect(m_sideZones, &QCheckBox::toggled, m_sideZoneWidth, &QWidget::setEnabled);
-    // Before the last row (the owner, D-117): everything that steps through the folder follows it.
-    m_loop = new QCheckBox(tr("After the last image, continue with the first"));
-    imagesForm->addRow(m_loop);
-    m_preload = new QCheckBox(tr("Load the next and previous images in advance"));
-    imagesForm->addRow(m_preload);
     navigationLayout->addWidget(imagesBox);
     m_slideshowBox = new QGroupBox; // its title names the command's key (refreshShortcutTexts)
     auto *slideshowForm = new QFormLayout(m_slideshowBox);

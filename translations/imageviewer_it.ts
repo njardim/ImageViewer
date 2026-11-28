@@ -265,8 +265,22 @@
         <translation>Riapri l&apos;ultima immagine all&apos;avvio</translation>
     </message>
     <message>
+        <source>Language</source>
+        <translation>Lingua</translation>
+    </message>
+    <message>
+        <source>Startup</source>
+        <translation>Avvio</translation>
+    </message>
+    <message>
         <source>General</source>
         <translation>Generale</translation>
+    </message>
+    <message>
+        <source>Interface</source>
+        <comment>settings group</comment>
+        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
+        <translation>Interfaccia</translation>
     </message>
     <message>
         <source>Black</source>
@@ -289,6 +303,16 @@
         <translation>Bianco</translation>
     </message>
     <message>
+        <source>Overlay</source>
+        <comment>settings group</comment>
+        <extracomment>The Settings group of what is drawn over the image: the panels, the bars, the gallery, the buttons.</extracomment>
+        <translation>Sovrapposizione</translation>
+    </message>
+    <message>
+        <source>Auto-hide UI elements after:</source>
+        <translation>Nascondi automaticamente gli elementi dell’interfaccia dopo:</translation>
+    </message>
+    <message>
         <source>Colors</source>
         <comment>histogram</comment>
         <extracomment>The information panel&apos;s histogram: the red, green and blue channels.</extracomment>
@@ -307,8 +331,16 @@
         <translation>Nessuno</translation>
     </message>
     <message>
+        <source>Information overlay</source>
+        <translation>Sovrapposizione informazioni</translation>
+    </message>
+    <message>
         <source>Display the overlay:</source>
         <translation>Mostra la sovrapposizione:</translation>
+    </message>
+    <message>
+        <source>Appearance</source>
+        <translation>Aspetto</translation>
     </message>
     <message>
         <source>Toolbar</source>
@@ -325,10 +357,6 @@
     <message>
         <source>Background:</source>
         <translation>Sfondo:</translation>
-    </message>
-    <message>
-        <source>Language and text</source>
-        <translation>Lingua e testo</translation>
     </message>
     <message>
         <source>Small</source>
@@ -350,16 +378,8 @@
         <translation>Dimensione del carattere:</translation>
     </message>
     <message>
-        <source>Startup and files</source>
-        <translation>Avvio e file</translation>
-    </message>
-    <message>
         <source>Show the welcome screen at startup</source>
         <translation>Mostra la schermata di benvenuto all’avvio</translation>
-    </message>
-    <message>
-        <source>Over the image</source>
-        <translation>Sopra l’immagine</translation>
     </message>
     <message>
         <source>Remember the window size and position</source>
@@ -396,12 +416,6 @@
     <message>
         <source>Enlarge images smaller than the window</source>
         <translation>Ingrandisci le immagini più piccole della finestra</translation>
-    </message>
-    <message>
-        <source>Window</source>
-        <comment>settings group</comment>
-        <extracomment>The group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
-        <translation>Finestra</translation>
     </message>
     <message>
         <source>Keep its size</source>
@@ -459,10 +473,6 @@
     <message>
         <source>For everything set to auto-hide: the bars, the gallery, the overlay, the panel and the mouse pointer.</source>
         <translation>Per tutto ciò che si nasconde automaticamente: le barre, la galleria, la sovrapposizione, il pannello e il puntatore del mouse.</translation>
-    </message>
-    <message>
-        <source>Auto-hide elements after:</source>
-        <translation>Nascondi automaticamente gli elementi dopo:</translation>
     </message>
     <message>
         <source>Window</source>
@@ -654,10 +664,6 @@
         <translation>Campi:</translation>
     </message>
     <message>
-        <source>Appearance of the panel and the overlay</source>
-        <translation>Aspetto del pannello e della sovrapposizione</translation>
-    </message>
-    <message>
         <source> %</source>
         <extracomment>Unit after a percentage; keep the leading space if your language separates it.</extracomment>
         <translation>%</translation>
@@ -731,10 +737,6 @@
     <message>
         <source>The same as the overlay at the top</source>
         <translation>Uguale alla sovrapposizione in alto</translation>
-    </message>
-    <message>
-        <source>Overlay at the top</source>
-        <translation>Sovrapposizione in alto</translation>
     </message>
     <message>
         <source>Start the slideshow in full screen</source>
@@ -1398,6 +1400,10 @@
     <message>
         <source>Zoom unlocked</source>
         <translation>Zoom sbloccato</translation>
+    </message>
+    <message>
+        <source>Check for Updates</source>
+        <translation>Verifica aggiornamenti</translation>
     </message>
     <message>
         <source>An image viewer you can trust. See every image exactly as its file defines it, pixel by pixel, and bit by bit, in SDR and HDR, on Windows, macOS and Linux.</source>

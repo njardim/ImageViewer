@@ -265,8 +265,22 @@
         <translation>Başlangıçta son görüntüyü yeniden aç</translation>
     </message>
     <message>
+        <source>Language</source>
+        <translation>Dil</translation>
+    </message>
+    <message>
+        <source>Startup</source>
+        <translation>Başlangıç</translation>
+    </message>
+    <message>
         <source>General</source>
         <translation>Genel</translation>
+    </message>
+    <message>
+        <source>Interface</source>
+        <comment>settings group</comment>
+        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
+        <translation>Arayüz</translation>
     </message>
     <message>
         <source>Black</source>
@@ -289,6 +303,16 @@
         <translation>Beyaz</translation>
     </message>
     <message>
+        <source>Overlay</source>
+        <comment>settings group</comment>
+        <extracomment>The Settings group of what is drawn over the image: the panels, the bars, the gallery, the buttons.</extracomment>
+        <translation>Bindirme</translation>
+    </message>
+    <message>
+        <source>Auto-hide UI elements after:</source>
+        <translation>Arayüz öğelerini şu süreden sonra otomatik gizle:</translation>
+    </message>
+    <message>
         <source>Colors</source>
         <comment>histogram</comment>
         <extracomment>The information panel&apos;s histogram: the red, green and blue channels.</extracomment>
@@ -307,8 +331,16 @@
         <translation>Yok</translation>
     </message>
     <message>
+        <source>Information overlay</source>
+        <translation>Bilgi bindirmesi</translation>
+    </message>
+    <message>
         <source>Display the overlay:</source>
         <translation>Bindirmeyi göster:</translation>
+    </message>
+    <message>
+        <source>Appearance</source>
+        <translation>Görünüm</translation>
     </message>
     <message>
         <source>Toolbar</source>
@@ -325,10 +357,6 @@
     <message>
         <source>Background:</source>
         <translation>Arka plan:</translation>
-    </message>
-    <message>
-        <source>Language and text</source>
-        <translation>Dil ve metin</translation>
     </message>
     <message>
         <source>Small</source>
@@ -350,16 +378,8 @@
         <translation>Yazı tipi boyutu:</translation>
     </message>
     <message>
-        <source>Startup and files</source>
-        <translation>Başlangıç ve dosyalar</translation>
-    </message>
-    <message>
         <source>Show the welcome screen at startup</source>
         <translation>Başlangıçta karşılama ekranını göster</translation>
-    </message>
-    <message>
-        <source>Over the image</source>
-        <translation>Görüntünün üzerinde</translation>
     </message>
     <message>
         <source>Remember the window size and position</source>
@@ -396,12 +416,6 @@
     <message>
         <source>Enlarge images smaller than the window</source>
         <translation>Pencereden küçük görüntüleri büyüt</translation>
-    </message>
-    <message>
-        <source>Window</source>
-        <comment>settings group</comment>
-        <extracomment>The group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
-        <translation>Pencere</translation>
     </message>
     <message>
         <source>Keep its size</source>
@@ -459,10 +473,6 @@
     <message>
         <source>For everything set to auto-hide: the bars, the gallery, the overlay, the panel and the mouse pointer.</source>
         <translation>Otomatik gizlenmek üzere ayarlanan her şey için: çubuklar, galeri, bindirme, panel ve fare işaretçisi.</translation>
-    </message>
-    <message>
-        <source>Auto-hide elements after:</source>
-        <translation>Öğeleri şu süreden sonra otomatik gizle:</translation>
     </message>
     <message>
         <source>Window</source>
@@ -654,10 +664,6 @@
         <translation>Alanlar:</translation>
     </message>
     <message>
-        <source>Appearance of the panel and the overlay</source>
-        <translation>Panel ve bindirme görünümü</translation>
-    </message>
-    <message>
         <source> %</source>
         <extracomment>Unit after a percentage; keep the leading space if your language separates it.</extracomment>
         <translation>%</translation>
@@ -731,10 +737,6 @@
     <message>
         <source>The same as the overlay at the top</source>
         <translation>Üstteki bindirmeyle aynı</translation>
-    </message>
-    <message>
-        <source>Overlay at the top</source>
-        <translation>Üstte bindirme</translation>
     </message>
     <message>
         <source>Start the slideshow in full screen</source>
@@ -1398,6 +1400,10 @@
     <message>
         <source>Zoom unlocked</source>
         <translation>Yakınlaştırmanın kilidi açıldı</translation>
+    </message>
+    <message>
+        <source>Check for Updates</source>
+        <translation>Güncellemeleri denetle</translation>
     </message>
     <message>
         <source>An image viewer you can trust. See every image exactly as its file defines it, pixel by pixel, and bit by bit, in SDR and HDR, on Windows, macOS and Linux.</source>

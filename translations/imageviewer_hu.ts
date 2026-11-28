@@ -265,8 +265,22 @@
         <translation>Az utolsó kép újbóli megnyitása indításkor</translation>
     </message>
     <message>
+        <source>Language</source>
+        <translation>Nyelv</translation>
+    </message>
+    <message>
+        <source>Startup</source>
+        <translation>Indítás</translation>
+    </message>
+    <message>
         <source>General</source>
         <translation>Általános</translation>
+    </message>
+    <message>
+        <source>Interface</source>
+        <comment>settings group</comment>
+        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
+        <translation>Felület</translation>
     </message>
     <message>
         <source>Black</source>
@@ -289,6 +303,16 @@
         <translation>Fehér</translation>
     </message>
     <message>
+        <source>Overlay</source>
+        <comment>settings group</comment>
+        <extracomment>The Settings group of what is drawn over the image: the panels, the bars, the gallery, the buttons.</extracomment>
+        <translation>Fedőréteg</translation>
+    </message>
+    <message>
+        <source>Auto-hide UI elements after:</source>
+        <translation>A felület elemeinek automatikus elrejtése ennyi idő után:</translation>
+    </message>
+    <message>
         <source>Colors</source>
         <comment>histogram</comment>
         <extracomment>The information panel&apos;s histogram: the red, green and blue channels.</extracomment>
@@ -307,8 +331,16 @@
         <translation>Nincs</translation>
     </message>
     <message>
+        <source>Information overlay</source>
+        <translation>Információs fedőréteg</translation>
+    </message>
+    <message>
         <source>Display the overlay:</source>
         <translation>A fedőréteg megjelenítése:</translation>
+    </message>
+    <message>
+        <source>Appearance</source>
+        <translation>Megjelenés</translation>
     </message>
     <message>
         <source>Toolbar</source>
@@ -325,10 +357,6 @@
     <message>
         <source>Background:</source>
         <translation>Háttér:</translation>
-    </message>
-    <message>
-        <source>Language and text</source>
-        <translation>Nyelv és szöveg</translation>
     </message>
     <message>
         <source>Small</source>
@@ -350,16 +378,8 @@
         <translation>Betűméret:</translation>
     </message>
     <message>
-        <source>Startup and files</source>
-        <translation>Indítás és fájlok</translation>
-    </message>
-    <message>
         <source>Show the welcome screen at startup</source>
         <translation>Üdvözlőképernyő megjelenítése indításkor</translation>
-    </message>
-    <message>
-        <source>Over the image</source>
-        <translation>A kép fölött</translation>
     </message>
     <message>
         <source>Remember the window size and position</source>
@@ -396,12 +416,6 @@
     <message>
         <source>Enlarge images smaller than the window</source>
         <translation>Az ablaknál kisebb képek felnagyítása</translation>
-    </message>
-    <message>
-        <source>Window</source>
-        <comment>settings group</comment>
-        <extracomment>The group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
-        <translation>Ablak</translation>
     </message>
     <message>
         <source>Keep its size</source>
@@ -459,10 +473,6 @@
     <message>
         <source>For everything set to auto-hide: the bars, the gallery, the overlay, the panel and the mouse pointer.</source>
         <translation>Mindenre, ami automatikusan elrejtőzik: az eszköztárakra, a galériára, a fedőrétegre, a panelre és az egérmutatóra.</translation>
-    </message>
-    <message>
-        <source>Auto-hide elements after:</source>
-        <translation>Az elemek automatikus elrejtése ennyi idő után:</translation>
     </message>
     <message>
         <source>Window</source>
@@ -654,10 +664,6 @@
         <translation>Mezők:</translation>
     </message>
     <message>
-        <source>Appearance of the panel and the overlay</source>
-        <translation>A panel és a fedőréteg megjelenése</translation>
-    </message>
-    <message>
         <source> %</source>
         <extracomment>Unit after a percentage; keep the leading space if your language separates it.</extracomment>
         <translation>%</translation>
@@ -731,10 +737,6 @@
     <message>
         <source>The same as the overlay at the top</source>
         <translation>Ugyanaz, mint a felső fedőréteg</translation>
-    </message>
-    <message>
-        <source>Overlay at the top</source>
-        <translation>Fedőréteg felül</translation>
     </message>
     <message>
         <source>Start the slideshow in full screen</source>
@@ -1398,6 +1400,10 @@
     <message>
         <source>Zoom unlocked</source>
         <translation>Nagyítás feloldva</translation>
+    </message>
+    <message>
+        <source>Check for Updates</source>
+        <translation>Frissítések keresése</translation>
     </message>
     <message>
         <source>An image viewer you can trust. See every image exactly as its file defines it, pixel by pixel, and bit by bit, in SDR and HDR, on Windows, macOS and Linux.</source>

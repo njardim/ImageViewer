@@ -265,8 +265,22 @@
         <translation>Redeschide ultima imagine la pornire</translation>
     </message>
     <message>
+        <source>Language</source>
+        <translation>Limbă</translation>
+    </message>
+    <message>
+        <source>Startup</source>
+        <translation>Pornire</translation>
+    </message>
+    <message>
         <source>General</source>
         <translation>General</translation>
+    </message>
+    <message>
+        <source>Interface</source>
+        <comment>settings group</comment>
+        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
+        <translation>Interfață</translation>
     </message>
     <message>
         <source>Black</source>
@@ -289,6 +303,16 @@
         <translation>Alb</translation>
     </message>
     <message>
+        <source>Overlay</source>
+        <comment>settings group</comment>
+        <extracomment>The Settings group of what is drawn over the image: the panels, the bars, the gallery, the buttons.</extracomment>
+        <translation>Suprapunere</translation>
+    </message>
+    <message>
+        <source>Auto-hide UI elements after:</source>
+        <translation>Ascunde automat elementele interfeței după:</translation>
+    </message>
+    <message>
         <source>Colors</source>
         <comment>histogram</comment>
         <extracomment>The information panel&apos;s histogram: the red, green and blue channels.</extracomment>
@@ -307,8 +331,16 @@
         <translation>Niciuna</translation>
     </message>
     <message>
+        <source>Information overlay</source>
+        <translation>Suprapunere de informații</translation>
+    </message>
+    <message>
         <source>Display the overlay:</source>
         <translation>Afișează suprapunerea:</translation>
+    </message>
+    <message>
+        <source>Appearance</source>
+        <translation>Aspect</translation>
     </message>
     <message>
         <source>Toolbar</source>
@@ -325,10 +357,6 @@
     <message>
         <source>Background:</source>
         <translation>Fundal:</translation>
-    </message>
-    <message>
-        <source>Language and text</source>
-        <translation>Limbă și text</translation>
     </message>
     <message>
         <source>Small</source>
@@ -350,16 +378,8 @@
         <translation>Mărimea fontului:</translation>
     </message>
     <message>
-        <source>Startup and files</source>
-        <translation>Pornire și fișiere</translation>
-    </message>
-    <message>
         <source>Show the welcome screen at startup</source>
         <translation>Afișează ecranul de bun venit la pornire</translation>
-    </message>
-    <message>
-        <source>Over the image</source>
-        <translation>Deasupra imaginii</translation>
     </message>
     <message>
         <source>Remember the window size and position</source>
@@ -396,12 +416,6 @@
     <message>
         <source>Enlarge images smaller than the window</source>
         <translation>Mărește imaginile mai mici decât fereastra</translation>
-    </message>
-    <message>
-        <source>Window</source>
-        <comment>settings group</comment>
-        <extracomment>The group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
-        <translation>Fereastră</translation>
     </message>
     <message>
         <source>Keep its size</source>
@@ -459,10 +473,6 @@
     <message>
         <source>For everything set to auto-hide: the bars, the gallery, the overlay, the panel and the mouse pointer.</source>
         <translation>Pentru tot ce se ascunde automat: barele, galeria, suprapunerea, panoul și indicatorul mouse-ului.</translation>
-    </message>
-    <message>
-        <source>Auto-hide elements after:</source>
-        <translation>Ascunde automat elementele după:</translation>
     </message>
     <message>
         <source>Window</source>
@@ -654,10 +664,6 @@
         <translation>Câmpuri:</translation>
     </message>
     <message>
-        <source>Appearance of the panel and the overlay</source>
-        <translation>Aspectul panoului și al suprapunerii</translation>
-    </message>
-    <message>
         <source> %</source>
         <extracomment>Unit after a percentage; keep the leading space if your language separates it.</extracomment>
         <translation>%</translation>
@@ -731,10 +737,6 @@
     <message>
         <source>The same as the overlay at the top</source>
         <translation>La fel ca suprapunerea din partea de sus</translation>
-    </message>
-    <message>
-        <source>Overlay at the top</source>
-        <translation>Suprapunere în partea de sus</translation>
     </message>
     <message>
         <source>Start the slideshow in full screen</source>
@@ -1398,6 +1400,10 @@
     <message>
         <source>Zoom unlocked</source>
         <translation>Zoom deblocat</translation>
+    </message>
+    <message>
+        <source>Check for Updates</source>
+        <translation>Caută actualizări</translation>
     </message>
     <message>
         <source>An image viewer you can trust. See every image exactly as its file defines it, pixel by pixel, and bit by bit, in SDR and HDR, on Windows, macOS and Linux.</source>

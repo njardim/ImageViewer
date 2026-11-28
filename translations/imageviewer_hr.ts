@@ -265,8 +265,22 @@
         <translation>Ponovno otvori zadnju sliku pri pokretanju</translation>
     </message>
     <message>
+        <source>Language</source>
+        <translation>Jezik</translation>
+    </message>
+    <message>
+        <source>Startup</source>
+        <translation>Pokretanje</translation>
+    </message>
+    <message>
         <source>General</source>
         <translation>Općenito</translation>
+    </message>
+    <message>
+        <source>Interface</source>
+        <comment>settings group</comment>
+        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
+        <translation>Sučelje</translation>
     </message>
     <message>
         <source>Black</source>
@@ -289,6 +303,16 @@
         <translation>Bijela</translation>
     </message>
     <message>
+        <source>Overlay</source>
+        <comment>settings group</comment>
+        <extracomment>The Settings group of what is drawn over the image: the panels, the bars, the gallery, the buttons.</extracomment>
+        <translation>Prekrivanje</translation>
+    </message>
+    <message>
+        <source>Auto-hide UI elements after:</source>
+        <translation>Automatski sakrij elemente sučelja nakon:</translation>
+    </message>
+    <message>
         <source>Colors</source>
         <comment>histogram</comment>
         <extracomment>The information panel&apos;s histogram: the red, green and blue channels.</extracomment>
@@ -307,8 +331,16 @@
         <translation>Ništa</translation>
     </message>
     <message>
+        <source>Information overlay</source>
+        <translation>Informacijsko prekrivanje</translation>
+    </message>
+    <message>
         <source>Display the overlay:</source>
         <translation>Prikaži prekrivanje:</translation>
+    </message>
+    <message>
+        <source>Appearance</source>
+        <translation>Izgled</translation>
     </message>
     <message>
         <source>Toolbar</source>
@@ -325,10 +357,6 @@
     <message>
         <source>Background:</source>
         <translation>Pozadina:</translation>
-    </message>
-    <message>
-        <source>Language and text</source>
-        <translation>Jezik i tekst</translation>
     </message>
     <message>
         <source>Small</source>
@@ -350,16 +378,8 @@
         <translation>Veličina fonta:</translation>
     </message>
     <message>
-        <source>Startup and files</source>
-        <translation>Pokretanje i datoteke</translation>
-    </message>
-    <message>
         <source>Show the welcome screen at startup</source>
         <translation>Prikaži zaslon dobrodošlice pri pokretanju</translation>
-    </message>
-    <message>
-        <source>Over the image</source>
-        <translation>Iznad slike</translation>
     </message>
     <message>
         <source>Remember the window size and position</source>
@@ -396,12 +416,6 @@
     <message>
         <source>Enlarge images smaller than the window</source>
         <translation>Povećaj slike manje od prozora</translation>
-    </message>
-    <message>
-        <source>Window</source>
-        <comment>settings group</comment>
-        <extracomment>The group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
-        <translation>Prozor</translation>
     </message>
     <message>
         <source>Keep its size</source>
@@ -459,10 +473,6 @@
     <message>
         <source>For everything set to auto-hide: the bars, the gallery, the overlay, the panel and the mouse pointer.</source>
         <translation>Za sve što se automatski skriva: trake, galeriju, prekrivanje, ploču i pokazivač miša.</translation>
-    </message>
-    <message>
-        <source>Auto-hide elements after:</source>
-        <translation>Automatski sakrij elemente nakon:</translation>
     </message>
     <message>
         <source>Window</source>
@@ -654,10 +664,6 @@
         <translation>Polja:</translation>
     </message>
     <message>
-        <source>Appearance of the panel and the overlay</source>
-        <translation>Izgled ploče i prekrivanja</translation>
-    </message>
-    <message>
         <source> %</source>
         <extracomment>Unit after a percentage; keep the leading space if your language separates it.</extracomment>
         <translation> %</translation>
@@ -731,10 +737,6 @@
     <message>
         <source>The same as the overlay at the top</source>
         <translation>Isto kao prekrivanje na vrhu</translation>
-    </message>
-    <message>
-        <source>Overlay at the top</source>
-        <translation>Prekrivanje na vrhu</translation>
     </message>
     <message>
         <source>Start the slideshow in full screen</source>
@@ -1398,6 +1400,10 @@
     <message>
         <source>Zoom unlocked</source>
         <translation>Zumiranje je otključano</translation>
+    </message>
+    <message>
+        <source>Check for Updates</source>
+        <translation>Provjeri ažuriranja</translation>
     </message>
     <message>
         <source>An image viewer you can trust. See every image exactly as its file defines it, pixel by pixel, and bit by bit, in SDR and HDR, on Windows, macOS and Linux.</source>

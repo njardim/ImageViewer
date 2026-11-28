@@ -320,7 +320,7 @@ try:
                 fail("Ctrl+, did not open the Settings dialog")
             xdotool("windowfocus", "--sync", dialog)
             # Past the language and font size lists, the welcome screen and the last image (the group
-            # "Startup and files", D-113): "Confirm before…", the group's last, off.
+            # "Startup", D-113, D-124): "Confirm before…", on its own below it, off.
             xdotool("key", "Tab", "Tab", "Tab", "Tab", "Tab", "space")
             info = dict(line.split("=", 1) for line in xdotool("getwindowgeometry", "--shell", dialog).stdout.split())
             xdotool("mousemove", "--sync", str(int(info["X"]) + int(info["WIDTH"]) - 50),

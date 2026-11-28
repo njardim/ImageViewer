@@ -245,6 +245,10 @@
         <translation>సెట్టింగ్‌లు</translation>
     </message>
     <message>
+        <source>Language</source>
+        <translation>భాష</translation>
+    </message>
+    <message>
         <source>System default</source>
         <translation>సిస్టమ్ డిఫాల్ట్</translation>
     </message>
@@ -257,12 +261,22 @@
         <translation>ఇంగ్లీష్ కాకుండా ఇతర భాషలు యంత్ర అనువాదాలు, ఇవి స్థానిక భాషా వక్తల సమీక్ష కోసం వేచి ఉన్నాయి.</translation>
     </message>
     <message>
+        <source>Startup</source>
+        <translation>ప్రారంభం</translation>
+    </message>
+    <message>
         <source>Reopen the last image at startup</source>
         <translation>ప్రారంభంలో చివరి చిత్రాన్ని మళ్లీ తెరువు</translation>
     </message>
     <message>
         <source>General</source>
         <translation>సాధారణం</translation>
+    </message>
+    <message>
+        <source>Interface</source>
+        <comment>settings group</comment>
+        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
+        <translation>ఇంటర్‌ఫేస్</translation>
     </message>
     <message>
         <source>Black</source>
@@ -285,6 +299,16 @@
         <translation>తెలుపు</translation>
     </message>
     <message>
+        <source>Overlay</source>
+        <comment>settings group</comment>
+        <extracomment>The Settings group of what is drawn over the image: the panels, the bars, the gallery, the buttons.</extracomment>
+        <translation>ఓవర్‌లే</translation>
+    </message>
+    <message>
+        <source>Auto-hide UI elements after:</source>
+        <translation>ఇంటర్‌ఫేస్ మూలకాలను స్వయంచాలకంగా దాచు ఇంత తర్వాత:</translation>
+    </message>
+    <message>
         <source>Colors</source>
         <comment>histogram</comment>
         <extracomment>The information panel&apos;s histogram: the red, green and blue channels.</extracomment>
@@ -303,8 +327,16 @@
         <translation>ఏదీ కాదు</translation>
     </message>
     <message>
+        <source>Information overlay</source>
+        <translation>సమాచార ఓవర్‌లే</translation>
+    </message>
+    <message>
         <source>Display the overlay:</source>
         <translation>ఓవర్‌లే చూపు:</translation>
+    </message>
+    <message>
+        <source>Appearance</source>
+        <translation>రూపం</translation>
     </message>
     <message>
         <source>Toolbar</source>
@@ -390,10 +422,6 @@
         <translation> సెకన్లు</translation>
     </message>
     <message>
-        <source>Language and text</source>
-        <translation>భాష మరియు వచనం</translation>
-    </message>
-    <message>
         <source>Small</source>
         <comment>font size</comment>
         <translation>చిన్నది</translation>
@@ -413,16 +441,8 @@
         <translation>ఫాంట్ పరిమాణం:</translation>
     </message>
     <message>
-        <source>Startup and files</source>
-        <translation>ప్రారంభం మరియు ఫైల్‌లు</translation>
-    </message>
-    <message>
         <source>Show the welcome screen at startup</source>
         <translation>ప్రారంభంలో స్వాగత తెరను చూపు</translation>
-    </message>
-    <message>
-        <source>Over the image</source>
-        <translation>చిత్రం పైన</translation>
     </message>
     <message>
         <source>Fit to the window</source>
@@ -455,12 +475,6 @@
     <message>
         <source>Enlarge images smaller than the window</source>
         <translation>విండో కంటే చిన్న చిత్రాలను పెద్దవి చేయి</translation>
-    </message>
-    <message>
-        <source>Window</source>
-        <comment>settings group</comment>
-        <extracomment>The group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
-        <translation>విండో</translation>
     </message>
     <message>
         <source>Keep its size</source>
@@ -524,24 +538,12 @@
         <translation>స్వయంచాలకంగా దాచేలా సెట్ చేసిన అన్నింటికీ: బార్‌లు, గ్యాలరీ, ఓవర్‌లే, ప్యానెల్ మరియు మౌస్ పాయింటర్.</translation>
     </message>
     <message>
-        <source>Auto-hide elements after:</source>
-        <translation>మూలకాలను స్వయంచాలకంగా దాచు ఇంత తర్వాత:</translation>
-    </message>
-    <message>
         <source>Information panel</source>
         <translation>సమాచార ప్యానెల్</translation>
     </message>
     <message>
         <source>Histogram:</source>
         <translation>హిస్టోగ్రామ్:</translation>
-    </message>
-    <message>
-        <source>Overlay at the top</source>
-        <translation>పైన ఓవర్‌లే</translation>
-    </message>
-    <message>
-        <source>Appearance of the panel and the overlay</source>
-        <translation>ప్యానెల్ మరియు ఓవర్‌లే రూపం</translation>
     </message>
     <message>
         <source>Auto-hide the information panel</source>
@@ -1368,6 +1370,10 @@
     <message>
         <source>Zoom unlocked</source>
         <translation>జూమ్ అన్‌లాక్ చేయబడింది</translation>
+    </message>
+    <message>
+        <source>Check for Updates</source>
+        <translation>నవీకరణల కోసం తనిఖీ చేయి</translation>
     </message>
     <message>
         <source>An image viewer you can trust. See every image exactly as its file defines it, pixel by pixel, and bit by bit, in SDR and HDR, on Windows, macOS and Linux.</source>

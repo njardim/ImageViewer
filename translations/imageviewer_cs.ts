@@ -265,8 +265,22 @@
         <translation>Při spuštění znovu otevřít poslední obrázek</translation>
     </message>
     <message>
+        <source>Language</source>
+        <translation>Jazyk</translation>
+    </message>
+    <message>
+        <source>Startup</source>
+        <translation>Spuštění</translation>
+    </message>
+    <message>
         <source>General</source>
         <translation>Obecné</translation>
+    </message>
+    <message>
+        <source>Interface</source>
+        <comment>settings group</comment>
+        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
+        <translation>Rozhraní</translation>
     </message>
     <message>
         <source>Black</source>
@@ -289,6 +303,16 @@
         <translation>Bílá</translation>
     </message>
     <message>
+        <source>Overlay</source>
+        <comment>settings group</comment>
+        <extracomment>The Settings group of what is drawn over the image: the panels, the bars, the gallery, the buttons.</extracomment>
+        <translation>Překrytí</translation>
+    </message>
+    <message>
+        <source>Auto-hide UI elements after:</source>
+        <translation>Automaticky skrýt prvky rozhraní po:</translation>
+    </message>
+    <message>
         <source>Colors</source>
         <comment>histogram</comment>
         <extracomment>The information panel&apos;s histogram: the red, green and blue channels.</extracomment>
@@ -307,8 +331,16 @@
         <translation>Žádný</translation>
     </message>
     <message>
+        <source>Information overlay</source>
+        <translation>Informační překrytí</translation>
+    </message>
+    <message>
         <source>Display the overlay:</source>
         <translation>Zobrazit překrytí:</translation>
+    </message>
+    <message>
+        <source>Appearance</source>
+        <translation>Vzhled</translation>
     </message>
     <message>
         <source>Toolbar</source>
@@ -325,10 +357,6 @@
     <message>
         <source>Background:</source>
         <translation>Pozadí:</translation>
-    </message>
-    <message>
-        <source>Language and text</source>
-        <translation>Jazyk a text</translation>
     </message>
     <message>
         <source>Small</source>
@@ -350,16 +378,8 @@
         <translation>Velikost písma:</translation>
     </message>
     <message>
-        <source>Startup and files</source>
-        <translation>Spuštění a soubory</translation>
-    </message>
-    <message>
         <source>Show the welcome screen at startup</source>
         <translation>Při spuštění zobrazit uvítací obrazovku</translation>
-    </message>
-    <message>
-        <source>Over the image</source>
-        <translation>Nad obrázkem</translation>
     </message>
     <message>
         <source>Remember the window size and position</source>
@@ -396,12 +416,6 @@
     <message>
         <source>Enlarge images smaller than the window</source>
         <translation>Zvětšit obrázky menší než okno</translation>
-    </message>
-    <message>
-        <source>Window</source>
-        <comment>settings group</comment>
-        <extracomment>The group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
-        <translation>Okno</translation>
     </message>
     <message>
         <source>Keep its size</source>
@@ -459,10 +473,6 @@
     <message>
         <source>For everything set to auto-hide: the bars, the gallery, the overlay, the panel and the mouse pointer.</source>
         <translation>Pro vše, co se má automaticky skrývat: panely, galerii, překrytí, informační panel a ukazatel myši.</translation>
-    </message>
-    <message>
-        <source>Auto-hide elements after:</source>
-        <translation>Automaticky skrýt prvky po:</translation>
     </message>
     <message>
         <source>Window</source>
@@ -654,10 +664,6 @@
         <translation>Pole:</translation>
     </message>
     <message>
-        <source>Appearance of the panel and the overlay</source>
-        <translation>Vzhled panelu a překrytí</translation>
-    </message>
-    <message>
         <source> %</source>
         <extracomment>Unit after a percentage; keep the leading space if your language separates it.</extracomment>
         <translation> %</translation>
@@ -731,10 +737,6 @@
     <message>
         <source>The same as the overlay at the top</source>
         <translation>Stejné jako překrytí nahoře</translation>
-    </message>
-    <message>
-        <source>Overlay at the top</source>
-        <translation>Překrytí nahoře</translation>
     </message>
     <message>
         <source>Start the slideshow in full screen</source>
@@ -1398,6 +1400,10 @@
     <message>
         <source>Zoom unlocked</source>
         <translation>Přiblížení odemknuto</translation>
+    </message>
+    <message>
+        <source>Check for Updates</source>
+        <translation>Zkontrolovat aktualizace</translation>
     </message>
     <message>
         <source>An image viewer you can trust. See every image exactly as its file defines it, pixel by pixel, and bit by bit, in SDR and HDR, on Windows, macOS and Linux.</source>

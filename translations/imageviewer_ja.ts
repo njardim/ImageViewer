@@ -245,6 +245,10 @@
         <translation>設定</translation>
     </message>
     <message>
+        <source>Language</source>
+        <translation>言語</translation>
+    </message>
+    <message>
         <source>System default</source>
         <translation>システムの既定</translation>
     </message>
@@ -257,12 +261,22 @@
         <translation>英語以外の言語は機械翻訳であり、ネイティブスピーカーによるレビューを待っています。</translation>
     </message>
     <message>
+        <source>Startup</source>
+        <translation>起動</translation>
+    </message>
+    <message>
         <source>Reopen the last image at startup</source>
         <translation>起動時に前回の画像を開く</translation>
     </message>
     <message>
         <source>General</source>
         <translation>一般</translation>
+    </message>
+    <message>
+        <source>Interface</source>
+        <comment>settings group</comment>
+        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
+        <translation>インターフェイス</translation>
     </message>
     <message>
         <source>Black</source>
@@ -285,6 +299,16 @@
         <translation>白</translation>
     </message>
     <message>
+        <source>Overlay</source>
+        <comment>settings group</comment>
+        <extracomment>The Settings group of what is drawn over the image: the panels, the bars, the gallery, the buttons.</extracomment>
+        <translation>オーバーレイ</translation>
+    </message>
+    <message>
+        <source>Auto-hide UI elements after:</source>
+        <translation>UI 要素を自動で隠すまでの時間:</translation>
+    </message>
+    <message>
         <source>Colors</source>
         <comment>histogram</comment>
         <extracomment>The information panel&apos;s histogram: the red, green and blue channels.</extracomment>
@@ -303,8 +327,16 @@
         <translation>なし</translation>
     </message>
     <message>
+        <source>Information overlay</source>
+        <translation>情報オーバーレイ</translation>
+    </message>
+    <message>
         <source>Display the overlay:</source>
         <translation>オーバーレイの表示:</translation>
+    </message>
+    <message>
+        <source>Appearance</source>
+        <translation>外観</translation>
     </message>
     <message>
         <source>Toolbar</source>
@@ -390,10 +422,6 @@
         <translation>秒</translation>
     </message>
     <message>
-        <source>Language and text</source>
-        <translation>言語とテキスト</translation>
-    </message>
-    <message>
         <source>Small</source>
         <comment>font size</comment>
         <translation>小</translation>
@@ -413,16 +441,8 @@
         <translation>文字サイズ：</translation>
     </message>
     <message>
-        <source>Startup and files</source>
-        <translation>起動とファイル</translation>
-    </message>
-    <message>
         <source>Show the welcome screen at startup</source>
         <translation>起動時にようこそ画面を表示</translation>
-    </message>
-    <message>
-        <source>Over the image</source>
-        <translation>画像の上</translation>
     </message>
     <message>
         <source>Fit to the window</source>
@@ -455,12 +475,6 @@
     <message>
         <source>Enlarge images smaller than the window</source>
         <translation>ウィンドウより小さい画像を拡大する</translation>
-    </message>
-    <message>
-        <source>Window</source>
-        <comment>settings group</comment>
-        <extracomment>The group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
-        <translation>ウィンドウ</translation>
     </message>
     <message>
         <source>Keep its size</source>
@@ -524,24 +538,12 @@
         <translation>自動で隠すように設定したすべてに適用：バー、ギャラリー、オーバーレイ、パネル、マウスポインター。</translation>
     </message>
     <message>
-        <source>Auto-hide elements after:</source>
-        <translation>要素を自動で隠すまでの時間:</translation>
-    </message>
-    <message>
         <source>Information panel</source>
         <translation>情報パネル</translation>
     </message>
     <message>
         <source>Histogram:</source>
         <translation>ヒストグラム:</translation>
-    </message>
-    <message>
-        <source>Overlay at the top</source>
-        <translation>上部のオーバーレイ</translation>
-    </message>
-    <message>
-        <source>Appearance of the panel and the overlay</source>
-        <translation>パネルとオーバーレイの外観</translation>
     </message>
     <message>
         <source>Auto-hide the information panel</source>
@@ -1368,6 +1370,10 @@
     <message>
         <source>Zoom unlocked</source>
         <translation>ズームの固定を解除しました</translation>
+    </message>
+    <message>
+        <source>Check for Updates</source>
+        <translation>アップデートを確認</translation>
     </message>
     <message>
         <source>An image viewer you can trust. See every image exactly as its file defines it, pixel by pixel, and bit by bit, in SDR and HDR, on Windows, macOS and Linux.</source>

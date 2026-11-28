@@ -245,6 +245,10 @@
         <translation>الإعدادات</translation>
     </message>
     <message>
+        <source>Language</source>
+        <translation>اللغة</translation>
+    </message>
+    <message>
         <source>System default</source>
         <translation>الإعداد الافتراضي للنظام</translation>
     </message>
@@ -257,12 +261,22 @@
         <translation>اللغات الأخرى غير الإنجليزية ترجمات آلية بانتظار مراجعة الناطقين الأصليين بها.</translation>
     </message>
     <message>
+        <source>Startup</source>
+        <translation>بدء التشغيل</translation>
+    </message>
+    <message>
         <source>Reopen the last image at startup</source>
         <translation>إعادة فتح آخر صورة عند بدء التشغيل</translation>
     </message>
     <message>
         <source>General</source>
         <translation>عام</translation>
+    </message>
+    <message>
+        <source>Interface</source>
+        <comment>settings group</comment>
+        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
+        <translation>الواجهة</translation>
     </message>
     <message>
         <source>Black</source>
@@ -285,6 +299,16 @@
         <translation>أبيض</translation>
     </message>
     <message>
+        <source>Overlay</source>
+        <comment>settings group</comment>
+        <extracomment>The Settings group of what is drawn over the image: the panels, the bars, the gallery, the buttons.</extracomment>
+        <translation>التراكب</translation>
+    </message>
+    <message>
+        <source>Auto-hide UI elements after:</source>
+        <translation>إخفاء عناصر الواجهة تلقائيًا بعد:</translation>
+    </message>
+    <message>
         <source>Colors</source>
         <comment>histogram</comment>
         <extracomment>The information panel&apos;s histogram: the red, green and blue channels.</extracomment>
@@ -303,8 +327,16 @@
         <translation>بلا</translation>
     </message>
     <message>
+        <source>Information overlay</source>
+        <translation>تراكب المعلومات</translation>
+    </message>
+    <message>
         <source>Display the overlay:</source>
         <translation>عرض التراكب:</translation>
+    </message>
+    <message>
+        <source>Appearance</source>
+        <translation>المظهر</translation>
     </message>
     <message>
         <source>Toolbar</source>
@@ -390,10 +422,6 @@
         <translation> ث</translation>
     </message>
     <message>
-        <source>Language and text</source>
-        <translation>اللغة والنص</translation>
-    </message>
-    <message>
         <source>Small</source>
         <comment>font size</comment>
         <translation>صغير</translation>
@@ -413,16 +441,8 @@
         <translation>حجم الخط:</translation>
     </message>
     <message>
-        <source>Startup and files</source>
-        <translation>بدء التشغيل والملفات</translation>
-    </message>
-    <message>
         <source>Show the welcome screen at startup</source>
         <translation>إظهار شاشة الترحيب عند بدء التشغيل</translation>
-    </message>
-    <message>
-        <source>Over the image</source>
-        <translation>فوق الصورة</translation>
     </message>
     <message>
         <source>Fit to the window</source>
@@ -455,12 +475,6 @@
     <message>
         <source>Enlarge images smaller than the window</source>
         <translation>تكبير الصور الأصغر من النافذة</translation>
-    </message>
-    <message>
-        <source>Window</source>
-        <comment>settings group</comment>
-        <extracomment>The group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
-        <translation>النافذة</translation>
     </message>
     <message>
         <source>Keep its size</source>
@@ -524,24 +538,12 @@
         <translation>لكل ما ضُبط على الإخفاء التلقائي: الأشرطة والمعرض والتراكب واللوحة ومؤشر الفأرة.</translation>
     </message>
     <message>
-        <source>Auto-hide elements after:</source>
-        <translation>إخفاء العناصر تلقائيًا بعد:</translation>
-    </message>
-    <message>
         <source>Information panel</source>
         <translation>لوحة المعلومات</translation>
     </message>
     <message>
         <source>Histogram:</source>
         <translation>المدرج التكراري:</translation>
-    </message>
-    <message>
-        <source>Overlay at the top</source>
-        <translation>التراكب في الأعلى</translation>
-    </message>
-    <message>
-        <source>Appearance of the panel and the overlay</source>
-        <translation>مظهر اللوحة والتراكب</translation>
     </message>
     <message>
         <source>Auto-hide the information panel</source>
@@ -1368,6 +1370,10 @@
     <message>
         <source>Zoom unlocked</source>
         <translation>تم إلغاء قفل التكبير</translation>
+    </message>
+    <message>
+        <source>Check for Updates</source>
+        <translation>التحقق من وجود تحديثات</translation>
     </message>
     <message>
         <source>An image viewer you can trust. See every image exactly as its file defines it, pixel by pixel, and bit by bit, in SDR and HDR, on Windows, macOS and Linux.</source>

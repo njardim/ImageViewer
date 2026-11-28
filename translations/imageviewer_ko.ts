@@ -265,8 +265,22 @@
         <translation>시작할 때 마지막 이미지 다시 열기</translation>
     </message>
     <message>
+        <source>Language</source>
+        <translation>언어</translation>
+    </message>
+    <message>
+        <source>Startup</source>
+        <translation>시작</translation>
+    </message>
+    <message>
         <source>General</source>
         <translation>일반</translation>
+    </message>
+    <message>
+        <source>Interface</source>
+        <comment>settings group</comment>
+        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
+        <translation>인터페이스</translation>
     </message>
     <message>
         <source>Black</source>
@@ -289,6 +303,16 @@
         <translation>흰색</translation>
     </message>
     <message>
+        <source>Overlay</source>
+        <comment>settings group</comment>
+        <extracomment>The Settings group of what is drawn over the image: the panels, the bars, the gallery, the buttons.</extracomment>
+        <translation>오버레이</translation>
+    </message>
+    <message>
+        <source>Auto-hide UI elements after:</source>
+        <translation>UI 요소 자동 숨기기 시간:</translation>
+    </message>
+    <message>
         <source>Colors</source>
         <comment>histogram</comment>
         <extracomment>The information panel&apos;s histogram: the red, green and blue channels.</extracomment>
@@ -307,8 +331,16 @@
         <translation>없음</translation>
     </message>
     <message>
+        <source>Information overlay</source>
+        <translation>정보 오버레이</translation>
+    </message>
+    <message>
         <source>Display the overlay:</source>
         <translation>오버레이 표시:</translation>
+    </message>
+    <message>
+        <source>Appearance</source>
+        <translation>모양</translation>
     </message>
     <message>
         <source>Toolbar</source>
@@ -325,10 +357,6 @@
     <message>
         <source>Background:</source>
         <translation>배경:</translation>
-    </message>
-    <message>
-        <source>Language and text</source>
-        <translation>언어 및 텍스트</translation>
     </message>
     <message>
         <source>Small</source>
@@ -350,16 +378,8 @@
         <translation>글꼴 크기:</translation>
     </message>
     <message>
-        <source>Startup and files</source>
-        <translation>시작 및 파일</translation>
-    </message>
-    <message>
         <source>Show the welcome screen at startup</source>
         <translation>시작할 때 시작 화면 표시</translation>
-    </message>
-    <message>
-        <source>Over the image</source>
-        <translation>이미지 위</translation>
     </message>
     <message>
         <source>Remember the window size and position</source>
@@ -396,12 +416,6 @@
     <message>
         <source>Enlarge images smaller than the window</source>
         <translation>창보다 작은 이미지 확대</translation>
-    </message>
-    <message>
-        <source>Window</source>
-        <comment>settings group</comment>
-        <extracomment>The group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
-        <translation>창</translation>
     </message>
     <message>
         <source>Keep its size</source>
@@ -459,10 +473,6 @@
     <message>
         <source>For everything set to auto-hide: the bars, the gallery, the overlay, the panel and the mouse pointer.</source>
         <translation>자동 숨기기로 설정한 모든 요소에 적용: 막대, 갤러리, 오버레이, 패널, 마우스 포인터.</translation>
-    </message>
-    <message>
-        <source>Auto-hide elements after:</source>
-        <translation>요소 자동 숨기기 시간:</translation>
     </message>
     <message>
         <source>Window</source>
@@ -654,10 +664,6 @@
         <translation>항목:</translation>
     </message>
     <message>
-        <source>Appearance of the panel and the overlay</source>
-        <translation>패널 및 오버레이 모양</translation>
-    </message>
-    <message>
         <source> %</source>
         <extracomment>Unit after a percentage; keep the leading space if your language separates it.</extracomment>
         <translation>%</translation>
@@ -731,10 +737,6 @@
     <message>
         <source>The same as the overlay at the top</source>
         <translation>상단 오버레이와 동일</translation>
-    </message>
-    <message>
-        <source>Overlay at the top</source>
-        <translation>상단 오버레이</translation>
     </message>
     <message>
         <source>Start the slideshow in full screen</source>
@@ -1398,6 +1400,10 @@
     <message>
         <source>Zoom unlocked</source>
         <translation>배율 고정 해제됨</translation>
+    </message>
+    <message>
+        <source>Check for Updates</source>
+        <translation>업데이트 확인</translation>
     </message>
     <message>
         <source>An image viewer you can trust. See every image exactly as its file defines it, pixel by pixel, and bit by bit, in SDR and HDR, on Windows, macOS and Linux.</source>

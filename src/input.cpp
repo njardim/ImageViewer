@@ -174,13 +174,8 @@ void ViewerWindow::mouseMoveEvent(QMouseEvent *e)
         }
         setHoverZone(overBar ? Zone::None : zoneAt(e->position()));
         setPointerAtTop(e->position().y() >= 0 && e->position().y() < topActivationHeight());
-        const int slot = galleryShown() && !overBar ? m_gallery.slotAt(e->position()) : -1;
-        if (slot != m_gallery.hover()) { // a thumbnail's tooltip once the pointer rests on it (D-116)
-            hideTip(TipSource::Gallery);
-            if (slot >= 0 && m_settings.galleryTooltips)
-                m_tooltipTimer.start(kTooltipDelayMs);
-        }
-        m_gallery.setHover(slot);
+        // A thumbnail's tooltip once the pointer rests on it (D-116): updateGallery() follows the hover.
+        m_gallery.setHover(galleryShown() && !overBar ? m_gallery.slotAt(e->position()) : -1);
         return;
     }
     if (m_pressZone != Zone::None && !m_pressMoved) {
@@ -299,10 +294,9 @@ void ViewerWindow::wheelEvent(QWheelEvent *e)
     if (onBar)
         return;
     if (onGallery) { // over the gallery the wheel scrolls the thumbnails
-        if (const int steps = m_gallery.wheel(e->angleDelta().y() + e->angleDelta().x()); steps != 0) {
-            hideTip(TipSource::Gallery); // the thumbnails move under it
+        // The thumbnails move under the pointer: updateGallery() moves the tooltip to the new one (D-124).
+        if (const int steps = m_gallery.wheel(e->angleDelta().y() + e->angleDelta().x()); steps != 0)
             m_gallery.scroll(-steps);
-        }
         return;
     }
     const QPointingDevice *device = e->pointingDevice();

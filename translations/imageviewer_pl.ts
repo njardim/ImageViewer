@@ -265,8 +265,22 @@
         <translation>Przy uruchomieniu otwórz ostatnio wyświetlany obraz</translation>
     </message>
     <message>
+        <source>Language</source>
+        <translation>Język</translation>
+    </message>
+    <message>
+        <source>Startup</source>
+        <translation>Uruchamianie</translation>
+    </message>
+    <message>
         <source>General</source>
         <translation>Ogólne</translation>
+    </message>
+    <message>
+        <source>Interface</source>
+        <comment>settings group</comment>
+        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
+        <translation>Interfejs</translation>
     </message>
     <message>
         <source>Black</source>
@@ -289,6 +303,16 @@
         <translation>Biały</translation>
     </message>
     <message>
+        <source>Overlay</source>
+        <comment>settings group</comment>
+        <extracomment>The Settings group of what is drawn over the image: the panels, the bars, the gallery, the buttons.</extracomment>
+        <translation>Nakładka</translation>
+    </message>
+    <message>
+        <source>Auto-hide UI elements after:</source>
+        <translation>Automatycznie ukrywaj elementy interfejsu po:</translation>
+    </message>
+    <message>
         <source>Colors</source>
         <comment>histogram</comment>
         <extracomment>The information panel&apos;s histogram: the red, green and blue channels.</extracomment>
@@ -307,8 +331,16 @@
         <translation>Brak</translation>
     </message>
     <message>
+        <source>Information overlay</source>
+        <translation>Nakładka informacyjna</translation>
+    </message>
+    <message>
         <source>Display the overlay:</source>
         <translation>Wyświetlaj nakładkę:</translation>
+    </message>
+    <message>
+        <source>Appearance</source>
+        <translation>Wygląd</translation>
     </message>
     <message>
         <source>Toolbar</source>
@@ -325,10 +357,6 @@
     <message>
         <source>Background:</source>
         <translation>Tło:</translation>
-    </message>
-    <message>
-        <source>Language and text</source>
-        <translation>Język i tekst</translation>
     </message>
     <message>
         <source>Small</source>
@@ -350,16 +378,8 @@
         <translation>Rozmiar czcionki:</translation>
     </message>
     <message>
-        <source>Startup and files</source>
-        <translation>Uruchamianie i pliki</translation>
-    </message>
-    <message>
         <source>Show the welcome screen at startup</source>
         <translation>Pokazuj ekran powitalny przy uruchamianiu</translation>
-    </message>
-    <message>
-        <source>Over the image</source>
-        <translation>Nad obrazem</translation>
     </message>
     <message>
         <source>Remember the window size and position</source>
@@ -396,12 +416,6 @@
     <message>
         <source>Enlarge images smaller than the window</source>
         <translation>Powiększ obrazy mniejsze niż okno</translation>
-    </message>
-    <message>
-        <source>Window</source>
-        <comment>settings group</comment>
-        <extracomment>The group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
-        <translation>Okno</translation>
     </message>
     <message>
         <source>Keep its size</source>
@@ -459,10 +473,6 @@
     <message>
         <source>For everything set to auto-hide: the bars, the gallery, the overlay, the panel and the mouse pointer.</source>
         <translation>Dla wszystkiego, co ukrywa się automatycznie: pasków, galerii, nakładki, panelu i wskaźnika myszy.</translation>
-    </message>
-    <message>
-        <source>Auto-hide elements after:</source>
-        <translation>Automatycznie ukrywaj elementy po:</translation>
     </message>
     <message>
         <source>Window</source>
@@ -654,10 +664,6 @@
         <translation>Pola:</translation>
     </message>
     <message>
-        <source>Appearance of the panel and the overlay</source>
-        <translation>Wygląd panelu i nakładki</translation>
-    </message>
-    <message>
         <source> %</source>
         <extracomment>Unit after a percentage; keep the leading space if your language separates it.</extracomment>
         <translation>%</translation>
@@ -731,10 +737,6 @@
     <message>
         <source>The same as the overlay at the top</source>
         <translation>Tak samo jak nakładka u góry</translation>
-    </message>
-    <message>
-        <source>Overlay at the top</source>
-        <translation>Nakładka u góry</translation>
     </message>
     <message>
         <source>Start the slideshow in full screen</source>
@@ -1398,6 +1400,10 @@
     <message>
         <source>Zoom unlocked</source>
         <translation>Powiększenie odblokowane</translation>
+    </message>
+    <message>
+        <source>Check for Updates</source>
+        <translation>Sprawdź aktualizacje</translation>
     </message>
     <message>
         <source>An image viewer you can trust. See every image exactly as its file defines it, pixel by pixel, and bit by bit, in SDR and HDR, on Windows, macOS and Linux.</source>

@@ -265,8 +265,22 @@
         <translation>Laatste afbeelding opnieuw openen bij het opstarten</translation>
     </message>
     <message>
+        <source>Language</source>
+        <translation>Taal</translation>
+    </message>
+    <message>
+        <source>Startup</source>
+        <translation>Opstarten</translation>
+    </message>
+    <message>
         <source>General</source>
         <translation>Algemeen</translation>
+    </message>
+    <message>
+        <source>Interface</source>
+        <comment>settings group</comment>
+        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
+        <translation>Interface</translation>
     </message>
     <message>
         <source>Black</source>
@@ -289,6 +303,16 @@
         <translation>Wit</translation>
     </message>
     <message>
+        <source>Overlay</source>
+        <comment>settings group</comment>
+        <extracomment>The Settings group of what is drawn over the image: the panels, the bars, the gallery, the buttons.</extracomment>
+        <translation>Overlay</translation>
+    </message>
+    <message>
+        <source>Auto-hide UI elements after:</source>
+        <translation>Interface-elementen automatisch verbergen na:</translation>
+    </message>
+    <message>
         <source>Colors</source>
         <comment>histogram</comment>
         <extracomment>The information panel&apos;s histogram: the red, green and blue channels.</extracomment>
@@ -307,8 +331,16 @@
         <translation>Geen</translation>
     </message>
     <message>
+        <source>Information overlay</source>
+        <translation>Informatie-overlay</translation>
+    </message>
+    <message>
         <source>Display the overlay:</source>
         <translation>De overlay tonen:</translation>
+    </message>
+    <message>
+        <source>Appearance</source>
+        <translation>Uiterlijk</translation>
     </message>
     <message>
         <source>Toolbar</source>
@@ -325,10 +357,6 @@
     <message>
         <source>Background:</source>
         <translation>Achtergrond:</translation>
-    </message>
-    <message>
-        <source>Language and text</source>
-        <translation>Taal en tekst</translation>
     </message>
     <message>
         <source>Small</source>
@@ -350,16 +378,8 @@
         <translation>Lettergrootte:</translation>
     </message>
     <message>
-        <source>Startup and files</source>
-        <translation>Opstarten en bestanden</translation>
-    </message>
-    <message>
         <source>Show the welcome screen at startup</source>
         <translation>Het welkomstscherm tonen bij het opstarten</translation>
-    </message>
-    <message>
-        <source>Over the image</source>
-        <translation>Boven de afbeelding</translation>
     </message>
     <message>
         <source>Remember the window size and position</source>
@@ -396,12 +416,6 @@
     <message>
         <source>Enlarge images smaller than the window</source>
         <translation>Afbeeldingen die kleiner zijn dan het venster vergroten</translation>
-    </message>
-    <message>
-        <source>Window</source>
-        <comment>settings group</comment>
-        <extracomment>The group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
-        <translation>Venster</translation>
     </message>
     <message>
         <source>Keep its size</source>
@@ -459,10 +473,6 @@
     <message>
         <source>For everything set to auto-hide: the bars, the gallery, the overlay, the panel and the mouse pointer.</source>
         <translation>Voor alles wat automatisch verborgen wordt: de balken, de galerij, de overlay, het paneel en de muisaanwijzer.</translation>
-    </message>
-    <message>
-        <source>Auto-hide elements after:</source>
-        <translation>Elementen automatisch verbergen na:</translation>
     </message>
     <message>
         <source>Window</source>
@@ -654,10 +664,6 @@
         <translation>Velden:</translation>
     </message>
     <message>
-        <source>Appearance of the panel and the overlay</source>
-        <translation>Uiterlijk van paneel en overlay</translation>
-    </message>
-    <message>
         <source> %</source>
         <extracomment>Unit after a percentage; keep the leading space if your language separates it.</extracomment>
         <translation>%</translation>
@@ -731,10 +737,6 @@
     <message>
         <source>The same as the overlay at the top</source>
         <translation>Hetzelfde als de overlay bovenaan</translation>
-    </message>
-    <message>
-        <source>Overlay at the top</source>
-        <translation>Overlay bovenaan</translation>
     </message>
     <message>
         <source>Start the slideshow in full screen</source>
@@ -1398,6 +1400,10 @@
     <message>
         <source>Zoom unlocked</source>
         <translation>Zoom ontgrendeld</translation>
+    </message>
+    <message>
+        <source>Check for Updates</source>
+        <translation>Controleren op updates</translation>
     </message>
     <message>
         <source>An image viewer you can trust. See every image exactly as its file defines it, pixel by pixel, and bit by bit, in SDR and HDR, on Windows, macOS and Linux.</source>

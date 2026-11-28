@@ -265,8 +265,22 @@
         <translation>Avaa viimeisin kuva uudelleen käynnistyksen yhteydessä</translation>
     </message>
     <message>
+        <source>Language</source>
+        <translation>Kieli</translation>
+    </message>
+    <message>
+        <source>Startup</source>
+        <translation>Käynnistys</translation>
+    </message>
+    <message>
         <source>General</source>
         <translation>Yleiset</translation>
+    </message>
+    <message>
+        <source>Interface</source>
+        <comment>settings group</comment>
+        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
+        <translation>Käyttöliittymä</translation>
     </message>
     <message>
         <source>Black</source>
@@ -289,6 +303,16 @@
         <translation>Valkoinen</translation>
     </message>
     <message>
+        <source>Overlay</source>
+        <comment>settings group</comment>
+        <extracomment>The Settings group of what is drawn over the image: the panels, the bars, the gallery, the buttons.</extracomment>
+        <translation>Peittokerros</translation>
+    </message>
+    <message>
+        <source>Auto-hide UI elements after:</source>
+        <translation>Piilota käyttöliittymän elementit automaattisesti, kun on kulunut:</translation>
+    </message>
+    <message>
         <source>Colors</source>
         <comment>histogram</comment>
         <extracomment>The information panel&apos;s histogram: the red, green and blue channels.</extracomment>
@@ -307,8 +331,16 @@
         <translation>Ei mitään</translation>
     </message>
     <message>
+        <source>Information overlay</source>
+        <translation>Tietojen peittokerros</translation>
+    </message>
+    <message>
         <source>Display the overlay:</source>
         <translation>Näytä peittokerros:</translation>
+    </message>
+    <message>
+        <source>Appearance</source>
+        <translation>Ulkoasu</translation>
     </message>
     <message>
         <source>Toolbar</source>
@@ -325,10 +357,6 @@
     <message>
         <source>Background:</source>
         <translation>Tausta:</translation>
-    </message>
-    <message>
-        <source>Language and text</source>
-        <translation>Kieli ja teksti</translation>
     </message>
     <message>
         <source>Small</source>
@@ -350,16 +378,8 @@
         <translation>Fonttikoko:</translation>
     </message>
     <message>
-        <source>Startup and files</source>
-        <translation>Käynnistys ja tiedostot</translation>
-    </message>
-    <message>
         <source>Show the welcome screen at startup</source>
         <translation>Näytä tervetulonäyttö käynnistettäessä</translation>
-    </message>
-    <message>
-        <source>Over the image</source>
-        <translation>Kuvan päällä</translation>
     </message>
     <message>
         <source>Remember the window size and position</source>
@@ -396,12 +416,6 @@
     <message>
         <source>Enlarge images smaller than the window</source>
         <translation>Suurenna ikkunaa pienemmät kuvat</translation>
-    </message>
-    <message>
-        <source>Window</source>
-        <comment>settings group</comment>
-        <extracomment>The group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
-        <translation>Ikkuna</translation>
     </message>
     <message>
         <source>Keep its size</source>
@@ -459,10 +473,6 @@
     <message>
         <source>For everything set to auto-hide: the bars, the gallery, the overlay, the panel and the mouse pointer.</source>
         <translation>Kaikelle, mikä piilotetaan automaattisesti: rivit, galleria, peittokerros, paneeli ja hiiren osoitin.</translation>
-    </message>
-    <message>
-        <source>Auto-hide elements after:</source>
-        <translation>Piilota elementit automaattisesti, kun on kulunut:</translation>
     </message>
     <message>
         <source>Window</source>
@@ -654,10 +664,6 @@
         <translation>Kentät:</translation>
     </message>
     <message>
-        <source>Appearance of the panel and the overlay</source>
-        <translation>Paneelin ja peittokerroksen ulkoasu</translation>
-    </message>
-    <message>
         <source> %</source>
         <extracomment>Unit after a percentage; keep the leading space if your language separates it.</extracomment>
         <translation> %</translation>
@@ -731,10 +737,6 @@
     <message>
         <source>The same as the overlay at the top</source>
         <translation>Sama kuin peittokerros ylhäällä</translation>
-    </message>
-    <message>
-        <source>Overlay at the top</source>
-        <translation>Peittokerros ylhäällä</translation>
     </message>
     <message>
         <source>Start the slideshow in full screen</source>
@@ -1398,6 +1400,10 @@
     <message>
         <source>Zoom unlocked</source>
         <translation>Zoomauksen lukitus poistettu</translation>
+    </message>
+    <message>
+        <source>Check for Updates</source>
+        <translation>Tarkista päivitykset</translation>
     </message>
     <message>
         <source>An image viewer you can trust. See every image exactly as its file defines it, pixel by pixel, and bit by bit, in SDR and HDR, on Windows, macOS and Linux.</source>

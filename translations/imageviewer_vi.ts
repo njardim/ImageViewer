@@ -245,6 +245,10 @@
         <translation>Cài đặt</translation>
     </message>
     <message>
+        <source>Language</source>
+        <translation>Ngôn ngữ</translation>
+    </message>
+    <message>
         <source>System default</source>
         <translation>Mặc định của hệ thống</translation>
     </message>
@@ -257,12 +261,22 @@
         <translation>Các ngôn ngữ khác ngoài tiếng Anh là bản dịch máy, đang chờ người bản ngữ xem xét.</translation>
     </message>
     <message>
+        <source>Startup</source>
+        <translation>Khởi động</translation>
+    </message>
+    <message>
         <source>Reopen the last image at startup</source>
         <translation>Mở lại ảnh đã xem lần trước khi khởi động</translation>
     </message>
     <message>
         <source>General</source>
         <translation>Chung</translation>
+    </message>
+    <message>
+        <source>Interface</source>
+        <comment>settings group</comment>
+        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
+        <translation>Giao diện</translation>
     </message>
     <message>
         <source>Black</source>
@@ -285,6 +299,16 @@
         <translation>Trắng</translation>
     </message>
     <message>
+        <source>Overlay</source>
+        <comment>settings group</comment>
+        <extracomment>The Settings group of what is drawn over the image: the panels, the bars, the gallery, the buttons.</extracomment>
+        <translation>Lớp phủ</translation>
+    </message>
+    <message>
+        <source>Auto-hide UI elements after:</source>
+        <translation>Tự động ẩn các thành phần giao diện sau:</translation>
+    </message>
+    <message>
         <source>Colors</source>
         <comment>histogram</comment>
         <extracomment>The information panel&apos;s histogram: the red, green and blue channels.</extracomment>
@@ -303,8 +327,16 @@
         <translation>Không</translation>
     </message>
     <message>
+        <source>Information overlay</source>
+        <translation>Lớp phủ thông tin</translation>
+    </message>
+    <message>
         <source>Display the overlay:</source>
         <translation>Hiển thị lớp phủ:</translation>
+    </message>
+    <message>
+        <source>Appearance</source>
+        <translation>Hình thức</translation>
     </message>
     <message>
         <source>Toolbar</source>
@@ -390,10 +422,6 @@
         <translation> giây</translation>
     </message>
     <message>
-        <source>Language and text</source>
-        <translation>Ngôn ngữ và văn bản</translation>
-    </message>
-    <message>
         <source>Small</source>
         <comment>font size</comment>
         <translation>Nhỏ</translation>
@@ -413,16 +441,8 @@
         <translation>Cỡ chữ:</translation>
     </message>
     <message>
-        <source>Startup and files</source>
-        <translation>Khởi động và tệp</translation>
-    </message>
-    <message>
         <source>Show the welcome screen at startup</source>
         <translation>Hiện màn hình chào mừng khi khởi động</translation>
-    </message>
-    <message>
-        <source>Over the image</source>
-        <translation>Phía trên ảnh</translation>
     </message>
     <message>
         <source>Fit to the window</source>
@@ -455,12 +475,6 @@
     <message>
         <source>Enlarge images smaller than the window</source>
         <translation>Phóng to ảnh nhỏ hơn cửa sổ</translation>
-    </message>
-    <message>
-        <source>Window</source>
-        <comment>settings group</comment>
-        <extracomment>The group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
-        <translation>Cửa sổ</translation>
     </message>
     <message>
         <source>Keep its size</source>
@@ -524,24 +538,12 @@
         <translation>Cho mọi thứ được đặt để tự động ẩn: các thanh, thư viện ảnh, lớp phủ, bảng và con trỏ chuột.</translation>
     </message>
     <message>
-        <source>Auto-hide elements after:</source>
-        <translation>Tự động ẩn các thành phần sau:</translation>
-    </message>
-    <message>
         <source>Information panel</source>
         <translation>Bảng thông tin</translation>
     </message>
     <message>
         <source>Histogram:</source>
         <translation>Biểu đồ histogram:</translation>
-    </message>
-    <message>
-        <source>Overlay at the top</source>
-        <translation>Lớp phủ ở trên cùng</translation>
-    </message>
-    <message>
-        <source>Appearance of the panel and the overlay</source>
-        <translation>Giao diện bảng và lớp phủ</translation>
     </message>
     <message>
         <source>Auto-hide the information panel</source>
@@ -1368,6 +1370,10 @@
     <message>
         <source>Zoom unlocked</source>
         <translation>Đã mở khóa thu phóng</translation>
+    </message>
+    <message>
+        <source>Check for Updates</source>
+        <translation>Kiểm tra cập nhật</translation>
     </message>
     <message>
         <source>An image viewer you can trust. See every image exactly as its file defines it, pixel by pixel, and bit by bit, in SDR and HDR, on Windows, macOS and Linux.</source>

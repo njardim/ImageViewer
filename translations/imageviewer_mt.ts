@@ -265,8 +265,22 @@
         <translation>Erġa&apos; iftaħ l-aħħar immaġni mal-bidu</translation>
     </message>
     <message>
+        <source>Language</source>
+        <translation>Lingwa</translation>
+    </message>
+    <message>
+        <source>Startup</source>
+        <translation>Bidu</translation>
+    </message>
+    <message>
         <source>General</source>
         <translation>Ġenerali</translation>
+    </message>
+    <message>
+        <source>Interface</source>
+        <comment>settings group</comment>
+        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
+        <translation>Interfaċċja</translation>
     </message>
     <message>
         <source>Black</source>
@@ -289,6 +303,16 @@
         <translation>Abjad</translation>
     </message>
     <message>
+        <source>Overlay</source>
+        <comment>settings group</comment>
+        <extracomment>The Settings group of what is drawn over the image: the panels, the bars, the gallery, the buttons.</extracomment>
+        <translation>Overlay</translation>
+    </message>
+    <message>
+        <source>Auto-hide UI elements after:</source>
+        <translation>Aħbi l-elementi tal-interfaċċja awtomatikament wara:</translation>
+    </message>
+    <message>
         <source>Colors</source>
         <comment>histogram</comment>
         <extracomment>The information panel&apos;s histogram: the red, green and blue channels.</extracomment>
@@ -307,8 +331,16 @@
         <translation>Xejn</translation>
     </message>
     <message>
+        <source>Information overlay</source>
+        <translation>Overlay tal-informazzjoni</translation>
+    </message>
+    <message>
         <source>Display the overlay:</source>
         <translation>Uri l-overlay:</translation>
+    </message>
+    <message>
+        <source>Appearance</source>
+        <translation>Dehra</translation>
     </message>
     <message>
         <source>Toolbar</source>
@@ -325,10 +357,6 @@
     <message>
         <source>Background:</source>
         <translation>Sfond:</translation>
-    </message>
-    <message>
-        <source>Language and text</source>
-        <translation>Lingwa u test</translation>
     </message>
     <message>
         <source>Small</source>
@@ -350,16 +378,8 @@
         <translation>Daqs tat-tipa:</translation>
     </message>
     <message>
-        <source>Startup and files</source>
-        <translation>Bidu u fajls</translation>
-    </message>
-    <message>
         <source>Show the welcome screen at startup</source>
         <translation>Uri l-iskrin ta’ merħba mal-bidu</translation>
-    </message>
-    <message>
-        <source>Over the image</source>
-        <translation>Fuq l-immaġni</translation>
     </message>
     <message>
         <source>Remember the window size and position</source>
@@ -396,12 +416,6 @@
     <message>
         <source>Enlarge images smaller than the window</source>
         <translation>Kabbar l-immaġini li huma iżgħar mit-tieqa</translation>
-    </message>
-    <message>
-        <source>Window</source>
-        <comment>settings group</comment>
-        <extracomment>The group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
-        <translation>Tieqa</translation>
     </message>
     <message>
         <source>Keep its size</source>
@@ -459,10 +473,6 @@
     <message>
         <source>For everything set to auto-hide: the bars, the gallery, the overlay, the panel and the mouse pointer.</source>
         <translation>Għal kull ma huwa ssettjat biex jinħeba awtomatikament: il-barrijiet, il-gallerija, l-overlay, il-pannell u l-pointer tal-maws.</translation>
-    </message>
-    <message>
-        <source>Auto-hide elements after:</source>
-        <translation>Aħbi l-elementi awtomatikament wara:</translation>
     </message>
     <message>
         <source>Window</source>
@@ -654,10 +664,6 @@
         <translation>Oqsma:</translation>
     </message>
     <message>
-        <source>Appearance of the panel and the overlay</source>
-        <translation>Id-dehra tal-pannell u tal-overlay</translation>
-    </message>
-    <message>
         <source> %</source>
         <extracomment>Unit after a percentage; keep the leading space if your language separates it.</extracomment>
         <translation>%</translation>
@@ -731,10 +737,6 @@
     <message>
         <source>The same as the overlay at the top</source>
         <translation>L-istess bħall-overlay fin-naħa ta&apos; fuq</translation>
-    </message>
-    <message>
-        <source>Overlay at the top</source>
-        <translation>Overlay fin-naħa ta&apos; fuq</translation>
     </message>
     <message>
         <source>Start the slideshow in full screen</source>
@@ -1398,6 +1400,10 @@
     <message>
         <source>Zoom unlocked</source>
         <translation>Iż-zoom ġie żblokkjat</translation>
+    </message>
+    <message>
+        <source>Check for Updates</source>
+        <translation>Iċċekkja għal aġġornamenti</translation>
     </message>
     <message>
         <source>An image viewer you can trust. See every image exactly as its file defines it, pixel by pixel, and bit by bit, in SDR and HDR, on Windows, macOS and Linux.</source>

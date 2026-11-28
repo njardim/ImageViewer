@@ -8,6 +8,7 @@
 #include "formats.h"
 
 #include <QCursor>
+#include <QDesktopServices>
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QDir>
@@ -24,6 +25,8 @@
 #include <QPushButton>
 #include <QStandardPaths>
 #include <QTranslator>
+#include <QUrl>
+#include <QVBoxLayout>
 #include <QtGui/private/qkeymapper_p.h> // the layout's alternatives for a key press, as QShortcut uses
 
 #include <algorithm>
@@ -79,8 +82,10 @@ const QList<ViewerWindow::CommandInfo> &ViewerWindow::commands()
         {C::FitWidth, {K(Qt::Key_W)}, false},
         {C::FitHeight, {K(Qt::Key_H)}, false},
         {C::Fill, {K(Qt::Key_X)}, false},
-        {C::LockZoom, {K(Qt::Key_Z)}, false},
+        // The zoom modes together, Actual Size after Fill Window, as in the View menu: the order of the
+        // Toolbar tab's buttons not chosen and of the Shortcuts tab (the owner, D-124).
         {C::ActualSize, {K(Qt::Key_1), K(Qt::CTRL | Qt::Key_1)}, false},
+        {C::LockZoom, {K(Qt::Key_Z)}, false},
         {C::FullScreen, {K(Qt::Key_F), K(Qt::Key_F11)}, false},
         {C::Minimize, {K(Qt::Key_M)}, false}, // keyboard only, in no menu (D-78)
         {C::Info, {K(Qt::Key_P)}, false},
@@ -634,12 +639,22 @@ void ViewerWindow::showAbout()
     icon.setDevicePixelRatio(dpr);
     logo->setPixmap(icon);
     layout->addWidget(logo, 0, 0, Qt::AlignVCenter);
+    // The name and version, then the button that looks for a newer release (the owner, D-124): the
+    // project's releases in the system's browser, where every package is published (D-19); nothing
+    // is fetched by the application itself.
+    auto *title = new QLabel(QStringLiteral("<h2>ImageViewer %1</h2>").arg(QCoreApplication::applicationVersion().toHtmlEscaped()));
+    title->setTextFormat(Qt::RichText);
+    title->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    auto *updates = new QPushButton(tr("Check for Updates"));
+    updates->setAutoDefault(false); // Enter is OK's
+    connect(updates, &QPushButton::clicked, &dialog, [] {
+        QDesktopServices::openUrl(QUrl(QStringLiteral("https://github.com/njardim/ImageViewer/releases")));
+    });
     auto *text = new QLabel(
-        QStringLiteral("<h2>ImageViewer %1</h2><p><b>%2</b></p><p>%3</p><p>%4</p>"
-                       "<p>© 2026 Cristallumnis, Lda.<br>%5</p><p>%6</p>"
+        QStringLiteral("<p><b>%1</b></p><p>%2</p><p>%3</p>"
+                       "<p>© 2026 Cristallumnis, Lda.<br>%4</p><p>%5</p>"
                        "<p><a href=\"https://github.com/njardim/ImageViewer\">github.com/njardim/ImageViewer</a></p>")
-            .arg(QCoreApplication::applicationVersion().toHtmlEscaped(),
-                 // The owner's text (D-78).
+            .arg(// The owner's text (D-78).
                  tr("An image viewer you can trust. See every image exactly as its file defines it, pixel by pixel, "
                     "and bit by bit, in SDR and HDR, on Windows, macOS and Linux."),
                  tr("It opens everything from everyday JPEGs to JPEG XL, AVIF, TIFF, OpenEXR, DPX and camera RAW, "
@@ -656,10 +671,25 @@ void ViewerWindow::showAbout()
     text->setOpenExternalLinks(true);
     text->setWordWrap(true);
     text->setMinimumWidth(qRound(500 * fontScale())); // as wide for its text at every font size (D-89)
-    layout->addWidget(text, 0, 1, Qt::AlignTop);
+    // Every paragraph on the interface's reading side: a label aligns each by its own text, so in a
+    // right-to-left language the Latin ones (the name, the copyright, the link) sat on the left, the
+    // title apart from its button below it (D-124).
+    const Qt::Alignment side = Qt::AlignAbsolute | Qt::AlignTop
+                               | (dialog.layoutDirection() == Qt::RightToLeft ? Qt::AlignRight : Qt::AlignLeft);
+    title->setAlignment(side);
+    text->setAlignment(side);
+    auto *column = new QVBoxLayout;
+    column->addWidget(title);
+    column->addWidget(updates, 0, Qt::AlignLeft);
+    column->addWidget(text);
+    column->addStretch();
+    layout->addLayout(column, 0, 1);
     auto *buttons = new QDialogButtonBox;
-    connect(buttons->addButton(tr("OK"), QDialogButtonBox::AcceptRole), &QPushButton::clicked, &dialog, &QDialog::accept);
+    QPushButton *ok = buttons->addButton(tr("OK"), QDialogButtonBox::AcceptRole);
+    connect(ok, &QPushButton::clicked, &dialog, &QDialog::accept);
+    ok->setDefault(true);
     layout->addWidget(buttons, 1, 0, 1, 2);
     makeTransient(dialog, this);
+    ok->setFocus(); // not the first button in the chain, which Space would press
     dialog.exec();
 }

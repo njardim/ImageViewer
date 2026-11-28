@@ -245,6 +245,10 @@
         <translation>Einstellungen</translation>
     </message>
     <message>
+        <source>Language</source>
+        <translation>Sprache</translation>
+    </message>
+    <message>
         <source>System default</source>
         <translation>Systemstandard</translation>
     </message>
@@ -257,12 +261,22 @@
         <translation>Alle Sprachen außer Englisch sind maschinelle Übersetzungen, die noch von Muttersprachlern geprüft werden.</translation>
     </message>
     <message>
+        <source>Startup</source>
+        <translation>Start</translation>
+    </message>
+    <message>
         <source>Reopen the last image at startup</source>
         <translation>Zuletzt angezeigtes Bild beim Start wieder öffnen</translation>
     </message>
     <message>
         <source>General</source>
         <translation>Allgemein</translation>
+    </message>
+    <message>
+        <source>Interface</source>
+        <comment>settings group</comment>
+        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
+        <translation>Oberfläche</translation>
     </message>
     <message>
         <source>Black</source>
@@ -285,6 +299,16 @@
         <translation>Weiß</translation>
     </message>
     <message>
+        <source>Overlay</source>
+        <comment>settings group</comment>
+        <extracomment>The Settings group of what is drawn over the image: the panels, the bars, the gallery, the buttons.</extracomment>
+        <translation>Einblendung</translation>
+    </message>
+    <message>
+        <source>Auto-hide UI elements after:</source>
+        <translation>UI-Elemente automatisch ausblenden nach:</translation>
+    </message>
+    <message>
         <source>Colors</source>
         <comment>histogram</comment>
         <extracomment>The information panel&apos;s histogram: the red, green and blue channels.</extracomment>
@@ -303,8 +327,16 @@
         <translation>Keines</translation>
     </message>
     <message>
+        <source>Information overlay</source>
+        <translation>Informationseinblendung</translation>
+    </message>
+    <message>
         <source>Display the overlay:</source>
         <translation>Einblendung anzeigen:</translation>
+    </message>
+    <message>
+        <source>Appearance</source>
+        <translation>Aussehen</translation>
     </message>
     <message>
         <source>Toolbar</source>
@@ -390,10 +422,6 @@
         <translation> s</translation>
     </message>
     <message>
-        <source>Language and text</source>
-        <translation>Sprache und Text</translation>
-    </message>
-    <message>
         <source>Small</source>
         <comment>font size</comment>
         <translation>Klein</translation>
@@ -413,16 +441,8 @@
         <translation>Schriftgröße:</translation>
     </message>
     <message>
-        <source>Startup and files</source>
-        <translation>Start und Dateien</translation>
-    </message>
-    <message>
         <source>Show the welcome screen at startup</source>
         <translation>Begrüßungsbildschirm beim Start anzeigen</translation>
-    </message>
-    <message>
-        <source>Over the image</source>
-        <translation>Über dem Bild</translation>
     </message>
     <message>
         <source>Fit to the window</source>
@@ -455,12 +475,6 @@
     <message>
         <source>Enlarge images smaller than the window</source>
         <translation>Bilder, die kleiner als das Fenster sind, vergrößern</translation>
-    </message>
-    <message>
-        <source>Window</source>
-        <comment>settings group</comment>
-        <extracomment>The group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
-        <translation>Fenster</translation>
     </message>
     <message>
         <source>Keep its size</source>
@@ -524,24 +538,12 @@
         <translation>Für alles, was automatisch ausgeblendet wird: die Leisten, die Galerie, die Einblendung, den Bereich und den Mauszeiger.</translation>
     </message>
     <message>
-        <source>Auto-hide elements after:</source>
-        <translation>Elemente automatisch ausblenden nach:</translation>
-    </message>
-    <message>
         <source>Information panel</source>
         <translation>Informationsbereich</translation>
     </message>
     <message>
         <source>Histogram:</source>
         <translation>Histogramm:</translation>
-    </message>
-    <message>
-        <source>Overlay at the top</source>
-        <translation>Einblendung oben</translation>
-    </message>
-    <message>
-        <source>Appearance of the panel and the overlay</source>
-        <translation>Aussehen von Bereich und Einblendung</translation>
     </message>
     <message>
         <source>Auto-hide the information panel</source>
@@ -1368,6 +1370,10 @@
     <message>
         <source>Zoom unlocked</source>
         <translation>Zoom-Fixierung aufgehoben</translation>
+    </message>
+    <message>
+        <source>Check for Updates</source>
+        <translation>Nach Updates suchen</translation>
     </message>
     <message>
         <source>An image viewer you can trust. See every image exactly as its file defines it, pixel by pixel, and bit by bit, in SDR and HDR, on Windows, macOS and Linux.</source>

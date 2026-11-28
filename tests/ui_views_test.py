@@ -4,7 +4,8 @@ image's own pixels (D-102: split from tests/ui_test.py, whose harness tests/ui_d
   1. the title in the overlay's style with its fields (D-58); the gallery (D-60, D-65): G shows
      it, the current thumbnail on the highlight colour and the hovered one fainter, its tooltip
      (D-116), a click
-     shows a thumbnail's image, the ring past the first image, the wheel scrolls, a file saved
+     shows a thumbnail's image, the ring past the first image, the wheel scrolls, the tooltip follows
+     the thumbnail under a still pointer after the wheel and the next image (D-124), a file saved
      again by an editor gets a new thumbnail (D-82), a folder that keeps changing gets every
      thumbnail (D-100), G hides it; large thumbnails and another highlight from the settings;
   2. an unreadable file shows the warning sign in the middle (D-63);
@@ -126,11 +127,31 @@ try:
             wait_until("left of the first image, the ring shows the last: g12.png", shown("g12.png"))
             xdotool("key", "Home")
             wait_until("Home shows g01.png", shown("g01.png"))
+            def tip_since(mark, name):
+                """A tooltip naming `name` drawn since the log held `mark` characters (D-124)."""
+                return lambda: re.search(r"(?m)tooltip: " + re.escape(name) + "   ·   ", log_text()[mark:]) is not None
+            mark = len(log_text())
             xdotool("mousemove", "--sync", str(mx), str(my))
+            wait_until("resting on the middle thumbnail shows g01.png's tooltip", tip_since(mark, "g01.png"))
+            mark = len(log_text())
             xdotool("click", "--repeat", "2", "--delay", "100", "5")  # two wheel steps down
-            time.sleep(0.5)
+            # The pointer stays where it is: once the wheel stops, the thumbnail now under it shows its
+            # tooltip after the usual delay, never the one it had before the scroll (D-124).
+            wait_until("after the wheel, the thumbnail under the still pointer shows its tooltip: g03.png",
+                       tip_since(mark, "g03.png"))
             xdotool("click", "1")
             wait_until("the wheel scrolls the gallery: two steps on, the middle shows g03.png", shown("g03.png"))
+            # The next image recentres the gallery under the still pointer: the tooltip names the new
+            # thumbnail there, g04.png, then g03.png again (D-124).
+            mark = len(log_text())
+            xdotool("key", "Right")
+            wait_until("Right shows g04.png", shown("g04.png"))
+            wait_until("the recentred gallery's thumbnail under the still pointer shows its tooltip: g04.png",
+                       tip_since(mark, "g04.png"))
+            mark = len(log_text())
+            xdotool("key", "Left")
+            wait_until("Left shows g03.png again", shown("g03.png"))
+            wait_until("...and the thumbnail under the pointer, g03.png, its tooltip", tip_since(mark, "g03.png"))
             # An editor saves the image beside it as editors do, a new file renamed over the old one
             # (the folder changes): the listing's size and time (D-82) give it a new thumbnail, a
             # 96 × 72 field of the new colour around the slot's centre.

@@ -67,7 +67,7 @@ QWidget *SettingsDialog::buildToolbarTab()
     m_toolbarNames = new QCheckBox(tr("Show the names under the buttons"));
     form->addRow(m_toolbarNames);
     m_mainToolbarAutoHide = new QCheckBox(tr("Auto-hide the toolbar"));
-    form->addRow(m_mainToolbarAutoHide); // after the delay in General (D-113)
+    form->addRow(m_mainToolbarAutoHide); // after the one delay, in Window → Overlay (D-113, D-114, D-124)
     layout->addWidget(m_toolbarBox);
 
     auto *buttonsBox = new QGroupBox(tr("Buttons"));

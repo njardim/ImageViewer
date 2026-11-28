@@ -245,6 +245,10 @@
         <translation>Настройки</translation>
     </message>
     <message>
+        <source>Language</source>
+        <translation>Язык</translation>
+    </message>
+    <message>
         <source>System default</source>
         <translation>Как в системе</translation>
     </message>
@@ -257,12 +261,22 @@
         <translation>Все языки, кроме английского, переведены машинным способом и ожидают проверки носителями языка.</translation>
     </message>
     <message>
+        <source>Startup</source>
+        <translation>Запуск</translation>
+    </message>
+    <message>
         <source>Reopen the last image at startup</source>
         <translation>Открывать последнее изображение при запуске</translation>
     </message>
     <message>
         <source>General</source>
         <translation>Общие</translation>
+    </message>
+    <message>
+        <source>Interface</source>
+        <comment>settings group</comment>
+        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
+        <translation>Интерфейс</translation>
     </message>
     <message>
         <source>Black</source>
@@ -285,6 +299,16 @@
         <translation>Белый</translation>
     </message>
     <message>
+        <source>Overlay</source>
+        <comment>settings group</comment>
+        <extracomment>The Settings group of what is drawn over the image: the panels, the bars, the gallery, the buttons.</extracomment>
+        <translation>Оверлей</translation>
+    </message>
+    <message>
+        <source>Auto-hide UI elements after:</source>
+        <translation>Автоматически скрывать элементы интерфейса через:</translation>
+    </message>
+    <message>
         <source>Colors</source>
         <comment>histogram</comment>
         <extracomment>The information panel&apos;s histogram: the red, green and blue channels.</extracomment>
@@ -303,8 +327,16 @@
         <translation>Нет</translation>
     </message>
     <message>
+        <source>Information overlay</source>
+        <translation>Информационный оверлей</translation>
+    </message>
+    <message>
         <source>Display the overlay:</source>
         <translation>Показывать оверлей:</translation>
+    </message>
+    <message>
+        <source>Appearance</source>
+        <translation>Оформление</translation>
     </message>
     <message>
         <source>Toolbar</source>
@@ -390,10 +422,6 @@
         <translation> с</translation>
     </message>
     <message>
-        <source>Language and text</source>
-        <translation>Язык и текст</translation>
-    </message>
-    <message>
         <source>Small</source>
         <comment>font size</comment>
         <translation>Маленький</translation>
@@ -413,16 +441,8 @@
         <translation>Размер шрифта:</translation>
     </message>
     <message>
-        <source>Startup and files</source>
-        <translation>Запуск и файлы</translation>
-    </message>
-    <message>
         <source>Show the welcome screen at startup</source>
         <translation>Показывать приветственный экран при запуске</translation>
-    </message>
-    <message>
-        <source>Over the image</source>
-        <translation>Поверх изображения</translation>
     </message>
     <message>
         <source>Fit to the window</source>
@@ -455,12 +475,6 @@
     <message>
         <source>Enlarge images smaller than the window</source>
         <translation>Увеличивать изображения, которые меньше окна</translation>
-    </message>
-    <message>
-        <source>Window</source>
-        <comment>settings group</comment>
-        <extracomment>The group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
-        <translation>Окно</translation>
     </message>
     <message>
         <source>Keep its size</source>
@@ -524,24 +538,12 @@
         <translation>Для всего, что скрывается автоматически: панелей, галереи, оверлея, информационной панели и указателя мыши.</translation>
     </message>
     <message>
-        <source>Auto-hide elements after:</source>
-        <translation>Автоматически скрывать элементы через:</translation>
-    </message>
-    <message>
         <source>Information panel</source>
         <translation>Информационная панель</translation>
     </message>
     <message>
         <source>Histogram:</source>
         <translation>Гистограмма:</translation>
-    </message>
-    <message>
-        <source>Overlay at the top</source>
-        <translation>Оверлей вверху</translation>
-    </message>
-    <message>
-        <source>Appearance of the panel and the overlay</source>
-        <translation>Оформление панели и оверлея</translation>
     </message>
     <message>
         <source>Auto-hide the information panel</source>
@@ -1368,6 +1370,10 @@
     <message>
         <source>Zoom unlocked</source>
         <translation>Фиксация масштаба снята</translation>
+    </message>
+    <message>
+        <source>Check for Updates</source>
+        <translation>Проверить обновления</translation>
     </message>
     <message>
         <source>An image viewer you can trust. See every image exactly as its file defines it, pixel by pixel, and bit by bit, in SDR and HDR, on Windows, macOS and Linux.</source>

@@ -245,6 +245,10 @@
         <translation>设置</translation>
     </message>
     <message>
+        <source>Language</source>
+        <translation>语言</translation>
+    </message>
+    <message>
         <source>System default</source>
         <translation>系统默认</translation>
     </message>
@@ -257,12 +261,22 @@
         <translation>除英语外，其他语言均为机器翻译，有待母语人士审校。</translation>
     </message>
     <message>
+        <source>Startup</source>
+        <translation>启动</translation>
+    </message>
+    <message>
         <source>Reopen the last image at startup</source>
         <translation>启动时重新打开上次查看的图像</translation>
     </message>
     <message>
         <source>General</source>
         <translation>常规</translation>
+    </message>
+    <message>
+        <source>Interface</source>
+        <comment>settings group</comment>
+        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
+        <translation>界面</translation>
     </message>
     <message>
         <source>Black</source>
@@ -285,6 +299,16 @@
         <translation>白色</translation>
     </message>
     <message>
+        <source>Overlay</source>
+        <comment>settings group</comment>
+        <extracomment>The Settings group of what is drawn over the image: the panels, the bars, the gallery, the buttons.</extracomment>
+        <translation>叠加层</translation>
+    </message>
+    <message>
+        <source>Auto-hide UI elements after:</source>
+        <translation>自动隐藏界面元素的时间：</translation>
+    </message>
+    <message>
         <source>Colors</source>
         <comment>histogram</comment>
         <extracomment>The information panel&apos;s histogram: the red, green and blue channels.</extracomment>
@@ -303,8 +327,16 @@
         <translation>无</translation>
     </message>
     <message>
+        <source>Information overlay</source>
+        <translation>信息叠加层</translation>
+    </message>
+    <message>
         <source>Display the overlay:</source>
         <translation>显示叠加层：</translation>
+    </message>
+    <message>
+        <source>Appearance</source>
+        <translation>外观</translation>
     </message>
     <message>
         <source>Toolbar</source>
@@ -390,10 +422,6 @@
         <translation>秒</translation>
     </message>
     <message>
-        <source>Language and text</source>
-        <translation>语言和文字</translation>
-    </message>
-    <message>
         <source>Small</source>
         <comment>font size</comment>
         <translation>小</translation>
@@ -413,16 +441,8 @@
         <translation>字体大小：</translation>
     </message>
     <message>
-        <source>Startup and files</source>
-        <translation>启动和文件</translation>
-    </message>
-    <message>
         <source>Show the welcome screen at startup</source>
         <translation>启动时显示欢迎屏幕</translation>
-    </message>
-    <message>
-        <source>Over the image</source>
-        <translation>图像上方</translation>
     </message>
     <message>
         <source>Fit to the window</source>
@@ -455,12 +475,6 @@
     <message>
         <source>Enlarge images smaller than the window</source>
         <translation>放大小于窗口的图像</translation>
-    </message>
-    <message>
-        <source>Window</source>
-        <comment>settings group</comment>
-        <extracomment>The group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
-        <translation>窗口</translation>
     </message>
     <message>
         <source>Keep its size</source>
@@ -524,24 +538,12 @@
         <translation>适用于所有设为自动隐藏的元素：工具栏、图库、叠加层、面板和鼠标指针。</translation>
     </message>
     <message>
-        <source>Auto-hide elements after:</source>
-        <translation>自动隐藏元素的时间：</translation>
-    </message>
-    <message>
         <source>Information panel</source>
         <translation>信息面板</translation>
     </message>
     <message>
         <source>Histogram:</source>
         <translation>直方图：</translation>
-    </message>
-    <message>
-        <source>Overlay at the top</source>
-        <translation>顶部叠加层</translation>
-    </message>
-    <message>
-        <source>Appearance of the panel and the overlay</source>
-        <translation>面板和叠加层的外观</translation>
     </message>
     <message>
         <source>Auto-hide the information panel</source>
@@ -1368,6 +1370,10 @@
     <message>
         <source>Zoom unlocked</source>
         <translation>缩放已解锁</translation>
+    </message>
+    <message>
+        <source>Check for Updates</source>
+        <translation>检查更新</translation>
     </message>
     <message>
         <source>An image viewer you can trust. See every image exactly as its file defines it, pixel by pixel, and bit by bit, in SDR and HDR, on Windows, macOS and Linux.</source>

@@ -245,6 +245,10 @@
         <translation>Pengaturan</translation>
     </message>
     <message>
+        <source>Language</source>
+        <translation>Bahasa</translation>
+    </message>
+    <message>
         <source>System default</source>
         <translation>Bawaan sistem</translation>
     </message>
@@ -257,12 +261,22 @@
         <translation>Bahasa selain bahasa Inggris merupakan terjemahan mesin yang menunggu ditinjau oleh penutur asli.</translation>
     </message>
     <message>
+        <source>Startup</source>
+        <translation>Mulai</translation>
+    </message>
+    <message>
         <source>Reopen the last image at startup</source>
         <translation>Buka kembali gambar terakhir saat memulai</translation>
     </message>
     <message>
         <source>General</source>
         <translation>Umum</translation>
+    </message>
+    <message>
+        <source>Interface</source>
+        <comment>settings group</comment>
+        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
+        <translation>Antarmuka</translation>
     </message>
     <message>
         <source>Black</source>
@@ -285,6 +299,16 @@
         <translation>Putih</translation>
     </message>
     <message>
+        <source>Overlay</source>
+        <comment>settings group</comment>
+        <extracomment>The Settings group of what is drawn over the image: the panels, the bars, the gallery, the buttons.</extracomment>
+        <translation>Overlay</translation>
+    </message>
+    <message>
+        <source>Auto-hide UI elements after:</source>
+        <translation>Sembunyikan elemen antarmuka otomatis setelah:</translation>
+    </message>
+    <message>
         <source>Colors</source>
         <comment>histogram</comment>
         <extracomment>The information panel&apos;s histogram: the red, green and blue channels.</extracomment>
@@ -303,8 +327,16 @@
         <translation>Tidak ada</translation>
     </message>
     <message>
+        <source>Information overlay</source>
+        <translation>Overlay informasi</translation>
+    </message>
+    <message>
         <source>Display the overlay:</source>
         <translation>Tampilkan overlay:</translation>
+    </message>
+    <message>
+        <source>Appearance</source>
+        <translation>Tampilan</translation>
     </message>
     <message>
         <source>Toolbar</source>
@@ -390,10 +422,6 @@
         <translation> detik</translation>
     </message>
     <message>
-        <source>Language and text</source>
-        <translation>Bahasa dan teks</translation>
-    </message>
-    <message>
         <source>Small</source>
         <comment>font size</comment>
         <translation>Kecil</translation>
@@ -413,16 +441,8 @@
         <translation>Ukuran huruf:</translation>
     </message>
     <message>
-        <source>Startup and files</source>
-        <translation>Mulai dan berkas</translation>
-    </message>
-    <message>
         <source>Show the welcome screen at startup</source>
         <translation>Tampilkan layar sambutan saat mulai</translation>
-    </message>
-    <message>
-        <source>Over the image</source>
-        <translation>Di atas gambar</translation>
     </message>
     <message>
         <source>Fit to the window</source>
@@ -455,12 +475,6 @@
     <message>
         <source>Enlarge images smaller than the window</source>
         <translation>Perbesar gambar yang lebih kecil dari jendela</translation>
-    </message>
-    <message>
-        <source>Window</source>
-        <comment>settings group</comment>
-        <extracomment>The group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
-        <translation>Jendela</translation>
     </message>
     <message>
         <source>Keep its size</source>
@@ -524,24 +538,12 @@
         <translation>Untuk semua yang disetel untuk disembunyikan otomatis: bilah, galeri, overlay, panel, dan penunjuk tetikus.</translation>
     </message>
     <message>
-        <source>Auto-hide elements after:</source>
-        <translation>Sembunyikan elemen otomatis setelah:</translation>
-    </message>
-    <message>
         <source>Information panel</source>
         <translation>Panel informasi</translation>
     </message>
     <message>
         <source>Histogram:</source>
         <translation>Histogram:</translation>
-    </message>
-    <message>
-        <source>Overlay at the top</source>
-        <translation>Overlay di bagian atas</translation>
-    </message>
-    <message>
-        <source>Appearance of the panel and the overlay</source>
-        <translation>Tampilan panel dan overlay</translation>
     </message>
     <message>
         <source>Auto-hide the information panel</source>
@@ -1368,6 +1370,10 @@
     <message>
         <source>Zoom unlocked</source>
         <translation>Kunci zoom dibuka</translation>
+    </message>
+    <message>
+        <source>Check for Updates</source>
+        <translation>Periksa pembaruan</translation>
     </message>
     <message>
         <source>An image viewer you can trust. See every image exactly as its file defines it, pixel by pixel, and bit by bit, in SDR and HDR, on Windows, macOS and Linux.</source>

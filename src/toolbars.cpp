@@ -18,6 +18,7 @@
 #include <QFileInfo>
 #include <QFontMetricsF>
 #include <QGuiApplication>
+#include <QLoggingCategory>
 #include <QMenu>
 #include <QMetaEnum>
 #include <QPainter>
@@ -33,6 +34,9 @@ constexpr double kPointerBody = 16.0; // below the pointer's hot spot, its arrow
 constexpr double kMenuGap = 6.0;      // between the toolbar and its "…" panel, logical pixels
 
 } // namespace
+
+// Each tooltip of ours as it is drawn, its lines joined by " / ": the tests read it (D-124).
+Q_LOGGING_CATEGORY(lcTooltip, "imageviewer.tooltip", QtWarningMsg)
 
 std::optional<Glyph> ViewerWindow::glyphFor(Command command)
 {
@@ -316,6 +320,7 @@ void ViewerWindow::showTip(TipSource source, const QString &text, const QRectF &
         m_tipSize = tip.size();
         m_tipDpr = dpr;
         m_renderer.setOverlay(Renderer::TooltipLayer, tip);
+        qCDebug(lcTooltip).noquote() << "tooltip:" << lines.join(QStringLiteral(" / "));
     }
     requestUpdate();
 }

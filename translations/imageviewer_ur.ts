@@ -245,6 +245,10 @@
         <translation>ترتیبات</translation>
     </message>
     <message>
+        <source>Language</source>
+        <translation>زبان</translation>
+    </message>
+    <message>
         <source>System default</source>
         <translation>سسٹم ڈیفالٹ</translation>
     </message>
@@ -257,12 +261,22 @@
         <translation>انگریزی کے علاوہ دیگر زبانیں مشینی ترجمے ہیں جن کا اہلِ زبان کی جانب سے جائزہ لیا جانا باقی ہے۔</translation>
     </message>
     <message>
+        <source>Startup</source>
+        <translation>آغاز</translation>
+    </message>
+    <message>
         <source>Reopen the last image at startup</source>
         <translation>شروع ہونے پر آخری تصویر دوبارہ کھولیں</translation>
     </message>
     <message>
         <source>General</source>
         <translation>عمومی</translation>
+    </message>
+    <message>
+        <source>Interface</source>
+        <comment>settings group</comment>
+        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
+        <translation>انٹرفیس</translation>
     </message>
     <message>
         <source>Black</source>
@@ -285,6 +299,16 @@
         <translation>سفید</translation>
     </message>
     <message>
+        <source>Overlay</source>
+        <comment>settings group</comment>
+        <extracomment>The Settings group of what is drawn over the image: the panels, the bars, the gallery, the buttons.</extracomment>
+        <translation>اوورلے</translation>
+    </message>
+    <message>
+        <source>Auto-hide UI elements after:</source>
+        <translation>انٹرفیس کے عناصر کو خودکار طور پر چھپائیں اتنے بعد:</translation>
+    </message>
+    <message>
         <source>Colors</source>
         <comment>histogram</comment>
         <extracomment>The information panel&apos;s histogram: the red, green and blue channels.</extracomment>
@@ -303,8 +327,16 @@
         <translation>کوئی نہیں</translation>
     </message>
     <message>
+        <source>Information overlay</source>
+        <translation>معلوماتی اوورلے</translation>
+    </message>
+    <message>
         <source>Display the overlay:</source>
         <translation>اوورلے دکھائیں:</translation>
+    </message>
+    <message>
+        <source>Appearance</source>
+        <translation>ظاہری شکل</translation>
     </message>
     <message>
         <source>Toolbar</source>
@@ -390,10 +422,6 @@
         <translation> سیکنڈ</translation>
     </message>
     <message>
-        <source>Language and text</source>
-        <translation>زبان اور متن</translation>
-    </message>
-    <message>
         <source>Small</source>
         <comment>font size</comment>
         <translation>چھوٹا</translation>
@@ -413,16 +441,8 @@
         <translation>فونٹ کا سائز:</translation>
     </message>
     <message>
-        <source>Startup and files</source>
-        <translation>آغاز اور فائلیں</translation>
-    </message>
-    <message>
         <source>Show the welcome screen at startup</source>
         <translation>آغاز پر خوش آمدید اسکرین دکھائیں</translation>
-    </message>
-    <message>
-        <source>Over the image</source>
-        <translation>تصویر کے اوپر</translation>
     </message>
     <message>
         <source>Fit to the window</source>
@@ -455,12 +475,6 @@
     <message>
         <source>Enlarge images smaller than the window</source>
         <translation>ونڈو سے چھوٹی تصاویر کو بڑا کریں</translation>
-    </message>
-    <message>
-        <source>Window</source>
-        <comment>settings group</comment>
-        <extracomment>The group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
-        <translation>ونڈو</translation>
     </message>
     <message>
         <source>Keep its size</source>
@@ -524,24 +538,12 @@
         <translation>خودکار طور پر چھپنے کے لیے سیٹ کی گئی ہر چیز کے لیے: بارز، گیلری، اوورلے، پینل اور ماؤس پوائنٹر۔</translation>
     </message>
     <message>
-        <source>Auto-hide elements after:</source>
-        <translation>عناصر کو خودکار طور پر چھپائیں اتنے بعد:</translation>
-    </message>
-    <message>
         <source>Information panel</source>
         <translation>معلوماتی پینل</translation>
     </message>
     <message>
         <source>Histogram:</source>
         <translation>ہسٹوگرام:</translation>
-    </message>
-    <message>
-        <source>Overlay at the top</source>
-        <translation>اوپر اوورلے</translation>
-    </message>
-    <message>
-        <source>Appearance of the panel and the overlay</source>
-        <translation>پینل اور اوورلے کی شکل</translation>
     </message>
     <message>
         <source>Auto-hide the information panel</source>
@@ -1368,6 +1370,10 @@
     <message>
         <source>Zoom unlocked</source>
         <translation>زوم ان لاک ہو گیا</translation>
+    </message>
+    <message>
+        <source>Check for Updates</source>
+        <translation>اپ ڈیٹس دیکھیں</translation>
     </message>
     <message>
         <source>An image viewer you can trust. See every image exactly as its file defines it, pixel by pixel, and bit by bit, in SDR and HDR, on Windows, macOS and Linux.</source>

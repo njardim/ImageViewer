@@ -245,6 +245,10 @@
         <translation>सेटिंग्ज</translation>
     </message>
     <message>
+        <source>Language</source>
+        <translation>भाषा</translation>
+    </message>
+    <message>
         <source>System default</source>
         <translation>सिस्टम डीफॉल्ट</translation>
     </message>
@@ -257,12 +261,22 @@
         <translation>इंग्रजीव्यतिरिक्त इतर भाषा मशीन भाषांतरे आहेत आणि त्यांचे मूळ भाषिकांकडून पुनरावलोकन होणे बाकी आहे.</translation>
     </message>
     <message>
+        <source>Startup</source>
+        <translation>प्रारंभ</translation>
+    </message>
+    <message>
         <source>Reopen the last image at startup</source>
         <translation>सुरू करताना शेवटची प्रतिमा पुन्हा उघडा</translation>
     </message>
     <message>
         <source>General</source>
         <translation>सामान्य</translation>
+    </message>
+    <message>
+        <source>Interface</source>
+        <comment>settings group</comment>
+        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
+        <translation>इंटरफेस</translation>
     </message>
     <message>
         <source>Black</source>
@@ -285,6 +299,16 @@
         <translation>पांढरा</translation>
     </message>
     <message>
+        <source>Overlay</source>
+        <comment>settings group</comment>
+        <extracomment>The Settings group of what is drawn over the image: the panels, the bars, the gallery, the buttons.</extracomment>
+        <translation>ओव्हरले</translation>
+    </message>
+    <message>
+        <source>Auto-hide UI elements after:</source>
+        <translation>इंटरफेस घटक आपोआप लपवा यानंतर:</translation>
+    </message>
+    <message>
         <source>Colors</source>
         <comment>histogram</comment>
         <extracomment>The information panel&apos;s histogram: the red, green and blue channels.</extracomment>
@@ -303,8 +327,16 @@
         <translation>काहीही नाही</translation>
     </message>
     <message>
+        <source>Information overlay</source>
+        <translation>माहिती ओव्हरले</translation>
+    </message>
+    <message>
         <source>Display the overlay:</source>
         <translation>ओव्हरले दाखवा:</translation>
+    </message>
+    <message>
+        <source>Appearance</source>
+        <translation>स्वरूप</translation>
     </message>
     <message>
         <source>Toolbar</source>
@@ -390,10 +422,6 @@
         <translation> सेकंद</translation>
     </message>
     <message>
-        <source>Language and text</source>
-        <translation>भाषा आणि मजकूर</translation>
-    </message>
-    <message>
         <source>Small</source>
         <comment>font size</comment>
         <translation>लहान</translation>
@@ -413,16 +441,8 @@
         <translation>फॉन्ट आकार:</translation>
     </message>
     <message>
-        <source>Startup and files</source>
-        <translation>प्रारंभ आणि फायली</translation>
-    </message>
-    <message>
         <source>Show the welcome screen at startup</source>
         <translation>प्रारंभी स्वागत स्क्रीन दाखवा</translation>
-    </message>
-    <message>
-        <source>Over the image</source>
-        <translation>प्रतिमेवर</translation>
     </message>
     <message>
         <source>Fit to the window</source>
@@ -455,12 +475,6 @@
     <message>
         <source>Enlarge images smaller than the window</source>
         <translation>विंडोपेक्षा लहान प्रतिमा मोठ्या करा</translation>
-    </message>
-    <message>
-        <source>Window</source>
-        <comment>settings group</comment>
-        <extracomment>The group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
-        <translation>विंडो</translation>
     </message>
     <message>
         <source>Keep its size</source>
@@ -524,24 +538,12 @@
         <translation>आपोआप लपवण्यासाठी सेट केलेल्या सर्वांसाठी: बार, गॅलरी, ओव्हरले, पॅनेल आणि माउस पॉइंटर.</translation>
     </message>
     <message>
-        <source>Auto-hide elements after:</source>
-        <translation>घटक आपोआप लपवा यानंतर:</translation>
-    </message>
-    <message>
         <source>Information panel</source>
         <translation>माहिती पॅनेल</translation>
     </message>
     <message>
         <source>Histogram:</source>
         <translation>हिस्टोग्राम:</translation>
-    </message>
-    <message>
-        <source>Overlay at the top</source>
-        <translation>वर ओव्हरले</translation>
-    </message>
-    <message>
-        <source>Appearance of the panel and the overlay</source>
-        <translation>पॅनेल आणि ओव्हरलेचे स्वरूप</translation>
     </message>
     <message>
         <source>Auto-hide the information panel</source>
@@ -1368,6 +1370,10 @@
     <message>
         <source>Zoom unlocked</source>
         <translation>झूम अनलॉक केला</translation>
+    </message>
+    <message>
+        <source>Check for Updates</source>
+        <translation>अपडेट तपासा</translation>
     </message>
     <message>
         <source>An image viewer you can trust. See every image exactly as its file defines it, pixel by pixel, and bit by bit, in SDR and HDR, on Windows, macOS and Linux.</source>

@@ -4,7 +4,8 @@
 // the wheel zooms, or scrolls the gallery under the pointer. The side zones and the pointer's
 // cursor and hiding live here too, the color picker's work with the pointer (D-115): the pixel
 // under it, a click that picks, its panel and the copies of its values, and the information panel's
-// histogram choice, which opens a menu (D-116).
+// histogram choice, which opens a menu (D-116); and the magnifier's (D-125): its lens under the
+// pointer, its factor on the wheel.
 #include "viewer.h"
 
 #include <QClipboard>
@@ -26,6 +27,8 @@
 
 // What the color picker picks, reads from the file and copies (D-115): the tests read it.
 Q_LOGGING_CATEGORY(lcPicker, "imageviewer.picker", QtWarningMsg)
+// The magnifier turned on and off, and its factor (D-125): the tests read it.
+Q_LOGGING_CATEGORY(lcMagnifier, "imageviewer.magnifier", QtWarningMsg)
 
 void ViewerWindow::keyPressEvent(QKeyEvent *e)
 {
@@ -37,8 +40,8 @@ void ViewerWindow::keyPressEvent(QKeyEvent *e)
         setHistogramMenuOpen(false); // the histogram's menu first, as a menu
         return;
     }
-    if (e->key() == Qt::Key_Escape && e->modifiers() == Qt::NoModifier && m_pickerOn) {
-        togglePicker(); // the picker, a mode, is left first
+    if (e->key() == Qt::Key_Escape && e->modifiers() == Qt::NoModifier && (m_pickerOn || m_magnifier.on())) {
+        run(m_pickerOn ? Command::ColorPicker : Command::Magnifier); // a mode of the pointer is left first
         return;
     }
     if (e->key() == Qt::Key_Escape && e->modifiers() == Qt::NoModifier && (m_slideshow.running() || visibility() == QWindow::FullScreen)) {
@@ -134,9 +137,9 @@ void ViewerWindow::mouseMoveEvent(QMouseEvent *e)
     pointerActive();
     m_pointer = e->position();
     m_pointerIn = true;
-    if (m_pickerOn) {
-        requestUpdate(); // the loupe follows the pointer
-        updateCursor();  // a cross over the image, the arrow beside it
+    if (m_pickerOn || m_magnifier.on()) {
+        requestUpdate(); // the loupe, or the lens, follows the pointer
+        updateCursor();  // a cross or the lens over the image, the arrow beside it
     }
     if (!(e->buttons() & Qt::LeftButton)) {
         // No press in progress (or its release went elsewhere, e.g. to the context menu).
@@ -302,6 +305,16 @@ void ViewerWindow::wheelEvent(QWheelEvent *e)
     const QPointingDevice *device = e->pointingDevice();
     const bool gesture = e->phase() != Qt::NoScrollPhase
                          || (device && device->type() == QInputDevice::DeviceType::TouchPad);
+    // Over the lens the wheel changes its factor (the owner, D-125); Ctrl and a trackpad keep the view's.
+    if (!gesture && !(e->modifiers() & Qt::ControlModifier) && magnifierShows()) {
+        if (m_magnifier.wheel(e->angleDelta().y())) {
+            qCInfo(lcMagnifier) << "magnifier" << m_magnifier.factor();
+            //: The magnifier's factor: %1 screen pixels for each pixel of the image, e.g. "Magnifier 5:1".
+            showNotice(tr("Magnifier %1:1").arg(QLocale().toString(m_magnifier.factor())));
+            requestUpdate();
+        }
+        return;
+    }
     if (gesture && !(e->modifiers() & Qt::ControlModifier)) {
         if (canPan()) {
             const QPointF delta = !e->pixelDelta().isNull() ? QPointF(e->pixelDelta())
@@ -334,7 +347,7 @@ bool ViewerWindow::inSideStrip(const QPointF &position) const
 
 ViewerWindow::Zone ViewerWindow::zoneAt(const QPointF &position) const
 {
-    if (m_pickerOn || !inSideStrip(position)) // while picking, a click picks (D-115)
+    if (m_pickerOn || m_magnifier.on() || !inSideStrip(position)) // while picking, a click picks (D-115); so with the lens
         return Zone::None;
     if (position.x() < sideZoneWidth())
         return hasNeighbour(-1) ? Zone::Previous : Zone::None;
@@ -356,7 +369,7 @@ void ViewerWindow::pointerActive()
         m_pointerHidden = false;
         updateCursor();
     }
-    if (m_settings.pointerAutoHide && !m_pickerOn) // never while picking (D-115)
+    if (m_settings.pointerAutoHide && !m_pickerOn && !m_magnifier.on()) // never while picking (D-115) or magnifying
         m_pointerTimer.start(m_settings.autoHideMs); // the one delay (D-113)
     else
         m_pointerTimer.stop();
@@ -364,7 +377,7 @@ void ViewerWindow::pointerActive()
     m_toolbarHide.pointerMoved();
     m_mainToolbarHide.pointerMoved();
     m_galleryHide.pointerMoved();
-    m_overlayHide.pointerMoved();
+    m_infoBarHide.pointerMoved();
     m_panelHide.pointerMoved();
 }
 
@@ -376,17 +389,20 @@ void ViewerWindow::updateCursor()
     // While picking, a cross over the image, its centre the pixel a click picks.
     const bool picking = m_pickerOn && m_pointerIn && texelAt(m_pointer).has_value() && !overPicker(m_pointer)
                          && !(galleryShown() && m_gallery.contains(m_pointer));
-    const Qt::CursorShape shape = m_pointerHidden ? Qt::BlankCursor
-                                  : m_grabbing    ? Qt::ClosedHandCursor
-                                  : onButton      ? Qt::PointingHandCursor
-                                  : picking       ? Qt::CrossCursor
-                                                  : Qt::ArrowCursor;
+    const Qt::CursorShape shape = m_pointerHidden      ? Qt::BlankCursor
+                                  : m_grabbing         ? Qt::ClosedHandCursor
+                                  : onButton           ? Qt::PointingHandCursor
+                                  : picking            ? Qt::CrossCursor
+                                  : magnifierShows()   ? Qt::BlankCursor // the lens is the pointer (D-125)
+                                                       : Qt::ArrowCursor;
     if (shape != cursor().shape()) // asked at every move while picking
         setCursor(shape);
 }
 
 void ViewerWindow::togglePicker()
 {
+    if (!m_pickerOn && m_magnifier.on())
+        toggleMagnifier(); // one mode of the pointer at a time (the owner, D-125)
     m_pickerOn = !m_pickerOn;
     m_pickPress = false;
     m_pickerPress = -1;
@@ -596,6 +612,57 @@ void ViewerWindow::placePicker(Renderer::Frame *frame) const
             frame->pickedColour[c] = picked->rgb[c] * picked->alpha;
         frame->pickedColour[3] = picked->alpha;
     }
+}
+
+void ViewerWindow::toggleMagnifier()
+{
+    if (m_pickerOn && !m_magnifier.on())
+        togglePicker(); // one mode of the pointer at a time (the owner, D-125)
+    m_magnifier.setOn(!m_magnifier.on());
+    qCInfo(lcMagnifier) << (m_magnifier.on() ? "magnifier on" : "magnifier off") << m_magnifier.factor();
+    if (m_magnifier.on()) { // the side zones rest, and the pointer stays, as while picking
+        setHoverZone(Zone::None);
+        m_pointerTimer.stop();
+        m_pointerHidden = false;
+        //: The magnifier's factor: %1 screen pixels for each pixel of the image, e.g. "Magnifier 5:1".
+        showNotice(tr("Magnifier %1:1").arg(QLocale().toString(m_magnifier.factor())));
+    } else {
+        pointerActive();
+    }
+    updateCursor();
+    requestUpdate();
+}
+
+bool ViewerWindow::overInterface(const QPointF &position) const
+{
+    const QPointF device = position * devicePixelRatio();
+    for (const QRectF &r : {mainToolbarRect(), toolbarMenuRect(), slideshowToolbarRect(), infoBarRect(),
+                            infoPanelRect(), histogramMenuRect(), pickerRect()})
+        if (r.contains(device))
+            return true;
+    return galleryShown() && m_gallery.contains(position);
+}
+
+bool ViewerWindow::magnifierShows() const
+{
+    // Over the image and nothing drawn over it: the lens takes the pointer's place there alone.
+    return m_magnifier.on() && m_pointerIn && m_image.width > 0 && imageRect().contains(m_pointer * devicePixelRatio())
+           && !overInterface(m_pointer);
+}
+
+void ViewerWindow::placeMagnifier(Renderer::Frame *frame) const
+{
+    if (!magnifierShows())
+        return;
+    // Its factor counts the file's pixels, as the zoom's per cent does: over the view's own zoom.
+    const double dpr = devicePixelRatio();
+    frame->lensCentre = m_pointer * dpr;
+    frame->lensRadius = m_settings.magnifierRadius * dpr;
+    frame->lensMagnification = Magnifier::magnification(m_magnifier.factor(), shownZoom());
+    frame->lensRing = float(std::round(2.0 * dpr));
+    frame->lensLine = float(std::max(1.0, std::round(dpr)));
+    frame->lensRingGrey = float(Settings::kPanelValueGrey) / 255.0f; // the panels' text grey (D-49)
+    frame->lensRingOpacity = float(m_settings.textOpacity) / 100.0f;
 }
 
 void ViewerWindow::copyPickerValue(int row)

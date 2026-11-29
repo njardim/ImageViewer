@@ -151,18 +151,7 @@
     </message>
 </context>
 <context>
-    <name>OpenWith</name>
-    <message>
-        <source>Choose an Application</source>
-        <translation>Valitse sovellus</translation>
-    </message>
-    <message>
-        <source>Applications (*.app)</source>
-        <translation>Sovellukset (*.app)</translation>
-    </message>
-</context>
-<context>
-    <name>Overlay</name>
+    <name>InfoBar</name>
     <message>
         <source>File name</source>
         <translation>Tiedostonimi</translation>
@@ -190,6 +179,17 @@
     <message>
         <source>Display output</source>
         <translation>Näyttöulostulo</translation>
+    </message>
+</context>
+<context>
+    <name>OpenWith</name>
+    <message>
+        <source>Choose an Application</source>
+        <translation>Valitse sovellus</translation>
+    </message>
+    <message>
+        <source>Applications (*.app)</source>
+        <translation>Sovellukset (*.app)</translation>
     </message>
 </context>
 <context>
@@ -265,22 +265,12 @@
         <translation>Avaa viimeisin kuva uudelleen käynnistyksen yhteydessä</translation>
     </message>
     <message>
-        <source>Language</source>
-        <translation>Kieli</translation>
-    </message>
-    <message>
         <source>Startup</source>
         <translation>Käynnistys</translation>
     </message>
     <message>
         <source>General</source>
         <translation>Yleiset</translation>
-    </message>
-    <message>
-        <source>Interface</source>
-        <comment>settings group</comment>
-        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
-        <translation>Käyttöliittymä</translation>
     </message>
     <message>
         <source>Black</source>
@@ -301,12 +291,6 @@
     <message>
         <source>White</source>
         <translation>Valkoinen</translation>
-    </message>
-    <message>
-        <source>Overlay</source>
-        <comment>settings group</comment>
-        <extracomment>The Settings group of what is drawn over the image: the panels, the bars, the gallery, the buttons.</extracomment>
-        <translation>Peittokerros</translation>
     </message>
     <message>
         <source>Auto-hide UI elements after:</source>
@@ -331,14 +315,6 @@
         <translation>Ei mitään</translation>
     </message>
     <message>
-        <source>Information overlay</source>
-        <translation>Tietojen peittokerros</translation>
-    </message>
-    <message>
-        <source>Display the overlay:</source>
-        <translation>Näytä peittokerros:</translation>
-    </message>
-    <message>
         <source>Appearance</source>
         <translation>Ulkoasu</translation>
     </message>
@@ -357,6 +333,10 @@
     <message>
         <source>Background:</source>
         <translation>Tausta:</translation>
+    </message>
+    <message>
+        <source>Language and text</source>
+        <translation>Kieli ja teksti</translation>
     </message>
     <message>
         <source>Small</source>
@@ -382,8 +362,17 @@
         <translation>Näytä tervetulonäyttö käynnistettäessä</translation>
     </message>
     <message>
+        <source>Application interface</source>
+        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
+        <translation>Sovelluksen käyttöliittymä</translation>
+    </message>
+    <message>
         <source>Remember the window size and position</source>
         <translation>Muista ikkunan koko ja sijainti</translation>
+    </message>
+    <message>
+        <source>The same as the information bar</source>
+        <translation>Sama kuin tietopalkki</translation>
     </message>
     <message>
         <source>Colors</source>
@@ -459,20 +448,12 @@
         <translation>Otsikkopalkki:</translation>
     </message>
     <message>
-        <source>The panels, the overlay, the gallery, the toolbars and the side buttons</source>
-        <translation>Paneelit, peittokerros, galleria, työkalurivit ja sivupainikkeet</translation>
-    </message>
-    <message>
         <source>Text and icon opacity:</source>
         <translation>Tekstin ja kuvakkeiden peittävyys:</translation>
     </message>
     <message>
         <source>Auto-hide the mouse pointer while it is still</source>
         <translation>Piilota hiiren osoitin automaattisesti, kun se on paikallaan</translation>
-    </message>
-    <message>
-        <source>For everything set to auto-hide: the bars, the gallery, the overlay, the panel and the mouse pointer.</source>
-        <translation>Kaikelle, mikä piilotetaan automaattisesti: rivit, galleria, peittokerros, paneeli ja hiiren osoitin.</translation>
     </message>
     <message>
         <source>Window</source>
@@ -577,12 +558,48 @@
         <translation>Korostusväri</translation>
     </message>
     <message>
-        <source>Auto-hide the information panel</source>
-        <translation>Piilota tietopaneeli automaattisesti</translation>
+        <source>Small (%1 px)</source>
+        <extracomment>A size of the magnifier, a round lens: %1 its radius in pixels.</extracomment>
+        <translation>Pieni (%1 px)</translation>
     </message>
     <message>
-        <source>Auto-hide the information overlay</source>
-        <translation>Piilota tietojen peittokerros automaattisesti</translation>
+        <source>Medium (%1 px)</source>
+        <extracomment>A size of the magnifier, a round lens: %1 its radius in pixels.</extracomment>
+        <translation>Keskikokoinen (%1 px)</translation>
+    </message>
+    <message>
+        <source>Large (%1 px)</source>
+        <extracomment>A size of the magnifier, a round lens: %1 its radius in pixels.</extracomment>
+        <translation>Suuri (%1 px)</translation>
+    </message>
+    <message>
+        <source>Magnifier radius:</source>
+        <translation>Suurennuslasin säde:</translation>
+    </message>
+    <message>
+        <source>Overlay layers</source>
+        <extracomment>The Settings group of what is drawn over the image: the panels, the bars, the gallery, the buttons.</extracomment>
+        <translation>Peittokerrokset</translation>
+    </message>
+    <message>
+        <source>The panels, the information bar, the gallery, the toolbars and the side buttons</source>
+        <translation>Paneelit, tietopalkki, galleria, työkalurivit ja sivupainikkeet</translation>
+    </message>
+    <message>
+        <source>For everything set to auto-hide: the toolbars, the information bar, the gallery, the panel and the mouse pointer.</source>
+        <translation>Kaikelle, mikä piilotetaan automaattisesti: työkalurivit, tietopalkki, galleria, paneeli ja hiiren osoitin.</translation>
+    </message>
+    <message>
+        <source>Information bar</source>
+        <translation>Tietopalkki</translation>
+    </message>
+    <message>
+        <source>Display the bar:</source>
+        <translation>Näytä palkki:</translation>
+    </message>
+    <message>
+        <source>Auto-hide the information panel</source>
+        <translation>Piilota tietopaneeli automaattisesti</translation>
     </message>
     <message>
         <source>Auto-hide the slideshow toolbar</source>
@@ -711,6 +728,10 @@
         <translation>Nimi</translation>
     </message>
     <message>
+        <source>Auto-hide the information bar</source>
+        <translation>Piilota tietopalkki automaattisesti</translation>
+    </message>
+    <message>
         <source>Date modified</source>
         <translation>Muokkauspäivämäärä</translation>
     </message>
@@ -733,10 +754,6 @@
     <message>
         <source>Navigation</source>
         <translation>Selaus</translation>
-    </message>
-    <message>
-        <source>The same as the overlay at the top</source>
-        <translation>Sama kuin peittokerros ylhäällä</translation>
     </message>
     <message>
         <source>Start the slideshow in full screen</source>
@@ -817,9 +834,9 @@
         <translation>Palauta oletukset</translation>
     </message>
     <message>
-        <source>Show the information overlay at the top (%1)</source>
+        <source>Show the information bar at the top (%1)</source>
         <extracomment>%1: the keyboard shortcut, e.g. &quot;I&quot;.</extracomment>
-        <translation>Näytä tietopeittokerros ylhäällä (%1)</translation>
+        <translation>Näytä tietopalkki ylhäällä (%1)</translation>
     </message>
     <message>
         <source>Slideshow (%1)</source>
@@ -1119,11 +1136,6 @@
         <translation>Avaa…</translation>
     </message>
     <message>
-        <source>Clear Menu</source>
-        <extracomment>Empties the Open Recent menu.</extracomment>
-        <translation>Tyhjennä valikko</translation>
-    </message>
-    <message>
         <source>Show in Explorer</source>
         <translation>Näytä Resurssienhallinnassa</translation>
     </message>
@@ -1249,8 +1261,8 @@
         <translation>Tietopaneeli</translation>
     </message>
     <message>
-        <source>Information Overlay</source>
-        <translation>Tietojen peittokerros</translation>
+        <source>Information Bar</source>
+        <translation>Tietopalkki</translation>
     </message>
     <message>
         <source>Checkerboard Background</source>
@@ -1283,6 +1295,11 @@
     <message>
         <source>Color Picker</source>
         <translation>Värinvalitsin</translation>
+    </message>
+    <message>
+        <source>Magnifier</source>
+        <extracomment>The round lens that enlarges the image&apos;s pixels under the pointer.</extracomment>
+        <translation>Suurennuslasi</translation>
     </message>
     <message>
         <source>Increase Exposure (+½ EV)</source>
@@ -1334,6 +1351,11 @@
     <message>
         <source>Open Recent</source>
         <translation>Avaa viimeisimmät</translation>
+    </message>
+    <message>
+        <source>Clear List</source>
+        <extracomment>Empties the Open Recent list, in the context menu and on the toolbar.</extracomment>
+        <translation>Tyhjennä luettelo</translation>
     </message>
     <message>
         <source>Open With</source>
@@ -1554,6 +1576,11 @@
         <source>Copy</source>
         <extracomment>The color picker: the tooltip of a value, which a click copies.</extracomment>
         <translation>Kopioi</translation>
+    </message>
+    <message>
+        <source>Magnifier %1:1</source>
+        <extracomment>The magnifier&apos;s factor: %1 screen pixels for each pixel of the image, e.g. &quot;Magnifier 5:1&quot;.</extracomment>
+        <translation>Suurennuslasi %1:1</translation>
     </message>
     <message>
         <source>Copied: %1</source>

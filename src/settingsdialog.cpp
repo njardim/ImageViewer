@@ -129,11 +129,11 @@ void SettingsDialog::buildUi()
     tabs->setUsesScrollButtons(false); // every tab in sight: the dialog widens to fit them
     m_tabs = tabs;
 
-    // General (the owner, D-113, D-114, D-124): the language, with the text's size; startup; then, on
-    // its own below them, the confirmation before the trash.
+    // General (the owner, D-113, D-114, D-124): the language and the text's size; startup; then, on its
+    // own below them, the confirmation before the trash.
     auto *general = new QWidget;
     auto *generalLayout = new QVBoxLayout(general);
-    auto *languageBox = new QGroupBox(tr("Language"));
+    auto *languageBox = new QGroupBox(tr("Language and text"));
     auto *languageForm = new QFormLayout(languageBox);
     m_language = new QComboBox;
     m_language->addItem(tr("System default"), QString());
@@ -163,13 +163,13 @@ void SettingsDialog::buildUi()
     generalLayout->addStretch();
     tabs->addTab(general, tr("General"));
 
-    // Window, in four groups (the owner, D-114, D-116, D-124): the interface (the window's size, place
-    // and title bar); the colours; the zoom; the overlay, what is drawn over the image: its opacity
-    // and its hiding, the one place for every element.
+    // Window, in four groups (the owner, D-114, D-116, D-124, D-125): the application's interface (the
+    // window's size, place and title bar); the colours; the zoom; the overlay layers, what is drawn over
+    // the image: their opacity and their hiding, the one place for every element.
     auto *window = new QWidget;
     auto *windowLayout = new QVBoxLayout(window);
     //: The Settings group of the window's own options: its size, its position, its title bar.
-    auto *frameBox = new QGroupBox(tr("Interface", "settings group"));
+    auto *frameBox = new QGroupBox(tr("Application interface"));
     auto *frameForm = new QFormLayout(frameBox);
     m_rememberGeometry = new QCheckBox(tr("Remember the window size and position"));
     frameForm->addRow(m_rememberGeometry);
@@ -188,7 +188,7 @@ void SettingsDialog::buildUi()
     m_titleMode->addItem(tr("The file name"), int(TitleMode::Name));
     m_titleMode->addItem(tr("Name, position and dimensions"), int(TitleMode::Details));
     m_titleMode->addItem(tr("Name, position, dimensions, file size and zoom"), int(TitleMode::Everything));
-    m_titleMode->addItem(tr("The same as the overlay at the top"), int(TitleMode::Overlay));
+    m_titleMode->addItem(tr("The same as the information bar"), int(TitleMode::InfoBar));
     frameForm->addRow(tr("Title bar:"), m_titleMode);
     windowLayout->addWidget(frameBox);
     auto *colorsBox = new QGroupBox(tr("Colors"));
@@ -217,28 +217,41 @@ void SettingsDialog::buildUi()
     zoomForm->addRow(m_enlargeSmall);
     m_lockZoom = new QCheckBox; // its text names the command's shortcut (refreshShortcutTexts)
     zoomForm->addRow(m_lockZoom);
+    // The magnifier's radius, the group's last row (the owner, D-125).
+    m_magnifierRadius = new QComboBox;
+    const QString radiusNames[] = {
+        //: A size of the magnifier, a round lens: %1 its radius in pixels.
+        tr("Small (%1 px)"),
+        //: A size of the magnifier, a round lens: %1 its radius in pixels.
+        tr("Medium (%1 px)"),
+        //: A size of the magnifier, a round lens: %1 its radius in pixels.
+        tr("Large (%1 px)")};
+    for (std::size_t i = 0; i < Settings::kMagnifierRadii.size(); ++i)
+        m_magnifierRadius->addItem(radiusNames[i].arg(QLocale().toString(Settings::kMagnifierRadii[i])),
+                                   Settings::kMagnifierRadii[i]);
+    zoomForm->addRow(tr("Magnifier radius:"), m_magnifierRadius);
     windowLayout->addWidget(zoomBox);
     // One opacity for every background and one for every text and icon over the image, and one
     // delay for everything that hides while the pointer is still (D-113, D-114).
     //: The Settings group of what is drawn over the image: the panels, the bars, the gallery, the buttons.
-    auto *overImageBox = new QGroupBox(tr("Overlay", "settings group"));
+    auto *overImageBox = new QGroupBox(tr("Overlay layers"));
     auto *overImageForm = new QFormLayout(overImageBox);
     m_backgroundOpacity = sizeBox(0, 100, percent());
-    m_backgroundOpacity->setToolTip(tr("The panels, the overlay, the gallery, the toolbars and the side buttons"));
+    m_backgroundOpacity->setToolTip(tr("The panels, the information bar, the gallery, the toolbars and the side buttons"));
     overImageForm->addRow(tr("Background opacity:"), m_backgroundOpacity);
     m_textOpacity = sizeBox(Settings::kMinTextOpacity, 100, percent());
     overImageForm->addRow(tr("Text and icon opacity:"), m_textOpacity);
     m_pointerAutoHide = new QCheckBox(tr("Auto-hide the mouse pointer while it is still"));
     overImageForm->addRow(m_pointerAutoHide);
     m_autoHide = secondsBox(Settings::kMinAutoHideMs / 1000.0, Settings::kMaxAutoHideMs / 1000.0);
-    m_autoHide->setToolTip(tr("For everything set to auto-hide: the bars, the gallery, the overlay, the panel "
-                              "and the mouse pointer."));
+    m_autoHide->setToolTip(tr("For everything set to auto-hide: the toolbars, the information bar, the gallery, "
+                              "the panel and the mouse pointer."));
     overImageForm->addRow(tr("Auto-hide UI elements after:"), m_autoHide);
     windowLayout->addWidget(overImageBox);
     windowLayout->addStretch();
     tabs->addTab(window, tr("Window"));
 
-    // Information (D-34): the detailed panel and the compact overlay at the top, a group each.
+    // Information (D-34): the detailed panel and the compact information bar at the top, a group each.
     auto *information = new QWidget;
     auto *informationLayout = new QVBoxLayout(information);
     auto *panelBox = new QGroupBox(tr("Information panel"));
@@ -254,33 +267,33 @@ void SettingsDialog::buildUi()
     m_histogram->addItem(tr("None", "histogram"), int(HistogramMode::Off));
     panelForm->addRow(tr("Histogram:"), m_histogram);
     informationLayout->addWidget(panelBox);
-    auto *overlayBox = new QGroupBox(tr("Information overlay"));
-    auto *overlayForm = new QFormLayout(overlayBox);
-    m_showOverlay = new QCheckBox; // its text names the command's shortcut (updateShortcutLabels)
-    overlayForm->addRow(m_showOverlay);
+    auto *infoBarBox = new QGroupBox(tr("Information bar"));
+    auto *infoBarForm = new QFormLayout(infoBarBox);
+    m_showInfoBar = new QCheckBox; // its text names the command's shortcut (updateShortcutLabels)
+    infoBarForm->addRow(m_showInfoBar);
     // One choice for a window and full screen; never is the box above, and I (the owner, D-113).
-    m_overlayVisibility = new QComboBox;
-    m_overlayVisibility->addItem(tr("Always"), int(OverlayVisibility::Always));
-    m_overlayVisibility->addItem(tr("When the pointer is at the top"), int(OverlayVisibility::Hover));
-    overlayForm->addRow(tr("Display the overlay:"), m_overlayVisibility);
-    m_overlayFields = new QListWidget;
-    m_overlayFields->setDragDropMode(QAbstractItemView::InternalMove);
-    m_overlayFields->setDefaultDropAction(Qt::MoveAction);
-    m_overlayFields->setSelectionMode(QAbstractItemView::SingleSelection);
-    m_overlayFields->setAccessibleName(tr("Fields"));
+    m_infoBarVisibility = new QComboBox;
+    m_infoBarVisibility->addItem(tr("Always"), int(InfoBarVisibility::Always));
+    m_infoBarVisibility->addItem(tr("When the pointer is at the top"), int(InfoBarVisibility::Hover));
+    infoBarForm->addRow(tr("Display the bar:"), m_infoBarVisibility);
+    m_infoBarFields = new QListWidget;
+    m_infoBarFields->setDragDropMode(QAbstractItemView::InternalMove);
+    m_infoBarFields->setDefaultDropAction(Qt::MoveAction);
+    m_infoBarFields->setSelectionMode(QAbstractItemView::SingleSelection);
+    m_infoBarFields->setAccessibleName(tr("Fields"));
     auto *moveUp = new QPushButton(tr("Move Up"));
     auto *moveDown = new QPushButton(tr("Move Down"));
-    connect(moveUp, &QPushButton::clicked, this, [this] { moveOverlayField(-1); });
-    connect(moveDown, &QPushButton::clicked, this, [this] { moveOverlayField(+1); });
+    connect(moveUp, &QPushButton::clicked, this, [this] { moveInfoBarField(-1); });
+    connect(moveDown, &QPushButton::clicked, this, [this] { moveInfoBarField(+1); });
     auto *moveButtons = new QVBoxLayout;
     moveButtons->addWidget(moveUp);
     moveButtons->addWidget(moveDown);
     moveButtons->addStretch();
     auto *fieldsRow = new QHBoxLayout;
-    fieldsRow->addWidget(m_overlayFields, 1);
+    fieldsRow->addWidget(m_infoBarFields, 1);
     fieldsRow->addLayout(moveButtons);
-    overlayForm->addRow(tr("Fields:"), fieldsRow);
-    informationLayout->addWidget(overlayBox);
+    infoBarForm->addRow(tr("Fields:"), fieldsRow);
+    informationLayout->addWidget(infoBarBox);
     // One look for both panels (D-49).
     auto *styleBox = new QGroupBox(tr("Appearance"));
     auto *styleForm = new QFormLayout(styleBox);
@@ -288,8 +301,8 @@ void SettingsDialog::buildUi()
     styleForm->addRow(m_overlayOutline);
     m_panelAutoHide = new QCheckBox(tr("Auto-hide the information panel"));
     styleForm->addRow(m_panelAutoHide);
-    m_overlayAutoHide = new QCheckBox(tr("Auto-hide the information overlay"));
-    styleForm->addRow(m_overlayAutoHide);
+    m_infoBarAutoHide = new QCheckBox(tr("Auto-hide the information bar"));
+    styleForm->addRow(m_infoBarAutoHide);
     informationLayout->addWidget(styleBox);
     informationLayout->addStretch();
     tabs->addTab(information, tr("Information"));
@@ -499,9 +512,9 @@ void SettingsDialog::buildUi()
         connect(spin, &QSpinBox::valueChanged, this, &SettingsDialog::updateApplyButton);
     for (QDoubleSpinBox *spin : findChildren<QDoubleSpinBox *>())
         connect(spin, &QDoubleSpinBox::valueChanged, this, &SettingsDialog::updateApplyButton);
-    connect(m_overlayFields, &QListWidget::itemChanged, this, &SettingsDialog::updateApplyButton);
+    connect(m_infoBarFields, &QListWidget::itemChanged, this, &SettingsDialog::updateApplyButton);
     // Reordering: by dragging (rows moved) or with Move Up/Down (taken and inserted).
-    QAbstractItemModel *fields = m_overlayFields->model();
+    QAbstractItemModel *fields = m_infoBarFields->model();
     connect(fields, &QAbstractItemModel::rowsMoved, this, &SettingsDialog::updateApplyButton);
     connect(fields, &QAbstractItemModel::rowsInserted, this, &SettingsDialog::updateApplyButton);
     connect(m_toolbarButtons, &QListWidget::itemChanged, this, &SettingsDialog::updateApplyButton);
@@ -564,16 +577,16 @@ void SettingsDialog::rebuildUi()
     updateApplyButton();
 }
 
-void SettingsDialog::fitOverlayFields()
+void SettingsDialog::fitInfoBarFields()
 {
     // Every field visible at once: the list is short, and scrolling would hide the order.
-    m_overlayFields->setMinimumHeight(m_overlayFields->sizeHintForRow(0) * m_overlayFields->count()
-                                      + 2 * m_overlayFields->frameWidth() + 2);
+    m_infoBarFields->setMinimumHeight(m_infoBarFields->sizeHintForRow(0) * m_infoBarFields->count()
+                                      + 2 * m_infoBarFields->frameWidth() + 2);
 }
 
 void SettingsDialog::fitToFont()
 {
-    fitOverlayFields();
+    fitInfoBarFields();
     resize(size().expandedTo(sizeHint() + QSize(qRound(100 * fontScale()), 0))); // as when opened
 }
 
@@ -592,29 +605,30 @@ void SettingsDialog::setValues(const Settings &settings)
     m_fitMode->setCurrentIndex(std::max(0, m_fitMode->findData(int(settings.fitMode))));
     m_enlargeSmall->setChecked(settings.enlargeSmallImages);
     m_lockZoom->setChecked(settings.lockZoom);
+    m_magnifierRadius->setCurrentIndex(std::max(0, m_magnifierRadius->findData(settings.magnifierRadius)));
     m_windowFit->setCurrentIndex(std::max(0, m_windowFit->findData(int(settings.windowFit))));
     m_windowFitPercent->setValue(settings.windowFitPercent);
     m_windowFitPercent->setEnabled(settings.windowFit != WindowFit::Never);
     m_titleMode->setCurrentIndex(std::max(0, m_titleMode->findData(int(settings.titleMode))));
     m_showInfo->setChecked(settings.showInfo);
-    m_showOverlay->setChecked(settings.showOverlay);
-    m_overlayVisibility->setCurrentIndex(std::max(0, m_overlayVisibility->findData(int(settings.overlayVisibility))));
+    m_showInfoBar->setChecked(settings.showInfoBar);
+    m_infoBarVisibility->setCurrentIndex(std::max(0, m_infoBarVisibility->findData(int(settings.infoBarVisibility))));
     m_histogram->setCurrentIndex(std::max(0, m_histogram->findData(int(settings.histogram))));
-    m_overlayAutoHide->setChecked(settings.overlayAutoHide);
+    m_infoBarAutoHide->setChecked(settings.infoBarAutoHide);
     m_panelAutoHide->setChecked(settings.panelAutoHide);
     // The chosen fields first, in their order, then the others in their usual order.
-    m_overlayFields->clear();
-    QList<OverlayField> order = settings.overlayFields;
-    for (OverlayField field : Settings::allOverlayFields())
+    m_infoBarFields->clear();
+    QList<InfoBarField> order = settings.infoBarFields;
+    for (InfoBarField field : Settings::allInfoBarFields())
         if (!order.contains(field))
             order.append(field);
-    for (OverlayField field : order) {
-        auto *item = new QListWidgetItem(overlayFieldName(field), m_overlayFields);
+    for (InfoBarField field : order) {
+        auto *item = new QListWidgetItem(infoBarFieldName(field), m_infoBarFields);
         item->setData(Qt::UserRole, int(field));
         item->setFlags((item->flags() | Qt::ItemIsUserCheckable | Qt::ItemIsDragEnabled) & ~Qt::ItemIsDropEnabled);
-        item->setCheckState(settings.overlayFields.contains(field) ? Qt::Checked : Qt::Unchecked);
+        item->setCheckState(settings.infoBarFields.contains(field) ? Qt::Checked : Qt::Unchecked);
     }
-    fitOverlayFields();
+    fitInfoBarFields();
     m_backgroundOpacity->setValue(settings.backgroundOpacity);
     m_textOpacity->setValue(settings.textOpacity);
     m_overlayOutline->setChecked(settings.overlayOutline);
@@ -700,15 +714,15 @@ void SettingsDialog::setColor(ColorChoice &choice, const QColor &color)
     updateApplyButton(); // a new custom colour toggles no button
 }
 
-void SettingsDialog::moveOverlayField(int delta)
+void SettingsDialog::moveInfoBarField(int delta)
 {
-    const int row = m_overlayFields->currentRow();
+    const int row = m_infoBarFields->currentRow();
     const int target = row + delta;
-    if (row < 0 || target < 0 || target >= m_overlayFields->count())
+    if (row < 0 || target < 0 || target >= m_infoBarFields->count())
         return;
-    QListWidgetItem *item = m_overlayFields->takeItem(row);
-    m_overlayFields->insertItem(target, item);
-    m_overlayFields->setCurrentRow(target);
+    QListWidgetItem *item = m_infoBarFields->takeItem(row);
+    m_infoBarFields->insertItem(target, item);
+    m_infoBarFields->setCurrentRow(target);
 }
 
 Settings SettingsDialog::settings() const
@@ -727,21 +741,22 @@ Settings SettingsDialog::settings() const
     s.fitMode = FitMode(m_fitMode->currentData().toInt());
     s.enlargeSmallImages = m_enlargeSmall->isChecked();
     s.lockZoom = m_lockZoom->isChecked();
+    s.magnifierRadius = m_magnifierRadius->currentData().toInt();
     s.windowFit = WindowFit(m_windowFit->currentData().toInt());
     s.windowFitPercent = m_windowFitPercent->value();
     s.titleMode = TitleMode(m_titleMode->currentData().toInt());
     s.pointerAutoHide = m_pointerAutoHide->isChecked();
     s.showInfo = m_showInfo->isChecked();
-    s.showOverlay = m_showOverlay->isChecked();
-    s.overlayVisibility = OverlayVisibility(m_overlayVisibility->currentData().toInt());
+    s.showInfoBar = m_showInfoBar->isChecked();
+    s.infoBarVisibility = InfoBarVisibility(m_infoBarVisibility->currentData().toInt());
     s.histogram = HistogramMode(m_histogram->currentData().toInt());
-    s.overlayAutoHide = m_overlayAutoHide->isChecked();
+    s.infoBarAutoHide = m_infoBarAutoHide->isChecked();
     s.panelAutoHide = m_panelAutoHide->isChecked();
-    s.overlayFields.clear();
-    for (int i = 0; i < m_overlayFields->count(); ++i) {
-        const QListWidgetItem *item = m_overlayFields->item(i);
+    s.infoBarFields.clear();
+    for (int i = 0; i < m_infoBarFields->count(); ++i) {
+        const QListWidgetItem *item = m_infoBarFields->item(i);
         if (item->checkState() == Qt::Checked)
-            s.overlayFields.append(OverlayField(item->data(Qt::UserRole).toInt()));
+            s.infoBarFields.append(InfoBarField(item->data(Qt::UserRole).toInt()));
     }
     s.backgroundOpacity = m_backgroundOpacity->value();
     s.textOpacity = m_textOpacity->value();

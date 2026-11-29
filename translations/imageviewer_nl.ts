@@ -151,18 +151,7 @@
     </message>
 </context>
 <context>
-    <name>OpenWith</name>
-    <message>
-        <source>Choose an Application</source>
-        <translation>Kies een toepassing</translation>
-    </message>
-    <message>
-        <source>Applications (*.app)</source>
-        <translation>Toepassingen (*.app)</translation>
-    </message>
-</context>
-<context>
-    <name>Overlay</name>
+    <name>InfoBar</name>
     <message>
         <source>File name</source>
         <translation>Bestandsnaam</translation>
@@ -190,6 +179,17 @@
     <message>
         <source>Display output</source>
         <translation>Beeldschermuitvoer</translation>
+    </message>
+</context>
+<context>
+    <name>OpenWith</name>
+    <message>
+        <source>Choose an Application</source>
+        <translation>Kies een toepassing</translation>
+    </message>
+    <message>
+        <source>Applications (*.app)</source>
+        <translation>Toepassingen (*.app)</translation>
     </message>
 </context>
 <context>
@@ -265,22 +265,12 @@
         <translation>Laatste afbeelding opnieuw openen bij het opstarten</translation>
     </message>
     <message>
-        <source>Language</source>
-        <translation>Taal</translation>
-    </message>
-    <message>
         <source>Startup</source>
         <translation>Opstarten</translation>
     </message>
     <message>
         <source>General</source>
         <translation>Algemeen</translation>
-    </message>
-    <message>
-        <source>Interface</source>
-        <comment>settings group</comment>
-        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
-        <translation>Interface</translation>
     </message>
     <message>
         <source>Black</source>
@@ -301,12 +291,6 @@
     <message>
         <source>White</source>
         <translation>Wit</translation>
-    </message>
-    <message>
-        <source>Overlay</source>
-        <comment>settings group</comment>
-        <extracomment>The Settings group of what is drawn over the image: the panels, the bars, the gallery, the buttons.</extracomment>
-        <translation>Overlay</translation>
     </message>
     <message>
         <source>Auto-hide UI elements after:</source>
@@ -331,14 +315,6 @@
         <translation>Geen</translation>
     </message>
     <message>
-        <source>Information overlay</source>
-        <translation>Informatie-overlay</translation>
-    </message>
-    <message>
-        <source>Display the overlay:</source>
-        <translation>De overlay tonen:</translation>
-    </message>
-    <message>
         <source>Appearance</source>
         <translation>Uiterlijk</translation>
     </message>
@@ -357,6 +333,10 @@
     <message>
         <source>Background:</source>
         <translation>Achtergrond:</translation>
+    </message>
+    <message>
+        <source>Language and text</source>
+        <translation>Taal en tekst</translation>
     </message>
     <message>
         <source>Small</source>
@@ -382,8 +362,17 @@
         <translation>Het welkomstscherm tonen bij het opstarten</translation>
     </message>
     <message>
+        <source>Application interface</source>
+        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
+        <translation>Programma-interface</translation>
+    </message>
+    <message>
         <source>Remember the window size and position</source>
         <translation>De venstergrootte en -positie onthouden</translation>
+    </message>
+    <message>
+        <source>The same as the information bar</source>
+        <translation>Hetzelfde als de informatiebalk</translation>
     </message>
     <message>
         <source>Colors</source>
@@ -459,20 +448,12 @@
         <translation>Titelbalk:</translation>
     </message>
     <message>
-        <source>The panels, the overlay, the gallery, the toolbars and the side buttons</source>
-        <translation>De panelen, de overlay, de galerij, de werkbalken en de zijknoppen</translation>
-    </message>
-    <message>
         <source>Text and icon opacity:</source>
         <translation>Dekking van tekst en pictogrammen:</translation>
     </message>
     <message>
         <source>Auto-hide the mouse pointer while it is still</source>
         <translation>De muisaanwijzer automatisch verbergen zolang hij stilstaat</translation>
-    </message>
-    <message>
-        <source>For everything set to auto-hide: the bars, the gallery, the overlay, the panel and the mouse pointer.</source>
-        <translation>Voor alles wat automatisch verborgen wordt: de balken, de galerij, de overlay, het paneel en de muisaanwijzer.</translation>
     </message>
     <message>
         <source>Window</source>
@@ -577,12 +558,48 @@
         <translation>Markeringskleur</translation>
     </message>
     <message>
-        <source>Auto-hide the information panel</source>
-        <translation>Het informatiepaneel automatisch verbergen</translation>
+        <source>Small (%1 px)</source>
+        <extracomment>A size of the magnifier, a round lens: %1 its radius in pixels.</extracomment>
+        <translation>Klein (%1 px)</translation>
     </message>
     <message>
-        <source>Auto-hide the information overlay</source>
-        <translation>De informatie-overlay automatisch verbergen</translation>
+        <source>Medium (%1 px)</source>
+        <extracomment>A size of the magnifier, a round lens: %1 its radius in pixels.</extracomment>
+        <translation>Middel (%1 px)</translation>
+    </message>
+    <message>
+        <source>Large (%1 px)</source>
+        <extracomment>A size of the magnifier, a round lens: %1 its radius in pixels.</extracomment>
+        <translation>Groot (%1 px)</translation>
+    </message>
+    <message>
+        <source>Magnifier radius:</source>
+        <translation>Straal van het vergrootglas:</translation>
+    </message>
+    <message>
+        <source>Overlay layers</source>
+        <extracomment>The Settings group of what is drawn over the image: the panels, the bars, the gallery, the buttons.</extracomment>
+        <translation>Overlaylagen</translation>
+    </message>
+    <message>
+        <source>The panels, the information bar, the gallery, the toolbars and the side buttons</source>
+        <translation>De panelen, de informatiebalk, de galerij, de werkbalken en de zijknoppen</translation>
+    </message>
+    <message>
+        <source>For everything set to auto-hide: the toolbars, the information bar, the gallery, the panel and the mouse pointer.</source>
+        <translation>Voor alles wat automatisch verborgen wordt: de werkbalken, de informatiebalk, de galerij, het paneel en de muisaanwijzer.</translation>
+    </message>
+    <message>
+        <source>Information bar</source>
+        <translation>Informatiebalk</translation>
+    </message>
+    <message>
+        <source>Display the bar:</source>
+        <translation>De balk tonen:</translation>
+    </message>
+    <message>
+        <source>Auto-hide the information panel</source>
+        <translation>Het informatiepaneel automatisch verbergen</translation>
     </message>
     <message>
         <source>Auto-hide the slideshow toolbar</source>
@@ -711,6 +728,10 @@
         <translation>Naam</translation>
     </message>
     <message>
+        <source>Auto-hide the information bar</source>
+        <translation>De informatiebalk automatisch verbergen</translation>
+    </message>
+    <message>
         <source>Date modified</source>
         <translation>Wijzigingsdatum</translation>
     </message>
@@ -733,10 +754,6 @@
     <message>
         <source>Navigation</source>
         <translation>Navigatie</translation>
-    </message>
-    <message>
-        <source>The same as the overlay at the top</source>
-        <translation>Hetzelfde als de overlay bovenaan</translation>
     </message>
     <message>
         <source>Start the slideshow in full screen</source>
@@ -817,9 +834,9 @@
         <translation>Standaardwaarden herstellen</translation>
     </message>
     <message>
-        <source>Show the information overlay at the top (%1)</source>
+        <source>Show the information bar at the top (%1)</source>
         <extracomment>%1: the keyboard shortcut, e.g. &quot;I&quot;.</extracomment>
-        <translation>De informatie-overlay bovenaan tonen (%1)</translation>
+        <translation>De informatiebalk bovenaan tonen (%1)</translation>
     </message>
     <message>
         <source>Slideshow (%1)</source>
@@ -1119,11 +1136,6 @@
         <translation>Openen…</translation>
     </message>
     <message>
-        <source>Clear Menu</source>
-        <extracomment>Empties the Open Recent menu.</extracomment>
-        <translation>Menu wissen</translation>
-    </message>
-    <message>
         <source>Show in Explorer</source>
         <translation>Weergeven in Verkenner</translation>
     </message>
@@ -1249,8 +1261,8 @@
         <translation>Informatiepaneel</translation>
     </message>
     <message>
-        <source>Information Overlay</source>
-        <translation>Informatie-overlay</translation>
+        <source>Information Bar</source>
+        <translation>Informatiebalk</translation>
     </message>
     <message>
         <source>Checkerboard Background</source>
@@ -1283,6 +1295,11 @@
     <message>
         <source>Color Picker</source>
         <translation>Pipet</translation>
+    </message>
+    <message>
+        <source>Magnifier</source>
+        <extracomment>The round lens that enlarges the image&apos;s pixels under the pointer.</extracomment>
+        <translation>Vergrootglas</translation>
     </message>
     <message>
         <source>Increase Exposure (+½ EV)</source>
@@ -1334,6 +1351,11 @@
     <message>
         <source>Open Recent</source>
         <translation>Recent geopend</translation>
+    </message>
+    <message>
+        <source>Clear List</source>
+        <extracomment>Empties the Open Recent list, in the context menu and on the toolbar.</extracomment>
+        <translation>Lijst wissen</translation>
     </message>
     <message>
         <source>Open With</source>
@@ -1554,6 +1576,11 @@
         <source>Copy</source>
         <extracomment>The color picker: the tooltip of a value, which a click copies.</extracomment>
         <translation>Kopiëren</translation>
+    </message>
+    <message>
+        <source>Magnifier %1:1</source>
+        <extracomment>The magnifier&apos;s factor: %1 screen pixels for each pixel of the image, e.g. &quot;Magnifier 5:1&quot;.</extracomment>
+        <translation>Vergrootglas %1:1</translation>
     </message>
     <message>
         <source>Copied: %1</source>

@@ -151,18 +151,7 @@
     </message>
 </context>
 <context>
-    <name>OpenWith</name>
-    <message>
-        <source>Choose an Application</source>
-        <translation>Επιλογή εφαρμογής</translation>
-    </message>
-    <message>
-        <source>Applications (*.app)</source>
-        <translation>Εφαρμογές (*.app)</translation>
-    </message>
-</context>
-<context>
-    <name>Overlay</name>
+    <name>InfoBar</name>
     <message>
         <source>File name</source>
         <translation>Όνομα αρχείου</translation>
@@ -190,6 +179,17 @@
     <message>
         <source>Display output</source>
         <translation>Έξοδος οθόνης</translation>
+    </message>
+</context>
+<context>
+    <name>OpenWith</name>
+    <message>
+        <source>Choose an Application</source>
+        <translation>Επιλογή εφαρμογής</translation>
+    </message>
+    <message>
+        <source>Applications (*.app)</source>
+        <translation>Εφαρμογές (*.app)</translation>
     </message>
 </context>
 <context>
@@ -265,22 +265,12 @@
         <translation>Άνοιγμα της τελευταίας εικόνας κατά την εκκίνηση</translation>
     </message>
     <message>
-        <source>Language</source>
-        <translation>Γλώσσα</translation>
-    </message>
-    <message>
         <source>Startup</source>
         <translation>Εκκίνηση</translation>
     </message>
     <message>
         <source>General</source>
         <translation>Γενικά</translation>
-    </message>
-    <message>
-        <source>Interface</source>
-        <comment>settings group</comment>
-        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
-        <translation>Διεπαφή</translation>
     </message>
     <message>
         <source>Black</source>
@@ -301,12 +291,6 @@
     <message>
         <source>White</source>
         <translation>Λευκό</translation>
-    </message>
-    <message>
-        <source>Overlay</source>
-        <comment>settings group</comment>
-        <extracomment>The Settings group of what is drawn over the image: the panels, the bars, the gallery, the buttons.</extracomment>
-        <translation>Επικάλυψη</translation>
     </message>
     <message>
         <source>Auto-hide UI elements after:</source>
@@ -331,14 +315,6 @@
         <translation>Κανένα</translation>
     </message>
     <message>
-        <source>Information overlay</source>
-        <translation>Επικάλυψη πληροφοριών</translation>
-    </message>
-    <message>
-        <source>Display the overlay:</source>
-        <translation>Εμφάνιση της επικάλυψης:</translation>
-    </message>
-    <message>
         <source>Appearance</source>
         <translation>Εμφάνιση</translation>
     </message>
@@ -357,6 +333,10 @@
     <message>
         <source>Background:</source>
         <translation>Φόντο:</translation>
+    </message>
+    <message>
+        <source>Language and text</source>
+        <translation>Γλώσσα και κείμενο</translation>
     </message>
     <message>
         <source>Small</source>
@@ -382,8 +362,17 @@
         <translation>Εμφάνιση της οθόνης καλωσορίσματος κατά την εκκίνηση</translation>
     </message>
     <message>
+        <source>Application interface</source>
+        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
+        <translation>Διεπαφή εφαρμογής</translation>
+    </message>
+    <message>
         <source>Remember the window size and position</source>
         <translation>Απομνημόνευση του μεγέθους και της θέσης του παραθύρου</translation>
+    </message>
+    <message>
+        <source>The same as the information bar</source>
+        <translation>Ίδια με τη γραμμή πληροφοριών</translation>
     </message>
     <message>
         <source>Colors</source>
@@ -459,20 +448,12 @@
         <translation>Γραμμή τίτλου:</translation>
     </message>
     <message>
-        <source>The panels, the overlay, the gallery, the toolbars and the side buttons</source>
-        <translation>Οι πίνακες, η επικάλυψη, η συλλογή, οι γραμμές εργαλείων και τα πλευρικά κουμπιά</translation>
-    </message>
-    <message>
         <source>Text and icon opacity:</source>
         <translation>Αδιαφάνεια κειμένου και εικονιδίων:</translation>
     </message>
     <message>
         <source>Auto-hide the mouse pointer while it is still</source>
         <translation>Αυτόματη απόκρυψη του δείκτη του ποντικιού όσο μένει ακίνητος</translation>
-    </message>
-    <message>
-        <source>For everything set to auto-hide: the bars, the gallery, the overlay, the panel and the mouse pointer.</source>
-        <translation>Για ό,τι έχει οριστεί να αποκρύπτεται αυτόματα: τις γραμμές, τη συλλογή, την επικάλυψη, τον πίνακα και τον δείκτη του ποντικιού.</translation>
     </message>
     <message>
         <source>Window</source>
@@ -577,12 +558,48 @@
         <translation>Χρώμα επισήμανσης</translation>
     </message>
     <message>
-        <source>Auto-hide the information panel</source>
-        <translation>Αυτόματη απόκρυψη του πίνακα πληροφοριών</translation>
+        <source>Small (%1 px)</source>
+        <extracomment>A size of the magnifier, a round lens: %1 its radius in pixels.</extracomment>
+        <translation>Μικρή (%1 px)</translation>
     </message>
     <message>
-        <source>Auto-hide the information overlay</source>
-        <translation>Αυτόματη απόκρυψη της επικάλυψης πληροφοριών</translation>
+        <source>Medium (%1 px)</source>
+        <extracomment>A size of the magnifier, a round lens: %1 its radius in pixels.</extracomment>
+        <translation>Μεσαία (%1 px)</translation>
+    </message>
+    <message>
+        <source>Large (%1 px)</source>
+        <extracomment>A size of the magnifier, a round lens: %1 its radius in pixels.</extracomment>
+        <translation>Μεγάλη (%1 px)</translation>
+    </message>
+    <message>
+        <source>Magnifier radius:</source>
+        <translation>Ακτίνα μεγεθυντικού φακού:</translation>
+    </message>
+    <message>
+        <source>Overlay layers</source>
+        <extracomment>The Settings group of what is drawn over the image: the panels, the bars, the gallery, the buttons.</extracomment>
+        <translation>Επίπεδα επικάλυψης</translation>
+    </message>
+    <message>
+        <source>The panels, the information bar, the gallery, the toolbars and the side buttons</source>
+        <translation>Οι πίνακες, η γραμμή πληροφοριών, η συλλογή, οι γραμμές εργαλείων και τα πλευρικά κουμπιά</translation>
+    </message>
+    <message>
+        <source>For everything set to auto-hide: the toolbars, the information bar, the gallery, the panel and the mouse pointer.</source>
+        <translation>Για ό,τι έχει οριστεί να αποκρύπτεται αυτόματα: τις γραμμές εργαλείων, τη γραμμή πληροφοριών, τη συλλογή, τον πίνακα και τον δείκτη του ποντικιού.</translation>
+    </message>
+    <message>
+        <source>Information bar</source>
+        <translation>Γραμμή πληροφοριών</translation>
+    </message>
+    <message>
+        <source>Display the bar:</source>
+        <translation>Εμφάνιση της γραμμής:</translation>
+    </message>
+    <message>
+        <source>Auto-hide the information panel</source>
+        <translation>Αυτόματη απόκρυψη του πίνακα πληροφοριών</translation>
     </message>
     <message>
         <source>Auto-hide the slideshow toolbar</source>
@@ -711,6 +728,10 @@
         <translation>Όνομα</translation>
     </message>
     <message>
+        <source>Auto-hide the information bar</source>
+        <translation>Αυτόματη απόκρυψη της γραμμής πληροφοριών</translation>
+    </message>
+    <message>
         <source>Date modified</source>
         <translation>Ημερομηνία τροποποίησης</translation>
     </message>
@@ -733,10 +754,6 @@
     <message>
         <source>Navigation</source>
         <translation>Πλοήγηση</translation>
-    </message>
-    <message>
-        <source>The same as the overlay at the top</source>
-        <translation>Ίδια με την επικάλυψη στην κορυφή</translation>
     </message>
     <message>
         <source>Start the slideshow in full screen</source>
@@ -817,9 +834,9 @@
         <translation>Επαναφορά προεπιλογών</translation>
     </message>
     <message>
-        <source>Show the information overlay at the top (%1)</source>
+        <source>Show the information bar at the top (%1)</source>
         <extracomment>%1: the keyboard shortcut, e.g. &quot;I&quot;.</extracomment>
-        <translation>Εμφάνιση της επικάλυψης πληροφοριών στην κορυφή (%1)</translation>
+        <translation>Εμφάνιση της γραμμής πληροφοριών στην κορυφή (%1)</translation>
     </message>
     <message>
         <source>Slideshow (%1)</source>
@@ -1119,11 +1136,6 @@
         <translation>Άνοιγμα…</translation>
     </message>
     <message>
-        <source>Clear Menu</source>
-        <extracomment>Empties the Open Recent menu.</extracomment>
-        <translation>Εκκαθάριση μενού</translation>
-    </message>
-    <message>
         <source>Show in Explorer</source>
         <translation>Εμφάνιση στην Εξερεύνηση αρχείων</translation>
     </message>
@@ -1249,8 +1261,8 @@
         <translation>Πίνακας πληροφοριών</translation>
     </message>
     <message>
-        <source>Information Overlay</source>
-        <translation>Επικάλυψη πληροφοριών</translation>
+        <source>Information Bar</source>
+        <translation>Γραμμή πληροφοριών</translation>
     </message>
     <message>
         <source>Checkerboard Background</source>
@@ -1283,6 +1295,11 @@
     <message>
         <source>Color Picker</source>
         <translation>Επιλογέας χρώματος</translation>
+    </message>
+    <message>
+        <source>Magnifier</source>
+        <extracomment>The round lens that enlarges the image&apos;s pixels under the pointer.</extracomment>
+        <translation>Μεγεθυντικός φακός</translation>
     </message>
     <message>
         <source>Increase Exposure (+½ EV)</source>
@@ -1334,6 +1351,11 @@
     <message>
         <source>Open Recent</source>
         <translation>Άνοιγμα πρόσφατων</translation>
+    </message>
+    <message>
+        <source>Clear List</source>
+        <extracomment>Empties the Open Recent list, in the context menu and on the toolbar.</extracomment>
+        <translation>Εκκαθάριση λίστας</translation>
     </message>
     <message>
         <source>Open With</source>
@@ -1554,6 +1576,11 @@
         <source>Copy</source>
         <extracomment>The color picker: the tooltip of a value, which a click copies.</extracomment>
         <translation>Αντιγραφή</translation>
+    </message>
+    <message>
+        <source>Magnifier %1:1</source>
+        <extracomment>The magnifier&apos;s factor: %1 screen pixels for each pixel of the image, e.g. &quot;Magnifier 5:1&quot;.</extracomment>
+        <translation>Μεγεθυντικός φακός %1:1</translation>
     </message>
     <message>
         <source>Copied: %1</source>

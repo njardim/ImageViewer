@@ -151,18 +151,7 @@
     </message>
 </context>
 <context>
-    <name>OpenWith</name>
-    <message>
-        <source>Choose an Application</source>
-        <translation>Odaberi aplikaciju</translation>
-    </message>
-    <message>
-        <source>Applications (*.app)</source>
-        <translation>Aplikacije (*.app)</translation>
-    </message>
-</context>
-<context>
-    <name>Overlay</name>
+    <name>InfoBar</name>
     <message>
         <source>File name</source>
         <translation>Naziv datoteke</translation>
@@ -190,6 +179,17 @@
     <message>
         <source>Display output</source>
         <translation>Izlaz zaslona</translation>
+    </message>
+</context>
+<context>
+    <name>OpenWith</name>
+    <message>
+        <source>Choose an Application</source>
+        <translation>Odaberi aplikaciju</translation>
+    </message>
+    <message>
+        <source>Applications (*.app)</source>
+        <translation>Aplikacije (*.app)</translation>
     </message>
 </context>
 <context>
@@ -265,22 +265,12 @@
         <translation>Ponovno otvori zadnju sliku pri pokretanju</translation>
     </message>
     <message>
-        <source>Language</source>
-        <translation>Jezik</translation>
-    </message>
-    <message>
         <source>Startup</source>
         <translation>Pokretanje</translation>
     </message>
     <message>
         <source>General</source>
         <translation>Općenito</translation>
-    </message>
-    <message>
-        <source>Interface</source>
-        <comment>settings group</comment>
-        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
-        <translation>Sučelje</translation>
     </message>
     <message>
         <source>Black</source>
@@ -301,12 +291,6 @@
     <message>
         <source>White</source>
         <translation>Bijela</translation>
-    </message>
-    <message>
-        <source>Overlay</source>
-        <comment>settings group</comment>
-        <extracomment>The Settings group of what is drawn over the image: the panels, the bars, the gallery, the buttons.</extracomment>
-        <translation>Prekrivanje</translation>
     </message>
     <message>
         <source>Auto-hide UI elements after:</source>
@@ -331,14 +315,6 @@
         <translation>Ništa</translation>
     </message>
     <message>
-        <source>Information overlay</source>
-        <translation>Informacijsko prekrivanje</translation>
-    </message>
-    <message>
-        <source>Display the overlay:</source>
-        <translation>Prikaži prekrivanje:</translation>
-    </message>
-    <message>
         <source>Appearance</source>
         <translation>Izgled</translation>
     </message>
@@ -357,6 +333,10 @@
     <message>
         <source>Background:</source>
         <translation>Pozadina:</translation>
+    </message>
+    <message>
+        <source>Language and text</source>
+        <translation>Jezik i tekst</translation>
     </message>
     <message>
         <source>Small</source>
@@ -382,8 +362,17 @@
         <translation>Prikaži zaslon dobrodošlice pri pokretanju</translation>
     </message>
     <message>
+        <source>Application interface</source>
+        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
+        <translation>Sučelje aplikacije</translation>
+    </message>
+    <message>
         <source>Remember the window size and position</source>
         <translation>Zapamti veličinu i položaj prozora</translation>
+    </message>
+    <message>
+        <source>The same as the information bar</source>
+        <translation>Isto kao informacijska traka</translation>
     </message>
     <message>
         <source>Colors</source>
@@ -459,20 +448,12 @@
         <translation>Naslovna traka:</translation>
     </message>
     <message>
-        <source>The panels, the overlay, the gallery, the toolbars and the side buttons</source>
-        <translation>Ploče, prekrivanje, galerija, alatne trake i bočni gumbi</translation>
-    </message>
-    <message>
         <source>Text and icon opacity:</source>
         <translation>Neprozirnost teksta i ikona:</translation>
     </message>
     <message>
         <source>Auto-hide the mouse pointer while it is still</source>
         <translation>Automatski sakrij pokazivač miša dok miruje</translation>
-    </message>
-    <message>
-        <source>For everything set to auto-hide: the bars, the gallery, the overlay, the panel and the mouse pointer.</source>
-        <translation>Za sve što se automatski skriva: trake, galeriju, prekrivanje, ploču i pokazivač miša.</translation>
     </message>
     <message>
         <source>Window</source>
@@ -577,12 +558,48 @@
         <translation>Boja isticanja</translation>
     </message>
     <message>
-        <source>Auto-hide the information panel</source>
-        <translation>Automatski sakrij informacijsku ploču</translation>
+        <source>Small (%1 px)</source>
+        <extracomment>A size of the magnifier, a round lens: %1 its radius in pixels.</extracomment>
+        <translation>Mali (%1 px)</translation>
     </message>
     <message>
-        <source>Auto-hide the information overlay</source>
-        <translation>Automatski sakrij informacijsko prekrivanje</translation>
+        <source>Medium (%1 px)</source>
+        <extracomment>A size of the magnifier, a round lens: %1 its radius in pixels.</extracomment>
+        <translation>Srednji (%1 px)</translation>
+    </message>
+    <message>
+        <source>Large (%1 px)</source>
+        <extracomment>A size of the magnifier, a round lens: %1 its radius in pixels.</extracomment>
+        <translation>Veliki (%1 px)</translation>
+    </message>
+    <message>
+        <source>Magnifier radius:</source>
+        <translation>Polumjer povećala:</translation>
+    </message>
+    <message>
+        <source>Overlay layers</source>
+        <extracomment>The Settings group of what is drawn over the image: the panels, the bars, the gallery, the buttons.</extracomment>
+        <translation>Slojevi prekrivanja</translation>
+    </message>
+    <message>
+        <source>The panels, the information bar, the gallery, the toolbars and the side buttons</source>
+        <translation>Ploče, informacijska traka, galerija, alatne trake i bočni gumbi</translation>
+    </message>
+    <message>
+        <source>For everything set to auto-hide: the toolbars, the information bar, the gallery, the panel and the mouse pointer.</source>
+        <translation>Za sve što se automatski skriva: alatne trake, informacijsku traku, galeriju, ploču i pokazivač miša.</translation>
+    </message>
+    <message>
+        <source>Information bar</source>
+        <translation>Informacijska traka</translation>
+    </message>
+    <message>
+        <source>Display the bar:</source>
+        <translation>Prikaži traku:</translation>
+    </message>
+    <message>
+        <source>Auto-hide the information panel</source>
+        <translation>Automatski sakrij informacijsku ploču</translation>
     </message>
     <message>
         <source>Auto-hide the slideshow toolbar</source>
@@ -711,6 +728,10 @@
         <translation>Naziv</translation>
     </message>
     <message>
+        <source>Auto-hide the information bar</source>
+        <translation>Automatski sakrij informacijsku traku</translation>
+    </message>
+    <message>
         <source>Date modified</source>
         <translation>Datum izmjene</translation>
     </message>
@@ -733,10 +754,6 @@
     <message>
         <source>Navigation</source>
         <translation>Navigacija</translation>
-    </message>
-    <message>
-        <source>The same as the overlay at the top</source>
-        <translation>Isto kao prekrivanje na vrhu</translation>
     </message>
     <message>
         <source>Start the slideshow in full screen</source>
@@ -817,9 +834,9 @@
         <translation>Vrati zadano</translation>
     </message>
     <message>
-        <source>Show the information overlay at the top (%1)</source>
+        <source>Show the information bar at the top (%1)</source>
         <extracomment>%1: the keyboard shortcut, e.g. &quot;I&quot;.</extracomment>
-        <translation>Prikaži informacijsko prekrivanje na vrhu (%1)</translation>
+        <translation>Prikaži informacijsku traku na vrhu (%1)</translation>
     </message>
     <message>
         <source>Slideshow (%1)</source>
@@ -1119,11 +1136,6 @@
         <translation>Otvori…</translation>
     </message>
     <message>
-        <source>Clear Menu</source>
-        <extracomment>Empties the Open Recent menu.</extracomment>
-        <translation>Očisti izbornik</translation>
-    </message>
-    <message>
         <source>Show in Explorer</source>
         <translation>Prikaži u Exploreru</translation>
     </message>
@@ -1249,8 +1261,8 @@
         <translation>Informacijska ploča</translation>
     </message>
     <message>
-        <source>Information Overlay</source>
-        <translation>Informacijsko prekrivanje</translation>
+        <source>Information Bar</source>
+        <translation>Informacijska traka</translation>
     </message>
     <message>
         <source>Checkerboard Background</source>
@@ -1283,6 +1295,11 @@
     <message>
         <source>Color Picker</source>
         <translation>Birač boje</translation>
+    </message>
+    <message>
+        <source>Magnifier</source>
+        <extracomment>The round lens that enlarges the image&apos;s pixels under the pointer.</extracomment>
+        <translation>Povećalo</translation>
     </message>
     <message>
         <source>Increase Exposure (+½ EV)</source>
@@ -1334,6 +1351,11 @@
     <message>
         <source>Open Recent</source>
         <translation>Otvori nedavne</translation>
+    </message>
+    <message>
+        <source>Clear List</source>
+        <extracomment>Empties the Open Recent list, in the context menu and on the toolbar.</extracomment>
+        <translation>Očisti popis</translation>
     </message>
     <message>
         <source>Open With</source>
@@ -1554,6 +1576,11 @@
         <source>Copy</source>
         <extracomment>The color picker: the tooltip of a value, which a click copies.</extracomment>
         <translation>Kopiraj</translation>
+    </message>
+    <message>
+        <source>Magnifier %1:1</source>
+        <extracomment>The magnifier&apos;s factor: %1 screen pixels for each pixel of the image, e.g. &quot;Magnifier 5:1&quot;.</extracomment>
+        <translation>Povećalo %1:1</translation>
     </message>
     <message>
         <source>Copied: %1</source>

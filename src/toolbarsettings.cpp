@@ -1,7 +1,7 @@
 // The Settings dialog's Toolbar tab (D-87, D-112): whether the toolbar shows, the names under its
 // buttons, its hiding while the pointer is still, and its buttons: every command the toolbar can
 // have, each with its glyph, those chosen first in their order with the separators between them,
-// in the model of the overlay's fields (a box to choose, dragging or Move Up and Down to order).
+// in the model of the information bar's fields (a box to choose, dragging or Move Up and Down to order).
 // Settings and Quit are the last group, below a line of their own that does not move: each can be
 // chosen, neither moves out of it (the owner, D-115).
 #include "settings.h"
@@ -67,7 +67,7 @@ QWidget *SettingsDialog::buildToolbarTab()
     m_toolbarNames = new QCheckBox(tr("Show the names under the buttons"));
     form->addRow(m_toolbarNames);
     m_mainToolbarAutoHide = new QCheckBox(tr("Auto-hide the toolbar"));
-    form->addRow(m_mainToolbarAutoHide); // after the one delay, in Window → Overlay (D-113, D-114, D-124)
+    form->addRow(m_mainToolbarAutoHide); // after the one delay, in Window → Overlay layers (D-113, D-114, D-125)
     layout->addWidget(m_toolbarBox);
 
     auto *buttonsBox = new QGroupBox(tr("Buttons"));

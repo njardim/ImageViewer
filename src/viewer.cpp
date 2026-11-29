@@ -50,8 +50,8 @@ ViewerWindow::ViewerWindow(QVulkanInstance *vulkan)
       m_galleryHide([this] {
           return QApplication::activePopupWidget() || m_gallery.contains(mapFromGlobal(QCursor::pos(screen())));
       }),
-      m_overlayHide([this] {
-          // Over the top overlay, or in its band where it shows when the pointer is at the top.
+      m_infoBarHide([this] {
+          // Over the information bar, or in its band where it shows when the pointer is at the top.
           const QPointF at = mapFromGlobal(QCursor::pos(screen()));
           return QApplication::activePopupWidget() || (at.y() >= 0 && at.y() < topActivationHeight() && at.x() >= 0 && at.x() < width());
       }),
@@ -113,8 +113,8 @@ ViewerWindow::ViewerWindow(QVulkanInstance *vulkan)
         m_notice.clear();
         updateOverlay();
     });
-    m_topOverlayTimer.setSingleShot(true);
-    connect(&m_topOverlayTimer, &QTimer::timeout, this, [this] {
+    m_infoBarTimer.setSingleShot(true);
+    connect(&m_infoBarTimer, &QTimer::timeout, this, [this] {
         m_pointerAtTop = false;
         requestUpdate();
     });
@@ -132,7 +132,7 @@ ViewerWindow::ViewerWindow(QVulkanInstance *vulkan)
     connect(&m_folderWatcher, &QFileSystemWatcher::fileChanged, &m_folderTimer, qOverload<>(&QTimer::start));
     connect(this, &QWindow::visibilityChanged, this, [this](QWindow::Visibility visibility) {
         qCDebug(lcView) << "visibility" << visibility; // tests: full screen without a window manager
-        updateOverlay(); // the top overlay has its own setting for full screen
+        updateOverlay(); // full screen or not: the title and what is drawn over the image laid out again
         requestUpdate();
     });
     connect(&m_watcher, &QFutureWatcher<Image>::finished, this, &ViewerWindow::decodeFinished);
@@ -163,7 +163,7 @@ ViewerWindow::ViewerWindow(QVulkanInstance *vulkan)
         }
         requestUpdate();
     });
-    connect(&m_overlayHide, &AutoHide::hiddenChanged, this, [this] { requestUpdate(); });
+    connect(&m_infoBarHide, &AutoHide::hiddenChanged, this, [this] { requestUpdate(); });
     connect(&m_panelHide, &AutoHide::hiddenChanged, this, [this] { updateOverlay(); });
     configureAutoHide();
     // The pointer set at once: a window without one shows its parent's (X11's root has its own),
@@ -248,8 +248,8 @@ bool ViewerWindow::event(QEvent *e)
         break;
     case QEvent::Leave:
         m_pointerTimer.stop();
-        if (std::exchange(m_pointerIn, false) && m_pickerOn)
-            requestUpdate(); // the loupe shows nothing under the pointer
+        if (std::exchange(m_pointerIn, false) && (m_pickerOn || m_magnifier.on()))
+            requestUpdate(); // the loupe shows nothing under the pointer, and the lens goes
         if (m_picker.setHover(-1))
             updatePicker();
         setHoverZone(Zone::None);
@@ -267,6 +267,8 @@ bool ViewerWindow::event(QEvent *e)
         setPointerAtTop(false);
         break;
     case QEvent::WindowActivate:
+        // Another instance may have opened files meanwhile: Open Recent's button is enabled by them.
+        m_recent = loadRecentFiles();
         // The user may have toggled HDR or changed SDR brightness meanwhile.
         if (m_rendererReady) {
             m_renderer.refreshOutput();
@@ -360,7 +362,7 @@ void ViewerWindow::resizeEvent(QResizeEvent *)
     }
     m_laidOutIn = view;
     clampPan();
-    updateOverlay(); // the fit zoom shown in the overlay may have changed
+    updateOverlay(); // the fit zoom shown in the information bar may have changed
     updateNavigationButtons();
     requestUpdate();
 }
@@ -634,7 +636,7 @@ void ViewerWindow::recoverFromDeviceLoss()
     m_rendererReady = false;
     initializeRenderer();
     if (m_rendererReady) {
-        m_topOverlayKey.clear(); // every overlay texture is gone too
+        m_infoBarKey.clear(); // every overlay texture is gone too
         m_gallery.invalidate();
         m_panelKey.clear();
         m_messageKey.clear();
@@ -682,7 +684,7 @@ void ViewerWindow::applySettings(const Settings &settings)
         m_slideshow.setInterval(int(std::lround(settings.slideshowSeconds * 1000))); // a running slideshow takes it at once
     if (settings.autoHideMs != previous.autoHideMs || settings.slideshowToolbarAutoHide != previous.slideshowToolbarAutoHide
         || settings.toolbarAutoHide != previous.toolbarAutoHide || settings.galleryAutoHide != previous.galleryAutoHide
-        || settings.overlayAutoHide != previous.overlayAutoHide || settings.panelAutoHide != previous.panelAutoHide)
+        || settings.infoBarAutoHide != previous.infoBarAutoHide || settings.panelAutoHide != previous.panelAutoHide)
         configureAutoHide(); // each shows at once, and hides again as now set
     updateMainToolbar();
     m_renderer.setOutputPreference(settings.output);

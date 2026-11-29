@@ -151,18 +151,7 @@
     </message>
 </context>
 <context>
-    <name>OpenWith</name>
-    <message>
-        <source>Choose an Application</source>
-        <translation>Alkalmazás kiválasztása</translation>
-    </message>
-    <message>
-        <source>Applications (*.app)</source>
-        <translation>Alkalmazások (*.app)</translation>
-    </message>
-</context>
-<context>
-    <name>Overlay</name>
+    <name>InfoBar</name>
     <message>
         <source>File name</source>
         <translation>Fájlnév</translation>
@@ -190,6 +179,17 @@
     <message>
         <source>Display output</source>
         <translation>Megjelenítési kimenet</translation>
+    </message>
+</context>
+<context>
+    <name>OpenWith</name>
+    <message>
+        <source>Choose an Application</source>
+        <translation>Alkalmazás kiválasztása</translation>
+    </message>
+    <message>
+        <source>Applications (*.app)</source>
+        <translation>Alkalmazások (*.app)</translation>
     </message>
 </context>
 <context>
@@ -265,22 +265,12 @@
         <translation>Az utolsó kép újbóli megnyitása indításkor</translation>
     </message>
     <message>
-        <source>Language</source>
-        <translation>Nyelv</translation>
-    </message>
-    <message>
         <source>Startup</source>
         <translation>Indítás</translation>
     </message>
     <message>
         <source>General</source>
         <translation>Általános</translation>
-    </message>
-    <message>
-        <source>Interface</source>
-        <comment>settings group</comment>
-        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
-        <translation>Felület</translation>
     </message>
     <message>
         <source>Black</source>
@@ -301,12 +291,6 @@
     <message>
         <source>White</source>
         <translation>Fehér</translation>
-    </message>
-    <message>
-        <source>Overlay</source>
-        <comment>settings group</comment>
-        <extracomment>The Settings group of what is drawn over the image: the panels, the bars, the gallery, the buttons.</extracomment>
-        <translation>Fedőréteg</translation>
     </message>
     <message>
         <source>Auto-hide UI elements after:</source>
@@ -331,14 +315,6 @@
         <translation>Nincs</translation>
     </message>
     <message>
-        <source>Information overlay</source>
-        <translation>Információs fedőréteg</translation>
-    </message>
-    <message>
-        <source>Display the overlay:</source>
-        <translation>A fedőréteg megjelenítése:</translation>
-    </message>
-    <message>
         <source>Appearance</source>
         <translation>Megjelenés</translation>
     </message>
@@ -357,6 +333,10 @@
     <message>
         <source>Background:</source>
         <translation>Háttér:</translation>
+    </message>
+    <message>
+        <source>Language and text</source>
+        <translation>Nyelv és szöveg</translation>
     </message>
     <message>
         <source>Small</source>
@@ -382,8 +362,17 @@
         <translation>Üdvözlőképernyő megjelenítése indításkor</translation>
     </message>
     <message>
+        <source>Application interface</source>
+        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
+        <translation>Alkalmazásfelület</translation>
+    </message>
+    <message>
         <source>Remember the window size and position</source>
         <translation>Ablakméret és -pozíció megjegyzése</translation>
+    </message>
+    <message>
+        <source>The same as the information bar</source>
+        <translation>Ugyanaz, mint az információs sáv</translation>
     </message>
     <message>
         <source>Colors</source>
@@ -459,20 +448,12 @@
         <translation>Címsor:</translation>
     </message>
     <message>
-        <source>The panels, the overlay, the gallery, the toolbars and the side buttons</source>
-        <translation>A panelek, a fedőréteg, a galéria, az eszköztárak és az oldalsó gombok</translation>
-    </message>
-    <message>
         <source>Text and icon opacity:</source>
         <translation>A szöveg és az ikonok átlátszatlansága:</translation>
     </message>
     <message>
         <source>Auto-hide the mouse pointer while it is still</source>
         <translation>Az egérmutató automatikus elrejtése, amíg nem mozog</translation>
-    </message>
-    <message>
-        <source>For everything set to auto-hide: the bars, the gallery, the overlay, the panel and the mouse pointer.</source>
-        <translation>Mindenre, ami automatikusan elrejtőzik: az eszköztárakra, a galériára, a fedőrétegre, a panelre és az egérmutatóra.</translation>
     </message>
     <message>
         <source>Window</source>
@@ -577,12 +558,48 @@
         <translation>Kiemelés színe</translation>
     </message>
     <message>
-        <source>Auto-hide the information panel</source>
-        <translation>Az információs panel automatikus elrejtése</translation>
+        <source>Small (%1 px)</source>
+        <extracomment>A size of the magnifier, a round lens: %1 its radius in pixels.</extracomment>
+        <translation>Kicsi (%1 px)</translation>
     </message>
     <message>
-        <source>Auto-hide the information overlay</source>
-        <translation>Az információs fedőréteg automatikus elrejtése</translation>
+        <source>Medium (%1 px)</source>
+        <extracomment>A size of the magnifier, a round lens: %1 its radius in pixels.</extracomment>
+        <translation>Közepes (%1 px)</translation>
+    </message>
+    <message>
+        <source>Large (%1 px)</source>
+        <extracomment>A size of the magnifier, a round lens: %1 its radius in pixels.</extracomment>
+        <translation>Nagy (%1 px)</translation>
+    </message>
+    <message>
+        <source>Magnifier radius:</source>
+        <translation>A nagyító sugara:</translation>
+    </message>
+    <message>
+        <source>Overlay layers</source>
+        <extracomment>The Settings group of what is drawn over the image: the panels, the bars, the gallery, the buttons.</extracomment>
+        <translation>Fedőrétegek</translation>
+    </message>
+    <message>
+        <source>The panels, the information bar, the gallery, the toolbars and the side buttons</source>
+        <translation>A panelek, az információs sáv, a galéria, az eszköztárak és az oldalsó gombok</translation>
+    </message>
+    <message>
+        <source>For everything set to auto-hide: the toolbars, the information bar, the gallery, the panel and the mouse pointer.</source>
+        <translation>Mindenre, ami automatikusan elrejtőzik: az eszköztárakra, az információs sávra, a galériára, a panelre és az egérmutatóra.</translation>
+    </message>
+    <message>
+        <source>Information bar</source>
+        <translation>Információs sáv</translation>
+    </message>
+    <message>
+        <source>Display the bar:</source>
+        <translation>A sáv megjelenítése:</translation>
+    </message>
+    <message>
+        <source>Auto-hide the information panel</source>
+        <translation>Az információs panel automatikus elrejtése</translation>
     </message>
     <message>
         <source>Auto-hide the slideshow toolbar</source>
@@ -711,6 +728,10 @@
         <translation>Név</translation>
     </message>
     <message>
+        <source>Auto-hide the information bar</source>
+        <translation>Az információs sáv automatikus elrejtése</translation>
+    </message>
+    <message>
         <source>Date modified</source>
         <translation>Módosítás dátuma</translation>
     </message>
@@ -733,10 +754,6 @@
     <message>
         <source>Navigation</source>
         <translation>Navigáció</translation>
-    </message>
-    <message>
-        <source>The same as the overlay at the top</source>
-        <translation>Ugyanaz, mint a felső fedőréteg</translation>
     </message>
     <message>
         <source>Start the slideshow in full screen</source>
@@ -817,9 +834,9 @@
         <translation>Alapértelmezések visszaállítása</translation>
     </message>
     <message>
-        <source>Show the information overlay at the top (%1)</source>
+        <source>Show the information bar at the top (%1)</source>
         <extracomment>%1: the keyboard shortcut, e.g. &quot;I&quot;.</extracomment>
-        <translation>Információs fedőréteg megjelenítése felül (%1)</translation>
+        <translation>Információs sáv megjelenítése felül (%1)</translation>
     </message>
     <message>
         <source>Slideshow (%1)</source>
@@ -1119,11 +1136,6 @@
         <translation>Megnyitás…</translation>
     </message>
     <message>
-        <source>Clear Menu</source>
-        <extracomment>Empties the Open Recent menu.</extracomment>
-        <translation>Menü törlése</translation>
-    </message>
-    <message>
         <source>Show in Explorer</source>
         <translation>Megjelenítés a Fájlkezelőben</translation>
     </message>
@@ -1249,8 +1261,8 @@
         <translation>Információs panel</translation>
     </message>
     <message>
-        <source>Information Overlay</source>
-        <translation>Információs fedőréteg</translation>
+        <source>Information Bar</source>
+        <translation>Információs sáv</translation>
     </message>
     <message>
         <source>Checkerboard Background</source>
@@ -1283,6 +1295,11 @@
     <message>
         <source>Color Picker</source>
         <translation>Színválasztó</translation>
+    </message>
+    <message>
+        <source>Magnifier</source>
+        <extracomment>The round lens that enlarges the image&apos;s pixels under the pointer.</extracomment>
+        <translation>Nagyító</translation>
     </message>
     <message>
         <source>Increase Exposure (+½ EV)</source>
@@ -1334,6 +1351,11 @@
     <message>
         <source>Open Recent</source>
         <translation>Legutóbbi megnyitása</translation>
+    </message>
+    <message>
+        <source>Clear List</source>
+        <extracomment>Empties the Open Recent list, in the context menu and on the toolbar.</extracomment>
+        <translation>Lista törlése</translation>
     </message>
     <message>
         <source>Open With</source>
@@ -1554,6 +1576,11 @@
         <source>Copy</source>
         <extracomment>The color picker: the tooltip of a value, which a click copies.</extracomment>
         <translation>Másolás</translation>
+    </message>
+    <message>
+        <source>Magnifier %1:1</source>
+        <extracomment>The magnifier&apos;s factor: %1 screen pixels for each pixel of the image, e.g. &quot;Magnifier 5:1&quot;.</extracomment>
+        <translation>Nagyító %1:1</translation>
     </message>
     <message>
         <source>Copied: %1</source>

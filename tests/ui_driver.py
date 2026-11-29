@@ -136,11 +136,11 @@ def edit_settings(*options):
         f.write(text)
 
 
-# The interaction tests were written for a window without the toolbar and with the top overlay:
+# The interaction tests were written for a window without the toolbar and with the information bar:
 # what the application showed by default until D-114 (the toolbar, with its names, and the
 # gallery only). Each test switches on what it checks (ui_views_test.py section 5: the toolbar,
 # without names, whose geometry it measures).
-edit_settings(("toolbar", "show", "false"), ("toolbar", "names", "false"), ("window", "showOverlay", "true"))
+edit_settings(("toolbar", "show", "false"), ("toolbar", "names", "false"), ("window", "showInfoBar", "true"))
 
 
 def find_dialog(title):

@@ -151,18 +151,7 @@
     </message>
 </context>
 <context>
-    <name>OpenWith</name>
-    <message>
-        <source>Choose an Application</source>
-        <translation>اختيار تطبيق</translation>
-    </message>
-    <message>
-        <source>Applications (*.app)</source>
-        <translation>التطبيقات (*.app)</translation>
-    </message>
-</context>
-<context>
-    <name>Overlay</name>
+    <name>InfoBar</name>
     <message>
         <source>File name</source>
         <translation>اسم الملف</translation>
@@ -190,6 +179,17 @@
     <message>
         <source>Display output</source>
         <translation>إخراج الشاشة</translation>
+    </message>
+</context>
+<context>
+    <name>OpenWith</name>
+    <message>
+        <source>Choose an Application</source>
+        <translation>اختيار تطبيق</translation>
+    </message>
+    <message>
+        <source>Applications (*.app)</source>
+        <translation>التطبيقات (*.app)</translation>
     </message>
 </context>
 <context>
@@ -245,10 +245,6 @@
         <translation>الإعدادات</translation>
     </message>
     <message>
-        <source>Language</source>
-        <translation>اللغة</translation>
-    </message>
-    <message>
         <source>System default</source>
         <translation>الإعداد الافتراضي للنظام</translation>
     </message>
@@ -273,12 +269,6 @@
         <translation>عام</translation>
     </message>
     <message>
-        <source>Interface</source>
-        <comment>settings group</comment>
-        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
-        <translation>الواجهة</translation>
-    </message>
-    <message>
         <source>Black</source>
         <translation>أسود</translation>
     </message>
@@ -297,12 +287,6 @@
     <message>
         <source>White</source>
         <translation>أبيض</translation>
-    </message>
-    <message>
-        <source>Overlay</source>
-        <comment>settings group</comment>
-        <extracomment>The Settings group of what is drawn over the image: the panels, the bars, the gallery, the buttons.</extracomment>
-        <translation>التراكب</translation>
     </message>
     <message>
         <source>Auto-hide UI elements after:</source>
@@ -325,14 +309,6 @@
         <comment>histogram</comment>
         <extracomment>The information panel&apos;s histogram: not shown.</extracomment>
         <translation>بلا</translation>
-    </message>
-    <message>
-        <source>Information overlay</source>
-        <translation>تراكب المعلومات</translation>
-    </message>
-    <message>
-        <source>Display the overlay:</source>
-        <translation>عرض التراكب:</translation>
     </message>
     <message>
         <source>Appearance</source>
@@ -514,16 +490,8 @@
         <translation>الاسم والموضع والأبعاد وحجم الملف والتكبير</translation>
     </message>
     <message>
-        <source>The same as the overlay at the top</source>
-        <translation>مثل التراكب في الأعلى</translation>
-    </message>
-    <message>
         <source>Title bar:</source>
         <translation>شريط العنوان:</translation>
-    </message>
-    <message>
-        <source>The panels, the overlay, the gallery, the toolbars and the side buttons</source>
-        <translation>اللوحات والتراكب والمعرض وأشرطة الأدوات والأزرار الجانبية</translation>
     </message>
     <message>
         <source>Text and icon opacity:</source>
@@ -532,10 +500,6 @@
     <message>
         <source>Auto-hide the mouse pointer while it is still</source>
         <translation>إخفاء مؤشر الفأرة تلقائيًا ما دام ساكنًا</translation>
-    </message>
-    <message>
-        <source>For everything set to auto-hide: the bars, the gallery, the overlay, the panel and the mouse pointer.</source>
-        <translation>لكل ما ضُبط على الإخفاء التلقائي: الأشرطة والمعرض والتراكب واللوحة ومؤشر الفأرة.</translation>
     </message>
     <message>
         <source>Information panel</source>
@@ -548,10 +512,6 @@
     <message>
         <source>Auto-hide the information panel</source>
         <translation>إخفاء لوحة المعلومات تلقائيًا</translation>
-    </message>
-    <message>
-        <source>Auto-hide the information overlay</source>
-        <translation>إخفاء تراكب المعلومات تلقائيًا</translation>
     </message>
     <message>
         <source>Information</source>
@@ -683,6 +643,63 @@
         <translation>الاسم</translation>
     </message>
     <message>
+        <source>Language and text</source>
+        <translation>اللغة والنص</translation>
+    </message>
+    <message>
+        <source>Application interface</source>
+        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
+        <translation>واجهة التطبيق</translation>
+    </message>
+    <message>
+        <source>The same as the information bar</source>
+        <translation>مثل شريط المعلومات</translation>
+    </message>
+    <message>
+        <source>Small (%1 px)</source>
+        <extracomment>A size of the magnifier, a round lens: %1 its radius in pixels.</extracomment>
+        <translation>صغير (%1 px)</translation>
+    </message>
+    <message>
+        <source>Medium (%1 px)</source>
+        <extracomment>A size of the magnifier, a round lens: %1 its radius in pixels.</extracomment>
+        <translation>متوسط (%1 px)</translation>
+    </message>
+    <message>
+        <source>Large (%1 px)</source>
+        <extracomment>A size of the magnifier, a round lens: %1 its radius in pixels.</extracomment>
+        <translation>كبير (%1 px)</translation>
+    </message>
+    <message>
+        <source>Magnifier radius:</source>
+        <translation>نصف قطر العدسة المكبرة:</translation>
+    </message>
+    <message>
+        <source>Overlay layers</source>
+        <extracomment>The Settings group of what is drawn over the image: the panels, the bars, the gallery, the buttons.</extracomment>
+        <translation>طبقات التراكب</translation>
+    </message>
+    <message>
+        <source>The panels, the information bar, the gallery, the toolbars and the side buttons</source>
+        <translation>اللوحات وشريط المعلومات والمعرض وأشرطة الأدوات والأزرار الجانبية</translation>
+    </message>
+    <message>
+        <source>For everything set to auto-hide: the toolbars, the information bar, the gallery, the panel and the mouse pointer.</source>
+        <translation>لكل ما ضُبط على الإخفاء التلقائي: أشرطة الأدوات وشريط المعلومات والمعرض واللوحة ومؤشر الفأرة.</translation>
+    </message>
+    <message>
+        <source>Information bar</source>
+        <translation>شريط المعلومات</translation>
+    </message>
+    <message>
+        <source>Display the bar:</source>
+        <translation>عرض الشريط:</translation>
+    </message>
+    <message>
+        <source>Auto-hide the information bar</source>
+        <translation>إخفاء شريط المعلومات تلقائيًا</translation>
+    </message>
+    <message>
         <source>Date modified</source>
         <translation>تاريخ التعديل</translation>
     </message>
@@ -737,11 +754,6 @@
     <message>
         <source>Image Formats</source>
         <translation>تنسيقات الصور</translation>
-    </message>
-    <message>
-        <source>Show the information overlay at the top (%1)</source>
-        <extracomment>%1: the keyboard shortcut, e.g. &quot;I&quot;.</extracomment>
-        <translation>إظهار تراكب المعلومات في الأعلى (%1)</translation>
     </message>
     <message>
         <source>Navigation</source>
@@ -820,6 +832,11 @@
     <message>
         <source>Restore Defaults</source>
         <translation>استعادة الإعدادات الافتراضية</translation>
+    </message>
+    <message>
+        <source>Show the information bar at the top (%1)</source>
+        <extracomment>%1: the keyboard shortcut, e.g. &quot;I&quot;.</extracomment>
+        <translation>إظهار شريط المعلومات في الأعلى (%1)</translation>
     </message>
     <message>
         <source>Slideshow (%1)</source>
@@ -1111,11 +1128,6 @@
         <translation>فتح…</translation>
     </message>
     <message>
-        <source>Clear Menu</source>
-        <extracomment>Empties the Open Recent menu.</extracomment>
-        <translation>مسح القائمة</translation>
-    </message>
-    <message>
         <source>Show in Explorer</source>
         <translation>إظهار في مستكشف الملفات</translation>
     </message>
@@ -1241,8 +1253,8 @@
         <translation>لوحة المعلومات</translation>
     </message>
     <message>
-        <source>Information Overlay</source>
-        <translation>تراكب المعلومات</translation>
+        <source>Information Bar</source>
+        <translation>شريط المعلومات</translation>
     </message>
     <message>
         <source>Checkerboard Background</source>
@@ -1275,6 +1287,11 @@
     <message>
         <source>Color Picker</source>
         <translation>منتقي الألوان</translation>
+    </message>
+    <message>
+        <source>Magnifier</source>
+        <extracomment>The round lens that enlarges the image&apos;s pixels under the pointer.</extracomment>
+        <translation>العدسة المكبرة</translation>
     </message>
     <message>
         <source>Increase Exposure (+½ EV)</source>
@@ -1326,6 +1343,11 @@
     <message>
         <source>Open Recent</source>
         <translation>فتح الأخيرة</translation>
+    </message>
+    <message>
+        <source>Clear List</source>
+        <extracomment>Empties the Open Recent list, in the context menu and on the toolbar.</extracomment>
+        <translation>مسح القائمة</translation>
     </message>
     <message>
         <source>Open With</source>
@@ -1554,6 +1576,11 @@
         <source>Copy</source>
         <extracomment>The color picker: the tooltip of a value, which a click copies.</extracomment>
         <translation>نسخ</translation>
+    </message>
+    <message>
+        <source>Magnifier %1:1</source>
+        <extracomment>The magnifier&apos;s factor: %1 screen pixels for each pixel of the image, e.g. &quot;Magnifier 5:1&quot;.</extracomment>
+        <translation>العدسة المكبرة %1:1</translation>
     </message>
     <message>
         <source>Copied: %1</source>

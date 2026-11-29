@@ -3,7 +3,7 @@
 
 Three small noise images (asymmetric, so every flip and rotation is distinguishable) are
 opened from a folder; every step waits until the expected pixels are on screen, exactly:
-  1. at startup the top overlay and the gallery show and the information panel does not
+  1. at startup the information bar and the gallery show and the information panel does not
      (D-81), and G hides the gallery (its thumbnails would be exact copies of the test images);
      hovering the right edge shows the "next" button; clicking it shows the next image, and the
      left edge goes back;
@@ -13,11 +13,11 @@ opened from a folder; every step waits until the expected pixels are on screen, 
      cache (log); F2 renames, and refuses the name of another file that differs in case only;
      Shift+Delete always asks (Return cancels) and then deletes;
      a file created, deleted or rewritten by another program shows up, goes away or is
-     shown again (folder watching); I hides and shows the top overlay without moving the image
+     shown again (folder watching); I hides and shows the information bar without moving the image
      by a pixel (E14); with the information panel on (P), a notice (Z) is a panel of its own
      16 px above it (D-81); B shows the checkerboard behind a transparent image; Apply in the
      Settings saves a change while the dialog stays open, and Cancel keeps it; Font size Large
-     enlarges the top overlay's text (D-85); Open… chosen in the context menu, which runs once
+     enlarges the information bar's text (D-85); Open… chosen in the context menu, which runs once
      the menu is gone, opens the file dialog (D-85);
   5. Q quits and the session (last file, window geometry) is in the settings file;
   6. zoom modes, zoom lock and the title bar (D-51), read from the window title with every
@@ -31,7 +31,7 @@ opened from a folder; every step waits until the expected pixels are on screen, 
      tab replaces the first shortcut while the others stay; O opens a file, Shift+O another
      application (D-79), M asks the window manager to minimize the viewer (D-78);
   8. a still pointer hides after 2 s and a move shows it again; T and C, toggled from the
-     keyboard, are saved as settings (D-56); I and the overlay's checkbox in Settings are one
+     keyboard, are saved as settings (D-56); I and the information bar's checkbox in Settings are one
      switch; the Settings dialog opens again on the tab it last closed on, after a restart too
      (D-84);
 The gallery, an unreadable file's warning sign and an SVG's detail and workers are
@@ -68,8 +68,8 @@ for i, name in enumerate(("a", "b", "c", "e")):
     refs[name] = pixels.astype(int)
 
 
-def overlay_visible():
-    """The top overlay's text in the band below the window's top edge."""
+def info_bar_visible():
+    """The information bar's text in the band below the window's top edge."""
     shot = grab()
     if shot is None:
         return False
@@ -85,11 +85,11 @@ try:
             wait_for("first image shown", refs["a"])
             x, y, w, h = window_geometry()
 
-            # 1. The defaults at startup (D-81): the top overlay shows; the gallery shows, a.png's
+            # 1. The defaults at startup (D-81): the information bar shows; the gallery shows, a.png's
             # thumbnail (the first of three, on the left) on the emerald tile of the current image,
             # which shows above the 96 × 64 image within its 96 px square; no information panel,
             # whose text would be the only light pixels left of the gallery.
-            wait_until("at startup the top overlay shows", overlay_visible)
+            wait_until("at startup the information bar shows", info_bar_visible)
 
             def gallery_shown():
                 shot = grab()
@@ -155,7 +155,7 @@ try:
                 fail(f"b.png was not moved to {os.path.dirname(trashed)}")
             print("ok   b.png is in the trash, not in the folder")
 
-            # 4. Undo, preloading, rename, permanent delete, folder watching, top overlay.
+            # 4. Undo, preloading, rename, permanent delete, folder watching, information bar.
             xdotool("key", "ctrl+z")
             wait_for("Ctrl+Z restores the trashed image", refs["b"])
             info = os.path.join(data, "Trash", "info", "b.png.trashinfo")
@@ -240,23 +240,23 @@ try:
             Image.fromarray(refs["e"].astype(np.uint8)).save(os.path.join(pictures, "b.png"))
             wait_for("an image rewritten by another program is shown again", refs["e"])
 
-            # E14: the top overlay, shown by default, hides and shows again without moving or
+            # E14: the information bar, shown by default, hides and shows again without moving or
             # changing the image.
             screen = grab()
             before = find(screen, refs["e"]) if screen is not None else None
             if before is None:
-                fail("image not found before hiding the top overlay")
+                fail("image not found before hiding the information bar")
 
             def image_in_place():
                 shot = grab()
                 return shot is not None and find(shot, refs["e"]) == before
             xdotool("mousemove", "--sync", str(x + w // 2), str(y + h // 2))
             xdotool("key", "i")
-            wait_until("I hides the top overlay, the image stays exactly in place",
-                       lambda: not overlay_visible() and image_in_place())
+            wait_until("I hides the information bar, the image stays exactly in place",
+                       lambda: not info_bar_visible() and image_in_place())
             xdotool("key", "i")
             wait_until("I shows it again, the image still exactly in place",
-                       lambda: overlay_visible() and image_in_place())
+                       lambda: info_bar_visible() and image_in_place())
 
             # A notice is a panel of its own, 16 px above the information panel (D-60, D-81): down
             # the window's left margin, just inside both panels' padding, the rows of their dark
@@ -335,12 +335,12 @@ try:
                 fail("Cancel undid what Apply had applied")
 
             # Font size (General, after Language, D-85) enlarges the text over the image as well.
-            def overlay_text_height():
+            def info_bar_text_height():
                 shot = grab()
                 band = shot[y:y + 80, x + w // 2 - 300:x + w // 2 + 300]
                 rows = np.nonzero((band.min(axis=2) > 200).any(axis=1))[0]
                 return int(rows.max() - rows.min() + 1) if rows.size else 0
-            small_text = overlay_text_height()
+            small_text = info_bar_text_height()
             xdotool("key", "ctrl+comma")
             dialog = find_dialog("Settings")
             if not dialog:
@@ -354,7 +354,7 @@ try:
             wait_until("Font size Large is saved", lambda: stored(r"(?m)^fontSize=large$"))
             xdotool("key", "Escape")
             wait_until("the Settings dialog closes", lambda: not settings_open())
-            wait_until("... and the top overlay's text has grown with it", lambda: overlay_text_height() > small_text > 0)
+            wait_until("... and the information bar's text has grown with it", lambda: info_bar_text_height() > small_text > 0)
 
             # A context menu's choice runs once the menu is gone, from the event loop, as a key's
             # command does (D-85): its first item, Open…, opens the file dialog.
@@ -394,7 +394,7 @@ try:
 
             def title_zoom(name, expected):
                 def check():
-                    d = "   ·   "  # the top overlay's separator, which the title shares (D-58)
+                    d = "   ·   "  # the information bar's separator, which the title shares (D-58)
                     title, width, height = viewer()
                     m = re.fullmatch(rf"{re.escape(name)}{d}[\d,]+ / [\d,]+{d}[\d,]+ × [\d,]+{d}.+{d}([\d.]+) % — ImageViewer",
                                  title)  # numbers as QLocale writes them: 1,200
@@ -557,27 +557,27 @@ try:
             wait_until("Ctrl+T and C toggled from the keyboard are saved as settings",
                        lambda: stored(r"(?m)^toneMap=false$") and stored(r"(?m)^clipWarning=true$"))
 
-            # The top overlay's checkbox in Settings (D-58) and I are one switch: I hides the overlay
+            # The information bar's checkbox in Settings (D-58) and I are one switch: I hides the bar
             # (shown again by the E14 check), the dialog opens with the box clear, and ticking it
-            # with Apply shows the overlay again.
-            wait_until("the top overlay is shown (saved by the E14 check)", overlay_visible)
+            # with Apply shows the information bar again.
+            wait_until("the information bar is shown (saved by the E14 check)", info_bar_visible)
             xdotool("key", "i")
             wait_until("I hides it and saves the switch",
-                       lambda: not overlay_visible() and stored(r"(?m)^showOverlay=false$"))
+                       lambda: not info_bar_visible() and stored(r"(?m)^showInfoBar=false$"))
             xdotool("key", "ctrl+comma")
             dialog = find_dialog("Settings")
             if not dialog:
                 fail("Ctrl+, did not open the Settings dialog")
             xdotool("windowfocus", "--sync", dialog)
             # It opens on Shortcuts, where it closed before the restart (D-84): three tabs on, past
-            # General and Window, Information; past the panel's box and its histogram, the overlay's.
+            # General and Window, Information; past the panel's box and its histogram, the information bar's.
             xdotool("key", "ctrl+Tab", "ctrl+Tab", "ctrl+Tab", "Tab", "Tab", "Tab", "space")
             info = dict(line.split("=", 1) for line in xdotool("getwindowgeometry", "--shell", dialog).stdout.split())
             xdotool("mousemove", "--sync", str(int(info["X"]) + int(info["WIDTH"]) - 50),
                     str(int(info["Y"]) + int(info["HEIGHT"]) - 24))
             xdotool("click", "1")  # Apply
-            wait_until("the overlay's checkbox, cleared by I, ticked and applied, shows the overlay",
-                       lambda: stored(r"(?m)^showOverlay=true$") and overlay_visible())
+            wait_until("the information bar's checkbox, cleared by I, ticked and applied, shows the bar",
+                       lambda: stored(r"(?m)^showInfoBar=true$") and info_bar_visible())
             xdotool("key", "Escape")
             wait_until("Settings closes", lambda: not xdotool("search", "--onlyvisible", "--name", "^Settings$").stdout.split())
             focus_viewer()

@@ -1,6 +1,6 @@
 // Unit tests of the window's parts with state of their own (D-102): the gallery's thumbnails and
 // layout, the slideshow's clock, the zoom's detail of an SVG and the toolbar's layout and hiding
-// (D-112), each driven alone, its decoding handed in. The rules here are the ones a defect once broke: a folder that keeps changing never got
+// (D-112), and the magnifier's steps and magnification (D-125), each driven alone, its decoding handed in. The rules here are the ones a defect once broke: a folder that keeps changing never got
 // its thumbnails (D-100), a slow image was skipped by the slideshow (D-100), a failed detail was
 // asked for again without end (D-95); and the scale an SVG is drawn at for its window, by which the
 // window draws an SVG again when the window outgrows it (D-106). Run by CI on the three systems; no
@@ -10,6 +10,7 @@
 #include "detail.h"
 #include "gallery.h"
 #include "histogram.h"
+#include "magnifier.h"
 #include "slideshow.h"
 #include "toolbar.h"
 
@@ -1136,6 +1137,53 @@ private Q_SLOTS:
     }
 };
 
+class MagnifierTest : public QObject {
+    Q_OBJECT
+
+private Q_SLOTS:
+    // 2:1 at first; the wheel steps up to 5:1 and 10:1 and back, never past either end, a step for
+    // each whole 120 of the wheel's 1/8 degrees; the factor stays when the lens is turned off and on
+    // again, and a part of a step does not carry over into the next use (the owner, D-125).
+    void theWheelStepsThroughTheFactors()
+    {
+        Magnifier lens;
+        QVERIFY(!lens.on());
+        QCOMPARE(lens.factor(), 2);
+        lens.setOn(true);
+        QVERIFY(!lens.wheel(60)); // half a step
+        QVERIFY(lens.wheel(60));
+        QCOMPARE(lens.factor(), 5);
+        QVERIFY(lens.wheel(240));
+        QCOMPARE(lens.factor(), 10);
+        QVERIFY(!lens.wheel(120)); // no further than 10:1
+        QCOMPARE(lens.factor(), 10);
+        QVERIFY(lens.wheel(-120));
+        QCOMPARE(lens.factor(), 5);
+        QVERIFY(lens.wheel(-360));
+        QCOMPARE(lens.factor(), 2);
+        QVERIFY(!lens.wheel(-120)); // no lower than 2:1
+        QVERIFY(lens.wheel(120));
+        QVERIFY(!lens.wheel(-60));
+        lens.setOn(false);
+        lens.setOn(true);
+        QCOMPARE(lens.factor(), 5); // as it was left
+        QVERIFY(!lens.wheel(-60)); // the half step before the turn off is gone
+        QCOMPARE(lens.factor(), 5);
+    }
+
+    // Its factor counts the file's pixels, whatever the view's zoom: at a fitted 25 % a 2:1 lens shows
+    // the image 8 times larger than the view; a view already larger than the factor is not shrunk.
+    void theMagnificationCountsTheFilesPixels()
+    {
+        QCOMPARE(Magnifier::magnification(2, 0.25), 8.0);
+        QCOMPARE(Magnifier::magnification(10, 1.0), 10.0);
+        QCOMPARE(Magnifier::magnification(5, 2.0), 2.5);
+        QCOMPARE(Magnifier::magnification(2, 4.0), 1.0);
+        QCOMPARE(Magnifier::magnification(2, 0.0), 1.0);
+        QCOMPARE(Magnifier::magnification(2, std::numeric_limits<double>::quiet_NaN()), 1.0);
+    }
+};
+
 int main(int argc, char **argv)
 {
     if (!qEnvironmentVariableIsSet("QT_QPA_PLATFORM"))
@@ -1166,6 +1214,10 @@ int main(int argc, char **argv)
     }
     {
         ColorTest test;
+        status |= QTest::qExec(&test, argc, argv);
+    }
+    {
+        MagnifierTest test;
         status |= QTest::qExec(&test, argc, argv);
     }
     return status;

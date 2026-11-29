@@ -151,18 +151,7 @@
     </message>
 </context>
 <context>
-    <name>OpenWith</name>
-    <message>
-        <source>Choose an Application</source>
-        <translation>Vybrať aplikáciu</translation>
-    </message>
-    <message>
-        <source>Applications (*.app)</source>
-        <translation>Aplikácie (*.app)</translation>
-    </message>
-</context>
-<context>
-    <name>Overlay</name>
+    <name>InfoBar</name>
     <message>
         <source>File name</source>
         <translation>Názov súboru</translation>
@@ -190,6 +179,17 @@
     <message>
         <source>Display output</source>
         <translation>Výstup displeja</translation>
+    </message>
+</context>
+<context>
+    <name>OpenWith</name>
+    <message>
+        <source>Choose an Application</source>
+        <translation>Vybrať aplikáciu</translation>
+    </message>
+    <message>
+        <source>Applications (*.app)</source>
+        <translation>Aplikácie (*.app)</translation>
     </message>
 </context>
 <context>
@@ -265,22 +265,12 @@
         <translation>Pri spustení znovu otvoriť posledný obrázok</translation>
     </message>
     <message>
-        <source>Language</source>
-        <translation>Jazyk</translation>
-    </message>
-    <message>
         <source>Startup</source>
         <translation>Spustenie</translation>
     </message>
     <message>
         <source>General</source>
         <translation>Všeobecné</translation>
-    </message>
-    <message>
-        <source>Interface</source>
-        <comment>settings group</comment>
-        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
-        <translation>Rozhranie</translation>
     </message>
     <message>
         <source>Black</source>
@@ -301,12 +291,6 @@
     <message>
         <source>White</source>
         <translation>Biela</translation>
-    </message>
-    <message>
-        <source>Overlay</source>
-        <comment>settings group</comment>
-        <extracomment>The Settings group of what is drawn over the image: the panels, the bars, the gallery, the buttons.</extracomment>
-        <translation>Prekrytie</translation>
     </message>
     <message>
         <source>Auto-hide UI elements after:</source>
@@ -331,14 +315,6 @@
         <translation>Žiadny</translation>
     </message>
     <message>
-        <source>Information overlay</source>
-        <translation>Informačné prekrytie</translation>
-    </message>
-    <message>
-        <source>Display the overlay:</source>
-        <translation>Zobraziť prekrytie:</translation>
-    </message>
-    <message>
         <source>Appearance</source>
         <translation>Vzhľad</translation>
     </message>
@@ -357,6 +333,10 @@
     <message>
         <source>Background:</source>
         <translation>Pozadie:</translation>
+    </message>
+    <message>
+        <source>Language and text</source>
+        <translation>Jazyk a text</translation>
     </message>
     <message>
         <source>Small</source>
@@ -382,8 +362,17 @@
         <translation>Pri spustení zobraziť uvítaciu obrazovku</translation>
     </message>
     <message>
+        <source>Application interface</source>
+        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
+        <translation>Rozhranie aplikácie</translation>
+    </message>
+    <message>
         <source>Remember the window size and position</source>
         <translation>Pamätať si veľkosť a polohu okna</translation>
+    </message>
+    <message>
+        <source>The same as the information bar</source>
+        <translation>Rovnaké ako informačná lišta</translation>
     </message>
     <message>
         <source>Colors</source>
@@ -459,20 +448,12 @@
         <translation>Záhlavie okna:</translation>
     </message>
     <message>
-        <source>The panels, the overlay, the gallery, the toolbars and the side buttons</source>
-        <translation>Panely, prekrytie, galéria, panely nástrojov a bočné tlačidlá</translation>
-    </message>
-    <message>
         <source>Text and icon opacity:</source>
         <translation>Krytie textu a ikon:</translation>
     </message>
     <message>
         <source>Auto-hide the mouse pointer while it is still</source>
         <translation>Automaticky skryť ukazovateľ myši, kým sa nehýbe</translation>
-    </message>
-    <message>
-        <source>For everything set to auto-hide: the bars, the gallery, the overlay, the panel and the mouse pointer.</source>
-        <translation>Pre všetko, čo sa automaticky skrýva: panely, galériu, prekrytie, informačný panel a ukazovateľ myši.</translation>
     </message>
     <message>
         <source>Window</source>
@@ -577,12 +558,48 @@
         <translation>Farba zvýraznenia</translation>
     </message>
     <message>
-        <source>Auto-hide the information panel</source>
-        <translation>Automaticky skryť informačný panel</translation>
+        <source>Small (%1 px)</source>
+        <extracomment>A size of the magnifier, a round lens: %1 its radius in pixels.</extracomment>
+        <translation>Malý (%1 px)</translation>
     </message>
     <message>
-        <source>Auto-hide the information overlay</source>
-        <translation>Automaticky skryť informačné prekrytie</translation>
+        <source>Medium (%1 px)</source>
+        <extracomment>A size of the magnifier, a round lens: %1 its radius in pixels.</extracomment>
+        <translation>Stredný (%1 px)</translation>
+    </message>
+    <message>
+        <source>Large (%1 px)</source>
+        <extracomment>A size of the magnifier, a round lens: %1 its radius in pixels.</extracomment>
+        <translation>Veľký (%1 px)</translation>
+    </message>
+    <message>
+        <source>Magnifier radius:</source>
+        <translation>Polomer lupy:</translation>
+    </message>
+    <message>
+        <source>Overlay layers</source>
+        <extracomment>The Settings group of what is drawn over the image: the panels, the bars, the gallery, the buttons.</extracomment>
+        <translation>Prekryvné vrstvy</translation>
+    </message>
+    <message>
+        <source>The panels, the information bar, the gallery, the toolbars and the side buttons</source>
+        <translation>Panely, informačná lišta, galéria, panely nástrojov a bočné tlačidlá</translation>
+    </message>
+    <message>
+        <source>For everything set to auto-hide: the toolbars, the information bar, the gallery, the panel and the mouse pointer.</source>
+        <translation>Pre všetko, čo sa automaticky skrýva: panely nástrojov, informačnú lištu, galériu, informačný panel a ukazovateľ myši.</translation>
+    </message>
+    <message>
+        <source>Information bar</source>
+        <translation>Informačná lišta</translation>
+    </message>
+    <message>
+        <source>Display the bar:</source>
+        <translation>Zobraziť lištu:</translation>
+    </message>
+    <message>
+        <source>Auto-hide the information panel</source>
+        <translation>Automaticky skryť informačný panel</translation>
     </message>
     <message>
         <source>Auto-hide the slideshow toolbar</source>
@@ -711,6 +728,10 @@
         <translation>Názov</translation>
     </message>
     <message>
+        <source>Auto-hide the information bar</source>
+        <translation>Automaticky skryť informačnú lištu</translation>
+    </message>
+    <message>
         <source>Date modified</source>
         <translation>Dátum úpravy</translation>
     </message>
@@ -733,10 +754,6 @@
     <message>
         <source>Navigation</source>
         <translation>Navigácia</translation>
-    </message>
-    <message>
-        <source>The same as the overlay at the top</source>
-        <translation>Rovnaké ako prekrytie hore</translation>
     </message>
     <message>
         <source>Start the slideshow in full screen</source>
@@ -817,9 +834,9 @@
         <translation>Obnoviť predvolené</translation>
     </message>
     <message>
-        <source>Show the information overlay at the top (%1)</source>
+        <source>Show the information bar at the top (%1)</source>
         <extracomment>%1: the keyboard shortcut, e.g. &quot;I&quot;.</extracomment>
-        <translation>Zobraziť informačné prekrytie hore (%1)</translation>
+        <translation>Zobraziť informačnú lištu hore (%1)</translation>
     </message>
     <message>
         <source>Slideshow (%1)</source>
@@ -1119,11 +1136,6 @@
         <translation>Otvoriť…</translation>
     </message>
     <message>
-        <source>Clear Menu</source>
-        <extracomment>Empties the Open Recent menu.</extracomment>
-        <translation>Vymazať ponuku</translation>
-    </message>
-    <message>
         <source>Show in Explorer</source>
         <translation>Zobraziť v Prieskumníkovi</translation>
     </message>
@@ -1249,8 +1261,8 @@
         <translation>Informačný panel</translation>
     </message>
     <message>
-        <source>Information Overlay</source>
-        <translation>Informačné prekrytie</translation>
+        <source>Information Bar</source>
+        <translation>Informačná lišta</translation>
     </message>
     <message>
         <source>Checkerboard Background</source>
@@ -1283,6 +1295,11 @@
     <message>
         <source>Color Picker</source>
         <translation>Výber farby</translation>
+    </message>
+    <message>
+        <source>Magnifier</source>
+        <extracomment>The round lens that enlarges the image&apos;s pixels under the pointer.</extracomment>
+        <translation>Lupa</translation>
     </message>
     <message>
         <source>Increase Exposure (+½ EV)</source>
@@ -1334,6 +1351,11 @@
     <message>
         <source>Open Recent</source>
         <translation>Otvoriť nedávne</translation>
+    </message>
+    <message>
+        <source>Clear List</source>
+        <extracomment>Empties the Open Recent list, in the context menu and on the toolbar.</extracomment>
+        <translation>Vymazať zoznam</translation>
     </message>
     <message>
         <source>Open With</source>
@@ -1554,6 +1576,11 @@
         <source>Copy</source>
         <extracomment>The color picker: the tooltip of a value, which a click copies.</extracomment>
         <translation>Kopírovať</translation>
+    </message>
+    <message>
+        <source>Magnifier %1:1</source>
+        <extracomment>The magnifier&apos;s factor: %1 screen pixels for each pixel of the image, e.g. &quot;Magnifier 5:1&quot;.</extracomment>
+        <translation>Lupa %1:1</translation>
     </message>
     <message>
         <source>Copied: %1</source>

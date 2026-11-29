@@ -49,7 +49,7 @@ const QList<ViewerWindow::CommandInfo> &ViewerWindow::commands()
     // never Alt. A key that a MacBook reaches only with fn (Home, End, Page Up and Down, the
     // F keys, forward Delete) is never a command's only shortcut. The first shortcut is the one
     // menus show, so macOS lists its own first. By the owner's choice (D-78, D-79), Open is O, and
-    // Shift+O, its second command, opens with another application; the top overlay, shown at
+    // Shift+O, its second command, opens with another application; the information bar, shown at
     // startup, is I, and the information panel P (D-81). The toolbar is T, and the tone mapping, which
     // had it, Ctrl+T: a switch of the rendering, harder to press by chance (the owner, D-112).
 #ifdef Q_OS_MACOS
@@ -60,6 +60,7 @@ const QList<ViewerWindow::CommandInfo> &ViewerWindow::commands()
     const auto either = [](bool first, const K &a, const K &b) { return first ? QList<K>{a, b} : QList<K>{b, a}; };
     static const QList<CommandInfo> table = {
         {C::Open, {K(Qt::Key_O)}, false},
+        {C::OpenRecent, {}, false}, // the context menu's submenu, as a menu of its own (the toolbar's button, D-125)
         {C::ClearRecent, {}, false},
         {C::ShowInFolder, {K(Qt::CTRL | Qt::SHIFT | Qt::Key_E)}, false},
         {C::OpenWith, {}, false}, // the context menu's submenu, as a menu of its own (the toolbar's button)
@@ -89,7 +90,7 @@ const QList<ViewerWindow::CommandInfo> &ViewerWindow::commands()
         {C::FullScreen, {K(Qt::Key_F), K(Qt::Key_F11)}, false},
         {C::Minimize, {K(Qt::Key_M)}, false}, // keyboard only, in no menu (D-78)
         {C::Info, {K(Qt::Key_P)}, false},
-        {C::InfoOverlay, {K(Qt::Key_I)}, false},
+        {C::InfoBar, {K(Qt::Key_I)}, false},
         {C::Checkerboard, {K(Qt::Key_B)}, false},
         {C::Gallery, {K(Qt::Key_G)}, false},
         {C::Toolbar, {K(Qt::Key_T)}, false},
@@ -98,6 +99,7 @@ const QList<ViewerWindow::CommandInfo> &ViewerWindow::commands()
         {C::FlipHorizontal, {K(Qt::SHIFT | Qt::Key_W)}, false},
         {C::FlipVertical, {K(Qt::SHIFT | Qt::Key_H)}, false},
         {C::ColorPicker, {K(Qt::Key_K)}, false}, // a free key (D-115)
+        {C::Magnifier, {K(Qt::Key_Y)}, false},   // a free key (the owner, D-125)
         {C::ExposureUp, {K(Qt::Key_E)}, true},
         {C::ExposureDown, {K(Qt::SHIFT | Qt::Key_E)}, true},
         {C::ExposureReset, {K(Qt::CTRL | Qt::Key_E)}, false},
@@ -117,8 +119,9 @@ QString ViewerWindow::commandText(Command command) const
 {
     switch (command) {
     case Command::Open: return tr("Open…");
-    //: Empties the Open Recent menu.
-    case Command::ClearRecent: return tr("Clear Menu");
+    case Command::OpenRecent: return tr("Open Recent");
+    //: Empties the Open Recent list, in the context menu and on the toolbar.
+    case Command::ClearRecent: return tr("Clear List");
 #if defined(Q_OS_WIN)
     case Command::ShowInFolder: return tr("Show in Explorer");
     case Command::MoveToTrash: return m_settings.confirmTrash ? tr("Move to Recycle Bin…") : tr("Move to Recycle Bin");
@@ -156,7 +159,7 @@ QString ViewerWindow::commandText(Command command) const
     case Command::FullScreen: return tr("Full Screen");
     case Command::Minimize: return tr("Minimize");
     case Command::Info: return tr("Information Panel");
-    case Command::InfoOverlay: return tr("Information Overlay");
+    case Command::InfoBar: return tr("Information Bar");
     case Command::Checkerboard: return tr("Checkerboard Background");
     case Command::Gallery: return tr("Gallery");
     case Command::Toolbar: return tr("Toolbar");
@@ -166,6 +169,8 @@ QString ViewerWindow::commandText(Command command) const
     case Command::FlipHorizontal: return tr("Flip Horizontally");
     case Command::FlipVertical: return tr("Flip Vertically");
     case Command::ColorPicker: return tr("Color Picker");
+    //: The round lens that enlarges the image's pixels under the pointer.
+    case Command::Magnifier: return tr("Magnifier");
     //: EV: exposure value, photographic stops; ½ EV is half a stop.
     case Command::ExposureUp: return tr("Increase Exposure (+½ EV)");
     //: EV: exposure value, photographic stops; ½ EV is half a stop.
@@ -203,6 +208,7 @@ bool ViewerWindow::isCommandEnabled(Command command) const
     case Command::MoveToTrash:
     case Command::DeletePermanently: return currentFileIsShown(); // also a file that failed to decode
     case Command::UndoTrash: return !m_trashed.isEmpty();
+    case Command::OpenRecent:
     case Command::ClearRecent: return !m_recent.isEmpty();
     case Command::Previous: return hasNeighbour(-1);
     case Command::Next: return hasNeighbour(+1);
@@ -227,6 +233,7 @@ bool ViewerWindow::isCommandEnabled(Command command) const
     case Command::ExposureDown:
     case Command::ExposureReset: return hasImage;
     case Command::ColorPicker: return m_pickerOn || hasImage; // a picker on can always be left
+    case Command::Magnifier: return m_magnifier.on() || hasImage; // likewise the magnifier
     default: return true;
     }
 }
@@ -243,13 +250,14 @@ bool ViewerWindow::isCommandChecked(Command command, bool *checkable) const
     case Command::LockZoom: return m_settings.lockZoom;
     case Command::FullScreen: return visibility() == QWindow::FullScreen;
     case Command::Info: return m_settings.showInfo;
-    case Command::InfoOverlay: return topOverlayMode() != OverlayVisibility::Hidden;
+    case Command::InfoBar: return infoBarMode() != InfoBarVisibility::Hidden;
     case Command::Checkerboard: return m_settings.checkerboard;
     case Command::Gallery: return m_settings.showGallery;
     case Command::Toolbar: return m_settings.showToolbar;
     case Command::ToneMap: return m_settings.toneMap;
     case Command::ClipWarning: return m_settings.clipWarning;
     case Command::ColorPicker: return m_pickerOn;
+    case Command::Magnifier: return m_magnifier.on();
     case Command::PlayPause: return m_slideshow.running() ? m_slideshow.paused() : m_animationPaused;
     case Command::Slideshow: return m_slideshow.running();
     default: *checkable = false; return false;
@@ -268,6 +276,7 @@ void ViewerWindow::execute(Command command)
     const QPointF centre = QPointF(deviceSize().width(), deviceSize().height()) / 2.0;
     switch (command) {
     case Command::Open: showOpenDialog(); break;
+    case Command::OpenRecent: showRecentMenu(QCursor::pos()); break;
     case Command::ClearRecent:
         editRecentFiles([](QStringList &recent) { recent.clear(); });
         break;
@@ -297,7 +306,7 @@ void ViewerWindow::execute(Command command)
     case Command::FullScreen: toggleFullScreen(); break;
     case Command::Minimize: minimize(); break;
     case Command::Info: toggleInfo(); break;
-    case Command::InfoOverlay: toggleTopOverlay(); break;
+    case Command::InfoBar: toggleInfoBar(); break;
     case Command::Checkerboard: toggleCheckerboard(); break;
     case Command::Gallery: toggleGallery(); break;
     case Command::Toolbar: toggleMainToolbar(); break;
@@ -306,6 +315,7 @@ void ViewerWindow::execute(Command command)
     case Command::FlipHorizontal: flipHorizontal(); break;
     case Command::FlipVertical: flipVertical(); break;
     case Command::ColorPicker: togglePicker(); break;
+    case Command::Magnifier: toggleMagnifier(); break;
     case Command::ExposureUp: adjustExposure(0.5f); break;
     case Command::ExposureDown: adjustExposure(-0.5f); break;
     case Command::ExposureReset: resetExposure(); break;
@@ -456,23 +466,7 @@ void ViewerWindow::showContextMenu(const QPoint &globalPos)
     // at the top level, view, image and colour controls in submenus, application last.
     QMenu menu;
     addCommand(&menu, Command::Open);
-    m_recent = loadRecentFiles(); // with the files other instances opened meanwhile
-    QMenu *recent = menu.addMenu(tr("Open Recent"));
-    recent->setToolTipsVisible(true);
-    // Not checked for existence here (a network path can take seconds): openFile() reports
-    // a missing file and drops it from the list.
-    for (const QString &file : std::as_const(m_recent)) {
-        QString label = displayFileName(QFileInfo(file).fileName());
-        label.replace(QLatin1Char('&'), QStringLiteral("&&")); // not a mnemonic
-        QAction *action = recent->addAction(label);
-        // A file name is never markup: Qt would render "<font size=7>…" in a plain tooltip.
-        action->setToolTip(QStringLiteral("<p style='white-space:pre'>%1</p>")
-                               .arg(displayFileName(QDir::toNativeSeparators(file)).toHtmlEscaped()));
-        connect(action, &QAction::triggered, this, [this, file] { m_menuChoice = [this, file] { openFile(file); }; });
-    }
-    if (!recent->isEmpty())
-        recent->addSeparator();
-    addCommand(recent, Command::ClearRecent);
+    fillRecentMenu(menu.addMenu(commandText(Command::OpenRecent)));
     addCommand(&menu, Command::ShowInFolder);
     // The applications are looked up when the submenu opens (a scan of the system's registry).
     QMenu *openWithMenu = menu.addMenu(commandText(Command::OpenWith));
@@ -495,6 +489,7 @@ void ViewerWindow::showContextMenu(const QPoint &globalPos)
     addCommand(view, Command::ZoomIn);
     addCommand(view, Command::ZoomOut);
     addCommand(view, Command::LockZoom);
+    addCommand(view, Command::Magnifier); // a closer look, with the zoom's commands (D-125)
     view->addSeparator();
     addCommand(view, Command::Fit);
     addCommand(view, Command::FitWidth);
@@ -504,7 +499,7 @@ void ViewerWindow::showContextMenu(const QPoint &globalPos)
     view->addSeparator();
     addCommand(view, Command::FullScreen);
     addCommand(view, Command::Info);
-    addCommand(view, Command::InfoOverlay);
+    addCommand(view, Command::InfoBar);
     addCommand(view, Command::Checkerboard);
     addCommand(view, Command::Gallery);
     addCommand(view, Command::Toolbar);
@@ -558,6 +553,41 @@ void ViewerWindow::showContextMenu(const QPoint &globalPos)
         QMetaObject::invokeMethod(this, std::move(choice), Qt::QueuedConnection);
 }
 
+void ViewerWindow::fillRecentMenu(QMenu *menu)
+{
+    // The one list of both menus, the context menu's submenu and the toolbar's (D-125), read when
+    // either opens: with the files other instances opened meanwhile.
+    m_recent = loadRecentFiles();
+    menu->setToolTipsVisible(true);
+    // Not checked for existence here (a network path can take seconds): openFile() reports
+    // a missing file and drops it from the list.
+    for (const QString &file : std::as_const(m_recent)) {
+        QString label = displayFileName(QFileInfo(file).fileName());
+        label.replace(QLatin1Char('&'), QStringLiteral("&&")); // not a mnemonic
+        QAction *action = menu->addAction(label);
+        // A file name is never markup: Qt would render "<font size=7>…" in a plain tooltip.
+        action->setToolTip(QStringLiteral("<p style='white-space:pre'>%1</p>")
+                               .arg(displayFileName(QDir::toNativeSeparators(file)).toHtmlEscaped()));
+        connect(action, &QAction::triggered, this, [this, file] { m_menuChoice = [this, file] { openFile(file); }; });
+    }
+    if (!menu->isEmpty())
+        menu->addSeparator();
+    addCommand(menu, Command::ClearRecent);
+}
+
+void ViewerWindow::showRecentMenu(const QPoint &globalPos)
+{
+    // The context menu's Open Recent as a menu of its own: the toolbar's button, or its command's key.
+    QMenu menu;
+    fillRecentMenu(&menu);
+    makeTransient(menu, this);
+    cancelPress();
+    m_menuChoice = nullptr;
+    menu.exec(globalPos);
+    if (std::function<void()> choice = std::exchange(m_menuChoice, nullptr))
+        QMetaObject::invokeMethod(this, std::move(choice), Qt::QueuedConnection);
+}
+
 void ViewerWindow::showOpenDialog()
 {
     QStringList patterns;
@@ -575,16 +605,16 @@ void ViewerWindow::showOpenDialog()
         openFile(dialog.selectedFiles().constFirst());
 }
 
-void ViewerWindow::toggleTopOverlay()
+void ViewerWindow::toggleInfoBar()
 {
-    // Like P for the panel, a switch (Settings::showOverlay); how it shows when on is one choice
+    // Like P for the panel, a switch (Settings::showInfoBar); how it shows when on is one choice
     // for a window and full screen (D-113).
-    savePreference([show = !m_settings.showOverlay](Settings &s) { s.showOverlay = show; });
-    if (topOverlayMode() == OverlayVisibility::Hover) { // shown now, then hidden as on hover
+    savePreference([show = !m_settings.showInfoBar](Settings &s) { s.showInfoBar = show; });
+    if (infoBarMode() == InfoBarVisibility::Hover) { // shown now, then hidden as on hover
         setPointerAtTop(true);
         setPointerAtTop(false);
     }
-    updateTopOverlay();
+    updateInfoBar();
     requestUpdate();
 }
 
@@ -607,9 +637,9 @@ void ViewerWindow::showSettings()
         QList<ShortcutCommand> list;
         for (const CommandInfo &info : commands()) {
             QString name = commandText(info.command);
-            // Outside their submenu, "Clear Menu" and "Other Application…" need its title.
+            // Outside their submenu, "Clear List" and "Other Application…" need its title.
             if (info.command == Command::ClearRecent)
-                name = tr("Open Recent") + QStringLiteral(" › ") + name;
+                name = commandText(Command::OpenRecent) + QStringLiteral(" › ") + name;
             else if (info.command == Command::OpenWithOther)
                 name = commandText(Command::OpenWith) + QStringLiteral(" › ") + name;
             list.append({commandKey(info.command), name, info.shortcuts, glyphFor(info.command), buttonName(info.command)});

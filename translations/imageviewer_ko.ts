@@ -151,18 +151,7 @@
     </message>
 </context>
 <context>
-    <name>OpenWith</name>
-    <message>
-        <source>Choose an Application</source>
-        <translation>애플리케이션 선택</translation>
-    </message>
-    <message>
-        <source>Applications (*.app)</source>
-        <translation>애플리케이션(*.app)</translation>
-    </message>
-</context>
-<context>
-    <name>Overlay</name>
+    <name>InfoBar</name>
     <message>
         <source>File name</source>
         <translation>파일 이름</translation>
@@ -190,6 +179,17 @@
     <message>
         <source>Display output</source>
         <translation>디스플레이 출력</translation>
+    </message>
+</context>
+<context>
+    <name>OpenWith</name>
+    <message>
+        <source>Choose an Application</source>
+        <translation>애플리케이션 선택</translation>
+    </message>
+    <message>
+        <source>Applications (*.app)</source>
+        <translation>애플리케이션(*.app)</translation>
     </message>
 </context>
 <context>
@@ -265,22 +265,12 @@
         <translation>시작할 때 마지막 이미지 다시 열기</translation>
     </message>
     <message>
-        <source>Language</source>
-        <translation>언어</translation>
-    </message>
-    <message>
         <source>Startup</source>
         <translation>시작</translation>
     </message>
     <message>
         <source>General</source>
         <translation>일반</translation>
-    </message>
-    <message>
-        <source>Interface</source>
-        <comment>settings group</comment>
-        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
-        <translation>인터페이스</translation>
     </message>
     <message>
         <source>Black</source>
@@ -301,12 +291,6 @@
     <message>
         <source>White</source>
         <translation>흰색</translation>
-    </message>
-    <message>
-        <source>Overlay</source>
-        <comment>settings group</comment>
-        <extracomment>The Settings group of what is drawn over the image: the panels, the bars, the gallery, the buttons.</extracomment>
-        <translation>오버레이</translation>
     </message>
     <message>
         <source>Auto-hide UI elements after:</source>
@@ -331,14 +315,6 @@
         <translation>없음</translation>
     </message>
     <message>
-        <source>Information overlay</source>
-        <translation>정보 오버레이</translation>
-    </message>
-    <message>
-        <source>Display the overlay:</source>
-        <translation>오버레이 표시:</translation>
-    </message>
-    <message>
         <source>Appearance</source>
         <translation>모양</translation>
     </message>
@@ -357,6 +333,10 @@
     <message>
         <source>Background:</source>
         <translation>배경:</translation>
+    </message>
+    <message>
+        <source>Language and text</source>
+        <translation>언어 및 텍스트</translation>
     </message>
     <message>
         <source>Small</source>
@@ -382,8 +362,17 @@
         <translation>시작할 때 시작 화면 표시</translation>
     </message>
     <message>
+        <source>Application interface</source>
+        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
+        <translation>응용 프로그램 인터페이스</translation>
+    </message>
+    <message>
         <source>Remember the window size and position</source>
         <translation>창 크기와 위치 기억</translation>
+    </message>
+    <message>
+        <source>The same as the information bar</source>
+        <translation>정보 표시줄과 동일</translation>
     </message>
     <message>
         <source>Colors</source>
@@ -459,20 +448,12 @@
         <translation>제목 표시줄:</translation>
     </message>
     <message>
-        <source>The panels, the overlay, the gallery, the toolbars and the side buttons</source>
-        <translation>패널, 오버레이, 갤러리, 도구 모음, 측면 버튼</translation>
-    </message>
-    <message>
         <source>Text and icon opacity:</source>
         <translation>텍스트 및 아이콘 불투명도:</translation>
     </message>
     <message>
         <source>Auto-hide the mouse pointer while it is still</source>
         <translation>마우스 포인터가 움직이지 않으면 자동으로 숨기기</translation>
-    </message>
-    <message>
-        <source>For everything set to auto-hide: the bars, the gallery, the overlay, the panel and the mouse pointer.</source>
-        <translation>자동 숨기기로 설정한 모든 요소에 적용: 막대, 갤러리, 오버레이, 패널, 마우스 포인터.</translation>
     </message>
     <message>
         <source>Window</source>
@@ -577,12 +558,48 @@
         <translation>강조 색</translation>
     </message>
     <message>
-        <source>Auto-hide the information panel</source>
-        <translation>정보 패널 자동 숨기기</translation>
+        <source>Small (%1 px)</source>
+        <extracomment>A size of the magnifier, a round lens: %1 its radius in pixels.</extracomment>
+        <translation>작게(%1px)</translation>
     </message>
     <message>
-        <source>Auto-hide the information overlay</source>
-        <translation>정보 오버레이 자동 숨기기</translation>
+        <source>Medium (%1 px)</source>
+        <extracomment>A size of the magnifier, a round lens: %1 its radius in pixels.</extracomment>
+        <translation>보통(%1px)</translation>
+    </message>
+    <message>
+        <source>Large (%1 px)</source>
+        <extracomment>A size of the magnifier, a round lens: %1 its radius in pixels.</extracomment>
+        <translation>크게(%1px)</translation>
+    </message>
+    <message>
+        <source>Magnifier radius:</source>
+        <translation>돋보기 반지름:</translation>
+    </message>
+    <message>
+        <source>Overlay layers</source>
+        <extracomment>The Settings group of what is drawn over the image: the panels, the bars, the gallery, the buttons.</extracomment>
+        <translation>오버레이 레이어</translation>
+    </message>
+    <message>
+        <source>The panels, the information bar, the gallery, the toolbars and the side buttons</source>
+        <translation>패널, 정보 표시줄, 갤러리, 도구 모음, 측면 버튼</translation>
+    </message>
+    <message>
+        <source>For everything set to auto-hide: the toolbars, the information bar, the gallery, the panel and the mouse pointer.</source>
+        <translation>자동 숨기기로 설정한 모든 요소에 적용: 도구 모음, 정보 표시줄, 갤러리, 패널, 마우스 포인터.</translation>
+    </message>
+    <message>
+        <source>Information bar</source>
+        <translation>정보 표시줄</translation>
+    </message>
+    <message>
+        <source>Display the bar:</source>
+        <translation>표시줄 표시:</translation>
+    </message>
+    <message>
+        <source>Auto-hide the information panel</source>
+        <translation>정보 패널 자동 숨기기</translation>
     </message>
     <message>
         <source>Auto-hide the slideshow toolbar</source>
@@ -711,6 +728,10 @@
         <translation>이름</translation>
     </message>
     <message>
+        <source>Auto-hide the information bar</source>
+        <translation>정보 표시줄 자동 숨기기</translation>
+    </message>
+    <message>
         <source>Date modified</source>
         <translation>수정한 날짜</translation>
     </message>
@@ -733,10 +754,6 @@
     <message>
         <source>Navigation</source>
         <translation>탐색</translation>
-    </message>
-    <message>
-        <source>The same as the overlay at the top</source>
-        <translation>상단 오버레이와 동일</translation>
     </message>
     <message>
         <source>Start the slideshow in full screen</source>
@@ -817,9 +834,9 @@
         <translation>기본값 복원</translation>
     </message>
     <message>
-        <source>Show the information overlay at the top (%1)</source>
+        <source>Show the information bar at the top (%1)</source>
         <extracomment>%1: the keyboard shortcut, e.g. &quot;I&quot;.</extracomment>
-        <translation>상단에 정보 오버레이 표시(%1)</translation>
+        <translation>상단에 정보 표시줄 표시(%1)</translation>
     </message>
     <message>
         <source>Slideshow (%1)</source>
@@ -1119,11 +1136,6 @@
         <translation>열기…</translation>
     </message>
     <message>
-        <source>Clear Menu</source>
-        <extracomment>Empties the Open Recent menu.</extracomment>
-        <translation>메뉴 지우기</translation>
-    </message>
-    <message>
         <source>Show in Explorer</source>
         <translation>탐색기에서 보기</translation>
     </message>
@@ -1249,8 +1261,8 @@
         <translation>정보 패널</translation>
     </message>
     <message>
-        <source>Information Overlay</source>
-        <translation>정보 오버레이</translation>
+        <source>Information Bar</source>
+        <translation>정보 표시줄</translation>
     </message>
     <message>
         <source>Checkerboard Background</source>
@@ -1283,6 +1295,11 @@
     <message>
         <source>Color Picker</source>
         <translation>색상 선택기</translation>
+    </message>
+    <message>
+        <source>Magnifier</source>
+        <extracomment>The round lens that enlarges the image&apos;s pixels under the pointer.</extracomment>
+        <translation>돋보기</translation>
     </message>
     <message>
         <source>Increase Exposure (+½ EV)</source>
@@ -1334,6 +1351,11 @@
     <message>
         <source>Open Recent</source>
         <translation>최근 사용 항목 열기</translation>
+    </message>
+    <message>
+        <source>Clear List</source>
+        <extracomment>Empties the Open Recent list, in the context menu and on the toolbar.</extracomment>
+        <translation>목록 지우기</translation>
     </message>
     <message>
         <source>Open With</source>
@@ -1554,6 +1576,11 @@
         <source>Copy</source>
         <extracomment>The color picker: the tooltip of a value, which a click copies.</extracomment>
         <translation>복사</translation>
+    </message>
+    <message>
+        <source>Magnifier %1:1</source>
+        <extracomment>The magnifier&apos;s factor: %1 screen pixels for each pixel of the image, e.g. &quot;Magnifier 5:1&quot;.</extracomment>
+        <translation>돋보기 %1:1</translation>
     </message>
     <message>
         <source>Copied: %1</source>

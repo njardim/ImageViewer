@@ -1,5 +1,5 @@
 // ViewerWindow, part 3: what is drawn over the image (decision D-34). The information
-// panel (P) with every detail, the compact overlay at the top (E14, I), the side-zone
+// panel (P) with every detail, the compact information bar at the top (E14, I), the side-zone
 // buttons (D-31) and notices. Each is a small premultiplied texture the renderer
 // composites at SDR white, so none of them changes the viewport.
 #include "viewer.h"
@@ -108,7 +108,7 @@ struct Row {
     bool choice = false;    // the histogram's choice (D-116): a value that opens a menu, the plot below it
 };
 
-// A zoom as the overlay writes it: "100" only when the image really is shown 1:1 (nearest
+// A zoom as the information bar writes it: "100" only when the image really is shown 1:1 (nearest
 // sampling); otherwise one decimal.
 QString zoomNumber(double zoom, const QLocale &locale)
 {
@@ -135,16 +135,16 @@ void ViewerWindow::showNotice(const QString &text)
 
 void ViewerWindow::updateTitle()
 {
-    // The overlay's own fields, or a fixed set, always in its wording and style (D-58).
-    using F = OverlayField;
-    static const QList<OverlayField> name = {F::Name}, details = {F::Name, F::Position, F::Dimensions},
+    // The information bar's own fields, or a fixed set, always in its wording and style (D-58).
+    using F = InfoBarField;
+    static const QList<InfoBarField> name = {F::Name}, details = {F::Name, F::Position, F::Dimensions},
                                      everything = {F::Name, F::Position, F::Dimensions, F::FileSize, F::Zoom};
     const TitleMode mode = m_settings.titleMode;
-    const QList<OverlayField> &fields = mode == TitleMode::Overlay   ? m_settings.overlayFields
+    const QList<InfoBarField> &fields = mode == TitleMode::InfoBar   ? m_settings.infoBarFields
                                         : mode == TitleMode::Name    ? name
                                         : mode == TitleMode::Details ? details
                                                                      : everything;
-    QString text = m_image.path.isEmpty() ? QString() : overlayParts(fields).join(kFieldSeparator);
+    QString text = m_image.path.isEmpty() ? QString() : infoBarParts(fields).join(kFieldSeparator);
     if (!text.isEmpty())
         text += QStringLiteral(" — ");
     text += QStringLiteral("ImageViewer");
@@ -190,8 +190,8 @@ void ViewerWindow::updateOverlay()
         // named "photo\u202Egpj.exe" must not read "photoexe.jpg".
         rows.append({tr("File"), displayFileName(file.fileName())});
         rows.append({tr("Folder"), displayFileName(QDir::toNativeSeparators(file.absolutePath()))});
-        if (const QStringList position = overlayParts({OverlayField::Position}); !position.isEmpty())
-            rows.append({tr("Position"), position.constFirst()}); // as the overlay writes it (D-58)
+        if (const QStringList position = infoBarParts({InfoBarField::Position}); !position.isEmpty())
+            rows.append({tr("Position"), position.constFirst()}); // as the information bar writes it (D-58)
         if (m_image.fileSize >= 0)
             rows.append({tr("Size"), fileSizeText(m_image.fileSize, locale)});
         if (m_image.modified.isValid())
@@ -289,7 +289,7 @@ void ViewerWindow::updateOverlay()
         if (m_settings.clipWarning)
             view << tr("altered pixels highlighted");
         if (!view.isEmpty())
-            rows.append({overlayFieldName(OverlayField::Zoom), view.join(dot), true});
+            rows.append({infoBarFieldName(InfoBarField::Zoom), view.join(dot), true});
         rows.append({tr("Output"), m_renderer.output().description + dot + m_renderer.backendName(), view.isEmpty()});
         if (m_image.width > 0) {
             // Whether the image is shown as is, tone mapped or clipped (criteria H4, H6).
@@ -357,7 +357,7 @@ void ViewerWindow::updateOverlay()
         }
     }
     if (key == m_panelKey) {
-        updateTopOverlay();
+        updateInfoBar();
         requestUpdate();
         return;
     }
@@ -366,10 +366,10 @@ void ViewerWindow::updateOverlay()
     m_histogramChoice = QRectF();
     if (messages.isEmpty() && rows.isEmpty()) {
         m_pickerOffset = 0.0; // the picker's panel right above the gallery
-        m_overlaySize = {};
+        m_panelSize = {};
         m_renderer.setOverlay(Renderer::InfoLayer, QImage());
         setHistogramMenuOpen(false); // its choice is gone
-        updateTopOverlay();
+        updateInfoBar();
         requestUpdate();
         return;
     }
@@ -429,10 +429,10 @@ void ViewerWindow::updateOverlay()
     const QSizeF logical(std::max(messageSize.width(), infoSize.width()),
                          messageSize.height() + between + pickerPlace + infoSize.height());
     if (logical.isEmpty()) { // the notices and the panel left no room
-        m_overlaySize = {};
+        m_panelSize = {};
         m_renderer.setOverlay(Renderer::InfoLayer, QImage());
         setHistogramMenuOpen(false); // its choice is gone
-        updateTopOverlay();
+        updateInfoBar();
         requestUpdate();
         return;
     }
@@ -515,11 +515,11 @@ void ViewerWindow::updateOverlay()
         paint(rows, infoLayout, placed(infoSize, logical.height() - infoSize.height()), histogram);
     painter.end();
 
-    m_overlaySize = overlay.size();
+    m_panelSize = overlay.size();
     m_renderer.setOverlay(Renderer::InfoLayer, overlay);
     if (m_histogramMenuOpen)
         updateHistogramMenu(); // its check follows the choice; it closes with the choice's row
-    updateTopOverlay();
+    updateInfoBar();
     requestUpdate();
 }
 
@@ -573,36 +573,36 @@ void ViewerWindow::updateMessage()
     m_renderer.setOverlay(Renderer::MessageLayer, image);
 }
 
-OverlayVisibility ViewerWindow::topOverlayMode() const
+InfoBarVisibility ViewerWindow::infoBarMode() const
 {
-    if (!m_settings.showOverlay)
-        return OverlayVisibility::Hidden;
-    return m_settings.overlayVisibility; // the same in a window and in full screen (D-113)
+    if (!m_settings.showInfoBar)
+        return InfoBarVisibility::Hidden;
+    return m_settings.infoBarVisibility; // the same in a window and in full screen (D-113)
 }
 
-bool ViewerWindow::topOverlayVisible() const
+bool ViewerWindow::infoBarVisible() const
 {
     // Not while the toolbar's "…" panel is open over its place: its rows would read through it.
-    if (m_topOverlaySize.isEmpty() || m_overlayHide.hidden() || m_mainToolbar.menuOpen())
+    if (m_infoBarSize.isEmpty() || m_infoBarHide.hidden() || m_mainToolbar.menuOpen())
         return false;
-    switch (topOverlayMode()) {
-    case OverlayVisibility::Always: return true;
-    case OverlayVisibility::Hover: return m_pointerAtTop;
-    case OverlayVisibility::Hidden: break;
+    switch (infoBarMode()) {
+    case InfoBarVisibility::Always: return true;
+    case InfoBarVisibility::Hover: return m_pointerAtTop;
+    case InfoBarVisibility::Hidden: break;
     }
     return false;
 }
 
 double ViewerWindow::topActivationHeight() const
 {
-    // The top band, and the overlay itself once it is shown, below the toolbar where it is on; with
-    // the slideshow's toolbar below the overlay, down to that toolbar too (reaching for it must not
-    // hide the overlay, which would move the toolbar up from under the pointer).
+    // The top band, and the information bar itself once it is shown, below the toolbar where it is on;
+    // with the slideshow's toolbar below the bar, down to that toolbar too (reaching for it must not
+    // hide the bar, which would move the toolbar up from under the pointer).
     const double dpr = devicePixelRatio();
     const double above = mainToolbarReserve();
-    double band = std::max(48.0, above + m_topOverlaySize.height() / dpr + 2 * kEdgeMargin);
+    double band = std::max(48.0, above + m_infoBarSize.height() / dpr + 2 * kEdgeMargin);
     if (m_slideshowBarShown)
-        band = std::max(band, above + m_topOverlaySize.height() / dpr + kEdgeMargin + m_slideshowBar.size().height()
+        band = std::max(band, above + m_infoBarSize.height() / dpr + kEdgeMargin + m_slideshowBar.size().height()
                                   + 2 * kEdgeMargin);
     return band;
 }
@@ -610,54 +610,54 @@ double ViewerWindow::topActivationHeight() const
 void ViewerWindow::setPointerAtTop(bool atTop)
 {
     if (atTop) {
-        m_topOverlayTimer.stop();
+        m_infoBarTimer.stop();
         if (!m_pointerAtTop) {
             m_pointerAtTop = true;
             requestUpdate();
         }
-    } else if (m_pointerAtTop && !m_topOverlayTimer.isActive()) {
-        m_topOverlayTimer.start(m_settings.autoHideMs); // the one delay (D-113)
+    } else if (m_pointerAtTop && !m_infoBarTimer.isActive()) {
+        m_infoBarTimer.start(m_settings.autoHideMs); // the one delay (D-113)
     }
 }
 
-QStringList ViewerWindow::overlayParts(const QList<OverlayField> &fields, int *nameIndex) const
+QStringList ViewerWindow::infoBarParts(const QList<InfoBarField> &fields, int *nameIndex) const
 {
     const QLocale locale;
     const bool hasImage = m_image.width > 0;
     QStringList parts;
-    for (OverlayField field : fields) {
+    for (InfoBarField field : fields) {
         switch (field) {
-        case OverlayField::Name:
+        case InfoBarField::Name:
             if (nameIndex)
                 *nameIndex = int(parts.size());
             parts << displayFileName(QFileInfo(m_image.path).fileName());
             break;
-        case OverlayField::Dimensions:
+        case InfoBarField::Dimensions:
             if (hasImage)
                 parts << QStringLiteral("%1 × %2").arg(locale.toString(m_image.sourceWidth),
                                                       locale.toString(m_image.sourceHeight));
             break;
-        case OverlayField::FileSize:
+        case InfoBarField::FileSize:
             if (m_image.fileSize >= 0)
                 parts << fileSizeText(m_image.fileSize, locale);
             break;
-        case OverlayField::Zoom:
+        case InfoBarField::Zoom:
             if (hasImage)
                 parts << tr("%1 %").arg(zoomNumber(shownZoom(), locale));
             break;
-        case OverlayField::ColorSpace:
+        case InfoBarField::ColorSpace:
             if (hasImage)
                 parts << m_image.colour.description;
             break;
-        case OverlayField::Modified:
+        case InfoBarField::Modified:
             if (m_image.modified.isValid())
                 parts << locale.toString(m_image.modified, QLocale::ShortFormat);
             break;
-        case OverlayField::Position:
+        case InfoBarField::Position:
             if (m_index >= 0 && m_files.value(m_index) == m_image.path)
                 parts << QStringLiteral("%1 / %2").arg(locale.toString(m_index + 1), locale.toString(m_files.size()));
             break;
-        case OverlayField::Output:
+        case InfoBarField::Output:
             if (!m_renderer.output().description.isEmpty()) // none before the first frame
                 parts << m_renderer.output().description;
             break;
@@ -666,15 +666,15 @@ QStringList ViewerWindow::overlayParts(const QList<OverlayField> &fields, int *n
     return parts;
 }
 
-void ViewerWindow::updateTopOverlay()
+void ViewerWindow::updateInfoBar()
 {
     if (!m_rendererReady)
         return;
     QStringList parts;
     int nameIndex = -1; // where the file name is among the parts shown
     // Hidden: nothing to paint or upload on every zoom step.
-    if (!m_image.path.isEmpty() && topOverlayMode() != OverlayVisibility::Hidden)
-        parts = overlayParts(m_settings.overlayFields, &nameIndex);
+    if (!m_image.path.isEmpty() && infoBarMode() != InfoBarVisibility::Hidden)
+        parts = infoBarParts(m_settings.infoBarFields, &nameIndex);
     const qreal dpr = devicePixelRatio();
     const QString key = parts.isEmpty() ? QString() // hidden, whatever the window's size
                                         : parts.join(QChar(0x1f)) + QStringLiteral("|%1|%2|%3|%4|%5|%6|%7")
@@ -685,12 +685,12 @@ void ViewerWindow::updateTopOverlay()
                                                                          .arg(dpr)
                                                                          .arg(int(QGuiApplication::layoutDirection()))
                                                                          .arg(QGuiApplication::font().key());
-    if (key == m_topOverlayKey)
+    if (key == m_infoBarKey)
         return;
-    m_topOverlayKey = key;
+    m_infoBarKey = key;
     if (parts.isEmpty()) {
-        m_topOverlaySize = {};
-        m_renderer.setOverlay(Renderer::TopLayer, QImage());
+        m_infoBarSize = {};
+        m_renderer.setOverlay(Renderer::InfoBarLayer, QImage());
         requestUpdate();
         return;
     }
@@ -713,8 +713,8 @@ void ViewerWindow::updateTopOverlay()
     const QSizeF logical(std::ceil(metrics.horizontalAdvance(text) + 2 * paddingX),
                          std::ceil(metrics.height() + 2 * paddingY));
 
-    QImage overlay = overlayCanvas(logical, dpr);
-    QPainter painter(&overlay);
+    QImage bar = overlayCanvas(logical, dpr);
+    QPainter painter(&bar);
     painter.setRenderHint(QPainter::Antialiasing);
     painter.setLayoutDirection(QGuiApplication::layoutDirection());
     painter.setPen(Qt::NoPen);
@@ -726,28 +726,27 @@ void ViewerWindow::updateTopOverlay()
                   m_settings.overlayOutline);
     painter.end();
 
-    m_topOverlaySize = overlay.size();
-    m_renderer.setOverlay(Renderer::TopLayer, overlay);
+    m_infoBarSize = bar.size();
+    m_renderer.setOverlay(Renderer::InfoBarLayer, bar);
     requestUpdate();
 }
 
 QRectF ViewerWindow::infoPanelRect() const
 {
-    if (m_overlaySize.isEmpty())
+    if (m_panelSize.isEmpty())
         return {};
     const double dpr = devicePixelRatio();
     const double margin = kEdgeMargin * dpr;
-    const double x = QGuiApplication::layoutDirection() == Qt::RightToLeft ? deviceSize().width() - margin - m_overlaySize.width()
+    const double x = QGuiApplication::layoutDirection() == Qt::RightToLeft ? deviceSize().width() - margin - m_panelSize.width()
                                                                           : margin;
     // Above the gallery while it shows; down in its place while it hides by itself (D-113).
     const double below = galleryShown() ? m_gallery.reserve() * dpr : 0.0;
-    return QRectF(QPointF(std::round(x), std::round(deviceSize().height() - margin - below - m_overlaySize.height())),
-                  QSizeF(m_overlaySize));
+    return QRectF(QPointF(std::round(x), std::round(deviceSize().height() - margin - below - m_panelSize.height())),
+                  QSizeF(m_panelSize));
 }
 
 void ViewerWindow::placeOverlays(Renderer::Frame *frame) const
 {
-    const double dpr = devicePixelRatio();
     if (galleryShown())
         frame->overlayRects[Renderer::GalleryLayer] = m_gallery.rect();
     if (!m_messageSize.isEmpty())
@@ -756,11 +755,7 @@ void ViewerWindow::placeOverlays(Renderer::Frame *frame) const
                            std::round((deviceSize().height() - m_messageSize.height()) / 2.0)),
                    QSizeF(m_messageSize));
     frame->overlayRects[Renderer::InfoLayer] = infoPanelRect();
-    if (topOverlayVisible()) // below the toolbar (D-112)
-        frame->overlayRects[Renderer::TopLayer] =
-            QRectF(QPointF(std::round((deviceSize().width() - m_topOverlaySize.width()) / 2.0),
-                           std::round((kEdgeMargin + mainToolbarReserve()) * dpr)),
-                   QSizeF(m_topOverlaySize));
+    frame->overlayRects[Renderer::InfoBarLayer] = infoBarRect();
     frame->overlayRects[Renderer::ToolbarLayer] = mainToolbarRect();
     frame->overlayRects[Renderer::ToolbarMenuLayer] = toolbarMenuRect();
     frame->overlayRects[Renderer::SlideshowLayer] = slideshowToolbarRect();
@@ -771,6 +766,17 @@ void ViewerWindow::placeOverlays(Renderer::Frame *frame) const
         frame->overlayRects[Renderer::PreviousButtonLayer] = zoneButtonRect(Zone::Previous);
     else if (m_hoverZone == Zone::Next)
         frame->overlayRects[Renderer::NextButtonLayer] = zoneButtonRect(Zone::Next);
+    placeMagnifier(frame); // under every layer (D-125)
+}
+
+QRectF ViewerWindow::infoBarRect() const
+{
+    if (!infoBarVisible())
+        return {};
+    // Centred below the toolbar (D-112).
+    return QRectF(QPointF(std::round((deviceSize().width() - m_infoBarSize.width()) / 2.0),
+                          std::round((kEdgeMargin + mainToolbarReserve()) * devicePixelRatio())),
+                  QSizeF(m_infoBarSize));
 }
 
 void ViewerWindow::updateNavigationButtons()

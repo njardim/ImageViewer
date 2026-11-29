@@ -151,18 +151,7 @@
     </message>
 </context>
 <context>
-    <name>OpenWith</name>
-    <message>
-        <source>Choose an Application</source>
-        <translation>Izvēlēties lietojumprogrammu</translation>
-    </message>
-    <message>
-        <source>Applications (*.app)</source>
-        <translation>Lietojumprogrammas (*.app)</translation>
-    </message>
-</context>
-<context>
-    <name>Overlay</name>
+    <name>InfoBar</name>
     <message>
         <source>File name</source>
         <translation>Faila nosaukums</translation>
@@ -190,6 +179,17 @@
     <message>
         <source>Display output</source>
         <translation>Displeja izvade</translation>
+    </message>
+</context>
+<context>
+    <name>OpenWith</name>
+    <message>
+        <source>Choose an Application</source>
+        <translation>Izvēlēties lietojumprogrammu</translation>
+    </message>
+    <message>
+        <source>Applications (*.app)</source>
+        <translation>Lietojumprogrammas (*.app)</translation>
     </message>
 </context>
 <context>
@@ -265,22 +265,12 @@
         <translation>Palaišanas laikā atkārtoti atvērt pēdējo attēlu</translation>
     </message>
     <message>
-        <source>Language</source>
-        <translation>Valoda</translation>
-    </message>
-    <message>
         <source>Startup</source>
         <translation>Palaišana</translation>
     </message>
     <message>
         <source>General</source>
         <translation>Vispārīgi</translation>
-    </message>
-    <message>
-        <source>Interface</source>
-        <comment>settings group</comment>
-        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
-        <translation>Saskarne</translation>
     </message>
     <message>
         <source>Black</source>
@@ -301,12 +291,6 @@
     <message>
         <source>White</source>
         <translation>Balts</translation>
-    </message>
-    <message>
-        <source>Overlay</source>
-        <comment>settings group</comment>
-        <extracomment>The Settings group of what is drawn over the image: the panels, the bars, the gallery, the buttons.</extracomment>
-        <translation>Pārklājums</translation>
     </message>
     <message>
         <source>Auto-hide UI elements after:</source>
@@ -331,14 +315,6 @@
         <translation>Nav</translation>
     </message>
     <message>
-        <source>Information overlay</source>
-        <translation>Informācijas pārklājums</translation>
-    </message>
-    <message>
-        <source>Display the overlay:</source>
-        <translation>Rādīt pārklājumu:</translation>
-    </message>
-    <message>
         <source>Appearance</source>
         <translation>Izskats</translation>
     </message>
@@ -357,6 +333,10 @@
     <message>
         <source>Background:</source>
         <translation>Fons:</translation>
+    </message>
+    <message>
+        <source>Language and text</source>
+        <translation>Valoda un teksts</translation>
     </message>
     <message>
         <source>Small</source>
@@ -382,8 +362,17 @@
         <translation>Palaišanas laikā rādīt sveiciena ekrānu</translation>
     </message>
     <message>
+        <source>Application interface</source>
+        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
+        <translation>Lietotnes saskarne</translation>
+    </message>
+    <message>
         <source>Remember the window size and position</source>
         <translation>Atcerēties loga izmēru un pozīciju</translation>
+    </message>
+    <message>
+        <source>The same as the information bar</source>
+        <translation>Tāpat kā informācijas josla</translation>
     </message>
     <message>
         <source>Colors</source>
@@ -459,20 +448,12 @@
         <translation>Virsraksta josla:</translation>
     </message>
     <message>
-        <source>The panels, the overlay, the gallery, the toolbars and the side buttons</source>
-        <translation>Paneļi, pārklājums, galerija, rīkjoslas un sānu pogas</translation>
-    </message>
-    <message>
         <source>Text and icon opacity:</source>
         <translation>Teksta un ikonu necaurredzamība:</translation>
     </message>
     <message>
         <source>Auto-hide the mouse pointer while it is still</source>
         <translation>Automātiski paslēpt peles rādītāju, kamēr tas nekustas</translation>
-    </message>
-    <message>
-        <source>For everything set to auto-hide: the bars, the gallery, the overlay, the panel and the mouse pointer.</source>
-        <translation>Visam, kas tiek paslēpts automātiski: joslām, galerijai, pārklājumam, panelim un peles rādītājam.</translation>
     </message>
     <message>
         <source>Window</source>
@@ -577,12 +558,48 @@
         <translation>Izcēluma krāsa</translation>
     </message>
     <message>
-        <source>Auto-hide the information panel</source>
-        <translation>Automātiski paslēpt informācijas paneli</translation>
+        <source>Small (%1 px)</source>
+        <extracomment>A size of the magnifier, a round lens: %1 its radius in pixels.</extracomment>
+        <translation>Mazs (%1 px)</translation>
     </message>
     <message>
-        <source>Auto-hide the information overlay</source>
-        <translation>Automātiski paslēpt informācijas pārklājumu</translation>
+        <source>Medium (%1 px)</source>
+        <extracomment>A size of the magnifier, a round lens: %1 its radius in pixels.</extracomment>
+        <translation>Vidējs (%1 px)</translation>
+    </message>
+    <message>
+        <source>Large (%1 px)</source>
+        <extracomment>A size of the magnifier, a round lens: %1 its radius in pixels.</extracomment>
+        <translation>Liels (%1 px)</translation>
+    </message>
+    <message>
+        <source>Magnifier radius:</source>
+        <translation>Lupas rādiuss:</translation>
+    </message>
+    <message>
+        <source>Overlay layers</source>
+        <extracomment>The Settings group of what is drawn over the image: the panels, the bars, the gallery, the buttons.</extracomment>
+        <translation>Pārklājuma slāņi</translation>
+    </message>
+    <message>
+        <source>The panels, the information bar, the gallery, the toolbars and the side buttons</source>
+        <translation>Paneļi, informācijas josla, galerija, rīkjoslas un sānu pogas</translation>
+    </message>
+    <message>
+        <source>For everything set to auto-hide: the toolbars, the information bar, the gallery, the panel and the mouse pointer.</source>
+        <translation>Visam, kas tiek paslēpts automātiski: rīkjoslām, informācijas joslai, galerijai, panelim un peles rādītājam.</translation>
+    </message>
+    <message>
+        <source>Information bar</source>
+        <translation>Informācijas josla</translation>
+    </message>
+    <message>
+        <source>Display the bar:</source>
+        <translation>Rādīt joslu:</translation>
+    </message>
+    <message>
+        <source>Auto-hide the information panel</source>
+        <translation>Automātiski paslēpt informācijas paneli</translation>
     </message>
     <message>
         <source>Auto-hide the slideshow toolbar</source>
@@ -711,6 +728,10 @@
         <translation>Nosaukums</translation>
     </message>
     <message>
+        <source>Auto-hide the information bar</source>
+        <translation>Automātiski paslēpt informācijas joslu</translation>
+    </message>
+    <message>
         <source>Date modified</source>
         <translation>Modificēšanas datums</translation>
     </message>
@@ -733,10 +754,6 @@
     <message>
         <source>Navigation</source>
         <translation>Navigācija</translation>
-    </message>
-    <message>
-        <source>The same as the overlay at the top</source>
-        <translation>Tāpat kā pārklājums augšpusē</translation>
     </message>
     <message>
         <source>Start the slideshow in full screen</source>
@@ -817,9 +834,9 @@
         <translation>Atjaunot noklusējumus</translation>
     </message>
     <message>
-        <source>Show the information overlay at the top (%1)</source>
+        <source>Show the information bar at the top (%1)</source>
         <extracomment>%1: the keyboard shortcut, e.g. &quot;I&quot;.</extracomment>
-        <translation>Rādīt informācijas pārklājumu augšpusē (%1)</translation>
+        <translation>Rādīt informācijas joslu augšpusē (%1)</translation>
     </message>
     <message>
         <source>Slideshow (%1)</source>
@@ -1119,11 +1136,6 @@
         <translation>Atvērt…</translation>
     </message>
     <message>
-        <source>Clear Menu</source>
-        <extracomment>Empties the Open Recent menu.</extracomment>
-        <translation>Notīrīt izvēlni</translation>
-    </message>
-    <message>
         <source>Show in Explorer</source>
         <translation>Rādīt programmā Explorer</translation>
     </message>
@@ -1249,8 +1261,8 @@
         <translation>Informācijas panelis</translation>
     </message>
     <message>
-        <source>Information Overlay</source>
-        <translation>Informācijas pārklājums</translation>
+        <source>Information Bar</source>
+        <translation>Informācijas josla</translation>
     </message>
     <message>
         <source>Checkerboard Background</source>
@@ -1283,6 +1295,11 @@
     <message>
         <source>Color Picker</source>
         <translation>Krāsu atlasītājs</translation>
+    </message>
+    <message>
+        <source>Magnifier</source>
+        <extracomment>The round lens that enlarges the image&apos;s pixels under the pointer.</extracomment>
+        <translation>Lupa</translation>
     </message>
     <message>
         <source>Increase Exposure (+½ EV)</source>
@@ -1334,6 +1351,11 @@
     <message>
         <source>Open Recent</source>
         <translation>Atvērt nesenos</translation>
+    </message>
+    <message>
+        <source>Clear List</source>
+        <extracomment>Empties the Open Recent list, in the context menu and on the toolbar.</extracomment>
+        <translation>Notīrīt sarakstu</translation>
     </message>
     <message>
         <source>Open With</source>
@@ -1554,6 +1576,11 @@
         <source>Copy</source>
         <extracomment>The color picker: the tooltip of a value, which a click copies.</extracomment>
         <translation>Kopēt</translation>
+    </message>
+    <message>
+        <source>Magnifier %1:1</source>
+        <extracomment>The magnifier&apos;s factor: %1 screen pixels for each pixel of the image, e.g. &quot;Magnifier 5:1&quot;.</extracomment>
+        <translation>Lupa %1:1</translation>
     </message>
     <message>
         <source>Copied: %1</source>

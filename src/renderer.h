@@ -62,7 +62,7 @@ public:
     // The information panel's menu of what its histogram shows (D-117) with the toolbar's "…" panel;
     // the tooltip (D-116) over everything else.
     enum OverlayLayer {
-        InfoLayer, PickerLayer, TopLayer, GalleryLayer, PreviousButtonLayer, NextButtonLayer, SlideshowLayer,
+        InfoLayer, PickerLayer, InfoBarLayer, GalleryLayer, PreviousButtonLayer, NextButtonLayer, SlideshowLayer,
         ToolbarLayer, ToolbarMenuLayer, HistogramMenuLayer, MessageLayer, TooltipLayer,
         OverlayLayerCount // twelve: the shaders' layers[] and overlay samplers follow
     };
@@ -110,6 +110,17 @@ public:
         QRectF pickedRect;
         float pickedColour[4] = {0.0f, 0.0f, 0.0f, -1.0f};
         float pickerCheck = 5.0f;
+        // The magnifier (D-125), device pixels: a lens of `lensRadius` (0: none) around `lensCentre`
+        // that shows the image `lensMagnification` times larger than the view, each texel a square,
+        // through the image's output stage; at its edge a ring `lensRing` wide in the interface's grey
+        // (`lensRingGrey`, sRGB-encoded, at `lensRingOpacity`), a dark line `lensLine` wide outside it.
+        QPointF lensCentre;
+        double lensRadius = 0.0;
+        double lensMagnification = 1.0;
+        float lensRing = 2.0f;
+        float lensRingGrey = 240.0f / 255.0f;
+        float lensRingOpacity = 1.0f;
+        float lensLine = 1.0f;
     };
 
     // The texture coordinates (0 to 1 across the texture, x then y) under `position` (device pixels)
@@ -171,7 +182,8 @@ public:
 private:
     static constexpr int kVertexStride = 4 * sizeof(float); // x, y, u, v
     static constexpr int kQuadBytes = 4 * kVertexStride;
-    static constexpr int kUniformBytes = 528; // the shaders' uniform block (offscreen.cpp's Uniforms)
+    static constexpr int kUniformBytes = 576; // the shaders' uniform block (offscreen.cpp's Uniforms)
+    static constexpr int kQuads = 2 + OverlayLayerCount; // the image's, the magnifier's (D-125), one per layer
 
     bool createRhi();
     int chooseFormat() const; // QRhiSwapChain::Format

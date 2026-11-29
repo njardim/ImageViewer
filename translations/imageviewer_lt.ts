@@ -151,18 +151,7 @@
     </message>
 </context>
 <context>
-    <name>OpenWith</name>
-    <message>
-        <source>Choose an Application</source>
-        <translation>Pasirinkti programą</translation>
-    </message>
-    <message>
-        <source>Applications (*.app)</source>
-        <translation>Programos (*.app)</translation>
-    </message>
-</context>
-<context>
-    <name>Overlay</name>
+    <name>InfoBar</name>
     <message>
         <source>File name</source>
         <translation>Failo pavadinimas</translation>
@@ -190,6 +179,17 @@
     <message>
         <source>Display output</source>
         <translation>Ekrano išvestis</translation>
+    </message>
+</context>
+<context>
+    <name>OpenWith</name>
+    <message>
+        <source>Choose an Application</source>
+        <translation>Pasirinkti programą</translation>
+    </message>
+    <message>
+        <source>Applications (*.app)</source>
+        <translation>Programos (*.app)</translation>
     </message>
 </context>
 <context>
@@ -265,22 +265,12 @@
         <translation>Paleidžiant programą atidaryti paskutinį vaizdą</translation>
     </message>
     <message>
-        <source>Language</source>
-        <translation>Kalba</translation>
-    </message>
-    <message>
         <source>Startup</source>
         <translation>Paleidimas</translation>
     </message>
     <message>
         <source>General</source>
         <translation>Bendrieji</translation>
-    </message>
-    <message>
-        <source>Interface</source>
-        <comment>settings group</comment>
-        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
-        <translation>Sąsaja</translation>
     </message>
     <message>
         <source>Black</source>
@@ -301,12 +291,6 @@
     <message>
         <source>White</source>
         <translation>Balta</translation>
-    </message>
-    <message>
-        <source>Overlay</source>
-        <comment>settings group</comment>
-        <extracomment>The Settings group of what is drawn over the image: the panels, the bars, the gallery, the buttons.</extracomment>
-        <translation>Užklotas</translation>
     </message>
     <message>
         <source>Auto-hide UI elements after:</source>
@@ -331,14 +315,6 @@
         <translation>Nėra</translation>
     </message>
     <message>
-        <source>Information overlay</source>
-        <translation>Informacijos užklotas</translation>
-    </message>
-    <message>
-        <source>Display the overlay:</source>
-        <translation>Rodyti užklotą:</translation>
-    </message>
-    <message>
         <source>Appearance</source>
         <translation>Išvaizda</translation>
     </message>
@@ -357,6 +333,10 @@
     <message>
         <source>Background:</source>
         <translation>Fonas:</translation>
+    </message>
+    <message>
+        <source>Language and text</source>
+        <translation>Kalba ir tekstas</translation>
     </message>
     <message>
         <source>Small</source>
@@ -382,8 +362,17 @@
         <translation>Paleidžiant rodyti pasveikinimo ekraną</translation>
     </message>
     <message>
+        <source>Application interface</source>
+        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
+        <translation>Programos sąsaja</translation>
+    </message>
+    <message>
         <source>Remember the window size and position</source>
         <translation>Prisiminti lango dydį ir padėtį</translation>
+    </message>
+    <message>
+        <source>The same as the information bar</source>
+        <translation>Taip pat kaip informacijos juosta</translation>
     </message>
     <message>
         <source>Colors</source>
@@ -459,20 +448,12 @@
         <translation>Antraštės juosta:</translation>
     </message>
     <message>
-        <source>The panels, the overlay, the gallery, the toolbars and the side buttons</source>
-        <translation>Skydeliai, užklotas, galerija, įrankių juostos ir šoniniai mygtukai</translation>
-    </message>
-    <message>
         <source>Text and icon opacity:</source>
         <translation>Teksto ir piktogramų neskaidrumas:</translation>
     </message>
     <message>
         <source>Auto-hide the mouse pointer while it is still</source>
         <translation>Automatiškai slėpti pelės žymiklį, kol jis nejuda</translation>
-    </message>
-    <message>
-        <source>For everything set to auto-hide: the bars, the gallery, the overlay, the panel and the mouse pointer.</source>
-        <translation>Viskam, kas slepiama automatiškai: juostoms, galerijai, užklotui, skydeliui ir pelės žymikliui.</translation>
     </message>
     <message>
         <source>Window</source>
@@ -577,12 +558,48 @@
         <translation>Paryškinimo spalva</translation>
     </message>
     <message>
-        <source>Auto-hide the information panel</source>
-        <translation>Automatiškai slėpti informacijos skydelį</translation>
+        <source>Small (%1 px)</source>
+        <extracomment>A size of the magnifier, a round lens: %1 its radius in pixels.</extracomment>
+        <translation>Mažas (%1 px)</translation>
     </message>
     <message>
-        <source>Auto-hide the information overlay</source>
-        <translation>Automatiškai slėpti informacijos užklotą</translation>
+        <source>Medium (%1 px)</source>
+        <extracomment>A size of the magnifier, a round lens: %1 its radius in pixels.</extracomment>
+        <translation>Vidutinis (%1 px)</translation>
+    </message>
+    <message>
+        <source>Large (%1 px)</source>
+        <extracomment>A size of the magnifier, a round lens: %1 its radius in pixels.</extracomment>
+        <translation>Didelis (%1 px)</translation>
+    </message>
+    <message>
+        <source>Magnifier radius:</source>
+        <translation>Didintuvo spindulys:</translation>
+    </message>
+    <message>
+        <source>Overlay layers</source>
+        <extracomment>The Settings group of what is drawn over the image: the panels, the bars, the gallery, the buttons.</extracomment>
+        <translation>Užkloto sluoksniai</translation>
+    </message>
+    <message>
+        <source>The panels, the information bar, the gallery, the toolbars and the side buttons</source>
+        <translation>Skydeliai, informacijos juosta, galerija, įrankių juostos ir šoniniai mygtukai</translation>
+    </message>
+    <message>
+        <source>For everything set to auto-hide: the toolbars, the information bar, the gallery, the panel and the mouse pointer.</source>
+        <translation>Viskam, kas slepiama automatiškai: įrankių juostoms, informacijos juostai, galerijai, skydeliui ir pelės žymikliui.</translation>
+    </message>
+    <message>
+        <source>Information bar</source>
+        <translation>Informacijos juosta</translation>
+    </message>
+    <message>
+        <source>Display the bar:</source>
+        <translation>Rodyti juostą:</translation>
+    </message>
+    <message>
+        <source>Auto-hide the information panel</source>
+        <translation>Automatiškai slėpti informacijos skydelį</translation>
     </message>
     <message>
         <source>Auto-hide the slideshow toolbar</source>
@@ -711,6 +728,10 @@
         <translation>Pavadinimas</translation>
     </message>
     <message>
+        <source>Auto-hide the information bar</source>
+        <translation>Automatiškai slėpti informacijos juostą</translation>
+    </message>
+    <message>
         <source>Date modified</source>
         <translation>Keitimo data</translation>
     </message>
@@ -733,10 +754,6 @@
     <message>
         <source>Navigation</source>
         <translation>Naršymas</translation>
-    </message>
-    <message>
-        <source>The same as the overlay at the top</source>
-        <translation>Taip pat kaip užklotas viršuje</translation>
     </message>
     <message>
         <source>Start the slideshow in full screen</source>
@@ -817,9 +834,9 @@
         <translation>Atkurti numatytuosius</translation>
     </message>
     <message>
-        <source>Show the information overlay at the top (%1)</source>
+        <source>Show the information bar at the top (%1)</source>
         <extracomment>%1: the keyboard shortcut, e.g. &quot;I&quot;.</extracomment>
-        <translation>Rodyti informacijos užklotą viršuje (%1)</translation>
+        <translation>Rodyti informacijos juostą viršuje (%1)</translation>
     </message>
     <message>
         <source>Slideshow (%1)</source>
@@ -1119,11 +1136,6 @@
         <translation>Atidaryti…</translation>
     </message>
     <message>
-        <source>Clear Menu</source>
-        <extracomment>Empties the Open Recent menu.</extracomment>
-        <translation>Išvalyti meniu</translation>
-    </message>
-    <message>
         <source>Show in Explorer</source>
         <translation>Rodyti failų naršyklėje</translation>
     </message>
@@ -1249,8 +1261,8 @@
         <translation>Informacijos skydelis</translation>
     </message>
     <message>
-        <source>Information Overlay</source>
-        <translation>Informacijos užklotas</translation>
+        <source>Information Bar</source>
+        <translation>Informacijos juosta</translation>
     </message>
     <message>
         <source>Checkerboard Background</source>
@@ -1283,6 +1295,11 @@
     <message>
         <source>Color Picker</source>
         <translation>Spalvų parinkiklis</translation>
+    </message>
+    <message>
+        <source>Magnifier</source>
+        <extracomment>The round lens that enlarges the image&apos;s pixels under the pointer.</extracomment>
+        <translation>Didintuvas</translation>
     </message>
     <message>
         <source>Increase Exposure (+½ EV)</source>
@@ -1334,6 +1351,11 @@
     <message>
         <source>Open Recent</source>
         <translation>Atidaryti naujausius</translation>
+    </message>
+    <message>
+        <source>Clear List</source>
+        <extracomment>Empties the Open Recent list, in the context menu and on the toolbar.</extracomment>
+        <translation>Išvalyti sąrašą</translation>
     </message>
     <message>
         <source>Open With</source>
@@ -1554,6 +1576,11 @@
         <source>Copy</source>
         <extracomment>The color picker: the tooltip of a value, which a click copies.</extracomment>
         <translation>Kopijuoti</translation>
+    </message>
+    <message>
+        <source>Magnifier %1:1</source>
+        <extracomment>The magnifier&apos;s factor: %1 screen pixels for each pixel of the image, e.g. &quot;Magnifier 5:1&quot;.</extracomment>
+        <translation>Didintuvas %1:1</translation>
     </message>
     <message>
         <source>Copied: %1</source>

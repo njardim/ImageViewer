@@ -490,6 +490,7 @@ void ViewerWindow::editRecentFiles(const std::function<void(QStringList &)> &edi
     m_recent = loadRecentFiles();
     edit(m_recent);
     saveRecentFiles(m_recent);
+    updateMainToolbar(); // Open Recent's button is enabled by the list (D-125)
 }
 
 void ViewerWindow::updateDetail()

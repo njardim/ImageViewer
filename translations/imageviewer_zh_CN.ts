@@ -289,6 +289,10 @@
         <translation>白色</translation>
     </message>
     <message>
+        <source>Magnifier scale:</source>
+        <translation>放大镜倍率：</translation>
+    </message>
+    <message>
         <source>Auto-hide UI elements after:</source>
         <translation>自动隐藏界面元素的时间：</translation>
     </message>
@@ -656,23 +660,13 @@
         <translation>与信息栏相同</translation>
     </message>
     <message>
-        <source>Small (%1 px)</source>
-        <extracomment>A size of the magnifier, a round lens: %1 its radius in pixels.</extracomment>
-        <translation>小（%1 px）</translation>
-    </message>
-    <message>
-        <source>Medium (%1 px)</source>
-        <extracomment>A size of the magnifier, a round lens: %1 its radius in pixels.</extracomment>
-        <translation>中（%1 px）</translation>
-    </message>
-    <message>
-        <source>Large (%1 px)</source>
-        <extracomment>A size of the magnifier, a round lens: %1 its radius in pixels.</extracomment>
-        <translation>大（%1 px）</translation>
-    </message>
-    <message>
         <source>Magnifier radius:</source>
         <translation>放大镜半径：</translation>
+    </message>
+    <message>
+        <source>Magnifier: wheel for scale, %1wheel for radius.</source>
+        <extracomment>A note under the magnifier&apos;s settings, as short as it can be. %1 is the modifier key as the system writes it, with its plus (&quot;Ctrl+&quot; or &quot;⌘+&quot;), right before the word for the mouse wheel.</extracomment>
+        <translation>放大镜：滚轮调倍率，%1滚轮调半径。</translation>
     </message>
     <message>
         <source>Overlay layers</source>
@@ -1579,8 +1573,13 @@
     </message>
     <message>
         <source>Magnifier %1:1</source>
-        <extracomment>The magnifier&apos;s factor: %1 screen pixels for each pixel of the image, e.g. &quot;Magnifier 5:1&quot;.</extracomment>
+        <extracomment>The magnifier&apos;s scale: %1 screen pixels for each pixel of the image, e.g. &quot;Magnifier 5:1&quot;.</extracomment>
         <translation>放大镜 %1:1</translation>
+    </message>
+    <message>
+        <source>Magnifier radius: %1 px</source>
+        <extracomment>The magnifier&apos;s radius, changed with Ctrl and the wheel: %1 a number of pixels.</extracomment>
+        <translation>放大镜半径：%1 px</translation>
     </message>
     <message>
         <source>Copied: %1</source>

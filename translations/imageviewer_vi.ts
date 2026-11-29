@@ -289,6 +289,10 @@
         <translation>Trắng</translation>
     </message>
     <message>
+        <source>Magnifier scale:</source>
+        <translation>Tỷ lệ kính lúp:</translation>
+    </message>
+    <message>
         <source>Auto-hide UI elements after:</source>
         <translation>Tự động ẩn các thành phần giao diện sau:</translation>
     </message>
@@ -656,23 +660,13 @@
         <translation>Giống thanh thông tin</translation>
     </message>
     <message>
-        <source>Small (%1 px)</source>
-        <extracomment>A size of the magnifier, a round lens: %1 its radius in pixels.</extracomment>
-        <translation>Nhỏ (%1 px)</translation>
-    </message>
-    <message>
-        <source>Medium (%1 px)</source>
-        <extracomment>A size of the magnifier, a round lens: %1 its radius in pixels.</extracomment>
-        <translation>Vừa (%1 px)</translation>
-    </message>
-    <message>
-        <source>Large (%1 px)</source>
-        <extracomment>A size of the magnifier, a round lens: %1 its radius in pixels.</extracomment>
-        <translation>Lớn (%1 px)</translation>
-    </message>
-    <message>
         <source>Magnifier radius:</source>
         <translation>Bán kính kính lúp:</translation>
+    </message>
+    <message>
+        <source>Magnifier: wheel for scale, %1wheel for radius.</source>
+        <extracomment>A note under the magnifier&apos;s settings, as short as it can be. %1 is the modifier key as the system writes it, with its plus (&quot;Ctrl+&quot; or &quot;⌘+&quot;), right before the word for the mouse wheel.</extracomment>
+        <translation>Kính lúp: con lăn đổi tỷ lệ, %1con lăn đổi bán kính.</translation>
     </message>
     <message>
         <source>Overlay layers</source>
@@ -1579,8 +1573,13 @@
     </message>
     <message>
         <source>Magnifier %1:1</source>
-        <extracomment>The magnifier&apos;s factor: %1 screen pixels for each pixel of the image, e.g. &quot;Magnifier 5:1&quot;.</extracomment>
+        <extracomment>The magnifier&apos;s scale: %1 screen pixels for each pixel of the image, e.g. &quot;Magnifier 5:1&quot;.</extracomment>
         <translation>Kính lúp %1:1</translation>
+    </message>
+    <message>
+        <source>Magnifier radius: %1 px</source>
+        <extracomment>The magnifier&apos;s radius, changed with Ctrl and the wheel: %1 a number of pixels.</extracomment>
+        <translation>Bán kính kính lúp: %1 px</translation>
     </message>
     <message>
         <source>Copied: %1</source>

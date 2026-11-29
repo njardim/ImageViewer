@@ -289,6 +289,10 @@
         <translation>सफ़ेद</translation>
     </message>
     <message>
+        <source>Magnifier scale:</source>
+        <translation>आवर्धक का पैमाना:</translation>
+    </message>
+    <message>
         <source>Auto-hide UI elements after:</source>
         <translation>इंटरफ़ेस तत्वों को स्वतः छिपाएँ इसके बाद:</translation>
     </message>
@@ -656,23 +660,13 @@
         <translation>जानकारी बार के समान</translation>
     </message>
     <message>
-        <source>Small (%1 px)</source>
-        <extracomment>A size of the magnifier, a round lens: %1 its radius in pixels.</extracomment>
-        <translation>छोटा (%1 px)</translation>
-    </message>
-    <message>
-        <source>Medium (%1 px)</source>
-        <extracomment>A size of the magnifier, a round lens: %1 its radius in pixels.</extracomment>
-        <translation>मध्यम (%1 px)</translation>
-    </message>
-    <message>
-        <source>Large (%1 px)</source>
-        <extracomment>A size of the magnifier, a round lens: %1 its radius in pixels.</extracomment>
-        <translation>बड़ा (%1 px)</translation>
-    </message>
-    <message>
         <source>Magnifier radius:</source>
         <translation>आवर्धक की त्रिज्या:</translation>
+    </message>
+    <message>
+        <source>Magnifier: wheel for scale, %1wheel for radius.</source>
+        <extracomment>A note under the magnifier&apos;s settings, as short as it can be. %1 is the modifier key as the system writes it, with its plus (&quot;Ctrl+&quot; or &quot;⌘+&quot;), right before the word for the mouse wheel.</extracomment>
+        <translation>आवर्धक: पैमाने के लिए व्हील, त्रिज्या के लिए %1व्हील।</translation>
     </message>
     <message>
         <source>Overlay layers</source>
@@ -1579,8 +1573,13 @@
     </message>
     <message>
         <source>Magnifier %1:1</source>
-        <extracomment>The magnifier&apos;s factor: %1 screen pixels for each pixel of the image, e.g. &quot;Magnifier 5:1&quot;.</extracomment>
+        <extracomment>The magnifier&apos;s scale: %1 screen pixels for each pixel of the image, e.g. &quot;Magnifier 5:1&quot;.</extracomment>
         <translation>आवर्धक %1:1</translation>
+    </message>
+    <message>
+        <source>Magnifier radius: %1 px</source>
+        <extracomment>The magnifier&apos;s radius, changed with Ctrl and the wheel: %1 a number of pixels.</extracomment>
+        <translation>आवर्धक की त्रिज्या: %1 px</translation>
     </message>
     <message>
         <source>Copied: %1</source>

@@ -69,16 +69,17 @@ QIcon swatchIcon(const QColor &color)
     return QIcon(pixmap);
 }
 
-// Every number moves by one of the two steps of Settings (sizes by 5, times by half a second),
-// and a typed value goes to the nearest one, as it is stored: a typed 22 becomes 20.
-QSpinBox *sizeBox(int minimum, int maximum, const QString &suffix)
+// Every number moves by one of the two steps of Settings (sizes by 5, times by half a second; the
+// magnifier's radius by its own, D-126), and a typed value goes to the nearest one, as it is stored:
+// a typed 22 becomes 20.
+QSpinBox *sizeBox(int minimum, int maximum, const QString &suffix, int step = Settings::kSizeStep)
 {
     auto *box = new QSpinBox;
     box->setRange(minimum, maximum);
-    box->setSingleStep(Settings::kSizeStep);
+    box->setSingleStep(step);
     box->setSuffix(suffix);
-    QObject::connect(box, &QSpinBox::editingFinished, box, [box] {
-        box->setValue(int(std::lround(double(box->value()) / Settings::kSizeStep)) * Settings::kSizeStep);
+    QObject::connect(box, &QSpinBox::editingFinished, box, [box, step] {
+        box->setValue(int(std::lround(double(box->value()) / step)) * step);
     });
     return box;
 }
@@ -217,19 +218,24 @@ void SettingsDialog::buildUi()
     zoomForm->addRow(m_enlargeSmall);
     m_lockZoom = new QCheckBox; // its text names the command's shortcut (refreshShortcutTexts)
     zoomForm->addRow(m_lockZoom);
-    // The magnifier's radius, the group's last row (the owner, D-125).
-    m_magnifierRadius = new QComboBox;
-    const QString radiusNames[] = {
-        //: A size of the magnifier, a round lens: %1 its radius in pixels.
-        tr("Small (%1 px)"),
-        //: A size of the magnifier, a round lens: %1 its radius in pixels.
-        tr("Medium (%1 px)"),
-        //: A size of the magnifier, a round lens: %1 its radius in pixels.
-        tr("Large (%1 px)")};
-    for (std::size_t i = 0; i < Settings::kMagnifierRadii.size(); ++i)
-        m_magnifierRadius->addItem(radiusNames[i].arg(QLocale().toString(Settings::kMagnifierRadii[i])),
-                                   Settings::kMagnifierRadii[i]);
+    // The magnifier, the group's last rows: its scale, then its radius, and a note on the wheel,
+    // which changes both over the lens (the owner, D-125, D-126).
+    m_magnifierScale = new QComboBox;
+    for (const int factor : Magnifier::kFactors) // "2:1": screen pixels for each pixel of the image
+        m_magnifierScale->addItem(QStringLiteral("%1:1").arg(QLocale().toString(factor)), factor);
+    zoomForm->addRow(tr("Magnifier scale:"), m_magnifierScale);
+    m_magnifierRadius = sizeBox(Magnifier::kMinRadius, Magnifier::kMaxRadius, pixels(), Magnifier::kRadiusStep);
     zoomForm->addRow(tr("Magnifier radius:"), m_magnifierRadius);
+    // Ctrl as this system writes it, with its plus: "Ctrl+" here, "⌘+" on macOS (Qt's Ctrl is Command there).
+    QString ctrl = QKeySequence(Qt::CTRL | Qt::Key_A).toString(QKeySequence::NativeText).chopped(1);
+    if (!ctrl.endsWith(u'+'))
+        ctrl += u'+';
+    //: A note under the magnifier's settings, as short as it can be. %1 is the modifier key as the system
+    //: writes it, with its plus ("Ctrl+" or "⌘+"), right before the word for the mouse wheel.
+    auto *magnifierNote = new QLabel(tr("Magnifier: wheel for scale, %1wheel for radius.").arg(ctrl));
+    magnifierNote->setWordWrap(true);
+    magnifierNote->setForegroundRole(QPalette::PlaceholderText); // secondary, but still read by screen readers
+    zoomForm->addRow(magnifierNote);
     windowLayout->addWidget(zoomBox);
     // One opacity for every background and one for every text and icon over the image, and one
     // delay for everything that hides while the pointer is still (D-113, D-114).
@@ -605,7 +611,8 @@ void SettingsDialog::setValues(const Settings &settings)
     m_fitMode->setCurrentIndex(std::max(0, m_fitMode->findData(int(settings.fitMode))));
     m_enlargeSmall->setChecked(settings.enlargeSmallImages);
     m_lockZoom->setChecked(settings.lockZoom);
-    m_magnifierRadius->setCurrentIndex(std::max(0, m_magnifierRadius->findData(settings.magnifierRadius)));
+    m_magnifierScale->setCurrentIndex(std::max(0, m_magnifierScale->findData(settings.magnifierScale)));
+    m_magnifierRadius->setValue(settings.magnifierRadius);
     m_windowFit->setCurrentIndex(std::max(0, m_windowFit->findData(int(settings.windowFit))));
     m_windowFitPercent->setValue(settings.windowFitPercent);
     m_windowFitPercent->setEnabled(settings.windowFit != WindowFit::Never);
@@ -741,7 +748,8 @@ Settings SettingsDialog::settings() const
     s.fitMode = FitMode(m_fitMode->currentData().toInt());
     s.enlargeSmallImages = m_enlargeSmall->isChecked();
     s.lockZoom = m_lockZoom->isChecked();
-    s.magnifierRadius = m_magnifierRadius->currentData().toInt();
+    s.magnifierScale = m_magnifierScale->currentData().toInt();
+    s.magnifierRadius = m_magnifierRadius->value();
     s.windowFit = WindowFit(m_windowFit->currentData().toInt());
     s.windowFitPercent = m_windowFitPercent->value();
     s.titleMode = TitleMode(m_titleMode->currentData().toInt());

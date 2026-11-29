@@ -193,9 +193,11 @@ Settings Settings::load()
     s.fitMode = fromKey(kFitModes, store.value(QStringLiteral("view/fitMode")).toString(), defaults.fitMode);
     s.enlargeSmallImages = boolValue(store, QStringLiteral("view/enlargeSmallImages"), defaults.enlargeSmallImages);
     s.lockZoom = boolValue(store, QStringLiteral("view/lockZoom"), defaults.lockZoom);
-    s.magnifierRadius = store.value(QStringLiteral("view/magnifierRadius")).toInt();
-    if (std::find(kMagnifierRadii.cbegin(), kMagnifierRadii.cend(), s.magnifierRadius) == kMagnifierRadii.cend())
-        s.magnifierRadius = defaults.magnifierRadius;
+    s.magnifierScale = store.value(QStringLiteral("view/magnifierScale")).toInt();
+    if (std::find(Magnifier::kFactors.cbegin(), Magnifier::kFactors.cend(), s.magnifierScale) == Magnifier::kFactors.cend())
+        s.magnifierScale = defaults.magnifierScale;
+    s.magnifierRadius = steppedInt(store, QStringLiteral("view/magnifierRadius"), defaults.magnifierRadius,
+                                   Magnifier::kMinRadius, Magnifier::kMaxRadius, Magnifier::kRadiusStep);
     s.windowFit = fromKey(kWindowFits, store.value(QStringLiteral("window/matchImage")).toString(), defaults.windowFit);
     s.windowFitPercent = sizeValue(store, QStringLiteral("window/matchImagePercent"), defaults.windowFitPercent,
                                     kMinWindowFitPercent, kMaxWindowFitPercent);
@@ -326,6 +328,7 @@ void Settings::save() const
     store.setValue(QStringLiteral("view/fitMode"), QString::fromLatin1(keyOf(kFitModes, fitMode)));
     store.setValue(QStringLiteral("view/enlargeSmallImages"), enlargeSmallImages);
     store.setValue(QStringLiteral("view/lockZoom"), lockZoom);
+    store.setValue(QStringLiteral("view/magnifierScale"), magnifierScale);
     store.setValue(QStringLiteral("view/magnifierRadius"), magnifierRadius);
     store.setValue(QStringLiteral("window/matchImage"), QString::fromLatin1(keyOf(kWindowFits, windowFit)));
     store.setValue(QStringLiteral("window/matchImagePercent"), windowFitPercent);

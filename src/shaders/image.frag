@@ -40,7 +40,8 @@ layout(std140, binding = 0) uniform Params {
     // The magnifier (D-125), device pixels: lens.xy its centre, lens.z its radius, lens.w how many
     // times larger than the view it shows the image (0: none); lensRing.x the width of the ring at its
     // edge, lensRing.y its grey (sRGB-encoded) and lensRing.z its opacity, lensRing.w the width of the
-    // dark line outside the ring; lensTexture.xy the image texture's size in texels.
+    // dark line outside the ring; lensTexture.xy the image texture's size in texels, lensTexture.zw
+    // the zoom's detail's (D-126).
     vec4 lens;
     vec4 lensRing;
     vec4 lensTexture;
@@ -225,8 +226,9 @@ vec3 overUi(vec3 under, vec4 ui, bool present);
 // The magnifier (D-125) at `p` over `rgb`, what the view shows there: within the lens, the point of
 // the view it enlarges, each texel a square (its centre, from the full-size level: these pixels are
 // not the view's neighbours), or the zoom's detail where it covers that point (an SVG drawn again at
-// the scale shown, finer than its texture), through the image's output stage; at its edge a ring in
-// the interface's grey with a dark line outside it, seen over any image.
+// the scale shown, finer than its texture), each of its texels a square likewise (D-126), through the
+// image's output stage; at its edge a ring in the interface's grey with a dark line outside it, seen
+// over any image.
 vec3 lensed(vec2 p, vec3 rgb)
 {
     if (lens.w <= 0.0)
@@ -248,7 +250,9 @@ vec3 lensed(vec2 p, vec3 rgb)
     }
     vec2 duv = (uv - detailRect.xy) / max(detailRect.zw, vec2(1e-9));
     bool fine = detailRect.z > 0.0 && all(greaterThanEqual(duv, vec2(0.0))) && all(lessThanEqual(duv, vec2(1.0)));
-    vec4 seen = fine ? textureLod(detail, duv, 0.0) : textureLod(tex, texel, 0.0);
+    vec2 detailSize = max(lensTexture.zw, vec2(1.0));
+    vec2 detailTexel = (floor(duv * detailSize) + 0.5) / detailSize;
+    vec4 seen = fine ? textureLod(detail, detailTexel, 0.0) : textureLod(tex, texel, 0.0);
     vec3 inner = within(q, imageRect) ? shade(seen, under) : outside.rgb;
     rgb = mix(rgb, inner, clamp(lens.z - r + 0.5, 0.0, 1.0));
     rgb = overUi(rgb, vec4(0.0, 0.0, 0.0, 0.6 * band(r, lens.z, lens.z + lensRing.w)), true);

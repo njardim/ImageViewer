@@ -187,10 +187,13 @@ private:
     void fileSamplesRead();
     void placePicker(Renderer::Frame *frame) const;
     void copyPickerValue(int row);
-    // The magnifier (m_magnifier, D-125): while it is on, a round lens under the pointer shows the
-    // image larger (the wheel over it changes its factor) and stands for the pointer over the image;
-    // the side zones rest, as while picking. The picker and it are never on together.
+    // The magnifier (m_magnifier, D-125, D-126; pointertools.cpp): while it is on, a round lens under
+    // the pointer shows the image larger and stands for the pointer over the image; the side zones
+    // rest, as while picking. The picker and it are never on together.
     void toggleMagnifier();
+    // The wheel while it is on: its scale over the lens, its radius with Ctrl; true when it took the
+    // wheel (`gesture`: a trackpad's scroll, which pans without Ctrl).
+    bool magnifierWheel(const QWheelEvent *e, bool gesture);
     bool overInterface(const QPointF &position) const; // logical pixels: on anything drawn over the image
     bool magnifierShows() const;   // the lens under the pointer this frame
     void placeMagnifier(Renderer::Frame *frame) const;

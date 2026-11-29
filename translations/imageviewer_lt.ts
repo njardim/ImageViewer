@@ -293,6 +293,15 @@
         <translation>Balta</translation>
     </message>
     <message>
+        <source>Magnifier scale:</source>
+        <translation>Didintuvo mastelis:</translation>
+    </message>
+    <message>
+        <source>Magnifier: wheel for scale, %1wheel for radius.</source>
+        <extracomment>A note under the magnifier&apos;s settings, as short as it can be. %1 is the modifier key as the system writes it, with its plus (&quot;Ctrl+&quot; or &quot;⌘+&quot;), right before the word for the mouse wheel.</extracomment>
+        <translation>Didintuvas: ratukas – mastelis, %1ratukas – spindulys.</translation>
+    </message>
+    <message>
         <source>Auto-hide UI elements after:</source>
         <translation>Automatiškai slėpti sąsajos elementus po:</translation>
     </message>
@@ -556,21 +565,6 @@
     <message>
         <source>Highlight Color</source>
         <translation>Paryškinimo spalva</translation>
-    </message>
-    <message>
-        <source>Small (%1 px)</source>
-        <extracomment>A size of the magnifier, a round lens: %1 its radius in pixels.</extracomment>
-        <translation>Mažas (%1 px)</translation>
-    </message>
-    <message>
-        <source>Medium (%1 px)</source>
-        <extracomment>A size of the magnifier, a round lens: %1 its radius in pixels.</extracomment>
-        <translation>Vidutinis (%1 px)</translation>
-    </message>
-    <message>
-        <source>Large (%1 px)</source>
-        <extracomment>A size of the magnifier, a round lens: %1 its radius in pixels.</extracomment>
-        <translation>Didelis (%1 px)</translation>
     </message>
     <message>
         <source>Magnifier radius:</source>
@@ -1579,8 +1573,13 @@
     </message>
     <message>
         <source>Magnifier %1:1</source>
-        <extracomment>The magnifier&apos;s factor: %1 screen pixels for each pixel of the image, e.g. &quot;Magnifier 5:1&quot;.</extracomment>
+        <extracomment>The magnifier&apos;s scale: %1 screen pixels for each pixel of the image, e.g. &quot;Magnifier 5:1&quot;.</extracomment>
         <translation>Didintuvas %1:1</translation>
+    </message>
+    <message>
+        <source>Magnifier radius: %1 px</source>
+        <extracomment>The magnifier&apos;s radius, changed with Ctrl and the wheel: %1 a number of pixels.</extracomment>
+        <translation>Didintuvo spindulys: %1 px</translation>
     </message>
     <message>
         <source>Copied: %1</source>

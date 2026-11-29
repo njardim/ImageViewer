@@ -680,9 +680,19 @@ void ViewerWindow::showAbout()
     connect(updates, &QPushButton::clicked, &dialog, [] {
         QDesktopServices::openUrl(QUrl(QStringLiteral("https://github.com/njardim/ImageViewer/releases")));
     });
+    // The third-party licences' sentence in the notes' grey of the Settings (the owner, D-126): it is
+    // the reference to their texts that LGPL-3.0 4(c) and LGPL-2.1 6 ask for beside a copyright notice.
+    // Rich text takes no alpha, and Qt's placeholder grey is often the text's at half: blended over
+    // the dialog's own colour, it shows as the Settings' notes do.
+    const QColor note = dialog.palette().color(QPalette::PlaceholderText);
+    const QColor under = dialog.palette().color(QPalette::Window);
+    const auto blend = [&](float n, float u) { return n * note.alphaF() + u * (1.0f - note.alphaF()); };
+    const QString noteColor = QColor::fromRgbF(blend(note.redF(), under.redF()), blend(note.greenF(), under.greenF()),
+                                               blend(note.blueF(), under.blueF()))
+                                  .name();
     auto *text = new QLabel(
         QStringLiteral("<p><b>%1</b></p><p>%2</p><p>%3</p>"
-                       "<p>© 2026 Cristallumnis, Lda.<br>%4</p><p>%5</p>"
+                       "<p>© 2026 Cristallumnis, Lda.<br>%4</p><p style=\"color:%6\">%5</p>"
                        "<p><a href=\"https://github.com/njardim/ImageViewer\">github.com/njardim/ImageViewer</a></p>")
             .arg(// The owner's text (D-78).
                  tr("An image viewer you can trust. See every image exactly as its file defines it, pixel by pixel, "
@@ -695,7 +705,8 @@ void ViewerWindow::showAbout()
                     "receives, so what you see is exactly what the file says."),
                  tr("Licensed under the Apache License, Version 2.0."),
                  tr("The licenses of the third-party components are in the <i>third-party</i> folder "
-                    "installed with the application.")));
+                    "installed with the application."),
+                 noteColor));
     text->setTextFormat(Qt::RichText);
     text->setTextInteractionFlags(Qt::TextBrowserInteraction);
     text->setOpenExternalLinks(true);

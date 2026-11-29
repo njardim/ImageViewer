@@ -4,6 +4,7 @@
 
 #include "folder.h"
 #include "glyphs.h"
+#include "magnifier.h"
 #include "renderer.h"
 
 #include <algorithm>
@@ -75,7 +76,11 @@ struct Settings {
     FitMode fitMode = FitMode::Window; // the zoom mode chosen last: new images open in it (D-65)
     bool enlargeSmallImages = false;
     bool lockZoom = false;           // new images keep the zoom, free or fitted (a toggle, Z)
-    int magnifierRadius = 75;        // logical pixels, one of kMagnifierRadii (the owner, D-125)
+    // The magnifier (D-125, D-126): its scale, one of Magnifier::kFactors, and its radius in logical
+    // pixels, Magnifier::kMinRadius to kMaxRadius by kRadiusStep. The wheel over the lens and Ctrl
+    // with the wheel change them as the Settings do (the owner, D-126).
+    int magnifierScale = 2;
+    int magnifierRadius = 75;
     WindowFit windowFit = WindowFit::Never;
     int windowFitPercent = 80;       // largest share of the screen the window takes for an image
     TitleMode titleMode = TitleMode::InfoBar; // the owner's default (2026-11-18)
@@ -101,7 +106,7 @@ struct Settings {
     FolderSort sortBy = FolderSort::Name;
     bool sortDescending = false;
     bool preload = true;       // decode the next and previous images in advance (D-33)
-    double slideshowSeconds = 4.0; // between images in the slideshow (E11)
+    double slideshowSeconds = 2.0; // between images in the slideshow (E11); 2 s, the owner (D-126)
     bool slideshowFullScreen = false; // the slideshow starts in full screen (and leaves it when it ends)
     bool slideshowToolbarAutoHide = false; // its toolbar hides while the pointer is still (D-65); the user opts in
     bool galleryAutoHide = false;     // likewise the gallery (D-112)
@@ -123,7 +128,8 @@ struct Settings {
     QMap<QString, QList<QKeySequence>> shortcuts;
 
     // Every number in the Settings moves by one of two steps, so the whole interface responds the
-    // same way: sizes (pixels and percentages) by 5, times by half a second.
+    // same way: sizes (pixels and percentages) by 5, times by half a second; the one exception is the
+    // magnifier's radius, by Magnifier::kRadiusStep (the owner, D-126).
     static constexpr int kSizeStep = 5;
     static constexpr int kTimeStepMs = 500;
     static constexpr int kMinWindowFitPercent = 20;
@@ -135,7 +141,6 @@ struct Settings {
     static constexpr int kMinGalleryEnlargement = 10;
     static constexpr int kMaxGalleryEnlargement = 100;
     static constexpr std::array<int, 3> kGalleryThumbnailSizes = {64, 96, 128}; // small, medium, large
-    static constexpr std::array<int, 3> kMagnifierRadii = {50, 75, 100};       // small, medium, large (D-125)
     static constexpr int kMinTextOpacity = 20; // never invisible
     // The panels (D-49): values and labels in these greys over black at backgroundOpacity; at the
     // default 70 % the labels keep 4.5:1 over a white image.
@@ -337,7 +342,8 @@ private:
     QComboBox *m_fitMode = nullptr;
     QCheckBox *m_enlargeSmall = nullptr;
     QCheckBox *m_lockZoom = nullptr;
-    QComboBox *m_magnifierRadius = nullptr;
+    QComboBox *m_magnifierScale = nullptr;
+    QSpinBox *m_magnifierRadius = nullptr;
     QComboBox *m_windowFit = nullptr;
     QSpinBox *m_windowFitPercent = nullptr;
     QComboBox *m_titleMode = nullptr;

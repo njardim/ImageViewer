@@ -1,6 +1,6 @@
 // Unit tests of the window's parts with state of their own (D-102): the gallery's thumbnails and
 // layout, the slideshow's clock, the zoom's detail of an SVG and the toolbar's layout and hiding
-// (D-112), and the magnifier's steps and magnification (D-125), each driven alone, its decoding handed in. The rules here are the ones a defect once broke: a folder that keeps changing never got
+// (D-112), and the magnifier's steps and magnification (D-125, D-126), each driven alone, its decoding handed in. The rules here are the ones a defect once broke: a folder that keeps changing never got
 // its thumbnails (D-100), a slow image was skipped by the slideshow (D-100), a failed detail was
 // asked for again without end (D-95); and the scale an SVG is drawn at for its window, by which the
 // window draws an SVG again when the window outgrows it (D-106). Run by CI on the three systems; no
@@ -1141,34 +1141,49 @@ class MagnifierTest : public QObject {
     Q_OBJECT
 
 private Q_SLOTS:
-    // 2:1 at first; the wheel steps up to 5:1 and 10:1 and back, never past either end, a step for
-    // each whole 120 of the wheel's 1/8 degrees; the factor stays when the lens is turned off and on
-    // again, and a part of a step does not carry over into the next use (the owner, D-125).
-    void theWheelStepsThroughTheFactors()
+    // The wheel steps the scale up from 2:1 to 5:1 and 10:1 and back, never past either end, a step
+    // for each whole 120 of the wheel's 1/8 degrees; a part of a step does not carry over into the
+    // next use, nor into a turn with Ctrl; a scale that is not one of the three starts from 2:1
+    // (the owner, D-125, D-126).
+    void theWheelStepsThroughTheScales()
     {
         Magnifier lens;
         QVERIFY(!lens.on());
-        QCOMPARE(lens.factor(), 2);
         lens.setOn(true);
-        QVERIFY(!lens.wheel(60)); // half a step
-        QVERIFY(lens.wheel(60));
-        QCOMPARE(lens.factor(), 5);
-        QVERIFY(lens.wheel(240));
-        QCOMPARE(lens.factor(), 10);
-        QVERIFY(!lens.wheel(120)); // no further than 10:1
-        QCOMPARE(lens.factor(), 10);
-        QVERIFY(lens.wheel(-120));
-        QCOMPARE(lens.factor(), 5);
-        QVERIFY(lens.wheel(-360));
-        QCOMPARE(lens.factor(), 2);
-        QVERIFY(!lens.wheel(-120)); // no lower than 2:1
-        QVERIFY(lens.wheel(120));
-        QVERIFY(!lens.wheel(-60));
+        QCOMPARE(lens.wheelFactor(2, 60), 2); // half a step
+        QCOMPARE(lens.wheelFactor(2, 60), 5);
+        QCOMPARE(lens.wheelFactor(5, 240), 10);
+        QCOMPARE(lens.wheelFactor(10, 120), 10); // no further than 10:1
+        QCOMPARE(lens.wheelFactor(10, -120), 5);
+        QCOMPARE(lens.wheelFactor(5, -360), 2);
+        QCOMPARE(lens.wheelFactor(2, -120), 2); // no lower than 2:1
+        QCOMPARE(lens.wheelFactor(2, 60), 2);
         lens.setOn(false);
         lens.setOn(true);
-        QCOMPARE(lens.factor(), 5); // as it was left
-        QVERIFY(!lens.wheel(-60)); // the half step before the turn off is gone
-        QCOMPARE(lens.factor(), 5);
+        QCOMPARE(lens.wheelFactor(2, 60), 2); // the half step before the turn off is gone
+        QCOMPARE(lens.wheelRadius(75, 60), 75);
+        QCOMPARE(lens.wheelFactor(2, 60), 2); // nor does half a step with Ctrl count without it
+        QCOMPARE(lens.wheelFactor(3, 120), 5);
+    }
+
+    // Ctrl and the wheel step the radius by 25 px, from 50 to 250, never past either end; a radius off
+    // the step or outside the range goes to the nearest one first (the owner, D-126).
+    void ctrlAndTheWheelStepTheRadius()
+    {
+        Magnifier lens;
+        lens.setOn(true);
+        QCOMPARE(lens.wheelRadius(75, 120), 100);
+        QCOMPARE(lens.wheelRadius(100, 60), 100); // half a step
+        QCOMPARE(lens.wheelRadius(100, 60), 125);
+        QCOMPARE(lens.wheelRadius(125, 120 * 10), Magnifier::kMaxRadius);
+        QCOMPARE(lens.wheelRadius(250, 120), 250);
+        QCOMPARE(lens.wheelRadius(250, -120 * 3), 175);
+        QCOMPARE(lens.wheelRadius(175, -120 * 10), Magnifier::kMinRadius);
+        QCOMPARE(lens.wheelRadius(50, -120), 50);
+        QCOMPARE(lens.wheelRadius(80, 0), 75);
+        QCOMPARE(lens.wheelRadius(400, 0), 250);
+        QCOMPARE(lens.wheelFactor(2, 60), 2);
+        QCOMPARE(lens.wheelRadius(75, 60), 75); // half a step without Ctrl does not count with it
     }
 
     // Its factor counts the file's pixels, whatever the view's zoom: at a fitted 25 % a 2:1 lens shows

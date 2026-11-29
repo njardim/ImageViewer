@@ -20,8 +20,9 @@ image's own pixels (D-102: split from tests/ui_test.py, whose harness tests/ui_d
      swatch shows the pixel under the pointer as the image shows it, the checks outside the image, a click picks, the file's own value is read
      again, a click on a value copies it, Esc leaves it; a drag in a closed hand; the information
      panel's histogram and its choice from the panel (D-116);
-  7. the magnifier (D-125): Y turns it on and the picker off, its lens shows the pixels at 2:1, 5:1 and
-     10:1 through the wheel, its ring, K and Esc leave it.
+  7. the magnifier (D-125, D-126): Y turns it on and the picker off, its lens shows the pixels at 2:1, 5:1 and
+     10:1 through the wheel, its ring, Ctrl and the wheel its radius, never the view's zoom, both
+     saved for the next launch, K and Esc leave it.
 3 and 4 need the SVG renderer (scripts/build-svg.sh): a build without it skips them, CI fails.
 The application runs with its own HOME, XDG_CONFIG_HOME and XDG_DATA_HOME (trash), so the
 user's settings and trash are never touched.
@@ -573,10 +574,12 @@ try:
             xdotool("key", "q")
             app.wait(15)
 
-            # 7. The magnifier (D-125): Y turns it on, the picker off (one mode of the pointer at a time);
-            # its lens of 75 px (Medium) under the pointer shows the image's pixels at 2:1, then 5:1 and
-            # 10:1 with the wheel over it, each pixel a square: stripes 4 px wide at the image's 100 %
-            # are 8, 20 and 40 px wide in it; its ring at its edge in the panels' grey; Y turns it off.
+            # 7. The magnifier (D-125, D-126): Y turns it on, the picker off (one mode of the pointer at a
+            # time); its lens of 75 px under the pointer shows the image's pixels at 2:1, then 5:1 and
+            # 10:1 with the wheel over it, each pixel a square: stripes 4 px wide at the image's 100 % are
+            # 8, 20 and 40 px wide in it; its ring at its edge in the panels' grey; Ctrl and the wheel
+            # change its radius by 25 px and never the view's zoom, which they change again once it is
+            # off; its scale and radius are saved and come back in the next launch; Y and Esc turn it off.
             lens_dir = os.path.join(work, "lens")
             os.makedirs(lens_dir)
             stripes = np.zeros((300, 400, 3), np.uint8)
@@ -611,23 +614,50 @@ try:
             xdotool("mousemove", "--sync", str(cx), str(cy))
             wait_until("the lens shows the pixels at 2:1: stripes 8 px wide", lambda: stripe_width() == 8)
 
-            def ring():
+            def ring(radius=75):
                 shot = grab()
-                return shot is not None and int(shot[cy, cx + 74, :3].min()) > 200  # 2 px inside its 75 px edge
+                return shot is not None and int(shot[cy, cx + radius - 1, :3].min()) > 200  # its 2 px inside the edge
             wait_until("its ring in the panels' grey at its edge", ring)
             xdotool("click", "4")
             wait_until("the wheel over the lens: 5:1, stripes 20 px wide",
                        lambda: "magnifier 5" in log_text()[mark:] and stripe_width() == 20)
             xdotool("click", "4")
             wait_until("...then 10:1, stripes 40 px wide", lambda: "magnifier 10" in log_text()[mark:] and stripe_width() == 40)
+
+            def ctrl_wheel(button, times=1):
+                xdotool("keydown", "ctrl")
+                for _ in range(times):
+                    xdotool("click", button)
+                xdotool("keyup", "ctrl")
+            ctrl_wheel("4")
+            wait_until("Ctrl and the wheel: a radius of 100 px",
+                       lambda: "magnifier radius 100" in log_text()[mark:] and ring(100))
+            ctrl_wheel("5", 3)
+            wait_until("...down to 50 px, no smaller", lambda: "magnifier radius 50" in log_text()[mark:] and ring(50))
+            wait_until("the scale and the radius are saved",
+                       lambda: stored(r"(?m)^magnifierScale=10$") and stored(r"(?m)^magnifierRadius=50$"))
             mark = len(log_text())
             xdotool("key", "k")
             wait_until("K turns the magnifier off and the picker on", lambda: "magnifier off" in log_text()[mark:])
-            wait_until("the stripes 4 px wide again", lambda: stripe_width() == 4)
+            wait_until("the stripes 4 px wide again: Ctrl and the wheel left the view's zoom alone",
+                       lambda: stripe_width() == 4)
+            ctrl_wheel("4")
+            wait_until("with the magnifier off, Ctrl and the wheel zoom the view (125 %)", lambda: stripe_width() == 5)
+            ctrl_wheel("5")
+            wait_until("...and back to 100 %", lambda: stripe_width() == 4)
             xdotool("key", "y")
-            wait_until("Y again: the magnifier, at the factor it was left at", lambda: "magnifier on 10" in log_text()[mark:])
+            wait_until("Y again: the magnifier, as it was left", lambda: "magnifier on 10 50" in log_text()[mark:])
             xdotool("key", "Escape")
             wait_until("Esc leaves it", lambda: log_text()[mark:].count("magnifier off") == 2)
+            xdotool("key", "q")
+            app.wait(15)
+            before = len(log_text())
+            app = launch([os.path.join(lens_dir, "stripes.png")], log)
+            wait_until("stripes.png shown again", lambda: "decoded for display: stripes.png" in log_text()[before:])
+            focus_viewer()
+            xdotool("key", "y")
+            wait_until("in the next launch the magnifier comes back at 10:1 and 50 px",
+                       lambda: "magnifier on 10 50" in log_text()[before:])
             xdotool("key", "q")
             app.wait(15)
 
@@ -649,6 +679,7 @@ try:
                     f.write('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200">'
                             '<rect width="200" height="200" fill="#fff"/>'
                             '<path d="M20 100.5H100" stroke="#000" stroke-width="0.25"/></svg>')
+                edit_settings(("view", "magnifierScale", "10"), ("view", "magnifierRadius", "75"))
                 before = len(log_text())
                 app = launch([line], log)
                 wait_until("the SVG shown", lambda: grab() is not None and "line.svg" in viewer()[0])
@@ -665,6 +696,35 @@ try:
                             s[cy - 80:cy - 10, cx - 8:cx + 9].min(), s[cy + 10:cy + 80, cx - 8:cx + 9].min())
                 xdotool("key", "1")
                 wait_until("at 100 % the line is a light grey", lambda: (s := sides()) and 150 < s[0] < 230)
+
+                # The magnifier over the detail (D-126): at 195 % the detail draws the line half a pixel
+                # wide, a grey; the lens at 10:1 shows each of the detail's pixels as a square about five
+                # pixels wide, so across the line one or two greys, each over several rows, never the
+                # ramp that reading between the detail's pixels would draw.
+                zoomed = len(log_text())
+                for _ in range(3):
+                    xdotool("key", "plus")
+                wait_until("at 195 % the detail drawn", lambda: "detail drawn: line.svg" in log_text()[zoomed:])
+                xdotool("mousemove", "--sync", str(cx - 60), str(cy))
+                xdotool("key", "y")
+                wait_until("the magnifier on at 10:1", lambda: "magnifier on 10" in log_text()[zoomed:])
+                xdotool("mousemove", "--sync", str(cx - 61), str(cy))
+
+                def lens_greys():
+                    shot = grab()
+                    if shot is None:
+                        return None
+                    column = shot.min(axis=2).astype(int)[cy - 40:cy + 41, cx - 61]
+                    return [int(v) for v in column if v < 245]
+
+                def squares():
+                    greys = lens_greys()
+                    return bool(greys) and len(set(greys)) <= 2 and len(greys) >= 4
+                wait_until("in the lens the detail's pixels are squares, not a ramp", squares)
+                xdotool("key", "y")
+                xdotool("mousemove", "--sync", str(cx), str(cy))
+                xdotool("key", "1")
+                wait_until("at 100 % again", lambda: (s := sides()) and 150 < s[0] < 230)
                 for _ in range(10):
                     xdotool("key", "plus")
                 wait_until("at 931 % the detail draws the line black, on the left", lambda: sides() == (0, 255, 255, 255))

@@ -77,7 +77,7 @@ find_library(WEBP_DEMUX_LIBRARY NAMES webpdemux libwebpdemux)
 
 qt_add_executable(imageviewer
     src/main.cpp
-    src/viewer.h src/viewer.cpp src/navigation.cpp src/overlays.cpp src/commands.cpp src/files.cpp src/playback.cpp src/input.cpp src/toolbars.cpp src/windowstates.cpp
+    src/viewer.h src/viewer.cpp src/navigation.cpp src/overlays.cpp src/commands.cpp src/files.cpp src/playback.cpp src/input.cpp src/pointertools.cpp src/toolbars.cpp src/windowstates.cpp
     src/gallery.h src/gallery.cpp src/slideshow.h src/slideshow.cpp src/detail.h src/detail.cpp
     src/toolbar.h src/toolbar.cpp src/glyphs.h src/glyphs.cpp
     src/colorpicker.h src/colorpicker.cpp src/histogram.h src/histogram.cpp src/magnifier.h src/magnifier.cpp

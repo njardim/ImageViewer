@@ -38,7 +38,7 @@ struct Uniforms {
     // The magnifier (D-125), see image.frag.
     float lens[4];     // xy: its centre, z: its radius, device pixels; w: how many times larger (0: none)
     float lensRing[4]; // x: the ring's width, y: its grey (sRGB-encoded), z: its opacity, w: the dark line's width
-    float lensTexture[4]; // xy: the image texture's size in texels
+    float lensTexture[4]; // xy: the image texture's size in texels, zw: the zoom's detail's (D-126)
 };
 
 // Mirrors color::applyOutputStage(); the PQ terms of the EETF are precomputed here.
@@ -282,6 +282,10 @@ void Renderer::recordFrame(QRhiCommandBuffer *cb, QRhiRenderTarget *target, QRhi
         if (m_boundImage == m_imageTexture && m_imageTexture) {
             u.lensTexture[0] = float(m_imageTexture->pixelSize().width());
             u.lensTexture[1] = float(m_imageTexture->pixelSize().height());
+        }
+        if (m_detailTexture) { // read at its texels' centres too, where it covers the lens (D-126)
+            u.lensTexture[2] = float(m_detailTexture->pixelSize().width());
+            u.lensTexture[3] = float(m_detailTexture->pixelSize().height());
         }
     }
     updates->updateDynamicBuffer(m_imageUniforms, 0, sizeof u, &u);

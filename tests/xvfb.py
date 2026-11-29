@@ -2,6 +2,12 @@
 
 Xvfb chooses the display number itself and writes it to -displayfd once it accepts
 connections, so there is no fixed display number to collide with and no sleep.
+
+-noreset: by default the server resets each time its last client leaves, and a client that
+connects as the reset begins loses its connection. A viewer started while a screen grab (xwd) or
+an xdotool call is the only other client could fail so ("could not connect to display", exit code
+-6): in CI once, after many launches; here 3 of 1600 clients started beside back-to-back grabs,
+and none of 1600 with -noreset.
 """
 import os
 import select
@@ -12,7 +18,8 @@ import time
 def start(screen="640x480x24", timeout_s=30):
     """Start Xvfb; return (process, display) with display like ':1'."""
     read_fd, write_fd = os.pipe()
-    process = subprocess.Popen(["Xvfb", "-displayfd", str(write_fd), "-screen", "0", screen, "-nolisten", "tcp"],
+    process = subprocess.Popen(["Xvfb", "-displayfd", str(write_fd), "-screen", "0", screen, "-nolisten", "tcp",
+                                "-noreset"],
                                pass_fds=(write_fd,), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     os.close(write_fd)
     reply = b""

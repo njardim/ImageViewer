@@ -1313,7 +1313,7 @@
     <message>
         <source>Pause</source>
         <extracomment>Space: pauses the running slideshow, otherwise the animation.</extracomment>
-        <translation>موقوف</translation>
+        <translation>توقف کریں</translation>
     </message>
     <message>
         <source>Previous Frame</source>

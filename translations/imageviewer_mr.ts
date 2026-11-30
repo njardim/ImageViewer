@@ -312,7 +312,7 @@
     </message>
     <message>
         <source>Appearance</source>
-        <translation>स्वरूप</translation>
+        <translation>रूपरंग</translation>
     </message>
     <message>
         <source>Toolbar</source>

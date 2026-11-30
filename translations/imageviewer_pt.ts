@@ -289,10 +289,6 @@
         <translation>Branco</translation>
     </message>
     <message>
-        <source>Magnifier scale:</source>
-        <translation>Escala da lupa:</translation>
-    </message>
-    <message>
         <source>Auto-hide UI elements after:</source>
         <translation>Ocultar os elementos da interface automaticamente após:</translation>
     </message>
@@ -498,6 +494,16 @@
         <translation>Barra de título:</translation>
     </message>
     <message>
+        <source>Magnifier zoom:</source>
+        <extracomment>The magnifier&apos;s own zoom, 2:1 to 32:1; say &quot;zoom&quot; as your language does in &quot;Zoom of a new image:&quot;.</extracomment>
+        <translation>Zoom da lupa:</translation>
+    </message>
+    <message>
+        <source>Control the magnifier&apos;s zoom with the mouse wheel, and its radius with %1 + mouse wheel.</source>
+        <extracomment>A note under the magnifier&apos;s settings. %1 is the modifier key as the system names it, &quot;Ctrl&quot; or &quot;⌘&quot;.</extracomment>
+        <translation>Controle o zoom da lupa com a roda do rato e o seu raio com %1 + roda do rato.</translation>
+    </message>
+    <message>
         <source>Text and icon opacity:</source>
         <translation>Opacidade do texto e dos ícones:</translation>
     </message>
@@ -662,11 +668,6 @@
     <message>
         <source>Magnifier radius:</source>
         <translation>Raio da lupa:</translation>
-    </message>
-    <message>
-        <source>Magnifier: wheel for scale, %1wheel for radius.</source>
-        <extracomment>A note under the magnifier&apos;s settings, as short as it can be. %1 is the modifier key as the system writes it, with its plus (&quot;Ctrl+&quot; or &quot;⌘+&quot;), right before the word for the mouse wheel.</extracomment>
-        <translation>Lupa: roda para a escala, %1roda para o raio.</translation>
     </message>
     <message>
         <source>Overlay layers</source>
@@ -1572,9 +1573,9 @@
         <translation>Copiar</translation>
     </message>
     <message>
-        <source>Magnifier %1:1</source>
-        <extracomment>The magnifier&apos;s scale: %1 screen pixels for each pixel of the image, e.g. &quot;Magnifier 5:1&quot;.</extracomment>
-        <translation>Lupa %1:1</translation>
+        <source>Magnifier zoom: %1</source>
+        <extracomment>The magnifier&apos;s zoom, as its radius&apos;s notice says &quot;Magnifier radius: 125 px&quot;; %1 is e.g. &quot;4:1&quot;.</extracomment>
+        <translation>Zoom da lupa: %1</translation>
     </message>
     <message>
         <source>Magnifier radius: %1 px</source>

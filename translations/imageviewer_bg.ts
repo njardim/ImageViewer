@@ -293,15 +293,6 @@
         <translation>Бяло</translation>
     </message>
     <message>
-        <source>Magnifier scale:</source>
-        <translation>Мащаб на лупата:</translation>
-    </message>
-    <message>
-        <source>Magnifier: wheel for scale, %1wheel for radius.</source>
-        <extracomment>A note under the magnifier&apos;s settings, as short as it can be. %1 is the modifier key as the system writes it, with its plus (&quot;Ctrl+&quot; or &quot;⌘+&quot;), right before the word for the mouse wheel.</extracomment>
-        <translation>Лупа: колелцето за мащаба, %1колелце за радиуса.</translation>
-    </message>
-    <message>
         <source>Auto-hide UI elements after:</source>
         <translation>Автоматично скриване на елементите на интерфейса след:</translation>
     </message>
@@ -567,8 +558,18 @@
         <translation>Цвят на открояването</translation>
     </message>
     <message>
+        <source>Magnifier zoom:</source>
+        <extracomment>The magnifier&apos;s own zoom, 2:1 to 32:1; say &quot;zoom&quot; as your language does in &quot;Zoom of a new image:&quot;.</extracomment>
+        <translation>Мащаб на лупата:</translation>
+    </message>
+    <message>
         <source>Magnifier radius:</source>
         <translation>Радиус на лупата:</translation>
+    </message>
+    <message>
+        <source>Control the magnifier&apos;s zoom with the mouse wheel, and its radius with %1 + mouse wheel.</source>
+        <extracomment>A note under the magnifier&apos;s settings. %1 is the modifier key as the system names it, &quot;Ctrl&quot; or &quot;⌘&quot;.</extracomment>
+        <translation>Управлявайте мащаба на лупата с колелцето на мишката, а радиуса ѝ – с %1 + колелцето на мишката.</translation>
     </message>
     <message>
         <source>Overlay layers</source>
@@ -1572,9 +1573,9 @@
         <translation>Копиране</translation>
     </message>
     <message>
-        <source>Magnifier %1:1</source>
-        <extracomment>The magnifier&apos;s scale: %1 screen pixels for each pixel of the image, e.g. &quot;Magnifier 5:1&quot;.</extracomment>
-        <translation>Лупа %1:1</translation>
+        <source>Magnifier zoom: %1</source>
+        <extracomment>The magnifier&apos;s zoom, as its radius&apos;s notice says &quot;Magnifier radius: 125 px&quot;; %1 is e.g. &quot;4:1&quot;.</extracomment>
+        <translation>Мащаб на лупата: %1</translation>
     </message>
     <message>
         <source>Magnifier radius: %1 px</source>

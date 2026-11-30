@@ -289,10 +289,6 @@
         <translation>Trắng</translation>
     </message>
     <message>
-        <source>Magnifier scale:</source>
-        <translation>Tỷ lệ kính lúp:</translation>
-    </message>
-    <message>
         <source>Auto-hide UI elements after:</source>
         <translation>Tự động ẩn các thành phần giao diện sau:</translation>
     </message>
@@ -498,6 +494,16 @@
         <translation>Thanh tiêu đề:</translation>
     </message>
     <message>
+        <source>Magnifier zoom:</source>
+        <extracomment>The magnifier&apos;s own zoom, 2:1 to 32:1; say &quot;zoom&quot; as your language does in &quot;Zoom of a new image:&quot;.</extracomment>
+        <translation>Thu phóng kính lúp:</translation>
+    </message>
+    <message>
+        <source>Control the magnifier&apos;s zoom with the mouse wheel, and its radius with %1 + mouse wheel.</source>
+        <extracomment>A note under the magnifier&apos;s settings. %1 is the modifier key as the system names it, &quot;Ctrl&quot; or &quot;⌘&quot;.</extracomment>
+        <translation>Điều khiển mức thu phóng của kính lúp bằng con lăn chuột, và bán kính bằng %1 + con lăn chuột.</translation>
+    </message>
+    <message>
         <source>Text and icon opacity:</source>
         <translation>Độ mờ đục của chữ và biểu tượng:</translation>
     </message>
@@ -662,11 +668,6 @@
     <message>
         <source>Magnifier radius:</source>
         <translation>Bán kính kính lúp:</translation>
-    </message>
-    <message>
-        <source>Magnifier: wheel for scale, %1wheel for radius.</source>
-        <extracomment>A note under the magnifier&apos;s settings, as short as it can be. %1 is the modifier key as the system writes it, with its plus (&quot;Ctrl+&quot; or &quot;⌘+&quot;), right before the word for the mouse wheel.</extracomment>
-        <translation>Kính lúp: con lăn đổi tỷ lệ, %1con lăn đổi bán kính.</translation>
     </message>
     <message>
         <source>Overlay layers</source>
@@ -1240,7 +1241,7 @@
     </message>
     <message>
         <source>Minimize</source>
-        <translation>Thu nhỏ</translation>
+        <translation>Thu nhỏ cửa sổ</translation>
     </message>
     <message>
         <source>Information Panel</source>
@@ -1572,9 +1573,9 @@
         <translation>Sao chép</translation>
     </message>
     <message>
-        <source>Magnifier %1:1</source>
-        <extracomment>The magnifier&apos;s scale: %1 screen pixels for each pixel of the image, e.g. &quot;Magnifier 5:1&quot;.</extracomment>
-        <translation>Kính lúp %1:1</translation>
+        <source>Magnifier zoom: %1</source>
+        <extracomment>The magnifier&apos;s zoom, as its radius&apos;s notice says &quot;Magnifier radius: 125 px&quot;; %1 is e.g. &quot;4:1&quot;.</extracomment>
+        <translation>Thu phóng kính lúp: %1</translation>
     </message>
     <message>
         <source>Magnifier radius: %1 px</source>

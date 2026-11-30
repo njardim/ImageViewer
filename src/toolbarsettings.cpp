@@ -5,6 +5,7 @@
 // Settings and Quit are the last group, below a line of their own that does not move: each can be
 // chosen, neither moves out of it (the owner, D-115).
 #include "settings.h"
+#include "toolbar.h"
 
 #include <QCheckBox>
 #include <QFormLayout>
@@ -142,10 +143,34 @@ QListWidgetItem *SettingsDialog::separatorItem() const
 
 void SettingsDialog::fillToolbarButtons(const QStringList &buttons)
 {
-    // The chosen buttons first, in their order with their separators, then every other command the
-    // toolbar can have, in the command table's order; then the last group below its line.
+    // The chosen buttons first, in their order with their separators; a button of the owner's layout
+    // that is not chosen at its place in that layout (D-127); then every other command the toolbar
+    // can have, in the command table's order (Toolbar::settingsList()); then the last group below
+    // its line.
     const QColor ink = m_toolbarButtons->palette().color(QPalette::Text);
     const QStringList last = Settings::finalToolbarGroup();
+    const QString separator(Settings::kToolbarSeparator);
+    const auto commandOf = [this](const QString &key) -> const ShortcutCommand * {
+        for (const ShortcutCommand &command : std::as_const(m_commands))
+            if (command.key == key && command.glyph)
+                return &command;
+        return nullptr;
+    };
+    const QStringList shown = Settings::normalizedToolbar(buttons);
+    QStringList chosen;
+    for (const QString &key : shown)
+        if (!last.contains(key))
+            chosen << key;
+    // normalizedToolbar() put a separator before the last group: it is the fixed line below.
+    if (!chosen.isEmpty() && chosen.constLast() == separator)
+        chosen.removeLast();
+    QStringList layout = Settings::toolbarLayout();
+    layout.removeIf([&last](const QString &key) { return last.contains(key); });
+    QStringList available;
+    for (const ShortcutCommand &command : std::as_const(m_commands))
+        if (command.glyph && !last.contains(command.key))
+            available << command.key;
+
     m_toolbarButtons->clear();
     const auto add = [this, &ink](const ShortcutCommand &command, bool chosen, bool fixed) {
         auto *item = new QListWidgetItem(glyphIcon(*command.glyph, ink), command.buttonName);
@@ -156,24 +181,12 @@ void SettingsDialog::fillToolbarButtons(const QStringList &buttons)
         item->setCheckState(chosen ? Qt::Checked : Qt::Unchecked);
         m_toolbarButtons->addItem(item);
     };
-    const QStringList shown = Settings::normalizedToolbar(buttons);
-    for (const QString &key : shown) {
-        if (last.contains(key))
-            continue;
-        if (key == Settings::kToolbarSeparator) {
+    for (const Toolbar::ListEntry &entry : Toolbar::settingsList(chosen, layout, available, separator)) {
+        if (entry.key == separator)
             m_toolbarButtons->addItem(separatorItem());
-            continue;
-        }
-        for (const ShortcutCommand &command : std::as_const(m_commands))
-            if (command.key == key && command.glyph)
-                add(command, true, false);
+        else
+            add(*commandOf(entry.key), entry.chosen, false);
     }
-    // normalizedToolbar() put a separator before the last group: it is the fixed line below.
-    if (m_toolbarButtons->count() > 0 && isSeparator(m_toolbarButtons->item(m_toolbarButtons->count() - 1)))
-        delete m_toolbarButtons->takeItem(m_toolbarButtons->count() - 1);
-    for (const ShortcutCommand &command : std::as_const(m_commands))
-        if (command.glyph && !shown.contains(command.key) && !last.contains(command.key))
-            add(command, false, false);
     //: In the list of the toolbar's buttons: the line above Settings and Quit, the group that always comes last.
     auto *line = new QListWidgetItem(tr("Separator (always)"));
     line->setData(kFixedRole, true);
@@ -183,9 +196,8 @@ void SettingsDialog::fillToolbarButtons(const QStringList &buttons)
     line->setFont(font);
     m_toolbarButtons->addItem(line);
     for (const QString &key : last)
-        for (const ShortcutCommand &command : std::as_const(m_commands))
-            if (command.key == key && command.glyph)
-                add(command, shown.contains(key), true);
+        if (const ShortcutCommand *command = commandOf(key))
+            add(*command, shown.contains(key), true);
     updateApplyButton();
 }
 

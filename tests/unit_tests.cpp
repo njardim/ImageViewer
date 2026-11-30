@@ -1,6 +1,6 @@
 // Unit tests of the window's parts with state of their own (D-102): the gallery's thumbnails and
 // layout, the slideshow's clock, the zoom's detail of an SVG and the toolbar's layout and hiding
-// (D-112), and the magnifier's steps and magnification (D-125, D-126), each driven alone, its decoding handed in. The rules here are the ones a defect once broke: a folder that keeps changing never got
+// (D-112), and the magnifier's steps and magnification (D-125 to D-127), each driven alone, its decoding handed in. The rules here are the ones a defect once broke: a folder that keeps changing never got
 // its thumbnails (D-100), a slow image was skipped by the slideshow (D-100), a failed detail was
 // asked for again without end (D-95); and the scale an SVG is drawn at for its window, by which the
 // window draws an SVG again when the window outgrows it (D-106). Run by CI on the three systems; no
@@ -825,6 +825,37 @@ private Q_SLOTS:
         QCOMPARE(alone.size().width(), 2 * Toolbar::kPadding + 2 * Toolbar::kButton + Toolbar::kSpacing);
     }
 
+    // The Settings' list of the buttons (D-127): the chosen ones in their order; one of the owner's
+    // layout that is not chosen at its place (Open Recent and Open With after Open, off at first; a
+    // button turned off keeps its place, and one that begins a group stays after its separator);
+    // every other command the toolbar can have at the end, in its order; nothing twice.
+    void theSettingsListKeepsTheLayoutsPlaces()
+    {
+        using E = Toolbar::ListEntry;
+        const QString sep = QStringLiteral("|");
+        const QStringList layout = {"Open", "OpenRecent", "OpenWith", sep, "First", "Previous", "Next", sep, "Gallery", "FullScreen"};
+        const QStringList available = {"Open", "OpenRecent", "OpenWith", "Copy", "First", "Previous", "Next",
+                                       "Gallery", "FullScreen", "Delete"};
+        const QStringList defaults = {"Open", sep, "First", "Previous", "Next", sep, "Gallery", "FullScreen"};
+        QCOMPARE(Toolbar::settingsList(defaults, layout, available, sep),
+                 QList<E>({{"Open", true}, {"OpenRecent", false}, {"OpenWith", false}, {sep, true}, {"First", true},
+                           {"Previous", true}, {"Next", true}, {sep, true}, {"Gallery", true}, {"FullScreen", true},
+                           {"Copy", false}, {"Delete", false}}));
+        // Open Recent chosen, First and Gallery turned off: each at its place.
+        QCOMPARE(Toolbar::settingsList({"Open", "OpenRecent", sep, "Previous", "Next", sep, "FullScreen"}, layout, available, sep),
+                 QList<E>({{"Open", true}, {"OpenRecent", true}, {"OpenWith", false}, {sep, true}, {"First", false},
+                           {"Previous", true}, {"Next", true}, {sep, true}, {"Gallery", false}, {"FullScreen", true},
+                           {"Copy", false}, {"Delete", false}}));
+        // The user's own order, Gallery moved first: each button of the layout not chosen after the one
+        // before it in the layout, Open at the top and the next ones after it, Full Screen after Gallery.
+        QCOMPARE(Toolbar::settingsList({"Gallery", sep, "Next", "Copy"}, layout, available, sep),
+                 QList<E>({{"Open", false}, {"OpenRecent", false}, {"OpenWith", false}, {"First", false},
+                           {"Previous", false}, {"Gallery", true}, {"FullScreen", false}, {sep, true}, {"Next", true},
+                           {"Copy", true}, {"Delete", false}}));
+        // An unknown key is dropped, a repeated one listed once.
+        QCOMPARE(Toolbar::settingsList({"Open", "Gone", "Open"}, {"Open"}, {"Open"}, sep), QList<E>({{"Open", true}}));
+    }
+
     void autoHideWaitsForAStillPointer()
     {
         bool underPointer = false;
@@ -1141,21 +1172,22 @@ class MagnifierTest : public QObject {
     Q_OBJECT
 
 private Q_SLOTS:
-    // The wheel steps the scale up from 2:1 to 5:1 and 10:1 and back, never past either end, a step
-    // for each whole 120 of the wheel's 1/8 degrees; a part of a step does not carry over into the
-    // next use, nor into a turn with Ctrl; a scale that is not one of the three starts from 2:1
-    // (the owner, D-125, D-126).
-    void theWheelStepsThroughTheScales()
+    // The wheel steps the zoom up from 2:1 through 4:1, 8:1 and 16:1 to 32:1 and back, never past
+    // either end, a step for each whole 120 of the wheel's 1/8 degrees; a part of a step does not carry
+    // over into the next use, nor into a turn with Ctrl; a zoom that is not one of the five starts from
+    // 2:1 (the owner, D-125 to D-127).
+    void theWheelStepsThroughTheZooms()
     {
         Magnifier lens;
         QVERIFY(!lens.on());
         lens.setOn(true);
         QCOMPARE(lens.wheelFactor(2, 60), 2); // half a step
-        QCOMPARE(lens.wheelFactor(2, 60), 5);
-        QCOMPARE(lens.wheelFactor(5, 240), 10);
-        QCOMPARE(lens.wheelFactor(10, 120), 10); // no further than 10:1
-        QCOMPARE(lens.wheelFactor(10, -120), 5);
-        QCOMPARE(lens.wheelFactor(5, -360), 2);
+        QCOMPARE(lens.wheelFactor(2, 60), 4);
+        QCOMPARE(lens.wheelFactor(4, 120), 8);
+        QCOMPARE(lens.wheelFactor(8, 240), 32);
+        QCOMPARE(lens.wheelFactor(32, 120), 32); // no further than 32:1
+        QCOMPARE(lens.wheelFactor(32, -120), 16);
+        QCOMPARE(lens.wheelFactor(16, -120 * 9), 2);
         QCOMPARE(lens.wheelFactor(2, -120), 2); // no lower than 2:1
         QCOMPARE(lens.wheelFactor(2, 60), 2);
         lens.setOn(false);
@@ -1163,7 +1195,7 @@ private Q_SLOTS:
         QCOMPARE(lens.wheelFactor(2, 60), 2); // the half step before the turn off is gone
         QCOMPARE(lens.wheelRadius(75, 60), 75);
         QCOMPARE(lens.wheelFactor(2, 60), 2); // nor does half a step with Ctrl count without it
-        QCOMPARE(lens.wheelFactor(3, 120), 5);
+        QCOMPARE(lens.wheelFactor(5, 120), 4); // 5:1 is not one of them (it was, D-125): from 2:1
     }
 
     // Ctrl and the wheel step the radius by 25 px, from 50 to 250, never past either end; a radius off
@@ -1191,8 +1223,8 @@ private Q_SLOTS:
     void theMagnificationCountsTheFilesPixels()
     {
         QCOMPARE(Magnifier::magnification(2, 0.25), 8.0);
-        QCOMPARE(Magnifier::magnification(10, 1.0), 10.0);
-        QCOMPARE(Magnifier::magnification(5, 2.0), 2.5);
+        QCOMPARE(Magnifier::magnification(32, 1.0), 32.0);
+        QCOMPARE(Magnifier::magnification(8, 2.0), 4.0);
         QCOMPARE(Magnifier::magnification(2, 4.0), 1.0);
         QCOMPARE(Magnifier::magnification(2, 0.0), 1.0);
         QCOMPARE(Magnifier::magnification(2, std::numeric_limits<double>::quiet_NaN()), 1.0);

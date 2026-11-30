@@ -1,8 +1,8 @@
 // ViewerWindow, part 9: the pointer's tools (D-08: split from input.cpp when it reached its
 // threshold, D-126). The color picker's work with the pointer (D-115): the pixel under it, a click
 // that picks (input.cpp gives it the press), its panel, the file's own value read again and the copies
-// of its values; and the magnifier's (D-125, D-126): on and off, its lens under the pointer, its
-// scale on the wheel over the lens and its radius on Ctrl and the wheel. The two are never on together.
+// of its values; and the magnifier's (D-125 to D-127): on and off, its lens under the pointer, its
+// zoom on the wheel over the lens and its radius on Ctrl and the wheel. The two are never on together.
 #include "viewer.h"
 
 #include <QClipboard>
@@ -19,7 +19,7 @@
 
 // What the color picker picks, reads from the file and copies (D-115): the tests read it.
 Q_LOGGING_CATEGORY(lcPicker, "imageviewer.picker", QtWarningMsg)
-// The magnifier turned on and off, its scale and its radius (D-125, D-126): the tests read it.
+// The magnifier turned on and off, its zoom and its radius (D-125 to D-127): the tests read it.
 Q_LOGGING_CATEGORY(lcMagnifier, "imageviewer.magnifier", QtWarningMsg)
 
 void ViewerWindow::togglePicker()
@@ -242,14 +242,13 @@ void ViewerWindow::toggleMagnifier()
     if (m_pickerOn && !m_magnifier.on())
         togglePicker(); // one mode of the pointer at a time (the owner, D-125)
     m_magnifier.setOn(!m_magnifier.on());
-    qCInfo(lcMagnifier) << (m_magnifier.on() ? "magnifier on" : "magnifier off") << m_settings.magnifierScale
+    qCInfo(lcMagnifier) << (m_magnifier.on() ? "magnifier on" : "magnifier off") << m_settings.magnifierZoom
                         << m_settings.magnifierRadius;
     if (m_magnifier.on()) { // the side zones rest, and the pointer stays, as while picking
         setHoverZone(Zone::None);
         m_pointerTimer.stop();
         m_pointerHidden = false;
-        //: The magnifier's scale: %1 screen pixels for each pixel of the image, e.g. "Magnifier 5:1".
-        showNotice(tr("Magnifier %1:1").arg(QLocale().toString(m_settings.magnifierScale)));
+        showNotice(magnifierZoomNotice());
     } else {
         pointerActive();
     }
@@ -257,10 +256,16 @@ void ViewerWindow::toggleMagnifier()
     requestUpdate();
 }
 
+QString ViewerWindow::magnifierZoomNotice() const
+{
+    //: The magnifier's zoom, as its radius's notice says "Magnifier radius: 125 px"; %1 is e.g. "4:1".
+    return tr("Magnifier zoom: %1").arg(magnifierZoomText(m_settings.magnifierZoom));
+}
+
 bool ViewerWindow::magnifierWheel(const QWheelEvent *e, bool gesture)
 {
     // While it is on, Ctrl and the wheel change its radius and never zoom the view, wherever the
-    // wheel is not the gallery's or a bar's; over the lens the wheel alone changes its scale, and a
+    // wheel is not the gallery's or a bar's; over the lens the wheel alone changes its zoom, and a
     // trackpad's scroll without Ctrl pans, as ever (the owner, D-125, D-126). Each change is saved,
     // as the Settings save it: the magnifier comes back as it was left.
     if (!m_magnifier.on())
@@ -278,11 +283,11 @@ bool ViewerWindow::magnifierWheel(const QWheelEvent *e, bool gesture)
     }
     if (gesture || !magnifierShows())
         return false;
-    const int factor = m_magnifier.wheelFactor(m_settings.magnifierScale, e->angleDelta().y());
-    if (factor != m_settings.magnifierScale) {
-        savePreference([factor](Settings &s) { s.magnifierScale = factor; });
-        qCInfo(lcMagnifier) << "magnifier" << factor;
-        showNotice(tr("Magnifier %1:1").arg(QLocale().toString(factor)));
+    const int factor = m_magnifier.wheelFactor(m_settings.magnifierZoom, e->angleDelta().y());
+    if (factor != m_settings.magnifierZoom) {
+        savePreference([factor](Settings &s) { s.magnifierZoom = factor; });
+        qCInfo(lcMagnifier) << "magnifier zoom" << factor;
+        showNotice(magnifierZoomNotice());
         requestUpdate();
     }
     return true;
@@ -309,11 +314,11 @@ void ViewerWindow::placeMagnifier(Renderer::Frame *frame) const
 {
     if (!magnifierShows())
         return;
-    // Its scale counts the file's pixels, as the zoom's per cent does: over the view's own zoom.
+    // Its zoom counts the file's pixels, as the view's per cent does: over the view's own zoom.
     const double dpr = devicePixelRatio();
     frame->lensCentre = m_pointer * dpr;
     frame->lensRadius = m_settings.magnifierRadius * dpr;
-    frame->lensMagnification = Magnifier::magnification(m_settings.magnifierScale, shownZoom());
+    frame->lensMagnification = Magnifier::magnification(m_settings.magnifierZoom, shownZoom());
     frame->lensRing = float(std::round(2.0 * dpr));
     frame->lensLine = float(std::max(1.0, std::round(dpr)));
     frame->lensRingGrey = float(Settings::kPanelValueGrey) / 255.0f; // the panels' text grey (D-49)

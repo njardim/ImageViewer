@@ -218,21 +218,22 @@ void SettingsDialog::buildUi()
     zoomForm->addRow(m_enlargeSmall);
     m_lockZoom = new QCheckBox; // its text names the command's shortcut (refreshShortcutTexts)
     zoomForm->addRow(m_lockZoom);
-    // The magnifier, the group's last rows: its scale, then its radius, and a note on the wheel,
-    // which changes both over the lens (the owner, D-125, D-126).
-    m_magnifierScale = new QComboBox;
-    for (const int factor : Magnifier::kFactors) // "2:1": screen pixels for each pixel of the image
-        m_magnifierScale->addItem(QStringLiteral("%1:1").arg(QLocale().toString(factor)), factor);
-    zoomForm->addRow(tr("Magnifier scale:"), m_magnifierScale);
+    // The magnifier, the group's last rows: its zoom, then its radius, and a note on the wheel,
+    // which changes both over the lens (the owner, D-125 to D-127).
+    m_magnifierZoom = new QComboBox;
+    for (const int factor : Magnifier::kFactors)
+        m_magnifierZoom->addItem(magnifierZoomText(factor), factor);
+    //: The magnifier's own zoom, 2:1 to 32:1; say "zoom" as your language does in "Zoom of a new image:".
+    zoomForm->addRow(tr("Magnifier zoom:"), m_magnifierZoom);
     m_magnifierRadius = sizeBox(Magnifier::kMinRadius, Magnifier::kMaxRadius, pixels(), Magnifier::kRadiusStep);
     zoomForm->addRow(tr("Magnifier radius:"), m_magnifierRadius);
-    // Ctrl as this system writes it, with its plus: "Ctrl+" here, "⌘+" on macOS (Qt's Ctrl is Command there).
+    // Ctrl as this system names it: "Ctrl" here, "⌘" on macOS (Qt's Ctrl is Command there).
     QString ctrl = QKeySequence(Qt::CTRL | Qt::Key_A).toString(QKeySequence::NativeText).chopped(1);
-    if (!ctrl.endsWith(u'+'))
-        ctrl += u'+';
-    //: A note under the magnifier's settings, as short as it can be. %1 is the modifier key as the system
-    //: writes it, with its plus ("Ctrl+" or "⌘+"), right before the word for the mouse wheel.
-    auto *magnifierNote = new QLabel(tr("Magnifier: wheel for scale, %1wheel for radius.").arg(ctrl));
+    if (ctrl.endsWith(u'+'))
+        ctrl.chop(1);
+    //: A note under the magnifier's settings. %1 is the modifier key as the system names it, "Ctrl" or "⌘".
+    auto *magnifierNote = new QLabel(tr("Control the magnifier's zoom with the mouse wheel, and its radius with "
+                                        "%1 + mouse wheel.").arg(ctrl));
     magnifierNote->setWordWrap(true);
     magnifierNote->setForegroundRole(QPalette::PlaceholderText); // secondary, but still read by screen readers
     zoomForm->addRow(magnifierNote);
@@ -611,7 +612,7 @@ void SettingsDialog::setValues(const Settings &settings)
     m_fitMode->setCurrentIndex(std::max(0, m_fitMode->findData(int(settings.fitMode))));
     m_enlargeSmall->setChecked(settings.enlargeSmallImages);
     m_lockZoom->setChecked(settings.lockZoom);
-    m_magnifierScale->setCurrentIndex(std::max(0, m_magnifierScale->findData(settings.magnifierScale)));
+    m_magnifierZoom->setCurrentIndex(std::max(0, m_magnifierZoom->findData(settings.magnifierZoom)));
     m_magnifierRadius->setValue(settings.magnifierRadius);
     m_windowFit->setCurrentIndex(std::max(0, m_windowFit->findData(int(settings.windowFit))));
     m_windowFitPercent->setValue(settings.windowFitPercent);
@@ -748,7 +749,7 @@ Settings SettingsDialog::settings() const
     s.fitMode = FitMode(m_fitMode->currentData().toInt());
     s.enlargeSmallImages = m_enlargeSmall->isChecked();
     s.lockZoom = m_lockZoom->isChecked();
-    s.magnifierScale = m_magnifierScale->currentData().toInt();
+    s.magnifierZoom = m_magnifierZoom->currentData().toInt();
     s.magnifierRadius = m_magnifierRadius->value();
     s.windowFit = WindowFit(m_windowFit->currentData().toInt());
     s.windowFitPercent = m_windowFitPercent->value();

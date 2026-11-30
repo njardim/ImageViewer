@@ -9,7 +9,7 @@
 - **Professional formats.** 134 file name extensions, recognized by their content rather than their name: JPEG, JPEG XL, PNG, TIFF, WebP, AVIF, OpenEXR, DPX, Cineon, Radiance HDR, camera RAW, and a long tail read in a separate process so that a damaged file cannot take the viewer down.
 - **Out of the way.** The image fills the window; the rest is a key, a click on the window's sides, the toolbar, the gallery or the right-click menu away, in 37 languages.
 
-> Status: **1.1**. The color pipeline, HDR output, format coverage and the viewer are in place and tested on every build; 1.1 adds a toolbar, a color picker and a histogram. Installers and signed packages come next. The [plan](docs/PLAN.md) has the details.
+> Status: **1.2**. The color pipeline, HDR output, format coverage and the viewer are in place and tested on every build; 1.2 adds a magnifier that shows the image's own pixels, exact in SDR and HDR. Installers and signed packages come next. The [plan](docs/PLAN.md) has the details.
 
 ## Download
 
@@ -37,7 +37,7 @@ The packages are **not signed yet**:
 - **Toolbar:** at the top of the window (T), an icon for every command, optionally named, with a tooltip giving its shortcut; the buttons chosen and ordered in *Settings → Toolbar*, those a narrow window cannot hold under "…".
 - **Gallery:** the folder's thumbnails along the bottom (G; a camera RAW file's from the preview the camera embedded), small, medium or large, optionally the one under the pointer enlarged, the current one on a highlight color of your choice; a click shows an image, the wheel scrolls, and a thumbnail's tooltip gives its file's facts.
 - **Slideshow:** through the folder at the pace you set, optionally in full screen; stop, pause and play on the toolbar, or on a toolbar of their own when the toolbar does not hold the slideshow's button.
-- **Magnifier:** a round lens under the pointer (Y) that shows the image's pixels at 2:1, 5:1 or 10:1, drawn from the image itself and exact in SDR and HDR. The wheel over it changes its scale, Ctrl+wheel (⌘ on macOS) its radius from 50 to 250 px; both are kept for next time and set in *Settings → Window → Zoom*.
+- **Magnifier:** a round lens under the pointer (Y) that shows the image's pixels at 2:1, 4:1, 8:1, 16:1 or 32:1, drawn from the image itself and exact in SDR and HDR. The wheel over it changes its zoom, Ctrl+wheel (⌘ on macOS) its radius from 50 to 250 px; both are kept for next time and set in *Settings → Window → Zoom*.
 - **Color picker:** a mode (K) in which a click picks the pixel under the pointer, with a loupe and swatches drawn from the image itself, exact in SDR, HDR and wide gamut; its values in HEX, RGB, HSL, HSV and CMYK (sRGB) and CIE Lab, the value stored in the file, read again from the file itself, and the luminance in cd/m² of an HDR image; a click copies any of them.
 - **Information:** a compact line at the top (I) with the fields you choose; a panel (P) with everything about the file, the image, its color, its peak luminance, the camera (EXIF), the view and the output, and at its top a histogram of the colors or the luminance on the image's own signal scale (sRGB, Display P3, PQ or HLG), counted from the decoder's own samples; neither ever moves the image, and both stay legible over any image, in SDR and HDR.
 - **Auto-hide:** the toolbars, the gallery, the information bar and the panel can each hide while the pointer is still, and the pointer itself too; what hides gives up its space.
@@ -67,7 +67,7 @@ The packages are **not signed yet**:
 | Shift+W / Shift+H | Mirror horizontally / vertically |
 | I / P | Information bar at the top / information panel |
 | K | Color picker: a click picks the pixel under the pointer, Esc leaves it |
-| Y | Magnifier: a lens under the pointer; the wheel changes its scale, Ctrl+wheel its radius; Esc leaves it |
+| Y | Magnifier: a lens under the pointer; the wheel changes its zoom, Ctrl+wheel its radius; Esc leaves it |
 | B | Checkerboard behind transparent areas |
 | Space / Ctrl+← / Ctrl+→ (⌘ on macOS) | Pause the running slideshow, otherwise the animation / previous frame / next frame |
 | S / Esc | Start or stop the slideshow / stop it (or its buttons on the toolbar) |

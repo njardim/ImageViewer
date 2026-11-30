@@ -1,4 +1,4 @@
-// The magnifier (D-125, D-126): see magnifier.h.
+// The magnifier (D-125 to D-127): see magnifier.h.
 #include "magnifier.h"
 
 #include <algorithm>

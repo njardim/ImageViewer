@@ -158,6 +158,12 @@ const QList<InfoBarField> &Settings::allInfoBarFields()
     return all;
 }
 
+QString magnifierZoomText(int factor)
+{
+    const QLocale locale;
+    return QStringLiteral("%1:%2").arg(locale.toString(factor), locale.toString(1));
+}
+
 QString infoBarFieldName(InfoBarField field)
 {
     switch (field) {
@@ -193,9 +199,9 @@ Settings Settings::load()
     s.fitMode = fromKey(kFitModes, store.value(QStringLiteral("view/fitMode")).toString(), defaults.fitMode);
     s.enlargeSmallImages = boolValue(store, QStringLiteral("view/enlargeSmallImages"), defaults.enlargeSmallImages);
     s.lockZoom = boolValue(store, QStringLiteral("view/lockZoom"), defaults.lockZoom);
-    s.magnifierScale = store.value(QStringLiteral("view/magnifierScale")).toInt();
-    if (std::find(Magnifier::kFactors.cbegin(), Magnifier::kFactors.cend(), s.magnifierScale) == Magnifier::kFactors.cend())
-        s.magnifierScale = defaults.magnifierScale;
+    s.magnifierZoom = store.value(QStringLiteral("view/magnifierZoom")).toInt();
+    if (std::find(Magnifier::kFactors.cbegin(), Magnifier::kFactors.cend(), s.magnifierZoom) == Magnifier::kFactors.cend())
+        s.magnifierZoom = defaults.magnifierZoom;
     s.magnifierRadius = steppedInt(store, QStringLiteral("view/magnifierRadius"), defaults.magnifierRadius,
                                    Magnifier::kMinRadius, Magnifier::kMaxRadius, Magnifier::kRadiusStep);
     s.windowFit = fromKey(kWindowFits, store.value(QStringLiteral("window/matchImage")).toString(), defaults.windowFit);
@@ -328,7 +334,7 @@ void Settings::save() const
     store.setValue(QStringLiteral("view/fitMode"), QString::fromLatin1(keyOf(kFitModes, fitMode)));
     store.setValue(QStringLiteral("view/enlargeSmallImages"), enlargeSmallImages);
     store.setValue(QStringLiteral("view/lockZoom"), lockZoom);
-    store.setValue(QStringLiteral("view/magnifierScale"), magnifierScale);
+    store.setValue(QStringLiteral("view/magnifierZoom"), magnifierZoom);
     store.setValue(QStringLiteral("view/magnifierRadius"), magnifierRadius);
     store.setValue(QStringLiteral("window/matchImage"), QString::fromLatin1(keyOf(kWindowFits, windowFit)));
     store.setValue(QStringLiteral("window/matchImagePercent"), windowFitPercent);

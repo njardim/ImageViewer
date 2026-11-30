@@ -294,7 +294,7 @@ void ViewerWindow::wheelEvent(QWheelEvent *e)
     const QPointingDevice *device = e->pointingDevice();
     const bool gesture = e->phase() != Qt::NoScrollPhase
                          || (device && device->type() == QInputDevice::DeviceType::TouchPad);
-    if (magnifierWheel(e, gesture)) // its scale over the lens, its radius with Ctrl (D-125, D-126)
+    if (magnifierWheel(e, gesture)) // its zoom over the lens, its radius with Ctrl (D-125 to D-127)
         return;
     if (gesture && !(e->modifiers() & Qt::ControlModifier)) {
         if (canPan()) {

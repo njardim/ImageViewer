@@ -76,10 +76,10 @@ struct Settings {
     FitMode fitMode = FitMode::Window; // the zoom mode chosen last: new images open in it (D-65)
     bool enlargeSmallImages = false;
     bool lockZoom = false;           // new images keep the zoom, free or fitted (a toggle, Z)
-    // The magnifier (D-125, D-126): its scale, one of Magnifier::kFactors, and its radius in logical
+    // The magnifier (D-125 to D-127): its zoom, one of Magnifier::kFactors, and its radius in logical
     // pixels, Magnifier::kMinRadius to kMaxRadius by kRadiusStep. The wheel over the lens and Ctrl
     // with the wheel change them as the Settings do (the owner, D-126).
-    int magnifierScale = 2;
+    int magnifierZoom = 2;
     int magnifierRadius = 75;
     WindowFit windowFit = WindowFit::Never;
     int windowFitPercent = 80;       // largest share of the screen the window takes for an image
@@ -162,20 +162,29 @@ struct Settings {
     static constexpr int kMinAutoHideMs = 500;
     static constexpr int kMaxAutoHideMs = 10000;
 
-    // The toolbar's buttons as the owner designed them (2026-11-18, 2026-11-24, 2026-11-29): open and
-    // open recent; first, previous, the slideshow, next, last; the rotations, the flips, the color
-    // picker and the magnifier; the checkerboard, the gallery, full screen; settings and quit, the last
-    // group.
+    // The toolbar's buttons as the owner designed them (2026-11-18, 2026-11-24, 2026-11-29, 2026-11-30):
+    // open, then open recent and open with, both off at first; first, previous, the slideshow, next,
+    // last; the rotations, the flips, the color picker and the magnifier; the checkerboard, the
+    // gallery, full screen; settings and quit, the last group. A button of this layout that is not on
+    // the bar keeps its place in the Settings' Toolbar tab (D-127).
     static constexpr QLatin1StringView kToolbarSeparator{"Separator"};
-    static QStringList defaultToolbarButtons() // in the header, as defaultInfoBarFields()
+    static QStringList toolbarLayout() // in the header, as defaultInfoBarFields()
     {
         const QString separator(kToolbarSeparator);
-        return {QStringLiteral("Open"), QStringLiteral("OpenRecent"), separator, QStringLiteral("First"),
-                QStringLiteral("Previous"), QStringLiteral("Slideshow"), QStringLiteral("Next"), QStringLiteral("Last"),
-                separator, QStringLiteral("RotateCounterclockwise"), QStringLiteral("RotateClockwise"),
-                QStringLiteral("FlipHorizontal"), QStringLiteral("FlipVertical"), QStringLiteral("ColorPicker"),
-                QStringLiteral("Magnifier"), separator, QStringLiteral("Checkerboard"), QStringLiteral("Gallery"),
-                QStringLiteral("FullScreen"), separator, QStringLiteral("Settings"), QStringLiteral("Quit")};
+        return {QStringLiteral("Open"), QStringLiteral("OpenRecent"), QStringLiteral("OpenWith"), separator,
+                QStringLiteral("First"), QStringLiteral("Previous"), QStringLiteral("Slideshow"), QStringLiteral("Next"),
+                QStringLiteral("Last"), separator, QStringLiteral("RotateCounterclockwise"),
+                QStringLiteral("RotateClockwise"), QStringLiteral("FlipHorizontal"), QStringLiteral("FlipVertical"),
+                QStringLiteral("ColorPicker"), QStringLiteral("Magnifier"), separator, QStringLiteral("Checkerboard"),
+                QStringLiteral("Gallery"), QStringLiteral("FullScreen"), separator, QStringLiteral("Settings"),
+                QStringLiteral("Quit")};
+    }
+    static QStringList defaultToolbarButtons() // the layout's buttons on the bar at first
+    {
+        QStringList buttons = toolbarLayout();
+        buttons.removeAll(QStringLiteral("OpenRecent")); // off at first (the owner, D-127)
+        buttons.removeAll(QStringLiteral("OpenWith"));
+        return buttons;
     }
     // The last group, in its order: always at the end, after a separator of its own, and on the bar
     // when "…" takes other buttons (the owner, D-115).
@@ -236,6 +245,9 @@ QString applyLanguage(const QString &code);
 
 // The translated name of an information bar's field (also used by the viewer's tooltips).
 QString infoBarFieldName(InfoBarField field);
+// A magnifier's zoom as the interface writes it, "4:1": `factor` screen pixels for each pixel of the
+// image, both numbers in the interface's digits (D-127).
+QString magnifierZoomText(int factor);
 
 // A key as shortcuts compare it, pressed or recorded: Shift is part of a printed symbol ("!" is
 // Shift+1 and "+" Shift+= on a US keyboard), so it is ignored for every character key but
@@ -342,7 +354,7 @@ private:
     QComboBox *m_fitMode = nullptr;
     QCheckBox *m_enlargeSmall = nullptr;
     QCheckBox *m_lockZoom = nullptr;
-    QComboBox *m_magnifierScale = nullptr;
+    QComboBox *m_magnifierZoom = nullptr;
     QSpinBox *m_magnifierRadius = nullptr;
     QComboBox *m_windowFit = nullptr;
     QSpinBox *m_windowFitPercent = nullptr;

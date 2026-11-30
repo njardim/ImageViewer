@@ -289,10 +289,6 @@
         <translation>সাদা</translation>
     </message>
     <message>
-        <source>Magnifier scale:</source>
-        <translation>বিবর্ধকের স্কেল:</translation>
-    </message>
-    <message>
         <source>Auto-hide UI elements after:</source>
         <translation>ইন্টারফেসের উপাদানগুলো স্বয়ংক্রিয়ভাবে লুকান এর পরে:</translation>
     </message>
@@ -498,6 +494,16 @@
         <translation>টাইটেল বার:</translation>
     </message>
     <message>
+        <source>Magnifier zoom:</source>
+        <extracomment>The magnifier&apos;s own zoom, 2:1 to 32:1; say &quot;zoom&quot; as your language does in &quot;Zoom of a new image:&quot;.</extracomment>
+        <translation>বিবর্ধকের জুম:</translation>
+    </message>
+    <message>
+        <source>Control the magnifier&apos;s zoom with the mouse wheel, and its radius with %1 + mouse wheel.</source>
+        <extracomment>A note under the magnifier&apos;s settings. %1 is the modifier key as the system names it, &quot;Ctrl&quot; or &quot;⌘&quot;.</extracomment>
+        <translation>মাউস হুইল দিয়ে বিবর্ধকের জুম এবং %1 + মাউস হুইল দিয়ে এর ব্যাসার্ধ নিয়ন্ত্রণ করুন।</translation>
+    </message>
+    <message>
         <source>Text and icon opacity:</source>
         <translation>লেখা ও আইকনের অস্বচ্ছতা:</translation>
     </message>
@@ -662,11 +668,6 @@
     <message>
         <source>Magnifier radius:</source>
         <translation>বিবর্ধকের ব্যাসার্ধ:</translation>
-    </message>
-    <message>
-        <source>Magnifier: wheel for scale, %1wheel for radius.</source>
-        <extracomment>A note under the magnifier&apos;s settings, as short as it can be. %1 is the modifier key as the system writes it, with its plus (&quot;Ctrl+&quot; or &quot;⌘+&quot;), right before the word for the mouse wheel.</extracomment>
-        <translation>বিবর্ধক: স্কেলের জন্য হুইল, ব্যাসার্ধের জন্য %1হুইল।</translation>
     </message>
     <message>
         <source>Overlay layers</source>
@@ -1572,9 +1573,9 @@
         <translation>কপি করুন</translation>
     </message>
     <message>
-        <source>Magnifier %1:1</source>
-        <extracomment>The magnifier&apos;s scale: %1 screen pixels for each pixel of the image, e.g. &quot;Magnifier 5:1&quot;.</extracomment>
-        <translation>বিবর্ধক %1:1</translation>
+        <source>Magnifier zoom: %1</source>
+        <extracomment>The magnifier&apos;s zoom, as its radius&apos;s notice says &quot;Magnifier radius: 125 px&quot;; %1 is e.g. &quot;4:1&quot;.</extracomment>
+        <translation>বিবর্ধকের জুম: %1</translation>
     </message>
     <message>
         <source>Magnifier radius: %1 px</source>

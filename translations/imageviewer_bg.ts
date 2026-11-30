@@ -151,18 +151,7 @@
     </message>
 </context>
 <context>
-    <name>OpenWith</name>
-    <message>
-        <source>Choose an Application</source>
-        <translation>Избор на приложение</translation>
-    </message>
-    <message>
-        <source>Applications (*.app)</source>
-        <translation>Приложения (*.app)</translation>
-    </message>
-</context>
-<context>
-    <name>Overlay</name>
+    <name>InfoBar</name>
     <message>
         <source>File name</source>
         <translation>Име на файла</translation>
@@ -190,6 +179,17 @@
     <message>
         <source>Display output</source>
         <translation>Изход на дисплея</translation>
+    </message>
+</context>
+<context>
+    <name>OpenWith</name>
+    <message>
+        <source>Choose an Application</source>
+        <translation>Избор на приложение</translation>
+    </message>
+    <message>
+        <source>Applications (*.app)</source>
+        <translation>Приложения (*.app)</translation>
     </message>
 </context>
 <context>
@@ -265,6 +265,10 @@
         <translation>Повторно отваряне на последното изображение при стартиране</translation>
     </message>
     <message>
+        <source>Startup</source>
+        <translation>Стартиране</translation>
+    </message>
+    <message>
         <source>General</source>
         <translation>Общи</translation>
     </message>
@@ -289,6 +293,10 @@
         <translation>Бяло</translation>
     </message>
     <message>
+        <source>Auto-hide UI elements after:</source>
+        <translation>Автоматично скриване на елементите на интерфейса след:</translation>
+    </message>
+    <message>
         <source>Colors</source>
         <comment>histogram</comment>
         <extracomment>The information panel&apos;s histogram: the red, green and blue channels.</extracomment>
@@ -307,8 +315,8 @@
         <translation>Без</translation>
     </message>
     <message>
-        <source>Display the overlay:</source>
-        <translation>Показване на наслагването:</translation>
+        <source>Appearance</source>
+        <translation>Облик</translation>
     </message>
     <message>
         <source>Toolbar</source>
@@ -350,20 +358,21 @@
         <translation>Размер на шрифта:</translation>
     </message>
     <message>
-        <source>Startup and files</source>
-        <translation>Стартиране и файлове</translation>
-    </message>
-    <message>
         <source>Show the welcome screen at startup</source>
         <translation>Показване на приветствения екран при стартиране</translation>
     </message>
     <message>
-        <source>Over the image</source>
-        <translation>Върху изображението</translation>
+        <source>Application interface</source>
+        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
+        <translation>Интерфейс на приложението</translation>
     </message>
     <message>
         <source>Remember the window size and position</source>
         <translation>Запомняне на размера и позицията на прозореца</translation>
+    </message>
+    <message>
+        <source>The same as the information bar</source>
+        <translation>Същото като информационната лента</translation>
     </message>
     <message>
         <source>Colors</source>
@@ -396,12 +405,6 @@
     <message>
         <source>Enlarge images smaller than the window</source>
         <translation>Увеличаване на изображенията, по-малки от прозореца</translation>
-    </message>
-    <message>
-        <source>Window</source>
-        <comment>settings group</comment>
-        <extracomment>The group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
-        <translation>Прозорец</translation>
     </message>
     <message>
         <source>Keep its size</source>
@@ -445,24 +448,12 @@
         <translation>Заглавна лента:</translation>
     </message>
     <message>
-        <source>The panels, the overlay, the gallery, the toolbars and the side buttons</source>
-        <translation>Панелите, наслагването, галерията, лентите с инструменти и страничните бутони</translation>
-    </message>
-    <message>
         <source>Text and icon opacity:</source>
         <translation>Плътност на текста и иконите:</translation>
     </message>
     <message>
         <source>Auto-hide the mouse pointer while it is still</source>
         <translation>Автоматично скриване на показалеца на мишката, докато е неподвижен</translation>
-    </message>
-    <message>
-        <source>For everything set to auto-hide: the bars, the gallery, the overlay, the panel and the mouse pointer.</source>
-        <translation>За всичко, настроено за автоматично скриване: лентите, галерията, наслагването, панела и показалеца на мишката.</translation>
-    </message>
-    <message>
-        <source>Auto-hide elements after:</source>
-        <translation>Автоматично скриване на елементите след:</translation>
     </message>
     <message>
         <source>Window</source>
@@ -567,12 +558,43 @@
         <translation>Цвят на открояването</translation>
     </message>
     <message>
-        <source>Auto-hide the information panel</source>
-        <translation>Автоматично скриване на информационния панел</translation>
+        <source>Magnifier zoom:</source>
+        <extracomment>The magnifier&apos;s own zoom, 2:1 to 32:1; say &quot;zoom&quot; as your language does in &quot;Zoom of a new image:&quot;.</extracomment>
+        <translation>Мащаб на лупата:</translation>
     </message>
     <message>
-        <source>Auto-hide the information overlay</source>
-        <translation>Автоматично скриване на информационното наслагване</translation>
+        <source>Magnifier radius:</source>
+        <translation>Радиус на лупата:</translation>
+    </message>
+    <message>
+        <source>Control the magnifier&apos;s zoom with the mouse wheel, and its radius with %1 + mouse wheel.</source>
+        <extracomment>A note under the magnifier&apos;s settings. %1 is the modifier key as the system names it, &quot;Ctrl&quot; or &quot;⌘&quot;.</extracomment>
+        <translation>Управлявайте мащаба на лупата с колелцето на мишката, а радиуса ѝ – с %1 + колелцето на мишката.</translation>
+    </message>
+    <message>
+        <source>Overlay layers</source>
+        <extracomment>The Settings group of what is drawn over the image: the panels, the bars, the gallery, the buttons.</extracomment>
+        <translation>Наслагващи слоеве</translation>
+    </message>
+    <message>
+        <source>The panels, the information bar, the gallery, the toolbars and the side buttons</source>
+        <translation>Панелите, информационната лента, галерията, лентите с инструменти и страничните бутони</translation>
+    </message>
+    <message>
+        <source>For everything set to auto-hide: the toolbars, the information bar, the gallery, the panel and the mouse pointer.</source>
+        <translation>За всичко, настроено за автоматично скриване: лентите с инструменти, информационната лента, галерията, панела и показалеца на мишката.</translation>
+    </message>
+    <message>
+        <source>Information bar</source>
+        <translation>Информационна лента</translation>
+    </message>
+    <message>
+        <source>Display the bar:</source>
+        <translation>Показване на лентата:</translation>
+    </message>
+    <message>
+        <source>Auto-hide the information panel</source>
+        <translation>Автоматично скриване на информационния панел</translation>
     </message>
     <message>
         <source>Auto-hide the slideshow toolbar</source>
@@ -654,10 +676,6 @@
         <translation>Полета:</translation>
     </message>
     <message>
-        <source>Appearance of the panel and the overlay</source>
-        <translation>Облик на панела и наслагването</translation>
-    </message>
-    <message>
         <source> %</source>
         <extracomment>Unit after a percentage; keep the leading space if your language separates it.</extracomment>
         <translation>%</translation>
@@ -705,6 +723,10 @@
         <translation>Име</translation>
     </message>
     <message>
+        <source>Auto-hide the information bar</source>
+        <translation>Автоматично скриване на информационната лента</translation>
+    </message>
+    <message>
         <source>Date modified</source>
         <translation>Дата на промяна</translation>
     </message>
@@ -727,14 +749,6 @@
     <message>
         <source>Navigation</source>
         <translation>Навигация</translation>
-    </message>
-    <message>
-        <source>The same as the overlay at the top</source>
-        <translation>Същото като наслагването отгоре</translation>
-    </message>
-    <message>
-        <source>Overlay at the top</source>
-        <translation>Наслагване отгоре</translation>
     </message>
     <message>
         <source>Start the slideshow in full screen</source>
@@ -815,9 +829,9 @@
         <translation>Възстановяване на стандартните</translation>
     </message>
     <message>
-        <source>Show the information overlay at the top (%1)</source>
+        <source>Show the information bar at the top (%1)</source>
         <extracomment>%1: the keyboard shortcut, e.g. &quot;I&quot;.</extracomment>
-        <translation>Показване на информационното наслагване отгоре (%1)</translation>
+        <translation>Показване на информационната лента отгоре (%1)</translation>
     </message>
     <message>
         <source>Slideshow (%1)</source>
@@ -1117,11 +1131,6 @@
         <translation>Отваряне…</translation>
     </message>
     <message>
-        <source>Clear Menu</source>
-        <extracomment>Empties the Open Recent menu.</extracomment>
-        <translation>Изчистване на менюто</translation>
-    </message>
-    <message>
         <source>Show in Explorer</source>
         <translation>Показване в Explorer</translation>
     </message>
@@ -1247,8 +1256,8 @@
         <translation>Информационен панел</translation>
     </message>
     <message>
-        <source>Information Overlay</source>
-        <translation>Информационно наслагване</translation>
+        <source>Information Bar</source>
+        <translation>Информационна лента</translation>
     </message>
     <message>
         <source>Checkerboard Background</source>
@@ -1281,6 +1290,11 @@
     <message>
         <source>Color Picker</source>
         <translation>Пипета за цвят</translation>
+    </message>
+    <message>
+        <source>Magnifier</source>
+        <extracomment>The round lens that enlarges the image&apos;s pixels under the pointer.</extracomment>
+        <translation>Лупа</translation>
     </message>
     <message>
         <source>Increase Exposure (+½ EV)</source>
@@ -1332,6 +1346,11 @@
     <message>
         <source>Open Recent</source>
         <translation>Отваряне на скорошни</translation>
+    </message>
+    <message>
+        <source>Clear List</source>
+        <extracomment>Empties the Open Recent list, in the context menu and on the toolbar.</extracomment>
+        <translation>Изчистване на списъка</translation>
     </message>
     <message>
         <source>Open With</source>
@@ -1398,6 +1417,10 @@
     <message>
         <source>Zoom unlocked</source>
         <translation>Мащабът е отключен</translation>
+    </message>
+    <message>
+        <source>Check for Updates</source>
+        <translation>Проверка за актуализации</translation>
     </message>
     <message>
         <source>An image viewer you can trust. See every image exactly as its file defines it, pixel by pixel, and bit by bit, in SDR and HDR, on Windows, macOS and Linux.</source>
@@ -1548,6 +1571,16 @@
         <source>Copy</source>
         <extracomment>The color picker: the tooltip of a value, which a click copies.</extracomment>
         <translation>Копиране</translation>
+    </message>
+    <message>
+        <source>Magnifier zoom: %1</source>
+        <extracomment>The magnifier&apos;s zoom, as its radius&apos;s notice says &quot;Magnifier radius: 125 px&quot;; %1 is e.g. &quot;4:1&quot;.</extracomment>
+        <translation>Мащаб на лупата: %1</translation>
+    </message>
+    <message>
+        <source>Magnifier radius: %1 px</source>
+        <extracomment>The magnifier&apos;s radius, changed with Ctrl and the wheel: %1 a number of pixels.</extracomment>
+        <translation>Радиус на лупата: %1 px</translation>
     </message>
     <message>
         <source>Copied: %1</source>

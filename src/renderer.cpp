@@ -138,7 +138,7 @@ color::OutputStage Renderer::stageFor(const Output &output, const Frame &frame)
     const float k = s.exposure * s.scale;
     if (frame.toneMap && frame.contentLuminancePeak * k > s.peak) // PQ, hence the EETF, ends at 10 000 nits
         s.sourcePeak = std::min(frame.contentPeak * k, color::kPqPeakNits / s.nitsPerUnit);
-    for (int c = 0; c < 3; ++c) // the UI grey sits relative to SDR white, like the overlay
+    for (int c = 0; c < 3; ++c) // the UI grey sits relative to SDR white, like the overlay layers
         s.background[c] = color::srgbToLinear(frame.background[c]) * output.scale;
     return s;
 }
@@ -252,7 +252,7 @@ bool Renderer::initialize(QString *error)
     }
     qCInfo(lcRender) << "backend" << m_rhi->backendName() << m_rhi->driverInfo();
 
-    m_vertices = m_rhi->newBuffer(QRhiBuffer::Dynamic, QRhiBuffer::VertexBuffer, (1 + OverlayLayerCount) * kQuadBytes);
+    m_vertices = m_rhi->newBuffer(QRhiBuffer::Dynamic, QRhiBuffer::VertexBuffer, kQuads * kQuadBytes);
     m_imageUniforms = m_rhi->newBuffer(QRhiBuffer::Dynamic, QRhiBuffer::UniformBuffer, kUniformBytes);
     m_linearSampler = m_rhi->newSampler(QRhiSampler::Linear, QRhiSampler::Linear, QRhiSampler::Linear,
                                         QRhiSampler::ClampToEdge, QRhiSampler::ClampToEdge);

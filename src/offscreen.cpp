@@ -35,6 +35,10 @@ struct Uniforms {
     float currentRect[4];
     float pickedRect[4];
     float pickedColour[4];
+    // The magnifier (D-125), see image.frag.
+    float lens[4];     // xy: its centre, z: its radius, device pixels; w: how many times larger (0: none)
+    float lensRing[4]; // x: the ring's width, y: its grey (sRGB-encoded), z: its opacity, w: the dark line's width
+    float lensTexture[4]; // xy: the image texture's size in texels, zw: the zoom's detail's (D-126)
 };
 
 // Mirrors color::applyOutputStage(); the PQ terms of the EETF are precomputed here.
@@ -169,7 +173,7 @@ void Renderer::recordFrame(QRhiCommandBuffer *cb, QRhiRenderTarget *target, QRhi
         dst[2] = uvs[src][0];
         dst[3] = uvs[src][1];
     };
-    float vertices[4 * (1 + OverlayLayerCount)][4];
+    float vertices[4 * kQuads][4] = {}; // the magnifier's quad stays zero when there is no lens
     vertex(vertices[0], 0); // TL
     vertex(vertices[1], 3); // BL
     vertex(vertices[2], 1); // TR
@@ -185,9 +189,22 @@ void Renderer::recordFrame(QRhiCommandBuffer *cb, QRhiRenderTarget *target, QRhi
                                   {float(o.right()), float(o.bottom()), tag, 0}};
         std::memcpy(vertices[4 * (1 + layer)], quad, sizeof quad);
     }
+    // The magnifier's quad (D-125), the last in the buffer, drawn right after the image: its square
+    // around the lens with the ring and the line outside it; its coordinates carry -1 - OverlayLayerCount.
+    const bool lens = frame.lensRadius > 0.0 && m_hasImage && !r.isEmpty();
+    if (lens) {
+        const double reach = frame.lensRadius + frame.lensLine + 2.0;
+        const QRectF o(frame.lensCentre - QPointF(reach, reach), QSizeF(2 * reach, 2 * reach));
+        const float tag = -1.0f - float(OverlayLayerCount);
+        const float quad[4][4] = {{float(o.left()), float(o.top()), tag, 0},
+                                  {float(o.left()), float(o.bottom()), tag, 0},
+                                  {float(o.right()), float(o.top()), tag, 0},
+                                  {float(o.right()), float(o.bottom()), tag, 0}};
+        std::memcpy(vertices[4 * (1 + OverlayLayerCount)], quad, sizeof quad);
+    }
     updates->updateDynamicBuffer(m_vertices, 0, sizeof vertices, vertices);
 
-    static_assert(sizeof(Uniforms) == kUniformBytes, "uniform block must match the shaders"); // twelve layers, the picker (D-115, D-116, D-117)
+    static_assert(sizeof(Uniforms) == kUniformBytes, "uniform block must match the shaders"); // twelve layers, the picker, the magnifier (D-115 to D-117, D-125)
     Uniforms u{};
     std::memcpy(u.clipCorrection, projection.constData(), sizeof u.clipCorrection);
     setStage(&u, stageFor(output, frame));
@@ -253,6 +270,24 @@ void Renderer::recordFrame(QRhiCommandBuffer *cb, QRhiRenderTarget *target, QRhi
         u.loupeCentre[2] = float(frame.loupeCells);
         u.loupeCentre[3] = std::max(1.0f, frame.pickerCheck);
     }
+    if (lens) {
+        u.lens[0] = float(frame.lensCentre.x());
+        u.lens[1] = float(frame.lensCentre.y());
+        u.lens[2] = float(frame.lensRadius);
+        u.lens[3] = float(std::max(1.0, frame.lensMagnification));
+        u.lensRing[0] = frame.lensRing;
+        u.lensRing[1] = frame.lensRingGrey;
+        u.lensRing[2] = frame.lensRingOpacity;
+        u.lensRing[3] = frame.lensLine;
+        if (m_boundImage == m_imageTexture && m_imageTexture) {
+            u.lensTexture[0] = float(m_imageTexture->pixelSize().width());
+            u.lensTexture[1] = float(m_imageTexture->pixelSize().height());
+        }
+        if (m_detailTexture) { // read at its texels' centres too, where it covers the lens (D-126)
+            u.lensTexture[2] = float(m_detailTexture->pixelSize().width());
+            u.lensTexture[3] = float(m_detailTexture->pixelSize().height());
+        }
+    }
     updates->updateDynamicBuffer(m_imageUniforms, 0, sizeof u, &u);
 
     cb->beginPass(target, QColor::fromRgbF(clearColour[0], clearColour[1], clearColour[2], clearColour[3]),
@@ -262,6 +297,11 @@ void Renderer::recordFrame(QRhiCommandBuffer *cb, QRhiRenderTarget *target, QRhi
     cb->setShaderResources(frame.nearest ? m_imageBindingsNearest : m_imageBindingsLinear); // every quad's
     if (m_hasImage && !r.isEmpty()) {
         const QRhiCommandBuffer::VertexInput input(m_vertices, 0);
+        cb->setVertexInput(0, 1, &input);
+        cb->draw(4);
+    }
+    if (lens) { // over the image, under every layer (each works out the lens underneath again)
+        const QRhiCommandBuffer::VertexInput input(m_vertices, quint32((1 + OverlayLayerCount) * kQuadBytes));
         cb->setVertexInput(0, 1, &input);
         cb->draw(4);
     }

@@ -195,6 +195,19 @@ void drawGlyph(QPainter &p, Glyph glyph, const QColor &colour)
         p.drawPath(front);
         break;
     }
+    case Glyph::OpenRecent: { // a clock, its circle a turn back in time: the files opened before (D-125)
+        const QPointF centre(12.5, 12);
+        const double r = 8;
+        const QRectF circle(centre.x() - r, centre.y() - r, 2 * r, 2 * r);
+        QPainterPath turn;
+        turn.arcMoveTo(circle, 165);
+        turn.arcTo(circle, 165, -300); // from the left over the top and round, open at the lower left
+        p.drawPath(turn);
+        arrowHead(p, polar(centre, r, 165), 165 + 90 - 8, 3.6); // turning back, a little into the curve
+        p.drawLine(centre, QPointF(12.5, 7.4));  // the hands
+        p.drawLine(centre, QPointF(15.6, 14.2));
+        break;
+    }
     case Glyph::ShowInFolder: // a folder, and a lens over it
         p.save();
         p.setClipRegion(QRegion(0, 0, 24, 24) - QRegion(12, 10, 12, 14, QRegion::Ellipse));
@@ -428,7 +441,7 @@ void drawGlyph(QPainter &p, Glyph glyph, const QColor &colour)
         p.setBrush(colour);
         p.drawEllipse(QPointF(12, 7.8), 1.15, 1.15);
         break;
-    case Glyph::InfoOverlay: // a window, its top band with a line of text
+    case Glyph::InfoBar: // a window, its top band with a line of text
         p.drawRoundedRect(QRectF(3, 4, 18, 16), 1.8, 1.8);
         p.drawLine(QPointF(3, 9), QPointF(21, 9));
         p.drawLine(QPointF(6, 6.5), QPointF(11, 6.5));
@@ -494,6 +507,11 @@ void drawGlyph(QPainter &p, Glyph glyph, const QColor &colour)
         p.restore();
         break;
     }
+    case Glyph::Magnifier: // a lens, the zoom's, over one of the image's pixels (D-125)
+        p.drawEllipse(QPointF(10.5, 10.5), 6.8, 6.8);
+        p.drawLine(QPointF(15.4, 15.4), QPointF(20.5, 20.5));
+        p.drawRoundedRect(QRectF(7.9, 7.9, 5.2, 5.2), 0.8, 0.8);
+        break;
     case Glyph::ExposureUp:
     case Glyph::ExposureDown:
         sun(p, QPointF(10, 14), 3.4);

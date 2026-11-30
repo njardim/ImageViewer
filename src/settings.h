@@ -4,6 +4,7 @@
 
 #include "folder.h"
 #include "glyphs.h"
+#include "magnifier.h"
 #include "renderer.h"
 
 #include <algorithm>
@@ -36,19 +37,19 @@ class QTabWidget;
 class QToolButton;
 class QTreeWidget;
 
-// When the top information overlay (E14, decision D-34) is shown.
-enum class OverlayVisibility { Always, Hover, Hidden };
+// When the information bar at the top (E14, decision D-34) is shown.
+enum class InfoBarVisibility { Always, Hover, Hidden };
 
-// The facts the top overlay can show, in the order the user chose.
-enum class OverlayField { Name, Dimensions, FileSize, Zoom, ColorSpace, Modified, Position, Output };
+// The facts the information bar can show, in the order the user chose.
+enum class InfoBarField { Name, Dimensions, FileSize, Zoom, ColorSpace, Modified, Position, Output };
 
 // How a newly shown image is zoomed (D-51): to fit the window, its width or its height, or to
 // fill it. Images smaller than that stay at 100 % unless Settings::enlargeSmallImages.
 enum class FitMode { Window, Width, Height, Fill, Actual }; // Actual: 100 %
 // When the window takes the size of the image (D-51).
 enum class WindowFit { Never, FirstImage, EveryImage };
-// What the title bar shows (D-51, D-58): the top overlay's fields, or a fixed set in its style.
-enum class TitleMode { Overlay, Name, Details, Everything };
+// What the title bar shows (D-51, D-58): the information bar's fields, or a fixed set in its style.
+enum class TitleMode { InfoBar, Name, Details, Everything };
 // The information panel's histogram (D-115): the three colours (the owner's default), the luminance, or none.
 enum class HistogramMode { Colors, Luminance, Off };
 // The interface's text (D-85): the system's size, 2 or 4 pixels larger.
@@ -62,8 +63,8 @@ struct Settings {
     bool confirmTrash = true;  // ask before moving a file to the trash
     bool reopenLastImage = false;
     bool welcomeScreen = false; // the logo for 2 s before the window opens (the owner, D-113)
-    // How long the pointer stays still before what hides by itself hides: the bars, the overlay at
-    // the top, the information panel and the pointer, each by its own switch (the owner, D-113).
+    // How long the pointer stays still before what hides by itself hides: the toolbars, the
+    // information bar, the information panel and the pointer, each by its own switch (the owner, D-113).
     int autoHideMs = 2000;
     // sRGB, the interface's accent over the image: behind the gallery's current and hovered
     // thumbnails (D-65) and a toolbar's switch that is on (D-112). Emerald.
@@ -75,22 +76,28 @@ struct Settings {
     FitMode fitMode = FitMode::Window; // the zoom mode chosen last: new images open in it (D-65)
     bool enlargeSmallImages = false;
     bool lockZoom = false;           // new images keep the zoom, free or fitted (a toggle, Z)
+    // The magnifier (D-125 to D-127): its zoom, one of Magnifier::kFactors, and its radius in logical
+    // pixels, Magnifier::kMinRadius to kMaxRadius by kRadiusStep. The wheel over the lens and Ctrl
+    // with the wheel change them as the Settings do (the owner, D-126).
+    int magnifierZoom = 2;
+    int magnifierRadius = 75;
     WindowFit windowFit = WindowFit::Never;
     int windowFitPercent = 80;       // largest share of the screen the window takes for an image
-    TitleMode titleMode = TitleMode::Overlay; // the owner's default (2026-11-18)
+    TitleMode titleMode = TitleMode::InfoBar; // the owner's default (2026-11-18)
     bool pointerAutoHide = true;     // the pointer hides while it is still (autoHideMs)
-    // Everything drawn over the image (D-49, D-114): the panels, the overlay, the gallery, the
-    // toolbars and their "…" panel, the side buttons; one background and one text and icon opacity.
+    // Everything drawn over the image, the overlay layers (D-49, D-114): the panels, the information
+    // bar, the gallery, the toolbars and their "…" panel, the side buttons; one background and one
+    // text and icon opacity.
     int backgroundOpacity = 70; // percent
     int textOpacity = 100;      // percent
     // Information
     bool showInfo = false;     // the information panel (P)
     HistogramMode histogram = HistogramMode::Colors; // at the top of the information panel (D-115)
-    bool showOverlay = false;  // the top overlay (I); off at first: the toolbar and the gallery only (the owner, D-114)
-    OverlayVisibility overlayVisibility = OverlayVisibility::Always; // in a window and in full screen: always or at the top (D-113)
-    bool overlayAutoHide = false;    // the top overlay hides while the pointer is still
+    bool showInfoBar = false;  // the information bar (I); off at first: the toolbar and the gallery only (the owner, D-114)
+    InfoBarVisibility infoBarVisibility = InfoBarVisibility::Always; // in a window and in full screen: always or at the top (D-113)
+    bool infoBarAutoHide = false;    // the information bar hides while the pointer is still
     bool panelAutoHide = false;      // the information panel likewise (its notices stay)
-    QList<OverlayField> overlayFields = defaultOverlayFields(); // shown, in this order
+    QList<InfoBarField> infoBarFields = defaultInfoBarFields(); // shown, in this order
     bool overlayOutline = false;       // dark outline around the text, for HDR highlights (D-58)
     // Navigation
     bool loop = true;          // wrap from the last image to the first and back: keys, mouse, slideshow, gallery
@@ -99,7 +106,7 @@ struct Settings {
     FolderSort sortBy = FolderSort::Name;
     bool sortDescending = false;
     bool preload = true;       // decode the next and previous images in advance (D-33)
-    double slideshowSeconds = 4.0; // between images in the slideshow (E11)
+    double slideshowSeconds = 2.0; // between images in the slideshow (E11); 2 s, the owner (D-126)
     bool slideshowFullScreen = false; // the slideshow starts in full screen (and leaves it when it ends)
     bool slideshowToolbarAutoHide = false; // its toolbar hides while the pointer is still (D-65); the user opts in
     bool galleryAutoHide = false;     // likewise the gallery (D-112)
@@ -121,7 +128,8 @@ struct Settings {
     QMap<QString, QList<QKeySequence>> shortcuts;
 
     // Every number in the Settings moves by one of two steps, so the whole interface responds the
-    // same way: sizes (pixels and percentages) by 5, times by half a second.
+    // same way: sizes (pixels and percentages) by 5, times by half a second; the one exception is the
+    // magnifier's radius, by Magnifier::kRadiusStep (the owner, D-126).
     static constexpr int kSizeStep = 5;
     static constexpr int kTimeStepMs = 500;
     static constexpr int kMinWindowFitPercent = 20;
@@ -140,7 +148,7 @@ struct Settings {
     static constexpr int kPanelLabelGrey = 190;
     // The highlight under the pointer: 20 points fainter than under what is current or on (D-85).
     static constexpr int kHoverFade = 20;
-    // In the header, as defaultOverlayFields(): the gallery's unit tests use them without settings.cpp.
+    // In the header, as defaultInfoBarFields(): the gallery's unit tests use them without settings.cpp.
     QColor panelBackground() const { return QColor(0, 0, 0, int(std::lround(backgroundOpacity * 2.55))); }
     QColor panelText(int grey) const { return QColor(grey, grey, grey, int(std::lround(textOpacity * 2.55))); }
     // The highlight colour at the background's opacity (what is current, a switch that is on), or
@@ -154,19 +162,29 @@ struct Settings {
     static constexpr int kMinAutoHideMs = 500;
     static constexpr int kMaxAutoHideMs = 10000;
 
-    // The toolbar's buttons as the owner designed them (2026-11-18, 2026-11-24): open; first,
-    // previous, the slideshow, next, last; the rotations, the flips and the color picker; the
-    // checkerboard, the gallery, full screen; settings and quit, the last group.
+    // The toolbar's buttons as the owner designed them (2026-11-18, 2026-11-24, 2026-11-29, 2026-11-30):
+    // open, then open recent and open with, both off at first; first, previous, the slideshow, next,
+    // last; the rotations, the flips, the color picker and the magnifier; the checkerboard, the
+    // gallery, full screen; settings and quit, the last group. A button of this layout that is not on
+    // the bar keeps its place in the Settings' Toolbar tab (D-127).
     static constexpr QLatin1StringView kToolbarSeparator{"Separator"};
-    static QStringList defaultToolbarButtons() // in the header, as defaultOverlayFields()
+    static QStringList toolbarLayout() // in the header, as defaultInfoBarFields()
     {
         const QString separator(kToolbarSeparator);
-        return {QStringLiteral("Open"), separator, QStringLiteral("First"), QStringLiteral("Previous"),
-                QStringLiteral("Slideshow"), QStringLiteral("Next"), QStringLiteral("Last"), separator,
-                QStringLiteral("RotateCounterclockwise"), QStringLiteral("RotateClockwise"),
-                QStringLiteral("FlipHorizontal"), QStringLiteral("FlipVertical"), QStringLiteral("ColorPicker"),
-                separator, QStringLiteral("Checkerboard"), QStringLiteral("Gallery"), QStringLiteral("FullScreen"),
-                separator, QStringLiteral("Settings"), QStringLiteral("Quit")};
+        return {QStringLiteral("Open"), QStringLiteral("OpenRecent"), QStringLiteral("OpenWith"), separator,
+                QStringLiteral("First"), QStringLiteral("Previous"), QStringLiteral("Slideshow"), QStringLiteral("Next"),
+                QStringLiteral("Last"), separator, QStringLiteral("RotateCounterclockwise"),
+                QStringLiteral("RotateClockwise"), QStringLiteral("FlipHorizontal"), QStringLiteral("FlipVertical"),
+                QStringLiteral("ColorPicker"), QStringLiteral("Magnifier"), separator, QStringLiteral("Checkerboard"),
+                QStringLiteral("Gallery"), QStringLiteral("FullScreen"), separator, QStringLiteral("Settings"),
+                QStringLiteral("Quit")};
+    }
+    static QStringList defaultToolbarButtons() // the layout's buttons on the bar at first
+    {
+        QStringList buttons = toolbarLayout();
+        buttons.removeAll(QStringLiteral("OpenRecent")); // off at first (the owner, D-127)
+        buttons.removeAll(QStringLiteral("OpenWith"));
+        return buttons;
     }
     // The last group, in its order: always at the end, after a separator of its own, and on the bar
     // when "…" takes other buttons (the owner, D-115).
@@ -177,12 +195,12 @@ struct Settings {
     static QStringList normalizedToolbar(const QStringList &buttons);
 
     // The six fields of ImageGlass issue #2475 (E14).
-    static QList<OverlayField> defaultOverlayFields() // in the header: a Settings needs nothing else to be made (the unit tests)
+    static QList<InfoBarField> defaultInfoBarFields() // in the header: a Settings needs nothing else to be made (the unit tests)
     {
-        return {OverlayField::Name, OverlayField::Dimensions, OverlayField::FileSize,
-                OverlayField::Zoom, OverlayField::ColorSpace, OverlayField::Modified};
+        return {InfoBarField::Name, InfoBarField::Dimensions, InfoBarField::FileSize,
+                InfoBarField::Zoom, InfoBarField::ColorSpace, InfoBarField::Modified};
     }
-    static const QList<OverlayField> &allOverlayFields();
+    static const QList<InfoBarField> &allInfoBarFields();
 
     static Settings load(); // invalid or out-of-range stored values fall back to the defaults
     void save() const;
@@ -202,8 +220,9 @@ struct SessionState {
     void save() const;
 };
 
-// Recently opened files, most recent first (Open Recent menu). Saved at once, not at exit.
-constexpr int kMaxRecentFiles = 10;
+// Recently opened files, most recent first (the Open Recent menu, from the context menu and the
+// toolbar, D-125). Saved at once, not at exit.
+constexpr int kMaxRecentFiles = 16;
 QStringList loadRecentFiles();
 void saveRecentFiles(const QStringList &files);
 
@@ -224,8 +243,11 @@ const QList<UiLanguage> &uiLanguages();
 // and Urdu). Returns the language actually in use ("en" when nothing matched).
 QString applyLanguage(const QString &code);
 
-// The translated name of an overlay field (also used by the viewer's tooltips).
-QString overlayFieldName(OverlayField field);
+// The translated name of an information bar's field (also used by the viewer's tooltips).
+QString infoBarFieldName(InfoBarField field);
+// A magnifier's zoom as the interface writes it, "4:1": `factor` screen pixels for each pixel of the
+// image, both numbers in the interface's digits (D-127).
+QString magnifierZoomText(int factor);
 
 // A key as shortcuts compare it, pressed or recorded: Shift is part of a printed symbol ("!" is
 // Shift+1 and "+" Shift+= on a US keyboard), so it is ignored for every character key but
@@ -270,8 +292,8 @@ private:
     void apply();
     void updateApplyButton();
     void setValues(const Settings &settings);
-    void fitOverlayFields();
-    void fitToFont(); // after another font size: the overlay's fields all shown, room for the labels
+    void fitInfoBarFields();
+    void fitToFont(); // after another font size: the information bar's fields all shown, room for the labels
     // A row of colour swatches and "Custom…" (the window's background, the interface's highlight).
     struct ColorChoice {
         QButtonGroup *group = nullptr; // owned by the dialog, not by a widget
@@ -284,7 +306,7 @@ private:
     QLayout *colorRow(ColorChoice &choice, const QColor *presets, const QString *names, int count,
                       const QString &dialogTitle);
     void setColor(ColorChoice &choice, const QColor &color);
-    void moveOverlayField(int delta);
+    void moveInfoBarField(int delta);
     // toolbarsettings.cpp: the Toolbar tab (D-112).
     QWidget *buildToolbarTab();
     QListWidgetItem *separatorItem() const;
@@ -332,16 +354,18 @@ private:
     QComboBox *m_fitMode = nullptr;
     QCheckBox *m_enlargeSmall = nullptr;
     QCheckBox *m_lockZoom = nullptr;
+    QComboBox *m_magnifierZoom = nullptr;
+    QSpinBox *m_magnifierRadius = nullptr;
     QComboBox *m_windowFit = nullptr;
     QSpinBox *m_windowFitPercent = nullptr;
     QComboBox *m_titleMode = nullptr;
     QCheckBox *m_showInfo = nullptr;
     QComboBox *m_histogram = nullptr;
-    QCheckBox *m_showOverlay = nullptr;
-    QComboBox *m_overlayVisibility = nullptr;
-    QCheckBox *m_overlayAutoHide = nullptr;
+    QCheckBox *m_showInfoBar = nullptr;
+    QComboBox *m_infoBarVisibility = nullptr;
+    QCheckBox *m_infoBarAutoHide = nullptr;
     QCheckBox *m_panelAutoHide = nullptr;
-    QListWidget *m_overlayFields = nullptr;
+    QListWidget *m_infoBarFields = nullptr;
     QSpinBox *m_backgroundOpacity = nullptr;
     QSpinBox *m_textOpacity = nullptr;
     QCheckBox *m_overlayOutline = nullptr;

@@ -151,18 +151,7 @@
     </message>
 </context>
 <context>
-    <name>OpenWith</name>
-    <message>
-        <source>Choose an Application</source>
-        <translation>Elegir una aplicación</translation>
-    </message>
-    <message>
-        <source>Applications (*.app)</source>
-        <translation>Aplicaciones (*.app)</translation>
-    </message>
-</context>
-<context>
-    <name>Overlay</name>
+    <name>InfoBar</name>
     <message>
         <source>File name</source>
         <translation>Nombre del archivo</translation>
@@ -190,6 +179,17 @@
     <message>
         <source>Display output</source>
         <translation>Salida de pantalla</translation>
+    </message>
+</context>
+<context>
+    <name>OpenWith</name>
+    <message>
+        <source>Choose an Application</source>
+        <translation>Elegir una aplicación</translation>
+    </message>
+    <message>
+        <source>Applications (*.app)</source>
+        <translation>Aplicaciones (*.app)</translation>
     </message>
 </context>
 <context>
@@ -257,6 +257,10 @@
         <translation>Los idiomas distintos del inglés son traducciones automáticas pendientes de revisión por hablantes nativos.</translation>
     </message>
     <message>
+        <source>Startup</source>
+        <translation>Inicio</translation>
+    </message>
+    <message>
         <source>Reopen the last image at startup</source>
         <translation>Volver a abrir la última imagen al iniciar</translation>
     </message>
@@ -285,6 +289,10 @@
         <translation>Blanco</translation>
     </message>
     <message>
+        <source>Auto-hide UI elements after:</source>
+        <translation>Ocultar elementos de la interfaz automáticamente tras:</translation>
+    </message>
+    <message>
         <source>Colors</source>
         <comment>histogram</comment>
         <extracomment>The information panel&apos;s histogram: the red, green and blue channels.</extracomment>
@@ -303,8 +311,8 @@
         <translation>Ninguno</translation>
     </message>
     <message>
-        <source>Display the overlay:</source>
-        <translation>Mostrar la superposición:</translation>
+        <source>Appearance</source>
+        <translation>Aspecto</translation>
     </message>
     <message>
         <source>Toolbar</source>
@@ -390,10 +398,6 @@
         <translation> s</translation>
     </message>
     <message>
-        <source>Language and text</source>
-        <translation>Idioma y texto</translation>
-    </message>
-    <message>
         <source>Small</source>
         <comment>font size</comment>
         <translation>Pequeño</translation>
@@ -413,16 +417,8 @@
         <translation>Tamaño de letra:</translation>
     </message>
     <message>
-        <source>Startup and files</source>
-        <translation>Inicio y archivos</translation>
-    </message>
-    <message>
         <source>Show the welcome screen at startup</source>
         <translation>Mostrar la pantalla de bienvenida al iniciar</translation>
-    </message>
-    <message>
-        <source>Over the image</source>
-        <translation>Sobre la imagen</translation>
     </message>
     <message>
         <source>Fit to the window</source>
@@ -455,12 +451,6 @@
     <message>
         <source>Enlarge images smaller than the window</source>
         <translation>Ampliar las imágenes más pequeñas que la ventana</translation>
-    </message>
-    <message>
-        <source>Window</source>
-        <comment>settings group</comment>
-        <extracomment>The group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
-        <translation>Ventana</translation>
     </message>
     <message>
         <source>Keep its size</source>
@@ -500,16 +490,18 @@
         <translation>Nombre, posición, dimensiones, tamaño del archivo y zoom</translation>
     </message>
     <message>
-        <source>The same as the overlay at the top</source>
-        <translation>Igual que la superposición en la parte superior</translation>
-    </message>
-    <message>
         <source>Title bar:</source>
         <translation>Barra de título:</translation>
     </message>
     <message>
-        <source>The panels, the overlay, the gallery, the toolbars and the side buttons</source>
-        <translation>Los paneles, la superposición, la galería, las barras de herramientas y los botones laterales</translation>
+        <source>Magnifier zoom:</source>
+        <extracomment>The magnifier&apos;s own zoom, 2:1 to 32:1; say &quot;zoom&quot; as your language does in &quot;Zoom of a new image:&quot;.</extracomment>
+        <translation>Zoom de la lupa:</translation>
+    </message>
+    <message>
+        <source>Control the magnifier&apos;s zoom with the mouse wheel, and its radius with %1 + mouse wheel.</source>
+        <extracomment>A note under the magnifier&apos;s settings. %1 is the modifier key as the system names it, &quot;Ctrl&quot; or &quot;⌘&quot;.</extracomment>
+        <translation>Controle el zoom de la lupa con la rueda del ratón y su radio con %1 + rueda del ratón.</translation>
     </message>
     <message>
         <source>Text and icon opacity:</source>
@@ -520,14 +512,6 @@
         <translation>Ocultar automáticamente el puntero del ratón mientras esté quieto</translation>
     </message>
     <message>
-        <source>For everything set to auto-hide: the bars, the gallery, the overlay, the panel and the mouse pointer.</source>
-        <translation>Para todo lo que se oculta automáticamente: las barras, la galería, la superposición, el panel y el puntero del ratón.</translation>
-    </message>
-    <message>
-        <source>Auto-hide elements after:</source>
-        <translation>Ocultar elementos automáticamente tras:</translation>
-    </message>
-    <message>
         <source>Information panel</source>
         <translation>Panel de información</translation>
     </message>
@@ -536,20 +520,8 @@
         <translation>Histograma:</translation>
     </message>
     <message>
-        <source>Overlay at the top</source>
-        <translation>Superposición en la parte superior</translation>
-    </message>
-    <message>
-        <source>Appearance of the panel and the overlay</source>
-        <translation>Aspecto del panel y de la superposición</translation>
-    </message>
-    <message>
         <source>Auto-hide the information panel</source>
         <translation>Ocultar automáticamente el panel de información</translation>
-    </message>
-    <message>
-        <source>Auto-hide the information overlay</source>
-        <translation>Ocultar automáticamente la superposición de información</translation>
     </message>
     <message>
         <source>Information</source>
@@ -681,6 +653,48 @@
         <translation>Nombre</translation>
     </message>
     <message>
+        <source>Language and text</source>
+        <translation>Idioma y texto</translation>
+    </message>
+    <message>
+        <source>Application interface</source>
+        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
+        <translation>Interfaz de la aplicación</translation>
+    </message>
+    <message>
+        <source>The same as the information bar</source>
+        <translation>Igual que la barra de información</translation>
+    </message>
+    <message>
+        <source>Magnifier radius:</source>
+        <translation>Radio de la lupa:</translation>
+    </message>
+    <message>
+        <source>Overlay layers</source>
+        <extracomment>The Settings group of what is drawn over the image: the panels, the bars, the gallery, the buttons.</extracomment>
+        <translation>Capas superpuestas</translation>
+    </message>
+    <message>
+        <source>The panels, the information bar, the gallery, the toolbars and the side buttons</source>
+        <translation>Los paneles, la barra de información, la galería, las barras de herramientas y los botones laterales</translation>
+    </message>
+    <message>
+        <source>For everything set to auto-hide: the toolbars, the information bar, the gallery, the panel and the mouse pointer.</source>
+        <translation>Para todo lo que se oculta automáticamente: las barras de herramientas, la barra de información, la galería, el panel y el puntero del ratón.</translation>
+    </message>
+    <message>
+        <source>Information bar</source>
+        <translation>Barra de información</translation>
+    </message>
+    <message>
+        <source>Display the bar:</source>
+        <translation>Mostrar la barra:</translation>
+    </message>
+    <message>
+        <source>Auto-hide the information bar</source>
+        <translation>Ocultar automáticamente la barra de información</translation>
+    </message>
+    <message>
         <source>Date modified</source>
         <translation>Fecha de modificación</translation>
     </message>
@@ -735,11 +749,6 @@
     <message>
         <source>Image Formats</source>
         <translation>Formatos de imagen</translation>
-    </message>
-    <message>
-        <source>Show the information overlay at the top (%1)</source>
-        <extracomment>%1: the keyboard shortcut, e.g. &quot;I&quot;.</extracomment>
-        <translation>Mostrar la superposición de información en la parte superior (%1)</translation>
     </message>
     <message>
         <source>Navigation</source>
@@ -818,6 +827,11 @@
     <message>
         <source>Restore Defaults</source>
         <translation>Restaurar valores predeterminados</translation>
+    </message>
+    <message>
+        <source>Show the information bar at the top (%1)</source>
+        <extracomment>%1: the keyboard shortcut, e.g. &quot;I&quot;.</extracomment>
+        <translation>Mostrar la barra de información en la parte superior (%1)</translation>
     </message>
     <message>
         <source>Slideshow (%1)</source>
@@ -1109,11 +1123,6 @@
         <translation>Abrir…</translation>
     </message>
     <message>
-        <source>Clear Menu</source>
-        <extracomment>Empties the Open Recent menu.</extracomment>
-        <translation>Borrar menú</translation>
-    </message>
-    <message>
         <source>Show in Explorer</source>
         <translation>Mostrar en el Explorador de archivos</translation>
     </message>
@@ -1239,8 +1248,8 @@
         <translation>Panel de información</translation>
     </message>
     <message>
-        <source>Information Overlay</source>
-        <translation>Superposición de información</translation>
+        <source>Information Bar</source>
+        <translation>Barra de información</translation>
     </message>
     <message>
         <source>Checkerboard Background</source>
@@ -1273,6 +1282,11 @@
     <message>
         <source>Color Picker</source>
         <translation>Selector de color</translation>
+    </message>
+    <message>
+        <source>Magnifier</source>
+        <extracomment>The round lens that enlarges the image&apos;s pixels under the pointer.</extracomment>
+        <translation>Lupa</translation>
     </message>
     <message>
         <source>Increase Exposure (+½ EV)</source>
@@ -1326,6 +1340,11 @@
         <translation>Abrir recientes</translation>
     </message>
     <message>
+        <source>Clear List</source>
+        <extracomment>Empties the Open Recent list, in the context menu and on the toolbar.</extracomment>
+        <translation>Borrar lista</translation>
+    </message>
+    <message>
         <source>Open With</source>
         <translation>Abrir con</translation>
     </message>
@@ -1368,6 +1387,10 @@
     <message>
         <source>Zoom unlocked</source>
         <translation>Zoom desbloqueado</translation>
+    </message>
+    <message>
+        <source>Check for Updates</source>
+        <translation>Buscar actualizaciones</translation>
     </message>
     <message>
         <source>An image viewer you can trust. See every image exactly as its file defines it, pixel by pixel, and bit by bit, in SDR and HDR, on Windows, macOS and Linux.</source>
@@ -1548,6 +1571,16 @@
         <source>Copy</source>
         <extracomment>The color picker: the tooltip of a value, which a click copies.</extracomment>
         <translation>Copiar</translation>
+    </message>
+    <message>
+        <source>Magnifier zoom: %1</source>
+        <extracomment>The magnifier&apos;s zoom, as its radius&apos;s notice says &quot;Magnifier radius: 125 px&quot;; %1 is e.g. &quot;4:1&quot;.</extracomment>
+        <translation>Zoom de la lupa: %1</translation>
+    </message>
+    <message>
+        <source>Magnifier radius: %1 px</source>
+        <extracomment>The magnifier&apos;s radius, changed with Ctrl and the wheel: %1 a number of pixels.</extracomment>
+        <translation>Radio de la lupa: %1 px</translation>
     </message>
     <message>
         <source>Copied: %1</source>

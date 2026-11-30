@@ -8,7 +8,7 @@ still image. The colour in the middle of the window shows what is on screen:
      and back, Space plays again;
   3. S starts the slideshow (1 s per image, from the settings): the yellow image follows
      by itself; Esc stops it and the image stays.
-  4. The slideshow's toolbar (D-65), 16 px below the top overlay (I): stop, then pause, while it
+  4. The slideshow's toolbar (D-65), 16 px below the information bar (I): stop, then pause, while it
      runs; a click on pause holds the image and turns it into play, play goes on; with auto-hide
      off (the default) it stays; stop ends the slideshow.
   5. With "Start the slideshow in full screen", S fills the screen and Esc gives the window back;
@@ -51,11 +51,11 @@ COLOURS = {"red": (255, 0, 0), "green": (0, 255, 0), "blue": (0, 0, 255), "yello
 frames = [Image.new("RGB", (160, 120), COLOURS[c]) for c in ("red", "green", "blue")]
 frames[0].save(os.path.join(pictures, "a-anim.gif"), save_all=True, append_images=frames[1:], duration=400, loop=0)
 Image.new("RGB", (160, 120), COLOURS["yellow"]).save(os.path.join(pictures, "b-still.png"))
-# 1 s per image; neither the top overlay (its text would be white in the toolbar's band, until I
+# 1 s per image; neither the information bar (its text would be white in the toolbar's band, until I
 # shows it for the gap below it) nor the gallery nor the panel, nor the toolbar at the top, which
 # would hold the slideshow's buttons in place of its own toolbar (D-112).
 with open(os.path.join(config, "Cristallumnis", "ImageViewer.conf"), "w") as f:
-    f.write("[navigation]\nslideshowSeconds=1\n\n[window]\nshowInfo=false\nshowOverlay=false\n\n"
+    f.write("[navigation]\nslideshowSeconds=1\n\n[window]\nshowInfo=false\nshowInfoBar=false\n\n"
             "[gallery]\nshow=false\n\n[toolbar]\nshow=false\nnames=false\n")  # the slideshow's own toolbar shows (D-112)
 
 
@@ -224,11 +224,11 @@ try:
             if stop_x >= bx:
                 fail("the stop button is not the first, on the left")
 
-            # 16 px between the top overlay and the toolbar below it (D-60): the rows across the
-            # middle hold the overlay's panel, then the window's background, then the toolbar's.
+            # 16 px between the information bar and the toolbar below it (D-60): the rows across the
+            # middle hold the information bar's panel, then the window's background, then the toolbar's.
             xdotool("key", "i")
 
-            def gap_below_overlay():
+            def gap_below_info_bar():
                 screen = xvfb.grab(display, shot_path)
                 if screen is None:
                     return None
@@ -243,13 +243,13 @@ try:
                         start = None
                 return runs[1][0] - runs[0][1] if len(runs) >= 2 else None
             start = time.monotonic()
-            while (gap := gap_below_overlay()) is None and time.monotonic() - start < DEADLINE_S:
+            while (gap := gap_below_info_bar()) is None and time.monotonic() - start < DEADLINE_S:
                 time.sleep(POLL_S)
             if gap is None or abs(gap - 16) > 1:
-                fail(f"{gap} px between the top overlay and the toolbar, not 16 (see {shot_path})")
-            print(f"ok   16 px between the top overlay and the toolbar ({gap} px)")
+                fail(f"{gap} px between the information bar and the toolbar, not 16 (see {shot_path})")
+            print(f"ok   16 px between the information bar and the toolbar ({gap} px)")
             xdotool("key", "i")
-            toolbar_is("the overlay hidden again, the toolbar stays", "pause")
+            toolbar_is("the information bar hidden again, the toolbar stays", "pause")
             xdotool("mousemove", "--sync", str(bx), str(by))
             xdotool("click", "1")
             toolbar_is("a click on pause turns it into play", "play")

@@ -151,18 +151,7 @@
     </message>
 </context>
 <context>
-    <name>OpenWith</name>
-    <message>
-        <source>Choose an Application</source>
-        <translation>Agħżel applikazzjoni</translation>
-    </message>
-    <message>
-        <source>Applications (*.app)</source>
-        <translation>Applikazzjonijiet (*.app)</translation>
-    </message>
-</context>
-<context>
-    <name>Overlay</name>
+    <name>InfoBar</name>
     <message>
         <source>File name</source>
         <translation>Isem il-fajl</translation>
@@ -190,6 +179,17 @@
     <message>
         <source>Display output</source>
         <translation>Output tal-iskrin</translation>
+    </message>
+</context>
+<context>
+    <name>OpenWith</name>
+    <message>
+        <source>Choose an Application</source>
+        <translation>Agħżel applikazzjoni</translation>
+    </message>
+    <message>
+        <source>Applications (*.app)</source>
+        <translation>Applikazzjonijiet (*.app)</translation>
     </message>
 </context>
 <context>
@@ -265,6 +265,10 @@
         <translation>Erġa&apos; iftaħ l-aħħar immaġni mal-bidu</translation>
     </message>
     <message>
+        <source>Startup</source>
+        <translation>Bidu</translation>
+    </message>
+    <message>
         <source>General</source>
         <translation>Ġenerali</translation>
     </message>
@@ -289,6 +293,10 @@
         <translation>Abjad</translation>
     </message>
     <message>
+        <source>Auto-hide UI elements after:</source>
+        <translation>Aħbi l-elementi tal-interfaċċja awtomatikament wara:</translation>
+    </message>
+    <message>
         <source>Colors</source>
         <comment>histogram</comment>
         <extracomment>The information panel&apos;s histogram: the red, green and blue channels.</extracomment>
@@ -307,8 +315,8 @@
         <translation>Xejn</translation>
     </message>
     <message>
-        <source>Display the overlay:</source>
-        <translation>Uri l-overlay:</translation>
+        <source>Appearance</source>
+        <translation>Dehra</translation>
     </message>
     <message>
         <source>Toolbar</source>
@@ -350,20 +358,21 @@
         <translation>Daqs tat-tipa:</translation>
     </message>
     <message>
-        <source>Startup and files</source>
-        <translation>Bidu u fajls</translation>
-    </message>
-    <message>
         <source>Show the welcome screen at startup</source>
         <translation>Uri l-iskrin ta’ merħba mal-bidu</translation>
     </message>
     <message>
-        <source>Over the image</source>
-        <translation>Fuq l-immaġni</translation>
+        <source>Application interface</source>
+        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
+        <translation>Interfaċċja tal-applikazzjoni</translation>
     </message>
     <message>
         <source>Remember the window size and position</source>
         <translation>Ftakar id-daqs u l-pożizzjoni tat-tieqa</translation>
+    </message>
+    <message>
+        <source>The same as the information bar</source>
+        <translation>L-istess bħall-bar tal-informazzjoni</translation>
     </message>
     <message>
         <source>Colors</source>
@@ -396,12 +405,6 @@
     <message>
         <source>Enlarge images smaller than the window</source>
         <translation>Kabbar l-immaġini li huma iżgħar mit-tieqa</translation>
-    </message>
-    <message>
-        <source>Window</source>
-        <comment>settings group</comment>
-        <extracomment>The group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
-        <translation>Tieqa</translation>
     </message>
     <message>
         <source>Keep its size</source>
@@ -445,24 +448,12 @@
         <translation>Bar tat-titlu:</translation>
     </message>
     <message>
-        <source>The panels, the overlay, the gallery, the toolbars and the side buttons</source>
-        <translation>Il-pannelli, l-overlay, il-gallerija, il-barrijiet tal-għodod u l-buttuni tal-ġenb</translation>
-    </message>
-    <message>
         <source>Text and icon opacity:</source>
         <translation>Opaċità tat-test u tal-ikoni:</translation>
     </message>
     <message>
         <source>Auto-hide the mouse pointer while it is still</source>
         <translation>Aħbi l-pointer tal-maws awtomatikament sakemm ma jiċċaqlaqx</translation>
-    </message>
-    <message>
-        <source>For everything set to auto-hide: the bars, the gallery, the overlay, the panel and the mouse pointer.</source>
-        <translation>Għal kull ma huwa ssettjat biex jinħeba awtomatikament: il-barrijiet, il-gallerija, l-overlay, il-pannell u l-pointer tal-maws.</translation>
-    </message>
-    <message>
-        <source>Auto-hide elements after:</source>
-        <translation>Aħbi l-elementi awtomatikament wara:</translation>
     </message>
     <message>
         <source>Window</source>
@@ -567,12 +558,43 @@
         <translation>Kulur tal-enfasi</translation>
     </message>
     <message>
-        <source>Auto-hide the information panel</source>
-        <translation>Aħbi l-pannell tal-informazzjoni awtomatikament</translation>
+        <source>Magnifier zoom:</source>
+        <extracomment>The magnifier&apos;s own zoom, 2:1 to 32:1; say &quot;zoom&quot; as your language does in &quot;Zoom of a new image:&quot;.</extracomment>
+        <translation>Zoom tal-lenti li tkabbar:</translation>
     </message>
     <message>
-        <source>Auto-hide the information overlay</source>
-        <translation>Aħbi l-overlay tal-informazzjoni awtomatikament</translation>
+        <source>Magnifier radius:</source>
+        <translation>Raġġ tal-lenti li tkabbar:</translation>
+    </message>
+    <message>
+        <source>Control the magnifier&apos;s zoom with the mouse wheel, and its radius with %1 + mouse wheel.</source>
+        <extracomment>A note under the magnifier&apos;s settings. %1 is the modifier key as the system names it, &quot;Ctrl&quot; or &quot;⌘&quot;.</extracomment>
+        <translation>Ikkontrolla z-zoom tal-lenti li tkabbar bir-rota tal-maws, u r-raġġ tagħha b&apos;%1 + ir-rota tal-maws.</translation>
+    </message>
+    <message>
+        <source>Overlay layers</source>
+        <extracomment>The Settings group of what is drawn over the image: the panels, the bars, the gallery, the buttons.</extracomment>
+        <translation>Saffi tal-overlay</translation>
+    </message>
+    <message>
+        <source>The panels, the information bar, the gallery, the toolbars and the side buttons</source>
+        <translation>Il-pannelli, il-bar tal-informazzjoni, il-gallerija, il-barrijiet tal-għodod u l-buttuni tal-ġenb</translation>
+    </message>
+    <message>
+        <source>For everything set to auto-hide: the toolbars, the information bar, the gallery, the panel and the mouse pointer.</source>
+        <translation>Għal kull ma huwa ssettjat biex jinħeba awtomatikament: il-barrijiet tal-għodod, il-bar tal-informazzjoni, il-gallerija, il-pannell u l-pointer tal-maws.</translation>
+    </message>
+    <message>
+        <source>Information bar</source>
+        <translation>Bar tal-informazzjoni</translation>
+    </message>
+    <message>
+        <source>Display the bar:</source>
+        <translation>Uri l-bar:</translation>
+    </message>
+    <message>
+        <source>Auto-hide the information panel</source>
+        <translation>Aħbi l-pannell tal-informazzjoni awtomatikament</translation>
     </message>
     <message>
         <source>Auto-hide the slideshow toolbar</source>
@@ -654,10 +676,6 @@
         <translation>Oqsma:</translation>
     </message>
     <message>
-        <source>Appearance of the panel and the overlay</source>
-        <translation>Id-dehra tal-pannell u tal-overlay</translation>
-    </message>
-    <message>
         <source> %</source>
         <extracomment>Unit after a percentage; keep the leading space if your language separates it.</extracomment>
         <translation>%</translation>
@@ -705,6 +723,10 @@
         <translation>Isem</translation>
     </message>
     <message>
+        <source>Auto-hide the information bar</source>
+        <translation>Aħbi l-bar tal-informazzjoni awtomatikament</translation>
+    </message>
+    <message>
         <source>Date modified</source>
         <translation>Data tal-modifika</translation>
     </message>
@@ -727,14 +749,6 @@
     <message>
         <source>Navigation</source>
         <translation>Navigazzjoni</translation>
-    </message>
-    <message>
-        <source>The same as the overlay at the top</source>
-        <translation>L-istess bħall-overlay fin-naħa ta&apos; fuq</translation>
-    </message>
-    <message>
-        <source>Overlay at the top</source>
-        <translation>Overlay fin-naħa ta&apos; fuq</translation>
     </message>
     <message>
         <source>Start the slideshow in full screen</source>
@@ -815,9 +829,9 @@
         <translation>Irrestawra l-valuri predefiniti</translation>
     </message>
     <message>
-        <source>Show the information overlay at the top (%1)</source>
+        <source>Show the information bar at the top (%1)</source>
         <extracomment>%1: the keyboard shortcut, e.g. &quot;I&quot;.</extracomment>
-        <translation>Uri l-overlay tal-informazzjoni fin-naħa ta&apos; fuq (%1)</translation>
+        <translation>Uri l-bar tal-informazzjoni fin-naħa ta&apos; fuq (%1)</translation>
     </message>
     <message>
         <source>Slideshow (%1)</source>
@@ -1117,11 +1131,6 @@
         <translation>Iftaħ…</translation>
     </message>
     <message>
-        <source>Clear Menu</source>
-        <extracomment>Empties the Open Recent menu.</extracomment>
-        <translation>Battal il-menu</translation>
-    </message>
-    <message>
         <source>Show in Explorer</source>
         <translation>Uri fl-Explorer</translation>
     </message>
@@ -1247,8 +1256,8 @@
         <translation>Pannell tal-informazzjoni</translation>
     </message>
     <message>
-        <source>Information Overlay</source>
-        <translation>Overlay tal-informazzjoni</translation>
+        <source>Information Bar</source>
+        <translation>Bar tal-informazzjoni</translation>
     </message>
     <message>
         <source>Checkerboard Background</source>
@@ -1281,6 +1290,11 @@
     <message>
         <source>Color Picker</source>
         <translation>Selettur tal-kuluri</translation>
+    </message>
+    <message>
+        <source>Magnifier</source>
+        <extracomment>The round lens that enlarges the image&apos;s pixels under the pointer.</extracomment>
+        <translation>Lenti li tkabbar</translation>
     </message>
     <message>
         <source>Increase Exposure (+½ EV)</source>
@@ -1332,6 +1346,11 @@
     <message>
         <source>Open Recent</source>
         <translation>Iftaħ riċenti</translation>
+    </message>
+    <message>
+        <source>Clear List</source>
+        <extracomment>Empties the Open Recent list, in the context menu and on the toolbar.</extracomment>
+        <translation>Battal il-lista</translation>
     </message>
     <message>
         <source>Open With</source>
@@ -1398,6 +1417,10 @@
     <message>
         <source>Zoom unlocked</source>
         <translation>Iż-zoom ġie żblokkjat</translation>
+    </message>
+    <message>
+        <source>Check for Updates</source>
+        <translation>Iċċekkja għal aġġornamenti</translation>
     </message>
     <message>
         <source>An image viewer you can trust. See every image exactly as its file defines it, pixel by pixel, and bit by bit, in SDR and HDR, on Windows, macOS and Linux.</source>
@@ -1548,6 +1571,16 @@
         <source>Copy</source>
         <extracomment>The color picker: the tooltip of a value, which a click copies.</extracomment>
         <translation>Ikkopja</translation>
+    </message>
+    <message>
+        <source>Magnifier zoom: %1</source>
+        <extracomment>The magnifier&apos;s zoom, as its radius&apos;s notice says &quot;Magnifier radius: 125 px&quot;; %1 is e.g. &quot;4:1&quot;.</extracomment>
+        <translation>Zoom tal-lenti li tkabbar: %1</translation>
+    </message>
+    <message>
+        <source>Magnifier radius: %1 px</source>
+        <extracomment>The magnifier&apos;s radius, changed with Ctrl and the wheel: %1 a number of pixels.</extracomment>
+        <translation>Raġġ tal-lenti li tkabbar: %1 px</translation>
     </message>
     <message>
         <source>Copied: %1</source>

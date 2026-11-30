@@ -449,3 +449,31 @@ void AutoHide::timeout()
         Q_EMIT hiddenChanged(true);
     }
 }
+
+QList<Toolbar::ListEntry> Toolbar::settingsList(const QStringList &chosen, const QStringList &layout,
+                                                const QStringList &available, const QString &separator)
+{
+    QList<ListEntry> entries;
+    const auto listed = [&entries](const QString &key) {
+        return std::find_if(entries.cbegin(), entries.cend(), [&key](const ListEntry &e) { return e.key == key; })
+               - entries.cbegin();
+    };
+    for (const QString &key : chosen)
+        if (key == separator || (available.contains(key) && listed(key) == entries.size()))
+            entries.append({key, true});
+    qsizetype after = -1; // the entry the next button not chosen follows
+    for (const QString &key : layout) {
+        if (key == separator) { // a button that begins a group goes after the separator, not before it
+            if (after + 1 < entries.size() && entries.at(after + 1).key == separator)
+                ++after;
+        } else if (const qsizetype at = listed(key); at < entries.size()) {
+            after = at;
+        } else if (available.contains(key)) {
+            entries.insert(++after, {key, false});
+        }
+    }
+    for (const QString &key : available)
+        if (key != separator && listed(key) == entries.size())
+            entries.append({key, false});
+    return entries;
+}

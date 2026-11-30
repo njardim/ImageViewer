@@ -58,6 +58,18 @@ public:
         bool operator==(const Look &) const = default;
     };
     static constexpr int kMore = -2; // the "…" button's id
+    // The Settings' list of the toolbar's buttons (D-112, D-127): `chosen` (the bar's, in their
+    // order, with their separators, whose key is `separator`) first; a button of `layout` (the owner's
+    // order) that is not chosen at its place in it, after the layout's button before it, and a button
+    // that begins a group after that group's separator; then every other of `available`, in its
+    // order. Only `available` keys and separators are listed, each key once.
+    struct ListEntry {
+        QString key;
+        bool chosen = false;
+        bool operator==(const ListEntry &) const = default;
+    };
+    static QList<ListEntry> settingsList(const QStringList &chosen, const QStringList &layout,
+                                         const QStringList &available, const QString &separator);
     static constexpr double kButton = 40.0;   // a button's square, logical pixels
     static constexpr double kGlyph = 24.0;    // its glyph
     static constexpr double kDisc = 36.0;     // the disc behind a hovered, pressed or switched-on glyph

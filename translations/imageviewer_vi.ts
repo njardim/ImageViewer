@@ -151,18 +151,7 @@
     </message>
 </context>
 <context>
-    <name>OpenWith</name>
-    <message>
-        <source>Choose an Application</source>
-        <translation>Chọn ứng dụng</translation>
-    </message>
-    <message>
-        <source>Applications (*.app)</source>
-        <translation>Ứng dụng (*.app)</translation>
-    </message>
-</context>
-<context>
-    <name>Overlay</name>
+    <name>InfoBar</name>
     <message>
         <source>File name</source>
         <translation>Tên tệp</translation>
@@ -190,6 +179,17 @@
     <message>
         <source>Display output</source>
         <translation>Đầu ra hiển thị</translation>
+    </message>
+</context>
+<context>
+    <name>OpenWith</name>
+    <message>
+        <source>Choose an Application</source>
+        <translation>Chọn ứng dụng</translation>
+    </message>
+    <message>
+        <source>Applications (*.app)</source>
+        <translation>Ứng dụng (*.app)</translation>
     </message>
 </context>
 <context>
@@ -257,6 +257,10 @@
         <translation>Các ngôn ngữ khác ngoài tiếng Anh là bản dịch máy, đang chờ người bản ngữ xem xét.</translation>
     </message>
     <message>
+        <source>Startup</source>
+        <translation>Khởi động</translation>
+    </message>
+    <message>
         <source>Reopen the last image at startup</source>
         <translation>Mở lại ảnh đã xem lần trước khi khởi động</translation>
     </message>
@@ -285,6 +289,10 @@
         <translation>Trắng</translation>
     </message>
     <message>
+        <source>Auto-hide UI elements after:</source>
+        <translation>Tự động ẩn các thành phần giao diện sau:</translation>
+    </message>
+    <message>
         <source>Colors</source>
         <comment>histogram</comment>
         <extracomment>The information panel&apos;s histogram: the red, green and blue channels.</extracomment>
@@ -303,8 +311,8 @@
         <translation>Không</translation>
     </message>
     <message>
-        <source>Display the overlay:</source>
-        <translation>Hiển thị lớp phủ:</translation>
+        <source>Appearance</source>
+        <translation>Hình thức</translation>
     </message>
     <message>
         <source>Toolbar</source>
@@ -390,10 +398,6 @@
         <translation> giây</translation>
     </message>
     <message>
-        <source>Language and text</source>
-        <translation>Ngôn ngữ và văn bản</translation>
-    </message>
-    <message>
         <source>Small</source>
         <comment>font size</comment>
         <translation>Nhỏ</translation>
@@ -413,16 +417,8 @@
         <translation>Cỡ chữ:</translation>
     </message>
     <message>
-        <source>Startup and files</source>
-        <translation>Khởi động và tệp</translation>
-    </message>
-    <message>
         <source>Show the welcome screen at startup</source>
         <translation>Hiện màn hình chào mừng khi khởi động</translation>
-    </message>
-    <message>
-        <source>Over the image</source>
-        <translation>Phía trên ảnh</translation>
     </message>
     <message>
         <source>Fit to the window</source>
@@ -455,12 +451,6 @@
     <message>
         <source>Enlarge images smaller than the window</source>
         <translation>Phóng to ảnh nhỏ hơn cửa sổ</translation>
-    </message>
-    <message>
-        <source>Window</source>
-        <comment>settings group</comment>
-        <extracomment>The group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
-        <translation>Cửa sổ</translation>
     </message>
     <message>
         <source>Keep its size</source>
@@ -500,16 +490,18 @@
         <translation>Tên, vị trí, kích thước, dung lượng tệp và mức thu phóng</translation>
     </message>
     <message>
-        <source>The same as the overlay at the top</source>
-        <translation>Giống lớp phủ ở trên cùng</translation>
-    </message>
-    <message>
         <source>Title bar:</source>
         <translation>Thanh tiêu đề:</translation>
     </message>
     <message>
-        <source>The panels, the overlay, the gallery, the toolbars and the side buttons</source>
-        <translation>Các bảng, lớp phủ, thư viện ảnh, thanh công cụ và các nút bên</translation>
+        <source>Magnifier zoom:</source>
+        <extracomment>The magnifier&apos;s own zoom, 2:1 to 32:1; say &quot;zoom&quot; as your language does in &quot;Zoom of a new image:&quot;.</extracomment>
+        <translation>Thu phóng kính lúp:</translation>
+    </message>
+    <message>
+        <source>Control the magnifier&apos;s zoom with the mouse wheel, and its radius with %1 + mouse wheel.</source>
+        <extracomment>A note under the magnifier&apos;s settings. %1 is the modifier key as the system names it, &quot;Ctrl&quot; or &quot;⌘&quot;.</extracomment>
+        <translation>Điều khiển mức thu phóng của kính lúp bằng con lăn chuột, và bán kính bằng %1 + con lăn chuột.</translation>
     </message>
     <message>
         <source>Text and icon opacity:</source>
@@ -520,14 +512,6 @@
         <translation>Tự động ẩn con trỏ chuột khi nó đứng yên</translation>
     </message>
     <message>
-        <source>For everything set to auto-hide: the bars, the gallery, the overlay, the panel and the mouse pointer.</source>
-        <translation>Cho mọi thứ được đặt để tự động ẩn: các thanh, thư viện ảnh, lớp phủ, bảng và con trỏ chuột.</translation>
-    </message>
-    <message>
-        <source>Auto-hide elements after:</source>
-        <translation>Tự động ẩn các thành phần sau:</translation>
-    </message>
-    <message>
         <source>Information panel</source>
         <translation>Bảng thông tin</translation>
     </message>
@@ -536,20 +520,8 @@
         <translation>Biểu đồ histogram:</translation>
     </message>
     <message>
-        <source>Overlay at the top</source>
-        <translation>Lớp phủ ở trên cùng</translation>
-    </message>
-    <message>
-        <source>Appearance of the panel and the overlay</source>
-        <translation>Giao diện bảng và lớp phủ</translation>
-    </message>
-    <message>
         <source>Auto-hide the information panel</source>
         <translation>Tự động ẩn bảng thông tin</translation>
-    </message>
-    <message>
-        <source>Auto-hide the information overlay</source>
-        <translation>Tự động ẩn lớp phủ thông tin</translation>
     </message>
     <message>
         <source>Information</source>
@@ -681,6 +653,48 @@
         <translation>Tên</translation>
     </message>
     <message>
+        <source>Language and text</source>
+        <translation>Ngôn ngữ và văn bản</translation>
+    </message>
+    <message>
+        <source>Application interface</source>
+        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
+        <translation>Giao diện ứng dụng</translation>
+    </message>
+    <message>
+        <source>The same as the information bar</source>
+        <translation>Giống thanh thông tin</translation>
+    </message>
+    <message>
+        <source>Magnifier radius:</source>
+        <translation>Bán kính kính lúp:</translation>
+    </message>
+    <message>
+        <source>Overlay layers</source>
+        <extracomment>The Settings group of what is drawn over the image: the panels, the bars, the gallery, the buttons.</extracomment>
+        <translation>Các lớp phủ</translation>
+    </message>
+    <message>
+        <source>The panels, the information bar, the gallery, the toolbars and the side buttons</source>
+        <translation>Các bảng, thanh thông tin, thư viện ảnh, thanh công cụ và các nút bên</translation>
+    </message>
+    <message>
+        <source>For everything set to auto-hide: the toolbars, the information bar, the gallery, the panel and the mouse pointer.</source>
+        <translation>Cho mọi thứ được đặt để tự động ẩn: các thanh công cụ, thanh thông tin, thư viện ảnh, bảng và con trỏ chuột.</translation>
+    </message>
+    <message>
+        <source>Information bar</source>
+        <translation>Thanh thông tin</translation>
+    </message>
+    <message>
+        <source>Display the bar:</source>
+        <translation>Hiển thị thanh:</translation>
+    </message>
+    <message>
+        <source>Auto-hide the information bar</source>
+        <translation>Tự động ẩn thanh thông tin</translation>
+    </message>
+    <message>
         <source>Date modified</source>
         <translation>Ngày sửa đổi</translation>
     </message>
@@ -735,11 +749,6 @@
     <message>
         <source>Image Formats</source>
         <translation>Định dạng ảnh</translation>
-    </message>
-    <message>
-        <source>Show the information overlay at the top (%1)</source>
-        <extracomment>%1: the keyboard shortcut, e.g. &quot;I&quot;.</extracomment>
-        <translation>Hiện lớp phủ thông tin ở trên cùng (%1)</translation>
     </message>
     <message>
         <source>Navigation</source>
@@ -818,6 +827,11 @@
     <message>
         <source>Restore Defaults</source>
         <translation>Khôi phục mặc định</translation>
+    </message>
+    <message>
+        <source>Show the information bar at the top (%1)</source>
+        <extracomment>%1: the keyboard shortcut, e.g. &quot;I&quot;.</extracomment>
+        <translation>Hiện thanh thông tin ở trên cùng (%1)</translation>
     </message>
     <message>
         <source>Slideshow (%1)</source>
@@ -1109,11 +1123,6 @@
         <translation>Mở…</translation>
     </message>
     <message>
-        <source>Clear Menu</source>
-        <extracomment>Empties the Open Recent menu.</extracomment>
-        <translation>Xóa menu</translation>
-    </message>
-    <message>
         <source>Show in Explorer</source>
         <translation>Hiển thị trong Trình khám phá Tệp</translation>
     </message>
@@ -1232,15 +1241,15 @@
     </message>
     <message>
         <source>Minimize</source>
-        <translation>Thu nhỏ</translation>
+        <translation>Thu nhỏ cửa sổ</translation>
     </message>
     <message>
         <source>Information Panel</source>
         <translation>Bảng thông tin</translation>
     </message>
     <message>
-        <source>Information Overlay</source>
-        <translation>Lớp phủ thông tin</translation>
+        <source>Information Bar</source>
+        <translation>Thanh thông tin</translation>
     </message>
     <message>
         <source>Checkerboard Background</source>
@@ -1273,6 +1282,11 @@
     <message>
         <source>Color Picker</source>
         <translation>Công cụ chọn màu</translation>
+    </message>
+    <message>
+        <source>Magnifier</source>
+        <extracomment>The round lens that enlarges the image&apos;s pixels under the pointer.</extracomment>
+        <translation>Kính lúp</translation>
     </message>
     <message>
         <source>Increase Exposure (+½ EV)</source>
@@ -1326,6 +1340,11 @@
         <translation>Mở gần đây</translation>
     </message>
     <message>
+        <source>Clear List</source>
+        <extracomment>Empties the Open Recent list, in the context menu and on the toolbar.</extracomment>
+        <translation>Xóa danh sách</translation>
+    </message>
+    <message>
         <source>Open With</source>
         <translation>Mở bằng</translation>
     </message>
@@ -1368,6 +1387,10 @@
     <message>
         <source>Zoom unlocked</source>
         <translation>Đã mở khóa thu phóng</translation>
+    </message>
+    <message>
+        <source>Check for Updates</source>
+        <translation>Kiểm tra cập nhật</translation>
     </message>
     <message>
         <source>An image viewer you can trust. See every image exactly as its file defines it, pixel by pixel, and bit by bit, in SDR and HDR, on Windows, macOS and Linux.</source>
@@ -1548,6 +1571,16 @@
         <source>Copy</source>
         <extracomment>The color picker: the tooltip of a value, which a click copies.</extracomment>
         <translation>Sao chép</translation>
+    </message>
+    <message>
+        <source>Magnifier zoom: %1</source>
+        <extracomment>The magnifier&apos;s zoom, as its radius&apos;s notice says &quot;Magnifier radius: 125 px&quot;; %1 is e.g. &quot;4:1&quot;.</extracomment>
+        <translation>Thu phóng kính lúp: %1</translation>
+    </message>
+    <message>
+        <source>Magnifier radius: %1 px</source>
+        <extracomment>The magnifier&apos;s radius, changed with Ctrl and the wheel: %1 a number of pixels.</extracomment>
+        <translation>Bán kính kính lúp: %1 px</translation>
     </message>
     <message>
         <source>Copied: %1</source>

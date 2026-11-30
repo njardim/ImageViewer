@@ -20,12 +20,12 @@ namespace {
 constexpr std::pair<Renderer::OutputPreference, const char *> kOutputs[] = {
     {Renderer::OutputPreference::Automatic, "automatic"}, {Renderer::OutputPreference::Sdr, "sdr"},
     {Renderer::OutputPreference::Hdr10, "hdr10"}};
-constexpr std::pair<OverlayVisibility, const char *> kVisibilities[] = {
-    {OverlayVisibility::Hover, "hover"}, {OverlayVisibility::Always, "always"}, {OverlayVisibility::Hidden, "hidden"}};
-constexpr std::pair<OverlayField, const char *> kFields[] = {
-    {OverlayField::Name, "name"},         {OverlayField::Dimensions, "dimensions"}, {OverlayField::FileSize, "fileSize"},
-    {OverlayField::Zoom, "zoom"},         {OverlayField::ColorSpace, "colorSpace"}, {OverlayField::Modified, "modified"},
-    {OverlayField::Position, "position"}, {OverlayField::Output, "output"}};
+constexpr std::pair<InfoBarVisibility, const char *> kVisibilities[] = {
+    {InfoBarVisibility::Hover, "hover"}, {InfoBarVisibility::Always, "always"}, {InfoBarVisibility::Hidden, "hidden"}};
+constexpr std::pair<InfoBarField, const char *> kFields[] = {
+    {InfoBarField::Name, "name"},         {InfoBarField::Dimensions, "dimensions"}, {InfoBarField::FileSize, "fileSize"},
+    {InfoBarField::Zoom, "zoom"},         {InfoBarField::ColorSpace, "colorSpace"}, {InfoBarField::Modified, "modified"},
+    {InfoBarField::Position, "position"}, {InfoBarField::Output, "output"}};
 constexpr std::pair<FolderSort, const char *> kSorts[] = {
     {FolderSort::Name, "name"}, {FolderSort::Modified, "modified"}, {FolderSort::Size, "size"}};
 // The view preferences of D-51.
@@ -34,7 +34,7 @@ constexpr std::pair<FitMode, const char *> kFitModes[] = {
     {FitMode::Actual, "actual"}};
 constexpr std::pair<WindowFit, const char *> kWindowFits[] = {
     {WindowFit::Never, "never"}, {WindowFit::FirstImage, "first"}, {WindowFit::EveryImage, "every"}};
-constexpr std::pair<TitleMode, const char *> kTitleModes[] = {{TitleMode::Overlay, "overlay"},
+constexpr std::pair<TitleMode, const char *> kTitleModes[] = {{TitleMode::InfoBar, "infoBar"},
                                                               {TitleMode::Name, "name"},
                                                               {TitleMode::Details, "details"},
                                                               {TitleMode::Everything, "everything"}};
@@ -150,25 +150,31 @@ QStringList Settings::normalizedToolbar(const QStringList &buttons)
     return result;
 }
 
-const QList<OverlayField> &Settings::allOverlayFields()
+const QList<InfoBarField> &Settings::allInfoBarFields()
 {
-    static const QList<OverlayField> all = {OverlayField::Name, OverlayField::Dimensions, OverlayField::FileSize,
-                                            OverlayField::Zoom, OverlayField::ColorSpace, OverlayField::Modified,
-                                            OverlayField::Position, OverlayField::Output};
+    static const QList<InfoBarField> all = {InfoBarField::Name, InfoBarField::Dimensions, InfoBarField::FileSize,
+                                            InfoBarField::Zoom, InfoBarField::ColorSpace, InfoBarField::Modified,
+                                            InfoBarField::Position, InfoBarField::Output};
     return all;
 }
 
-QString overlayFieldName(OverlayField field)
+QString magnifierZoomText(int factor)
+{
+    const QLocale locale;
+    return QStringLiteral("%1:%2").arg(locale.toString(factor), locale.toString(1));
+}
+
+QString infoBarFieldName(InfoBarField field)
 {
     switch (field) {
-    case OverlayField::Name: return QCoreApplication::translate("Overlay", "File name");
-    case OverlayField::Dimensions: return QCoreApplication::translate("Overlay", "Dimensions");
-    case OverlayField::FileSize: return QCoreApplication::translate("Overlay", "File size");
-    case OverlayField::Zoom: return QStringLiteral("Zoom"); // a technical name, never translated (D-59)
-    case OverlayField::ColorSpace: return QCoreApplication::translate("Overlay", "Color space");
-    case OverlayField::Modified: return QCoreApplication::translate("Overlay", "Date modified");
-    case OverlayField::Position: return QCoreApplication::translate("Overlay", "Position in the folder");
-    case OverlayField::Output: return QCoreApplication::translate("Overlay", "Display output");
+    case InfoBarField::Name: return QCoreApplication::translate("InfoBar", "File name");
+    case InfoBarField::Dimensions: return QCoreApplication::translate("InfoBar", "Dimensions");
+    case InfoBarField::FileSize: return QCoreApplication::translate("InfoBar", "File size");
+    case InfoBarField::Zoom: return QStringLiteral("Zoom"); // a technical name, never translated (D-59)
+    case InfoBarField::ColorSpace: return QCoreApplication::translate("InfoBar", "Color space");
+    case InfoBarField::Modified: return QCoreApplication::translate("InfoBar", "Date modified");
+    case InfoBarField::Position: return QCoreApplication::translate("InfoBar", "Position in the folder");
+    case InfoBarField::Output: return QCoreApplication::translate("InfoBar", "Display output");
     }
     return {};
 }
@@ -193,6 +199,11 @@ Settings Settings::load()
     s.fitMode = fromKey(kFitModes, store.value(QStringLiteral("view/fitMode")).toString(), defaults.fitMode);
     s.enlargeSmallImages = boolValue(store, QStringLiteral("view/enlargeSmallImages"), defaults.enlargeSmallImages);
     s.lockZoom = boolValue(store, QStringLiteral("view/lockZoom"), defaults.lockZoom);
+    s.magnifierZoom = store.value(QStringLiteral("view/magnifierZoom")).toInt();
+    if (std::find(Magnifier::kFactors.cbegin(), Magnifier::kFactors.cend(), s.magnifierZoom) == Magnifier::kFactors.cend())
+        s.magnifierZoom = defaults.magnifierZoom;
+    s.magnifierRadius = steppedInt(store, QStringLiteral("view/magnifierRadius"), defaults.magnifierRadius,
+                                   Magnifier::kMinRadius, Magnifier::kMaxRadius, Magnifier::kRadiusStep);
     s.windowFit = fromKey(kWindowFits, store.value(QStringLiteral("window/matchImage")).toString(), defaults.windowFit);
     s.windowFitPercent = sizeValue(store, QStringLiteral("window/matchImagePercent"), defaults.windowFitPercent,
                                     kMinWindowFitPercent, kMaxWindowFitPercent);
@@ -200,26 +211,26 @@ Settings Settings::load()
     s.pointerAutoHide = boolValue(store, QStringLiteral("window/pointerAutoHide"), defaults.pointerAutoHide);
     s.showInfo = boolValue(store, QStringLiteral("window/showInfo"), defaults.showInfo);
     s.histogram = fromKey(kHistograms, store.value(QStringLiteral("overlay/histogram")).toString(), defaults.histogram);
-    s.showOverlay = boolValue(store, QStringLiteral("window/showOverlay"), defaults.showOverlay);
+    s.showInfoBar = boolValue(store, QStringLiteral("window/showInfoBar"), defaults.showInfoBar);
 
-    s.overlayVisibility = fromKey(kVisibilities, store.value(QStringLiteral("overlay/display")).toString(),
-                                  defaults.overlayVisibility);
-    if (s.overlayVisibility == OverlayVisibility::Hidden) // not a choice: I and its box switch the overlay off
-        s.overlayVisibility = defaults.overlayVisibility;
-    s.overlayAutoHide = boolValue(store, QStringLiteral("overlay/autoHide"), defaults.overlayAutoHide);
+    s.infoBarVisibility = fromKey(kVisibilities, store.value(QStringLiteral("infoBar/display")).toString(),
+                                  defaults.infoBarVisibility);
+    if (s.infoBarVisibility == InfoBarVisibility::Hidden) // not a choice: I and its box switch the bar off
+        s.infoBarVisibility = defaults.infoBarVisibility;
+    s.infoBarAutoHide = boolValue(store, QStringLiteral("infoBar/autoHide"), defaults.infoBarAutoHide);
     s.panelAutoHide = boolValue(store, QStringLiteral("overlay/panelAutoHide"), defaults.panelAutoHide);
-    if (store.contains(QStringLiteral("overlay/fields"))) {
+    if (store.contains(QStringLiteral("infoBar/fields"))) {
         // Comma-separated ids; an empty value means "no fields". Unknown or repeated ids are dropped.
-        s.overlayFields.clear();
+        s.infoBarFields.clear();
         // Written as one comma-separated string; a hand-edited file without quotes reads as a list.
-        const QVariant stored = store.value(QStringLiteral("overlay/fields"));
+        const QVariant stored = store.value(QStringLiteral("infoBar/fields"));
         const QString joined = stored.typeId() == QMetaType::QStringList ? stored.toStringList().join(QLatin1Char(','))
                                                                           : stored.toString();
         const QStringList ids = joined.split(QLatin1Char(','), Qt::SkipEmptyParts);
         for (const QString &id : ids)
             for (const auto &[field, key] : kFields)
-                if (id == QLatin1String(key) && !s.overlayFields.contains(field))
-                    s.overlayFields.append(field);
+                if (id == QLatin1String(key) && !s.infoBarFields.contains(field))
+                    s.infoBarFields.append(field);
     }
     s.backgroundOpacity = sizeValue(store, QStringLiteral("window/backgroundOpacity"), defaults.backgroundOpacity, 0, 100);
     s.textOpacity = sizeValue(store, QStringLiteral("window/textOpacity"), defaults.textOpacity, kMinTextOpacity, 100);
@@ -255,7 +266,7 @@ Settings Settings::load()
     s.toolbarNames = boolValue(store, QStringLiteral("toolbar/names"), defaults.toolbarNames);
     s.toolbarAutoHide = boolValue(store, QStringLiteral("toolbar/autoHide"), defaults.toolbarAutoHide);
     if (store.contains(QStringLiteral("toolbar/buttons"))) {
-        // Comma-separated command keys, as the overlay's fields; empty: no buttons.
+        // Comma-separated command keys, as the information bar's fields; empty: no buttons.
         const QVariant stored = store.value(QStringLiteral("toolbar/buttons"));
         const QString joined = stored.typeId() == QMetaType::QStringList ? stored.toStringList().join(QLatin1Char(','))
                                                                           : stored.toString();
@@ -323,20 +334,22 @@ void Settings::save() const
     store.setValue(QStringLiteral("view/fitMode"), QString::fromLatin1(keyOf(kFitModes, fitMode)));
     store.setValue(QStringLiteral("view/enlargeSmallImages"), enlargeSmallImages);
     store.setValue(QStringLiteral("view/lockZoom"), lockZoom);
+    store.setValue(QStringLiteral("view/magnifierZoom"), magnifierZoom);
+    store.setValue(QStringLiteral("view/magnifierRadius"), magnifierRadius);
     store.setValue(QStringLiteral("window/matchImage"), QString::fromLatin1(keyOf(kWindowFits, windowFit)));
     store.setValue(QStringLiteral("window/matchImagePercent"), windowFitPercent);
     store.setValue(QStringLiteral("window/title"), QString::fromLatin1(keyOf(kTitleModes, titleMode)));
     store.setValue(QStringLiteral("window/pointerAutoHide"), pointerAutoHide);
     store.setValue(QStringLiteral("window/showInfo"), showInfo);
     store.setValue(QStringLiteral("overlay/histogram"), QString::fromLatin1(keyOf(kHistograms, histogram)));
-    store.setValue(QStringLiteral("window/showOverlay"), showOverlay);
-    store.setValue(QStringLiteral("overlay/display"), QString::fromLatin1(keyOf(kVisibilities, overlayVisibility)));
-    store.setValue(QStringLiteral("overlay/autoHide"), overlayAutoHide);
+    store.setValue(QStringLiteral("window/showInfoBar"), showInfoBar);
+    store.setValue(QStringLiteral("infoBar/display"), QString::fromLatin1(keyOf(kVisibilities, infoBarVisibility)));
+    store.setValue(QStringLiteral("infoBar/autoHide"), infoBarAutoHide);
     store.setValue(QStringLiteral("overlay/panelAutoHide"), panelAutoHide);
     QStringList ids;
-    for (OverlayField field : overlayFields)
+    for (InfoBarField field : infoBarFields)
         ids << QString::fromLatin1(keyOf(kFields, field));
-    store.setValue(QStringLiteral("overlay/fields"), ids.join(QLatin1Char(',')));
+    store.setValue(QStringLiteral("infoBar/fields"), ids.join(QLatin1Char(',')));
     store.setValue(QStringLiteral("window/backgroundOpacity"), backgroundOpacity);
     store.setValue(QStringLiteral("window/textOpacity"), textOpacity);
     store.setValue(QStringLiteral("overlay/outline"), overlayOutline);

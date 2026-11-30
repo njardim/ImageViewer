@@ -3,7 +3,7 @@
 //   viewer.cpp      display and view state;
 //   windowstates.cpp the window's states: the session's place, full screen (the image gliding), minimized;
 //   navigation.cpp  the folder, loading, preloading (D-33) and watching for changes;
-//   overlays.cpp    what is drawn over the image: information panel, top overlay (D-34),
+//   overlays.cpp    what is drawn over the image: information panel, information bar (D-34),
 //                   navigation buttons;
 //   toolbars.cpp    the toolbar at the top (D-87, D-112) and the slideshow's (D-65), and the hiding
 //                   of those and of the gallery while the pointer is still;
@@ -22,6 +22,7 @@
 #include "gallery.h"
 #include "histogram.h"
 #include "image.h"
+#include "magnifier.h"
 #include "renderer.h"
 #include "settings.h"
 #include "slideshow.h"
@@ -51,7 +52,7 @@
 #include <memory>
 #include <optional>
 
-// What is drawn over the image (panels, overlay, gallery) keeps kEdgeMargin from the window's
+// What is drawn over the image (panels, bars, gallery) keeps kEdgeMargin from the window's
 // edges and rounds its corners by kPanelRadius (D-58, D-60), logical pixels.
 inline constexpr double kEdgeMargin = 16.0;
 inline constexpr double kPanelRadius = 8.0;
@@ -63,7 +64,7 @@ inline constexpr QSize kMinWindowSize(320, 240);
 // File sizes as the platform's file manager shows them: Explorer counts in 1024s, Finder and the
 // Linux desktops in 1000s (overlays.cpp).
 QString fileSizeText(qint64 bytes, const QLocale &locale);
-// Between the top overlay's facts, the title's and a gallery tooltip's.
+// Between the information bar's facts, the title's and a gallery tooltip's.
 inline const QString kFieldSeparator = QStringLiteral("   ·   ");
 
 // One step of Zoom In or Zoom Out, and of a wheel notch.
@@ -96,12 +97,12 @@ public:
 
     // Every user command: one table drives the keyboard, the context menu and its submenus.
     enum class Command {
-        Open, ClearRecent, ShowInFolder, OpenWith, OpenWithOther, CopyImage, CopyPath,
+        Open, OpenRecent, ClearRecent, ShowInFolder, OpenWith, OpenWithOther, CopyImage, CopyPath,
         Rename, MoveToTrash, DeletePermanently, UndoTrash, Settings, Quit,
         Previous, Next, First, Last,
         ZoomIn, ZoomOut, Fit, FitWidth, FitHeight, Fill, ActualSize, LockZoom,
-        FullScreen, Minimize, Info, InfoOverlay, Checkerboard, Gallery, Toolbar,
-        RotateClockwise, RotateCounterclockwise, FlipHorizontal, FlipVertical, ColorPicker,
+        FullScreen, Minimize, Info, InfoBar, Checkerboard, Gallery, Toolbar,
+        RotateClockwise, RotateCounterclockwise, FlipHorizontal, FlipVertical, ColorPicker, Magnifier,
         ExposureUp, ExposureDown, ExposureReset, ToneMap, ClipWarning,
         PlayPause, PreviousFrame, NextFrame, Slideshow,
         About, AboutQt,
@@ -148,7 +149,7 @@ private:
     double currentZoom() const; // of the texture: device pixels per texel
     double sourceScale() const; // the file's pixels per texel: above 1 for a texture drawn smaller
     double naturalZoom() const; // the texture's zoom at 100 %: an SVG's own pixels one per device pixel (D-94)
-    double shownZoom() const;   // of the file's own pixels (the overlay's per cent)
+    double shownZoom() const;   // of the file's own pixels (the information bar's per cent)
     QRectF imageRect() const;
     void zoomAt(double factor, const QPointF &devicePos);
     void chooseFit(FitMode mode); // a command: the mode stays for the next images (D-65)
@@ -186,6 +187,17 @@ private:
     void fileSamplesRead();
     void placePicker(Renderer::Frame *frame) const;
     void copyPickerValue(int row);
+    // The magnifier (m_magnifier, D-125 to D-127; pointertools.cpp): while it is on, a round lens under
+    // the pointer shows the image larger and stands for the pointer over the image; the side zones
+    // rest, as while picking. The picker and it are never on together.
+    void toggleMagnifier();
+    // The wheel while it is on: its zoom over the lens, its radius with Ctrl; true when it took the
+    // wheel (`gesture`: a trackpad's scroll, which pans without Ctrl).
+    bool magnifierWheel(const QWheelEvent *e, bool gesture);
+    QString magnifierZoomNotice() const; // "Magnifier zoom: 4:1", when it is turned on or its zoom changes
+    bool overInterface(const QPointF &position) const; // logical pixels: on anything drawn over the image
+    bool magnifierShows() const;   // the lens under the pointer this frame
+    void placeMagnifier(Renderer::Frame *frame) const;
 
     // View actions.
     void rotate(int quarterTurns);
@@ -263,8 +275,8 @@ private:
 
     // toolbars.cpp: the toolbar at the top (m_mainToolbar, D-87, D-112), its buttons the user's
     // commands, its "…" panel (D-113); the slideshow's toolbar (m_slideshowBar, D-65), stop and pause
-    // or play below the top overlay, in the same look (D-113); the hiding of the bars, the gallery,
-    // the top overlay and the information panel while the pointer is still (AutoHide).
+    // or play below the information bar, in the same look (D-113); the hiding of the toolbars, the
+    // gallery, the information bar and the information panel while the pointer is still (AutoHide).
     static std::optional<Glyph> glyphFor(Command command); // none: not a toolbar button
     QString buttonName(Command command) const; // its menu text, without the dialog's "…"
     Toolbar::Look toolbarLook() const;         // both bars'
@@ -290,6 +302,8 @@ private:
     void toolbarButtonClicked(int id); // a button of either bar, or a row of the "…" panel
     void closeToolbarMenu();
     void showOpenWithMenu(const QPoint &globalPos);
+    void showRecentMenu(const QPoint &globalPos); // Open Recent as a menu of its own (D-125)
+    void fillRecentMenu(QMenu *menu); // the recent files and "Clear List": the context menu's and the toolbar's
     void fillOpenWithMenu(QMenu *menu); // the system's applications for the image, and "Other Application…"
     void toggleMainToolbar();
     bool slideshowInMainToolbar() const; // its buttons show there: the slideshow's own toolbar does not (D-112)
@@ -301,26 +315,26 @@ private:
     void configureAutoHide();    // from the settings: one delay, a switch each (D-113)
 
     // overlays.cpp
-    void updateOverlay();               // information panel (and the top overlay's content)
-    void updateTopOverlay();
+    void updateOverlay();               // everything over the image: the information panel, the information bar...
+    void updateInfoBar();
     void updateMessage();               // m_error, in the middle of the window (D-63)
     // The gallery (m_gallery, D-60), laid out for the window; navigation.cpp.
     void updateGallery();
     void galleryClicked(int slot);
     void toggleGallery();
-    // The top overlay's facts for `fields`, in its order and wording; also the title's (D-58).
-    QStringList overlayParts(const QList<OverlayField> &fields, int *nameIndex = nullptr) const;
-    // A gallery thumbnail's tooltip (D-116, D-117): the top overlay's chosen facts of its file, the
-    // name, dimensions, size and zoom (the one it would be shown at) on the first line, the others on
-    // the second.
+    // The information bar's facts for `fields`, in its order and wording; also the title's (D-58).
+    QStringList infoBarParts(const QList<InfoBarField> &fields, int *nameIndex = nullptr) const;
+    // A gallery thumbnail's tooltip (D-116, D-117, D-120): the information bar's chosen facts of its file,
+    // the name, dimensions and size on the first line, the others on the second; never the zoom.
     QString galleryTipText(int file) const;
     void updateTitle(); // per Settings::titleMode
-    OverlayVisibility topOverlayMode() const; // for full screen or window, whichever applies
-    bool topOverlayVisible() const;
+    InfoBarVisibility infoBarMode() const; // for full screen or window, whichever applies
+    bool infoBarVisible() const;
     void setPointerAtTop(bool atTop);
     double topActivationHeight() const; // logical pixels
     void placeOverlays(Renderer::Frame *frame) const;
     QRectF infoPanelRect() const; // device pixels: the information panel with its notices; empty: none
+    QRectF infoBarRect() const;   // device pixels: the information bar; empty when it does not show
     bool overHistogramChoice(const QPointF &position) const; // logical pixels: on the panel's histogram choice
     // Its menu (D-117), drawn by us below the choice: a row each for Colors, Luminance and None.
     QString histogramModeName(HistogramMode mode) const;
@@ -352,7 +366,7 @@ private:
     void installApplicationMenu();   // macOS: About and Settings in the application menu (D-96)
     void translateApplicationMenu(); // ... named in the language shown
     void showOpenDialog();
-    void toggleTopOverlay();
+    void toggleInfoBar();
     void toggleCheckerboard();
     void toggleLockZoom();
     void showSettings();
@@ -420,6 +434,7 @@ private:
     bool m_slideshowInMainToolbar = false; // as last laid out
     int m_toolbarMenuPress = -1;  // a row of the "…" panel pressed, a click when released on it
     QTimer m_tooltipTimer;        // a button's or a thumbnail's tooltip, once the pointer rests on it
+    QString m_galleryTipPath;     // the file under the pointer in the gallery, whose tooltip is due or shown (D-124)
     TipSource m_tipSource = TipSource::None; // the tooltip shown...
     QString m_tipText;
     QRectF m_tipAnchor;           // ...what it names, logical pixels...
@@ -427,7 +442,7 @@ private:
     QSize m_tipSize;              // ...its texture's size, device pixels...
     qreal m_tipDpr = 1.0;         // ...at this pixel ratio
     AutoHide m_galleryHide;       // the gallery (Settings::galleryAutoHide)
-    AutoHide m_overlayHide;       // the top overlay (Settings::overlayAutoHide, D-113)
+    AutoHide m_infoBarHide;       // the information bar (Settings::infoBarAutoHide, D-113)
     AutoHide m_panelHide;         // the information panel (Settings::panelAutoHide); its notices stay
     // Set from startDecode() until decodeFinished(). Not m_watcher.isRunning(): that is false
     // as soon as the worker ends, while the finished signal is still queued, and setting a
@@ -488,12 +503,12 @@ private:
     int m_quarterTurns = 0;
     bool m_mirrored = false;
     float m_exposureEv = 0.0f;
-    QSize m_overlaySize; // device pixels; empty when no overlay is shown
+    QSize m_panelSize; // the information panel's, device pixels; empty when it is not shown
     QSize m_messageSize; // likewise for the error in the middle of the window
     QString m_messageKey;
-    QString m_overlayOutput; // output description the overlay was built with
-    QSize m_topOverlaySize;  // device pixels; empty when there is nothing to show
-    QString m_topOverlayKey; // what the top overlay texture shows, to skip identical uploads
+    QString m_overlayOutput; // output description the panel and the information bar were built with
+    QSize m_infoBarSize;  // device pixels; empty when there is nothing to show
+    QString m_infoBarKey; // what the information bar's texture shows, to skip identical uploads
     QString m_panelKey;      // likewise for the information panel
     QRectF m_histogramChoice; // the panel's histogram choice, logical pixels in its texture; empty: none (D-116)
     bool m_histogramChoiceHover = false;
@@ -501,8 +516,8 @@ private:
     int m_histogramMenuHover = -1;     // ...the row under the pointer...
     QSize m_histogramMenuSize;         // ...its texture's size, device pixels
     bool m_grabbing = false;  // the image follows a drag: the closed hand (D-116)
-    bool m_pointerAtTop = false; // on-hover mode: the overlay is shown
-    QTimer m_topOverlayTimer;    // hides it after the pointer has left the top band
+    bool m_pointerAtTop = false; // on-hover mode: the information bar is shown
+    QTimer m_infoBarTimer;    // hides it after the pointer has left the top band
     QRect m_normalGeometry;  // last geometry while neither maximized nor full screen
     QRectF m_glideFrom;      // where the image was on the screen, global logical pixels (D-114)
     QElapsedTimer m_glideClock; // running while the image glides to its new place
@@ -523,6 +538,7 @@ private:
     bool m_pointerIn = false;      // ...when it is over the window
 
     ColorPicker m_picker;          // the color picker (D-115)
+    Magnifier m_magnifier;         // the magnifier (D-125)
     bool m_pickerOn = false;
     qint64 m_pickerTexture = 0;    // the cache key of its panel's texture the renderer has; 0: none
     QSize m_pickerTextureSize;     // ...and its size

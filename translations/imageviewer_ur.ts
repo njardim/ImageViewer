@@ -151,18 +151,7 @@
     </message>
 </context>
 <context>
-    <name>OpenWith</name>
-    <message>
-        <source>Choose an Application</source>
-        <translation>ایپلیکیشن منتخب کریں</translation>
-    </message>
-    <message>
-        <source>Applications (*.app)</source>
-        <translation>ایپلیکیشنز (*.app)</translation>
-    </message>
-</context>
-<context>
-    <name>Overlay</name>
+    <name>InfoBar</name>
     <message>
         <source>File name</source>
         <translation>فائل کا نام</translation>
@@ -190,6 +179,17 @@
     <message>
         <source>Display output</source>
         <translation>ڈسپلے آؤٹ پٹ</translation>
+    </message>
+</context>
+<context>
+    <name>OpenWith</name>
+    <message>
+        <source>Choose an Application</source>
+        <translation>ایپلیکیشن منتخب کریں</translation>
+    </message>
+    <message>
+        <source>Applications (*.app)</source>
+        <translation>ایپلیکیشنز (*.app)</translation>
     </message>
 </context>
 <context>
@@ -257,6 +257,10 @@
         <translation>انگریزی کے علاوہ دیگر زبانیں مشینی ترجمے ہیں جن کا اہلِ زبان کی جانب سے جائزہ لیا جانا باقی ہے۔</translation>
     </message>
     <message>
+        <source>Startup</source>
+        <translation>آغاز</translation>
+    </message>
+    <message>
         <source>Reopen the last image at startup</source>
         <translation>شروع ہونے پر آخری تصویر دوبارہ کھولیں</translation>
     </message>
@@ -285,6 +289,10 @@
         <translation>سفید</translation>
     </message>
     <message>
+        <source>Auto-hide UI elements after:</source>
+        <translation>انٹرفیس کے عناصر کو خودکار طور پر چھپائیں اتنے بعد:</translation>
+    </message>
+    <message>
         <source>Colors</source>
         <comment>histogram</comment>
         <extracomment>The information panel&apos;s histogram: the red, green and blue channels.</extracomment>
@@ -303,8 +311,8 @@
         <translation>کوئی نہیں</translation>
     </message>
     <message>
-        <source>Display the overlay:</source>
-        <translation>اوورلے دکھائیں:</translation>
+        <source>Appearance</source>
+        <translation>ظاہری شکل</translation>
     </message>
     <message>
         <source>Toolbar</source>
@@ -390,10 +398,6 @@
         <translation> سیکنڈ</translation>
     </message>
     <message>
-        <source>Language and text</source>
-        <translation>زبان اور متن</translation>
-    </message>
-    <message>
         <source>Small</source>
         <comment>font size</comment>
         <translation>چھوٹا</translation>
@@ -413,16 +417,8 @@
         <translation>فونٹ کا سائز:</translation>
     </message>
     <message>
-        <source>Startup and files</source>
-        <translation>آغاز اور فائلیں</translation>
-    </message>
-    <message>
         <source>Show the welcome screen at startup</source>
         <translation>آغاز پر خوش آمدید اسکرین دکھائیں</translation>
-    </message>
-    <message>
-        <source>Over the image</source>
-        <translation>تصویر کے اوپر</translation>
     </message>
     <message>
         <source>Fit to the window</source>
@@ -455,12 +451,6 @@
     <message>
         <source>Enlarge images smaller than the window</source>
         <translation>ونڈو سے چھوٹی تصاویر کو بڑا کریں</translation>
-    </message>
-    <message>
-        <source>Window</source>
-        <comment>settings group</comment>
-        <extracomment>The group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
-        <translation>ونڈو</translation>
     </message>
     <message>
         <source>Keep its size</source>
@@ -500,16 +490,18 @@
         <translation>نام، مقام، ابعاد، فائل کا سائز اور زوم</translation>
     </message>
     <message>
-        <source>The same as the overlay at the top</source>
-        <translation>اوپر اوورلے جیسا</translation>
-    </message>
-    <message>
         <source>Title bar:</source>
         <translation>ٹائٹل بار:</translation>
     </message>
     <message>
-        <source>The panels, the overlay, the gallery, the toolbars and the side buttons</source>
-        <translation>پینل، اوورلے، گیلری، ٹول بارز اور سائیڈ بٹن</translation>
+        <source>Magnifier zoom:</source>
+        <extracomment>The magnifier&apos;s own zoom, 2:1 to 32:1; say &quot;zoom&quot; as your language does in &quot;Zoom of a new image:&quot;.</extracomment>
+        <translation>محدب عدسے کا زوم:</translation>
+    </message>
+    <message>
+        <source>Control the magnifier&apos;s zoom with the mouse wheel, and its radius with %1 + mouse wheel.</source>
+        <extracomment>A note under the magnifier&apos;s settings. %1 is the modifier key as the system names it, &quot;Ctrl&quot; or &quot;⌘&quot;.</extracomment>
+        <translation>ماؤس وہیل سے محدب عدسے کا زوم اور %1 + ماؤس وہیل سے اس کا رداس کنٹرول کریں۔</translation>
     </message>
     <message>
         <source>Text and icon opacity:</source>
@@ -520,14 +512,6 @@
         <translation>ماؤس پوائنٹر ساکن رہنے پر خودکار طور پر چھپائیں</translation>
     </message>
     <message>
-        <source>For everything set to auto-hide: the bars, the gallery, the overlay, the panel and the mouse pointer.</source>
-        <translation>خودکار طور پر چھپنے کے لیے سیٹ کی گئی ہر چیز کے لیے: بارز، گیلری، اوورلے، پینل اور ماؤس پوائنٹر۔</translation>
-    </message>
-    <message>
-        <source>Auto-hide elements after:</source>
-        <translation>عناصر کو خودکار طور پر چھپائیں اتنے بعد:</translation>
-    </message>
-    <message>
         <source>Information panel</source>
         <translation>معلوماتی پینل</translation>
     </message>
@@ -536,20 +520,8 @@
         <translation>ہسٹوگرام:</translation>
     </message>
     <message>
-        <source>Overlay at the top</source>
-        <translation>اوپر اوورلے</translation>
-    </message>
-    <message>
-        <source>Appearance of the panel and the overlay</source>
-        <translation>پینل اور اوورلے کی شکل</translation>
-    </message>
-    <message>
         <source>Auto-hide the information panel</source>
         <translation>معلوماتی پینل خودکار طور پر چھپائیں</translation>
-    </message>
-    <message>
-        <source>Auto-hide the information overlay</source>
-        <translation>معلوماتی اوورلے خودکار طور پر چھپائیں</translation>
     </message>
     <message>
         <source>Information</source>
@@ -681,6 +653,48 @@
         <translation>نام</translation>
     </message>
     <message>
+        <source>Language and text</source>
+        <translation>زبان اور متن</translation>
+    </message>
+    <message>
+        <source>Application interface</source>
+        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
+        <translation>ایپلیکیشن کا انٹرفیس</translation>
+    </message>
+    <message>
+        <source>The same as the information bar</source>
+        <translation>معلوماتی بار جیسا</translation>
+    </message>
+    <message>
+        <source>Magnifier radius:</source>
+        <translation>محدب عدسے کا رداس:</translation>
+    </message>
+    <message>
+        <source>Overlay layers</source>
+        <extracomment>The Settings group of what is drawn over the image: the panels, the bars, the gallery, the buttons.</extracomment>
+        <translation>اوورلے پرتیں</translation>
+    </message>
+    <message>
+        <source>The panels, the information bar, the gallery, the toolbars and the side buttons</source>
+        <translation>پینل، معلوماتی بار، گیلری، ٹول بارز اور سائیڈ بٹن</translation>
+    </message>
+    <message>
+        <source>For everything set to auto-hide: the toolbars, the information bar, the gallery, the panel and the mouse pointer.</source>
+        <translation>خودکار طور پر چھپنے کے لیے سیٹ کی گئی ہر چیز کے لیے: ٹول بارز، معلوماتی بار، گیلری، پینل اور ماؤس پوائنٹر۔</translation>
+    </message>
+    <message>
+        <source>Information bar</source>
+        <translation>معلوماتی بار</translation>
+    </message>
+    <message>
+        <source>Display the bar:</source>
+        <translation>بار دکھائیں:</translation>
+    </message>
+    <message>
+        <source>Auto-hide the information bar</source>
+        <translation>معلوماتی بار خودکار طور پر چھپائیں</translation>
+    </message>
+    <message>
         <source>Date modified</source>
         <translation>ترمیم کی تاریخ</translation>
     </message>
@@ -735,11 +749,6 @@
     <message>
         <source>Image Formats</source>
         <translation>تصویری فارمیٹس</translation>
-    </message>
-    <message>
-        <source>Show the information overlay at the top (%1)</source>
-        <extracomment>%1: the keyboard shortcut, e.g. &quot;I&quot;.</extracomment>
-        <translation>اوپر معلوماتی اوورلے دکھائیں (%1)</translation>
     </message>
     <message>
         <source>Navigation</source>
@@ -818,6 +827,11 @@
     <message>
         <source>Restore Defaults</source>
         <translation>ڈیفالٹس بحال کریں</translation>
+    </message>
+    <message>
+        <source>Show the information bar at the top (%1)</source>
+        <extracomment>%1: the keyboard shortcut, e.g. &quot;I&quot;.</extracomment>
+        <translation>اوپر معلوماتی بار دکھائیں (%1)</translation>
     </message>
     <message>
         <source>Slideshow (%1)</source>
@@ -1109,11 +1123,6 @@
         <translation>کھولیں…</translation>
     </message>
     <message>
-        <source>Clear Menu</source>
-        <extracomment>Empties the Open Recent menu.</extracomment>
-        <translation>مینو صاف کریں</translation>
-    </message>
-    <message>
         <source>Show in Explorer</source>
         <translation>فائل ایکسپلورر میں دکھائیں</translation>
     </message>
@@ -1239,8 +1248,8 @@
         <translation>معلوماتی پینل</translation>
     </message>
     <message>
-        <source>Information Overlay</source>
-        <translation>معلوماتی اوورلے</translation>
+        <source>Information Bar</source>
+        <translation>معلوماتی بار</translation>
     </message>
     <message>
         <source>Checkerboard Background</source>
@@ -1273,6 +1282,11 @@
     <message>
         <source>Color Picker</source>
         <translation>رنگ چننے والا</translation>
+    </message>
+    <message>
+        <source>Magnifier</source>
+        <extracomment>The round lens that enlarges the image&apos;s pixels under the pointer.</extracomment>
+        <translation>محدب عدسہ</translation>
     </message>
     <message>
         <source>Increase Exposure (+½ EV)</source>
@@ -1326,6 +1340,11 @@
         <translation>حالیہ کھولیں</translation>
     </message>
     <message>
+        <source>Clear List</source>
+        <extracomment>Empties the Open Recent list, in the context menu and on the toolbar.</extracomment>
+        <translation>فہرست صاف کریں</translation>
+    </message>
+    <message>
         <source>Open With</source>
         <translation>اس کے ساتھ کھولیں</translation>
     </message>
@@ -1368,6 +1387,10 @@
     <message>
         <source>Zoom unlocked</source>
         <translation>زوم ان لاک ہو گیا</translation>
+    </message>
+    <message>
+        <source>Check for Updates</source>
+        <translation>اپ ڈیٹس دیکھیں</translation>
     </message>
     <message>
         <source>An image viewer you can trust. See every image exactly as its file defines it, pixel by pixel, and bit by bit, in SDR and HDR, on Windows, macOS and Linux.</source>
@@ -1548,6 +1571,16 @@
         <source>Copy</source>
         <extracomment>The color picker: the tooltip of a value, which a click copies.</extracomment>
         <translation>کاپی کریں</translation>
+    </message>
+    <message>
+        <source>Magnifier zoom: %1</source>
+        <extracomment>The magnifier&apos;s zoom, as its radius&apos;s notice says &quot;Magnifier radius: 125 px&quot;; %1 is e.g. &quot;4:1&quot;.</extracomment>
+        <translation>محدب عدسے کا زوم: %1</translation>
+    </message>
+    <message>
+        <source>Magnifier radius: %1 px</source>
+        <extracomment>The magnifier&apos;s radius, changed with Ctrl and the wheel: %1 a number of pixels.</extracomment>
+        <translation>محدب عدسے کا رداس: %1 px</translation>
     </message>
     <message>
         <source>Copied: %1</source>

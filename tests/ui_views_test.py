@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Interaction test on Xvfb, driven like a user with xdotool: what the window draws besides the
 image's own pixels (D-102: split from tests/ui_test.py, whose harness tests/ui_driver.py both share):
-  1. the title in the overlay's style with its fields (D-58); the gallery (D-60, D-65): G shows
+  1. the title in the information bar's style with its fields (D-58); the gallery (D-60, D-65): G shows
      it, the current thumbnail on the highlight colour and the hovered one fainter, its tooltip
      (D-116), a click
-     shows a thumbnail's image, the ring past the first image, the wheel scrolls, a file saved
+     shows a thumbnail's image, the ring past the first image, the wheel scrolls, the tooltip follows
+     the thumbnail under a still pointer after the wheel and the next image (D-124), a file saved
      again by an editor gets a new thumbnail (D-82), a folder that keeps changing gets every
      thumbnail (D-100), G hides it; large thumbnails and another highlight from the settings;
   2. an unreadable file shows the warning sign in the middle (D-63);
@@ -12,13 +13,16 @@ image's own pixels (D-102: split from tests/ui_test.py, whose harness tests/ui_d
      screen's pixel grid in every turn and mirror, 100 % by the document's own pixels;
   4. a folder of SVGs (D-94): one SVG worker per decoding thread, and the interface answers while
      they are read;
-  5. the toolbar (D-87, D-112): T shows it, the top overlay below it, a click on a button runs its
-     command, the slideshow's buttons on it and the slideshow's own toolbar only without them, the
+  5. the toolbar (D-87, D-112): T shows it, the information bar below it, a click on a button runs its
+     command, Open Recent's menu under its button (D-125), the slideshow's buttons on it and the slideshow's own toolbar only without them, the
      "…" panel of a narrow window, Settings and Quit on the bar beside it (D-115);
   6. the color picker (D-115): K turns it on, the pointer a cross over the image (D-116), its
      swatch shows the pixel under the pointer as the image shows it, the checks outside the image, a click picks, the file's own value is read
      again, a click on a value copies it, Esc leaves it; a drag in a closed hand; the information
-     panel's histogram and its choice from the panel (D-116).
+     panel's histogram and its choice from the panel (D-116);
+  7. the magnifier (D-125 to D-127): Y turns it on and the picker off, its lens shows the pixels at 2:1 to
+     32:1 through the wheel, its ring, Ctrl and the wheel its radius, never the view's zoom, both
+     saved for the next launch, K and Esc leave it.
 3 and 4 need the SVG renderer (scripts/build-svg.sh): a build without it skips them, CI fails.
 The application runs with its own HOME, XDG_CONFIG_HOME and XDG_DATA_HOME (trash), so the
 user's settings and trash are never touched.
@@ -60,9 +64,9 @@ try:
             os.makedirs(gallery_dir)
             for i in range(12):
                 Image.new("RGB", (160, 120), (20 * i, 100, 200 - 15 * i)).save(os.path.join(gallery_dir, f"g{i + 1:02}.png"))
-            edit_settings(("window", "title", "overlay"))  # D-58: the overlay's fields, in its style
+            edit_settings(("window", "title", "infoBar"))  # D-58: the information bar's fields, in its style
             app = launch([os.path.join(gallery_dir, "g01.png")], log)
-            wait_until("the title shows the overlay's fields in its style",
+            wait_until("the title shows the information bar's fields in its style",
                        lambda: re.fullmatch(r"g01\.png   ·   160 × 120   ·   .+ — ImageViewer", viewer()[0]) is not None)
             shown = lambda name: lambda: viewer()[0].startswith(name + "   ·   ")
             focus_viewer()
@@ -126,11 +130,31 @@ try:
             wait_until("left of the first image, the ring shows the last: g12.png", shown("g12.png"))
             xdotool("key", "Home")
             wait_until("Home shows g01.png", shown("g01.png"))
+            def tip_since(mark, name):
+                """A tooltip naming `name` drawn since the log held `mark` characters (D-124)."""
+                return lambda: re.search(r"(?m)tooltip: " + re.escape(name) + "   ·   ", log_text()[mark:]) is not None
+            mark = len(log_text())
             xdotool("mousemove", "--sync", str(mx), str(my))
+            wait_until("resting on the middle thumbnail shows g01.png's tooltip", tip_since(mark, "g01.png"))
+            mark = len(log_text())
             xdotool("click", "--repeat", "2", "--delay", "100", "5")  # two wheel steps down
-            time.sleep(0.5)
+            # The pointer stays where it is: once the wheel stops, the thumbnail now under it shows its
+            # tooltip after the usual delay, never the one it had before the scroll (D-124).
+            wait_until("after the wheel, the thumbnail under the still pointer shows its tooltip: g03.png",
+                       tip_since(mark, "g03.png"))
             xdotool("click", "1")
             wait_until("the wheel scrolls the gallery: two steps on, the middle shows g03.png", shown("g03.png"))
+            # The next image recentres the gallery under the still pointer: the tooltip names the new
+            # thumbnail there, g04.png, then g03.png again (D-124).
+            mark = len(log_text())
+            xdotool("key", "Right")
+            wait_until("Right shows g04.png", shown("g04.png"))
+            wait_until("the recentred gallery's thumbnail under the still pointer shows its tooltip: g04.png",
+                       tip_since(mark, "g04.png"))
+            mark = len(log_text())
+            xdotool("key", "Left")
+            wait_until("Left shows g03.png again", shown("g03.png"))
+            wait_until("...and the thumbnail under the pointer, g03.png, its tooltip", tip_since(mark, "g03.png"))
             # An editor saves the image beside it as editors do, a new file renamed over the old one
             # (the folder changes): the listing's size and time (D-82) give it a new thumbnail, a
             # 96 × 72 field of the new colour around the slot's centre.
@@ -282,33 +306,37 @@ try:
             xdotool("key", "q")
             app.wait(15)
 
-            # 5. The toolbar (D-87, D-112): T shows it at the top margin and saves it, the top overlay
+            # 5. The toolbar (D-87, D-112): T shows it at the top margin and saves it, the information bar
             # below it; a click on a button runs its command; while the slideshow runs, its button is
             # stop and pause, and the slideshow's own toolbar does not show, until the toolbar hides.
-            # The default bar is 726 px wide: Open | First, Previous, Slideshow, Next, Last | the
-            # rotations, flips and color picker | checkerboard, gallery, full screen | Settings, Quit,
-            # buttons of 40 px 2 apart and separators of 13 px, 6 px inside the panel.
-            edit_settings(("gallery", "show", "false"))
+            # The default bar with Open Recent chosen (off at first, D-127) is 810 px wide: Open, Open
+            # Recent | First, Previous, Slideshow, Next, Last | the rotations, flips, color picker and
+            # magnifier | checkerboard, gallery, full screen | Settings, Quit, buttons of 40 px 2 apart and
+            # separators of 13 px, 6 px inside the panel.
+            edit_settings(("gallery", "show", "false"),
+                          ("toolbar", "buttons", "Open,OpenRecent,Separator,First,Previous,Slideshow,Next,Last,Separator,"
+                           "RotateCounterclockwise,RotateClockwise,FlipHorizontal,FlipVertical,ColorPicker,Magnifier,"
+                           "Separator,Checkerboard,Gallery,FullScreen,Separator,Settings,Quit"))
             app = launch([os.path.join(gallery_dir, "g01.png")], log)
             wait_until("g01.png shown without the gallery", shown("g01.png"))
             focus_viewer()
             xdotool("key", "t")
             wait_until("T shows the toolbar and saves it", lambda: stored(r"(?ms)^\[toolbar\]\n(?:[^\[]*\n)?show=true$"))
             x, y, w, h = window_geometry()
-            left, middle = x + (w - 726) // 2, y + 16 + 26  # the bar's left edge, its buttons' middle row
+            left, middle = x + (w - 810) // 2, y + 16 + 26  # the bar's left edge, its buttons' middle row
             panel = 0x21 * (1 - round(70 * 2.55) / 255)  # black at 70 % over the background
 
             def bars_at_top():
                 # The toolbar's panel at the top margin (in the first separator's slot, above its line),
-                # the background in the 16 px below it, the top overlay's panel below that.
+                # the background in the 16 px below it, the information bar's panel below that.
                 shot = grab()
                 if shot is None:
                     return False
                 cx = x + w // 2
-                return (abs(int(shot[y + 20, left + 52][0]) - panel) <= 3 and abs(int(shot[y + 16 + 52 + 8, cx][0]) - 0x21) <= 2
+                return (abs(int(shot[y + 20, left + 94][0]) - panel) <= 3 and abs(int(shot[y + 16 + 52 + 8, cx][0]) - 0x21) <= 2
                         and abs(int(shot[y + 16 + 52 + 16 + 3, cx][0]) - panel) <= 3)
-            wait_until("the toolbar at the top margin, the top overlay 16 px below it", bars_at_top)
-            xdotool("mousemove", "--sync", str(left + 205), str(middle))  # Next
+            wait_until("the toolbar at the top margin, the information bar 16 px below it", bars_at_top)
+            xdotool("mousemove", "--sync", str(left + 247), str(middle))  # Next
 
             def toolbar_tip():
                 # Drawn by us (D-116): 8 px under the bar, below the button, on the hover's colour (the
@@ -317,15 +345,25 @@ try:
                 shot = grab()
                 if shot is None:
                     return False
-                tip = shot[y + 16 + 52 + 8 + 4, left + 205][:3].astype(int)
+                tip = shot[y + 16 + 52 + 8 + 4, left + 247][:3].astype(int)
                 return int(tip.max() - tip.min()) > 30
             wait_until("resting on a button shows its tooltip, 8 px under the bar, on the hover's colour", toolbar_tip)
             xdotool("click", "1")
             wait_until("a click on the toolbar's Next shows g02.png", shown("g02.png"))
+            # Open Recent (D-125): its menu, the context menu's own, under its button; its first file is
+            # the one opened last, g01.png, which the keys choose.
+            xdotool("mousemove", "--sync", str(left + 68), str(middle))  # Open Recent
+            xdotool("click", "1")
+            time.sleep(1)  # the menu shown
+            xdotool("key", "Down", "Return")
+            wait_until("Open Recent on the toolbar: its menu's first file, g01.png, opens", shown("g01.png"))
+            xdotool("mousemove", "--sync", str(left + 247), str(middle))  # Next again
+            xdotool("click", "1")
+            wait_until("Next shows g02.png again", shown("g02.png"))
 
             def slideshow_toolbar():
-                """The slideshow's own toolbar below the top overlay: a column a little left of the
-                middle, from below the toolbar's place down, crosses the overlay (30 rows) and, when
+                """The slideshow's own toolbar below the information bar: a column a little left of the
+                middle, from below the toolbar's place down, crosses the information bar (30 rows) and, when
                 it shows, the slideshow's toolbar (60 rows); None before a frame."""
                 shot = grab()
                 if shot is None:
@@ -339,7 +377,7 @@ try:
                 fail("the slideshow's own toolbar shows while the toolbar holds its buttons")
             print("ok   S: the slideshow's buttons on the toolbar, not its own toolbar as well")
             # Stop where start was, pause after it: the bar, one button wider, moved 21 px left.
-            xdotool("mousemove", "--sync", str(left - 21 + 163), str(middle))  # stop
+            xdotool("mousemove", "--sync", str(left - 21 + 205), str(middle))  # stop
             xdotool("click", "1")
             xdotool("key", "t")
             wait_until("T hides the toolbar and saves it", lambda: stored(r"(?ms)^\[toolbar\]\n(?:[^\[]*\n)?show=false$"))
@@ -351,10 +389,10 @@ try:
             xdotool("key", "s")
             wait_until("without the toolbar, the slideshow shows its own toolbar", lambda: slideshow_toolbar())
             xdotool("key", "s")
-            # A window of 660 px holds the bar up to the flips with "…" after them, then Settings and
-            # Quit, which stay on the bar after their separator (589 px of 628, D-115): the color
-            # picker, the checkerboard, the gallery and full screen go under "…", whose panel lists
-            # them below it (D-113); a click on a row runs its command.
+            # A window of 660 px holds the bar up to the horizontal flip with "…" after it, then Settings
+            # and Quit, which stay on the bar after their separator (589 px of 628, D-115): the vertical
+            # flip, the color picker, the magnifier, the checkerboard, the gallery and full screen go
+            # under "…", whose panel lists them below it (D-113); a click on a row runs its command.
             xdotool("key", "t")
             wait_until("T shows the toolbar again", lambda: stored(r"(?ms)^\[toolbar\]\n(?:[^\[]*\n)?show=true$"))
             xdotool("windowsize", "--sync", xdotool("search", "--onlyvisible", "--name", "ImageViewer$").stdout.split()[0],
@@ -365,9 +403,9 @@ try:
             xdotool("mousemove", "--sync", str(bar_left + 468), str(y + 16 + 26))  # "…"
             xdotool("click", "1")
             time.sleep(1)  # the panel drawn
-            xdotool("mousemove", "--sync", str(bar_left + 468), str(y + 16 + 52 + 6 + 6 + 32 + 16))  # its second row
+            xdotool("mousemove", "--sync", str(bar_left + 468), str(y + 16 + 52 + 6 + 6 + 3 * 32 + 16))  # its fourth row
             xdotool("click", "1")
-            wait_until("the \"…\" panel's second row, the checkerboard, runs its command",
+            wait_until("the \"…\" panel's fourth row, the checkerboard, runs its command",
                        lambda: stored(r"(?m)^checkerboard=true$"))
             xdotool("mousemove", "--sync", str(bar_left + 521), str(y + 16 + 26))  # Settings, still on the bar
             xdotool("click", "1")
@@ -385,7 +423,7 @@ try:
             app.wait(15)
 
             # 6. The color picker (D-115). An orange image and a 16-bit Display P3 one; the toolbar,
-            # the checkerboard and the overlay off. K turns the picker on: its panel at the bottom
+            # the checkerboard and the information bar off. K turns the picker on: its panel at the bottom
             # left, 190 px tall before a pick (the loupe, the swatches under it and the padding), the
             # swatch of the pixel under the pointer 10 px from its left, 130 from its top, 50 px a side
             # (D-116).
@@ -395,7 +433,7 @@ try:
             shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "p3red16.png"),
                         os.path.join(picker_dir, "b-p3red16.png"))
             edit_settings(("toolbar", "show", "false"), ("window", "checkerboard", "false"),
-                          ("window", "showOverlay", "false"))
+                          ("window", "showInfoBar", "false"))
             before = len(log_text())
             app = launch([os.path.join(picker_dir, "a-orange.png")], log)
             wait_until("a-orange.png shown", lambda: "decoded for display: a-orange.png" in log_text()[before:])
@@ -540,6 +578,98 @@ try:
             xdotool("key", "q")
             app.wait(15)
 
+            # 7. The magnifier (D-125 to D-127): Y turns it on, the picker off (one mode of the pointer at a
+            # time); its lens of 75 px under the pointer shows the image's pixels at 2:1, then 4:1 and
+            # 8:1 with the wheel over it, up to 32:1, each pixel a square: stripes 4 px wide at the image's
+            # 100 % are 8, 16 and 32 px wide in it; its ring at its edge in the panels' grey; Ctrl and the wheel
+            # change its radius by 25 px and never the view's zoom, which they change again once it is
+            # off; its scale and radius are saved and come back in the next launch; Y and Esc turn it off.
+            lens_dir = os.path.join(work, "lens")
+            os.makedirs(lens_dir)
+            stripes = np.zeros((300, 400, 3), np.uint8)
+            for i in range(0, 400, 8):
+                stripes[:, i:i + 4] = (220, 40, 40)
+                stripes[:, i + 4:i + 8] = (40, 60, 220)
+            Image.fromarray(stripes).save(os.path.join(lens_dir, "stripes.png"))
+            edit_settings(("toolbar", "show", "false"), ("window", "showInfoBar", "false"), ("gallery", "show", "false"))
+            before = len(log_text())
+            app = launch([os.path.join(lens_dir, "stripes.png")], log)
+            wait_until("stripes.png shown", lambda: "decoded for display: stripes.png" in log_text()[before:])
+            focus_viewer()
+            x, y, w, h = window_geometry()
+            cx, cy = x + w // 2 - 37, y + h // 2  # over the image, shown at 100 % in the middle
+
+            def stripe_width():
+                # The median run of one colour along the row through the pointer, within 70 px of it.
+                shot = grab()
+                if shot is None:
+                    return None
+                row = shot[cy, cx - 70:cx + 70, 0].astype(int) > 128  # red or not
+                edges = np.nonzero(np.diff(row.astype(int)))[0]
+                return int(np.median(np.diff(edges))) if len(edges) > 2 else None
+            xdotool("mousemove", "--sync", str(cx), str(cy))
+            wait_until("without the lens the stripes are 4 px wide", lambda: stripe_width() == 4)
+            xdotool("key", "k")
+            wait_until("K turns the picker on", lambda: "picker panel" in log_text()[before:])
+            mark = len(log_text())
+            xdotool("key", "y")
+            wait_until("Y turns the magnifier on at 2:1", lambda: "magnifier on 2" in log_text()[mark:])
+            xdotool("mousemove", "--sync", str(cx + 1), str(cy))  # a move: the lens follows the pointer
+            xdotool("mousemove", "--sync", str(cx), str(cy))
+            wait_until("the lens shows the pixels at 2:1: stripes 8 px wide", lambda: stripe_width() == 8)
+
+            def ring(radius=75):
+                shot = grab()
+                return shot is not None and int(shot[cy, cx + radius - 1, :3].min()) > 200  # its 2 px inside the edge
+            wait_until("its ring in the panels' grey at its edge", ring)
+            xdotool("click", "4")
+            wait_until("the wheel over the lens: 4:1, stripes 16 px wide",
+                       lambda: "magnifier zoom 4" in log_text()[mark:] and stripe_width() == 16)
+            xdotool("click", "4")
+            wait_until("...then 8:1, stripes 32 px wide", lambda: "magnifier zoom 8" in log_text()[mark:] and stripe_width() == 32)
+            xdotool("click", "4", "click", "4", "click", "4")
+            wait_until("...then 16:1 and 32:1, no further",
+                       lambda: "magnifier zoom 32" in log_text()[mark:] and log_text()[mark:].count("magnifier zoom") == 4)
+            xdotool("click", "5", "click", "5")
+            wait_until("...and back to 8:1", lambda: "magnifier zoom 8" in log_text()[mark:].split("magnifier zoom 32")[-1])
+
+            def ctrl_wheel(button, times=1):
+                xdotool("keydown", "ctrl")
+                for _ in range(times):
+                    xdotool("click", button)
+                xdotool("keyup", "ctrl")
+            ctrl_wheel("4")
+            wait_until("Ctrl and the wheel: a radius of 100 px",
+                       lambda: "magnifier radius 100" in log_text()[mark:] and ring(100))
+            ctrl_wheel("5", 3)
+            wait_until("...down to 50 px, no smaller", lambda: "magnifier radius 50" in log_text()[mark:] and ring(50))
+            wait_until("the zoom and the radius are saved",
+                       lambda: stored(r"(?m)^magnifierZoom=8$") and stored(r"(?m)^magnifierRadius=50$"))
+            mark = len(log_text())
+            xdotool("key", "k")
+            wait_until("K turns the magnifier off and the picker on", lambda: "magnifier off" in log_text()[mark:])
+            wait_until("the stripes 4 px wide again: Ctrl and the wheel left the view's zoom alone",
+                       lambda: stripe_width() == 4)
+            ctrl_wheel("4")
+            wait_until("with the magnifier off, Ctrl and the wheel zoom the view (125 %)", lambda: stripe_width() == 5)
+            ctrl_wheel("5")
+            wait_until("...and back to 100 %", lambda: stripe_width() == 4)
+            xdotool("key", "y")
+            wait_until("Y again: the magnifier, as it was left", lambda: "magnifier on 8 50" in log_text()[mark:])
+            xdotool("key", "Escape")
+            wait_until("Esc leaves it", lambda: log_text()[mark:].count("magnifier off") == 2)
+            xdotool("key", "q")
+            app.wait(15)
+            before = len(log_text())
+            app = launch([os.path.join(lens_dir, "stripes.png")], log)
+            wait_until("stripes.png shown again", lambda: "decoded for display: stripes.png" in log_text()[before:])
+            focus_viewer()
+            xdotool("key", "y")
+            wait_until("in the next launch the magnifier comes back at 8:1 and 50 px",
+                       lambda: "magnifier on 8 50" in log_text()[before:])
+            xdotool("key", "q")
+            app.wait(15)
+
             # 3 and 4 need the SVG renderer (scripts/build-svg.sh): a build without it skips them,
             # CI ($CI set) fails instead.
             if not svg_renderer:
@@ -558,6 +688,7 @@ try:
                     f.write('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200">'
                             '<rect width="200" height="200" fill="#fff"/>'
                             '<path d="M20 100.5H100" stroke="#000" stroke-width="0.25"/></svg>')
+                edit_settings(("view", "magnifierZoom", "16"), ("view", "magnifierRadius", "75"))
                 before = len(log_text())
                 app = launch([line], log)
                 wait_until("the SVG shown", lambda: grab() is not None and "line.svg" in viewer()[0])
@@ -574,6 +705,35 @@ try:
                             s[cy - 80:cy - 10, cx - 8:cx + 9].min(), s[cy + 10:cy + 80, cx - 8:cx + 9].min())
                 xdotool("key", "1")
                 wait_until("at 100 % the line is a light grey", lambda: (s := sides()) and 150 < s[0] < 230)
+
+                # The magnifier over the detail (D-126): at 195 % the detail draws the line half a pixel
+                # wide, a grey; the lens at 16:1 shows each of the detail's pixels as a square about eight
+                # pixels wide, so across the line one or two greys, each over several rows, never the
+                # ramp that reading between the detail's pixels would draw.
+                zoomed = len(log_text())
+                for _ in range(3):
+                    xdotool("key", "plus")
+                wait_until("at 195 % the detail drawn", lambda: "detail drawn: line.svg" in log_text()[zoomed:])
+                xdotool("mousemove", "--sync", str(cx - 60), str(cy))
+                xdotool("key", "y")
+                wait_until("the magnifier on at 16:1", lambda: "magnifier on 16" in log_text()[zoomed:])
+                xdotool("mousemove", "--sync", str(cx - 61), str(cy))
+
+                def lens_greys():
+                    shot = grab()
+                    if shot is None:
+                        return None
+                    column = shot.min(axis=2).astype(int)[cy - 40:cy + 41, cx - 61]
+                    return [int(v) for v in column if v < 245]
+
+                def squares():
+                    greys = lens_greys()
+                    return bool(greys) and len(set(greys)) <= 2 and len(greys) >= 4
+                wait_until("in the lens the detail's pixels are squares, not a ramp", squares)
+                xdotool("key", "y")
+                xdotool("mousemove", "--sync", str(cx), str(cy))
+                xdotool("key", "1")
+                wait_until("at 100 % again", lambda: (s := sides()) and 150 < s[0] < 230)
                 for _ in range(10):
                     xdotool("key", "plus")
                 wait_until("at 931 % the detail draws the line black, on the left", lambda: sides() == (0, 255, 255, 255))

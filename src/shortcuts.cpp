@@ -172,7 +172,7 @@ void SettingsDialog::refreshShortcutTexts()
     //: %1: the keyboard shortcut, e.g. "P".
     m_showInfo->setText(tr("Show the information panel (%1)").arg(keyName("Info")));
     //: %1: the keyboard shortcut, e.g. "I".
-    m_showOverlay->setText(tr("Show the information overlay at the top (%1)").arg(keyName("InfoOverlay")));
+    m_showInfoBar->setText(tr("Show the information bar at the top (%1)").arg(keyName("InfoBar")));
     //: %1: the key that shows and hides the gallery, e.g. "G".
     m_galleryBox->setTitle(tr("Gallery (%1)").arg(keyName("Gallery")));
     //: %1: the key that starts and stops the slideshow, e.g. "S".

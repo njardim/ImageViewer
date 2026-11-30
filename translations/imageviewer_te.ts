@@ -151,18 +151,7 @@
     </message>
 </context>
 <context>
-    <name>OpenWith</name>
-    <message>
-        <source>Choose an Application</source>
-        <translation>అప్లికేషన్‌ను ఎంచుకో</translation>
-    </message>
-    <message>
-        <source>Applications (*.app)</source>
-        <translation>అప్లికేషన్‌లు (*.app)</translation>
-    </message>
-</context>
-<context>
-    <name>Overlay</name>
+    <name>InfoBar</name>
     <message>
         <source>File name</source>
         <translation>ఫైల్ పేరు</translation>
@@ -190,6 +179,17 @@
     <message>
         <source>Display output</source>
         <translation>డిస్‌ప్లే అవుట్‌పుట్</translation>
+    </message>
+</context>
+<context>
+    <name>OpenWith</name>
+    <message>
+        <source>Choose an Application</source>
+        <translation>అప్లికేషన్‌ను ఎంచుకో</translation>
+    </message>
+    <message>
+        <source>Applications (*.app)</source>
+        <translation>అప్లికేషన్‌లు (*.app)</translation>
     </message>
 </context>
 <context>
@@ -257,6 +257,10 @@
         <translation>ఇంగ్లీష్ కాకుండా ఇతర భాషలు యంత్ర అనువాదాలు, ఇవి స్థానిక భాషా వక్తల సమీక్ష కోసం వేచి ఉన్నాయి.</translation>
     </message>
     <message>
+        <source>Startup</source>
+        <translation>ప్రారంభం</translation>
+    </message>
+    <message>
         <source>Reopen the last image at startup</source>
         <translation>ప్రారంభంలో చివరి చిత్రాన్ని మళ్లీ తెరువు</translation>
     </message>
@@ -285,6 +289,10 @@
         <translation>తెలుపు</translation>
     </message>
     <message>
+        <source>Auto-hide UI elements after:</source>
+        <translation>ఇంటర్‌ఫేస్ మూలకాలను స్వయంచాలకంగా దాచు ఇంత తర్వాత:</translation>
+    </message>
+    <message>
         <source>Colors</source>
         <comment>histogram</comment>
         <extracomment>The information panel&apos;s histogram: the red, green and blue channels.</extracomment>
@@ -303,8 +311,8 @@
         <translation>ఏదీ కాదు</translation>
     </message>
     <message>
-        <source>Display the overlay:</source>
-        <translation>ఓవర్‌లే చూపు:</translation>
+        <source>Appearance</source>
+        <translation>రూపం</translation>
     </message>
     <message>
         <source>Toolbar</source>
@@ -390,10 +398,6 @@
         <translation> సెకన్లు</translation>
     </message>
     <message>
-        <source>Language and text</source>
-        <translation>భాష మరియు వచనం</translation>
-    </message>
-    <message>
         <source>Small</source>
         <comment>font size</comment>
         <translation>చిన్నది</translation>
@@ -413,16 +417,8 @@
         <translation>ఫాంట్ పరిమాణం:</translation>
     </message>
     <message>
-        <source>Startup and files</source>
-        <translation>ప్రారంభం మరియు ఫైల్‌లు</translation>
-    </message>
-    <message>
         <source>Show the welcome screen at startup</source>
         <translation>ప్రారంభంలో స్వాగత తెరను చూపు</translation>
-    </message>
-    <message>
-        <source>Over the image</source>
-        <translation>చిత్రం పైన</translation>
     </message>
     <message>
         <source>Fit to the window</source>
@@ -455,12 +451,6 @@
     <message>
         <source>Enlarge images smaller than the window</source>
         <translation>విండో కంటే చిన్న చిత్రాలను పెద్దవి చేయి</translation>
-    </message>
-    <message>
-        <source>Window</source>
-        <comment>settings group</comment>
-        <extracomment>The group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
-        <translation>విండో</translation>
     </message>
     <message>
         <source>Keep its size</source>
@@ -500,16 +490,18 @@
         <translation>పేరు, స్థానం, కొలతలు, ఫైల్ పరిమాణం మరియు జూమ్</translation>
     </message>
     <message>
-        <source>The same as the overlay at the top</source>
-        <translation>పైన ఉన్న ఓవర్‌లే లాగే</translation>
-    </message>
-    <message>
         <source>Title bar:</source>
         <translation>టైటిల్ బార్:</translation>
     </message>
     <message>
-        <source>The panels, the overlay, the gallery, the toolbars and the side buttons</source>
-        <translation>ప్యానెల్‌లు, ఓవర్‌లే, గ్యాలరీ, టూల్‌బార్‌లు మరియు పక్క బటన్‌లు</translation>
+        <source>Magnifier zoom:</source>
+        <extracomment>The magnifier&apos;s own zoom, 2:1 to 32:1; say &quot;zoom&quot; as your language does in &quot;Zoom of a new image:&quot;.</extracomment>
+        <translation>భూతద్దం జూమ్:</translation>
+    </message>
+    <message>
+        <source>Control the magnifier&apos;s zoom with the mouse wheel, and its radius with %1 + mouse wheel.</source>
+        <extracomment>A note under the magnifier&apos;s settings. %1 is the modifier key as the system names it, &quot;Ctrl&quot; or &quot;⌘&quot;.</extracomment>
+        <translation>మౌస్ వీల్‌తో భూతద్దం జూమ్‌ను, %1 + మౌస్ వీల్‌తో దాని వ్యాసార్థాన్ని నియంత్రించండి.</translation>
     </message>
     <message>
         <source>Text and icon opacity:</source>
@@ -520,14 +512,6 @@
         <translation>మౌస్ పాయింటర్ కదలకుండా ఉన్నప్పుడు స్వయంచాలకంగా దాచు</translation>
     </message>
     <message>
-        <source>For everything set to auto-hide: the bars, the gallery, the overlay, the panel and the mouse pointer.</source>
-        <translation>స్వయంచాలకంగా దాచేలా సెట్ చేసిన అన్నింటికీ: బార్‌లు, గ్యాలరీ, ఓవర్‌లే, ప్యానెల్ మరియు మౌస్ పాయింటర్.</translation>
-    </message>
-    <message>
-        <source>Auto-hide elements after:</source>
-        <translation>మూలకాలను స్వయంచాలకంగా దాచు ఇంత తర్వాత:</translation>
-    </message>
-    <message>
         <source>Information panel</source>
         <translation>సమాచార ప్యానెల్</translation>
     </message>
@@ -536,20 +520,8 @@
         <translation>హిస్టోగ్రామ్:</translation>
     </message>
     <message>
-        <source>Overlay at the top</source>
-        <translation>పైన ఓవర్‌లే</translation>
-    </message>
-    <message>
-        <source>Appearance of the panel and the overlay</source>
-        <translation>ప్యానెల్ మరియు ఓవర్‌లే రూపం</translation>
-    </message>
-    <message>
         <source>Auto-hide the information panel</source>
         <translation>సమాచార ప్యానెల్‌ను స్వయంచాలకంగా దాచు</translation>
-    </message>
-    <message>
-        <source>Auto-hide the information overlay</source>
-        <translation>సమాచార ఓవర్‌లేను స్వయంచాలకంగా దాచు</translation>
     </message>
     <message>
         <source>Information</source>
@@ -681,6 +653,48 @@
         <translation>పేరు</translation>
     </message>
     <message>
+        <source>Language and text</source>
+        <translation>భాష మరియు వచనం</translation>
+    </message>
+    <message>
+        <source>Application interface</source>
+        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
+        <translation>అనువర్తన ఇంటర్‌ఫేస్</translation>
+    </message>
+    <message>
+        <source>The same as the information bar</source>
+        <translation>సమాచార పట్టీ లాగే</translation>
+    </message>
+    <message>
+        <source>Magnifier radius:</source>
+        <translation>భూతద్దం వ్యాసార్థం:</translation>
+    </message>
+    <message>
+        <source>Overlay layers</source>
+        <extracomment>The Settings group of what is drawn over the image: the panels, the bars, the gallery, the buttons.</extracomment>
+        <translation>ఓవర్‌లే పొరలు</translation>
+    </message>
+    <message>
+        <source>The panels, the information bar, the gallery, the toolbars and the side buttons</source>
+        <translation>ప్యానెల్‌లు, సమాచార పట్టీ, గ్యాలరీ, టూల్‌బార్‌లు మరియు పక్క బటన్‌లు</translation>
+    </message>
+    <message>
+        <source>For everything set to auto-hide: the toolbars, the information bar, the gallery, the panel and the mouse pointer.</source>
+        <translation>స్వయంచాలకంగా దాచేలా సెట్ చేసిన అన్నింటికీ: టూల్‌బార్‌లు, సమాచార పట్టీ, గ్యాలరీ, ప్యానెల్ మరియు మౌస్ పాయింటర్.</translation>
+    </message>
+    <message>
+        <source>Information bar</source>
+        <translation>సమాచార పట్టీ</translation>
+    </message>
+    <message>
+        <source>Display the bar:</source>
+        <translation>పట్టీ చూపు:</translation>
+    </message>
+    <message>
+        <source>Auto-hide the information bar</source>
+        <translation>సమాచార పట్టీని స్వయంచాలకంగా దాచు</translation>
+    </message>
+    <message>
         <source>Date modified</source>
         <translation>సవరించిన తేదీ</translation>
     </message>
@@ -735,11 +749,6 @@
     <message>
         <source>Image Formats</source>
         <translation>చిత్ర ఫార్మాట్‌లు</translation>
-    </message>
-    <message>
-        <source>Show the information overlay at the top (%1)</source>
-        <extracomment>%1: the keyboard shortcut, e.g. &quot;I&quot;.</extracomment>
-        <translation>పైన సమాచార ఓవర్‌లే చూపు (%1)</translation>
     </message>
     <message>
         <source>Navigation</source>
@@ -818,6 +827,11 @@
     <message>
         <source>Restore Defaults</source>
         <translation>డిఫాల్ట్‌లను పునరుద్ధరించు</translation>
+    </message>
+    <message>
+        <source>Show the information bar at the top (%1)</source>
+        <extracomment>%1: the keyboard shortcut, e.g. &quot;I&quot;.</extracomment>
+        <translation>పైన సమాచార పట్టీ చూపు (%1)</translation>
     </message>
     <message>
         <source>Slideshow (%1)</source>
@@ -1109,11 +1123,6 @@
         <translation>తెరువు…</translation>
     </message>
     <message>
-        <source>Clear Menu</source>
-        <extracomment>Empties the Open Recent menu.</extracomment>
-        <translation>మెనూను క్లియర్ చేయి</translation>
-    </message>
-    <message>
         <source>Show in Explorer</source>
         <translation>ఫైల్ ఎక్స్‌ప్లోరర్‌లో చూపు</translation>
     </message>
@@ -1239,8 +1248,8 @@
         <translation>సమాచార ప్యానెల్</translation>
     </message>
     <message>
-        <source>Information Overlay</source>
-        <translation>సమాచార ఓవర్‌లే</translation>
+        <source>Information Bar</source>
+        <translation>సమాచార పట్టీ</translation>
     </message>
     <message>
         <source>Checkerboard Background</source>
@@ -1273,6 +1282,11 @@
     <message>
         <source>Color Picker</source>
         <translation>రంగు ఎంపిక సాధనం</translation>
+    </message>
+    <message>
+        <source>Magnifier</source>
+        <extracomment>The round lens that enlarges the image&apos;s pixels under the pointer.</extracomment>
+        <translation>భూతద్దం</translation>
     </message>
     <message>
         <source>Increase Exposure (+½ EV)</source>
@@ -1326,6 +1340,11 @@
         <translation>ఇటీవలివి తెరువు</translation>
     </message>
     <message>
+        <source>Clear List</source>
+        <extracomment>Empties the Open Recent list, in the context menu and on the toolbar.</extracomment>
+        <translation>జాబితాను క్లియర్ చేయి</translation>
+    </message>
+    <message>
         <source>Open With</source>
         <translation>దీనితో తెరువు</translation>
     </message>
@@ -1368,6 +1387,10 @@
     <message>
         <source>Zoom unlocked</source>
         <translation>జూమ్ అన్‌లాక్ చేయబడింది</translation>
+    </message>
+    <message>
+        <source>Check for Updates</source>
+        <translation>నవీకరణల కోసం తనిఖీ చేయి</translation>
     </message>
     <message>
         <source>An image viewer you can trust. See every image exactly as its file defines it, pixel by pixel, and bit by bit, in SDR and HDR, on Windows, macOS and Linux.</source>
@@ -1548,6 +1571,16 @@
         <source>Copy</source>
         <extracomment>The color picker: the tooltip of a value, which a click copies.</extracomment>
         <translation>కాపీ చేయి</translation>
+    </message>
+    <message>
+        <source>Magnifier zoom: %1</source>
+        <extracomment>The magnifier&apos;s zoom, as its radius&apos;s notice says &quot;Magnifier radius: 125 px&quot;; %1 is e.g. &quot;4:1&quot;.</extracomment>
+        <translation>భూతద్దం జూమ్: %1</translation>
+    </message>
+    <message>
+        <source>Magnifier radius: %1 px</source>
+        <extracomment>The magnifier&apos;s radius, changed with Ctrl and the wheel: %1 a number of pixels.</extracomment>
+        <translation>భూతద్దం వ్యాసార్థం: %1 px</translation>
     </message>
     <message>
         <source>Copied: %1</source>

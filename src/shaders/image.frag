@@ -37,6 +37,14 @@ layout(std140, binding = 0) uniform Params {
     vec4 currentRect;
     vec4 pickedRect;
     vec4 pickedColour;
+    // The magnifier (D-125), device pixels: lens.xy its centre, lens.z its radius, lens.w how many
+    // times larger than the view it shows the image (0: none); lensRing.x the width of the ring at its
+    // edge, lensRing.y its grey (sRGB-encoded) and lensRing.z its opacity, lensRing.w the width of the
+    // dark line outside the ring; lensTexture.xy the image texture's size in texels, lensTexture.zw
+    // the zoom's detail's (D-126).
+    vec4 lens;
+    vec4 lensRing;
+    vec4 lensTexture;
 };
 
 layout(binding = 1) uniform sampler2D tex; // the image
@@ -199,6 +207,59 @@ vec4 picker(vec2 p)
     return vec4(0.0);
 }
 
+// The image, or the window's background beyond it, as the view shows it at `p` (device pixels).
+vec3 viewAt(vec2 p)
+{
+    vec2 d = p - imageRect.xy;
+    vec3 rgb = displayed(uvMap.xy + d.x * uvMap.zw + d.y * uvMapY.xy);
+    return within(p, imageRect) ? rgb : outside.rgb;
+}
+
+// Coverage of the band from radius a to b at the distance r, its edges antialiased over a pixel.
+float band(float r, float a, float b)
+{
+    return clamp(r - a + 0.5, 0.0, 1.0) * clamp(b - r + 0.5, 0.0, 1.0);
+}
+
+vec3 overUi(vec3 under, vec4 ui, bool present);
+
+// The magnifier (D-125) at `p` over `rgb`, what the view shows there: within the lens, the point of
+// the view it enlarges, each texel a square (its centre, from the full-size level: these pixels are
+// not the view's neighbours), or the zoom's detail where it covers that point (an SVG drawn again at
+// the scale shown, finer than its texture), each of its texels a square likewise (D-126), through the
+// image's output stage; at its edge a ring in the interface's grey with a dark line outside it, seen
+// over any image.
+vec3 lensed(vec2 p, vec3 rgb)
+{
+    if (lens.w <= 0.0)
+        return rgb;
+    vec2 d = p - lens.xy;
+    float r = length(d);
+    if (r > lens.z + lensRing.w + 1.0)
+        return rgb;
+    vec2 q = lens.xy + d / lens.w;
+    vec2 dq = q - imageRect.xy;
+    vec2 uv = uvMap.xy + dq.x * uvMap.zw + dq.y * uvMapY.xy;
+    vec2 size = max(lensTexture.xy, vec2(1.0));
+    vec2 texel = (floor(uv * size) + 0.5) / size;
+    vec3 under = background.rgb;
+    if (checker.z > 0.5) {
+        vec2 cell = floor(texel * checker.xy);
+        if (mod(cell.x + cell.y, 2.0) >= 1.0)
+            under = checkerColour.rgb;
+    }
+    vec2 duv = (uv - detailRect.xy) / max(detailRect.zw, vec2(1e-9));
+    bool fine = detailRect.z > 0.0 && all(greaterThanEqual(duv, vec2(0.0))) && all(lessThanEqual(duv, vec2(1.0)));
+    vec2 detailSize = max(lensTexture.zw, vec2(1.0));
+    vec2 detailTexel = (floor(duv * detailSize) + 0.5) / detailSize;
+    vec4 seen = fine ? textureLod(detail, detailTexel, 0.0) : textureLod(tex, texel, 0.0);
+    vec3 inner = within(q, imageRect) ? shade(seen, under) : outside.rgb;
+    rgb = mix(rgb, inner, clamp(lens.z - r + 0.5, 0.0, 1.0));
+    rgb = overUi(rgb, vec4(0.0, 0.0, 0.0, 0.6 * band(r, lens.z, lens.z + lensRing.w)), true);
+    float ring = band(r, lens.z - lensRing.x, lens.z) * lensRing.z;
+    return overUi(rgb, vec4(vec3(lensRing.y * ring), ring), true);
+}
+
 vec3 encodeOutput(vec3 rgb)
 {
     if (modes.x == MODE_SCRGB)
@@ -224,15 +285,17 @@ void main()
         fragColor = vec4(encodeOutput(displayed(v_texcoord)), 1.0);
         return;
     }
-    // Overlay quad number `layer` (its texture coordinates carry -1 - layer).
+    // Overlay quad number `layer` (its texture coordinates carry -1 - layer); after the twelve layers,
+    // the magnifier's quad (D-125), drawn over the image and under every layer.
     int layer = int(-v_texcoord.x + 0.5) - 1;
     vec2 p = vec2(gl_FragCoord.x, modes.w != 0 ? uvMapY.z - gl_FragCoord.y : gl_FragCoord.y);
     // Every texture is read on every pixel of the quad (the same branch for all of them, so the
     // image's mipmaps get well-defined derivatives); the rectangles choose what counts.
-    vec2 d = p - imageRect.xy;
-    vec3 rgb = displayed(uvMap.xy + d.x * uvMap.zw + d.y * uvMapY.xy);
-    if (!within(p, imageRect))
-        rgb = outside.rgb;
+    vec3 rgb = lensed(p, viewAt(p));
+    if (layer >= 12) {
+        fragColor = vec4(encodeOutput(rgb), 1.0);
+        return;
+    }
     vec4 ui0 = texture(overlay0, (p - layers[0].xy) / max(layers[0].zw, vec2(1.0)));
     vec4 ui1 = texture(overlay1, (p - layers[1].xy) / max(layers[1].zw, vec2(1.0)));
     vec4 ui2 = texture(overlay2, (p - layers[2].xy) / max(layers[2].zw, vec2(1.0)));

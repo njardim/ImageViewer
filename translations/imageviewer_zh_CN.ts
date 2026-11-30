@@ -151,18 +151,7 @@
     </message>
 </context>
 <context>
-    <name>OpenWith</name>
-    <message>
-        <source>Choose an Application</source>
-        <translation>选择应用程序</translation>
-    </message>
-    <message>
-        <source>Applications (*.app)</source>
-        <translation>应用程序 (*.app)</translation>
-    </message>
-</context>
-<context>
-    <name>Overlay</name>
+    <name>InfoBar</name>
     <message>
         <source>File name</source>
         <translation>文件名</translation>
@@ -190,6 +179,17 @@
     <message>
         <source>Display output</source>
         <translation>显示输出</translation>
+    </message>
+</context>
+<context>
+    <name>OpenWith</name>
+    <message>
+        <source>Choose an Application</source>
+        <translation>选择应用程序</translation>
+    </message>
+    <message>
+        <source>Applications (*.app)</source>
+        <translation>应用程序 (*.app)</translation>
     </message>
 </context>
 <context>
@@ -257,6 +257,10 @@
         <translation>除英语外，其他语言均为机器翻译，有待母语人士审校。</translation>
     </message>
     <message>
+        <source>Startup</source>
+        <translation>启动</translation>
+    </message>
+    <message>
         <source>Reopen the last image at startup</source>
         <translation>启动时重新打开上次查看的图像</translation>
     </message>
@@ -285,6 +289,10 @@
         <translation>白色</translation>
     </message>
     <message>
+        <source>Auto-hide UI elements after:</source>
+        <translation>自动隐藏界面元素的时间：</translation>
+    </message>
+    <message>
         <source>Colors</source>
         <comment>histogram</comment>
         <extracomment>The information panel&apos;s histogram: the red, green and blue channels.</extracomment>
@@ -303,8 +311,8 @@
         <translation>无</translation>
     </message>
     <message>
-        <source>Display the overlay:</source>
-        <translation>显示叠加层：</translation>
+        <source>Appearance</source>
+        <translation>外观</translation>
     </message>
     <message>
         <source>Toolbar</source>
@@ -390,10 +398,6 @@
         <translation>秒</translation>
     </message>
     <message>
-        <source>Language and text</source>
-        <translation>语言和文字</translation>
-    </message>
-    <message>
         <source>Small</source>
         <comment>font size</comment>
         <translation>小</translation>
@@ -413,16 +417,8 @@
         <translation>字体大小：</translation>
     </message>
     <message>
-        <source>Startup and files</source>
-        <translation>启动和文件</translation>
-    </message>
-    <message>
         <source>Show the welcome screen at startup</source>
         <translation>启动时显示欢迎屏幕</translation>
-    </message>
-    <message>
-        <source>Over the image</source>
-        <translation>图像上方</translation>
     </message>
     <message>
         <source>Fit to the window</source>
@@ -455,12 +451,6 @@
     <message>
         <source>Enlarge images smaller than the window</source>
         <translation>放大小于窗口的图像</translation>
-    </message>
-    <message>
-        <source>Window</source>
-        <comment>settings group</comment>
-        <extracomment>The group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
-        <translation>窗口</translation>
     </message>
     <message>
         <source>Keep its size</source>
@@ -500,16 +490,18 @@
         <translation>名称、位置、尺寸、文件大小和缩放</translation>
     </message>
     <message>
-        <source>The same as the overlay at the top</source>
-        <translation>与顶部叠加层相同</translation>
-    </message>
-    <message>
         <source>Title bar:</source>
         <translation>标题栏：</translation>
     </message>
     <message>
-        <source>The panels, the overlay, the gallery, the toolbars and the side buttons</source>
-        <translation>面板、叠加层、图库、工具栏和侧边按钮</translation>
+        <source>Magnifier zoom:</source>
+        <extracomment>The magnifier&apos;s own zoom, 2:1 to 32:1; say &quot;zoom&quot; as your language does in &quot;Zoom of a new image:&quot;.</extracomment>
+        <translation>放大镜缩放：</translation>
+    </message>
+    <message>
+        <source>Control the magnifier&apos;s zoom with the mouse wheel, and its radius with %1 + mouse wheel.</source>
+        <extracomment>A note under the magnifier&apos;s settings. %1 is the modifier key as the system names it, &quot;Ctrl&quot; or &quot;⌘&quot;.</extracomment>
+        <translation>用鼠标滚轮控制放大镜的缩放，用 %1 + 鼠标滚轮控制其半径。</translation>
     </message>
     <message>
         <source>Text and icon opacity:</source>
@@ -520,14 +512,6 @@
         <translation>鼠标指针静止时自动隐藏</translation>
     </message>
     <message>
-        <source>For everything set to auto-hide: the bars, the gallery, the overlay, the panel and the mouse pointer.</source>
-        <translation>适用于所有设为自动隐藏的元素：工具栏、图库、叠加层、面板和鼠标指针。</translation>
-    </message>
-    <message>
-        <source>Auto-hide elements after:</source>
-        <translation>自动隐藏元素的时间：</translation>
-    </message>
-    <message>
         <source>Information panel</source>
         <translation>信息面板</translation>
     </message>
@@ -536,20 +520,8 @@
         <translation>直方图：</translation>
     </message>
     <message>
-        <source>Overlay at the top</source>
-        <translation>顶部叠加层</translation>
-    </message>
-    <message>
-        <source>Appearance of the panel and the overlay</source>
-        <translation>面板和叠加层的外观</translation>
-    </message>
-    <message>
         <source>Auto-hide the information panel</source>
         <translation>自动隐藏信息面板</translation>
-    </message>
-    <message>
-        <source>Auto-hide the information overlay</source>
-        <translation>自动隐藏信息叠加层</translation>
     </message>
     <message>
         <source>Information</source>
@@ -681,6 +653,48 @@
         <translation>名称</translation>
     </message>
     <message>
+        <source>Language and text</source>
+        <translation>语言和文字</translation>
+    </message>
+    <message>
+        <source>Application interface</source>
+        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
+        <translation>应用程序界面</translation>
+    </message>
+    <message>
+        <source>The same as the information bar</source>
+        <translation>与信息栏相同</translation>
+    </message>
+    <message>
+        <source>Magnifier radius:</source>
+        <translation>放大镜半径：</translation>
+    </message>
+    <message>
+        <source>Overlay layers</source>
+        <extracomment>The Settings group of what is drawn over the image: the panels, the bars, the gallery, the buttons.</extracomment>
+        <translation>叠加图层</translation>
+    </message>
+    <message>
+        <source>The panels, the information bar, the gallery, the toolbars and the side buttons</source>
+        <translation>面板、信息栏、图库、工具栏和侧边按钮</translation>
+    </message>
+    <message>
+        <source>For everything set to auto-hide: the toolbars, the information bar, the gallery, the panel and the mouse pointer.</source>
+        <translation>适用于所有设为自动隐藏的元素：工具栏、信息栏、图库、面板和鼠标指针。</translation>
+    </message>
+    <message>
+        <source>Information bar</source>
+        <translation>信息栏</translation>
+    </message>
+    <message>
+        <source>Display the bar:</source>
+        <translation>显示信息栏：</translation>
+    </message>
+    <message>
+        <source>Auto-hide the information bar</source>
+        <translation>自动隐藏信息栏</translation>
+    </message>
+    <message>
         <source>Date modified</source>
         <translation>修改日期</translation>
     </message>
@@ -735,11 +749,6 @@
     <message>
         <source>Image Formats</source>
         <translation>图像格式</translation>
-    </message>
-    <message>
-        <source>Show the information overlay at the top (%1)</source>
-        <extracomment>%1: the keyboard shortcut, e.g. &quot;I&quot;.</extracomment>
-        <translation>在顶部显示信息叠加层（%1）</translation>
     </message>
     <message>
         <source>Navigation</source>
@@ -818,6 +827,11 @@
     <message>
         <source>Restore Defaults</source>
         <translation>恢复默认值</translation>
+    </message>
+    <message>
+        <source>Show the information bar at the top (%1)</source>
+        <extracomment>%1: the keyboard shortcut, e.g. &quot;I&quot;.</extracomment>
+        <translation>在顶部显示信息栏（%1）</translation>
     </message>
     <message>
         <source>Slideshow (%1)</source>
@@ -1109,11 +1123,6 @@
         <translation>打开…</translation>
     </message>
     <message>
-        <source>Clear Menu</source>
-        <extracomment>Empties the Open Recent menu.</extracomment>
-        <translation>清除菜单</translation>
-    </message>
-    <message>
         <source>Show in Explorer</source>
         <translation>在文件资源管理器中显示</translation>
     </message>
@@ -1239,8 +1248,8 @@
         <translation>信息面板</translation>
     </message>
     <message>
-        <source>Information Overlay</source>
-        <translation>信息叠加层</translation>
+        <source>Information Bar</source>
+        <translation>信息栏</translation>
     </message>
     <message>
         <source>Checkerboard Background</source>
@@ -1273,6 +1282,11 @@
     <message>
         <source>Color Picker</source>
         <translation>取色器</translation>
+    </message>
+    <message>
+        <source>Magnifier</source>
+        <extracomment>The round lens that enlarges the image&apos;s pixels under the pointer.</extracomment>
+        <translation>放大镜</translation>
     </message>
     <message>
         <source>Increase Exposure (+½ EV)</source>
@@ -1326,6 +1340,11 @@
         <translation>打开最近使用的文件</translation>
     </message>
     <message>
+        <source>Clear List</source>
+        <extracomment>Empties the Open Recent list, in the context menu and on the toolbar.</extracomment>
+        <translation>清除列表</translation>
+    </message>
+    <message>
         <source>Open With</source>
         <translation>打开方式</translation>
     </message>
@@ -1368,6 +1387,10 @@
     <message>
         <source>Zoom unlocked</source>
         <translation>缩放已解锁</translation>
+    </message>
+    <message>
+        <source>Check for Updates</source>
+        <translation>检查更新</translation>
     </message>
     <message>
         <source>An image viewer you can trust. See every image exactly as its file defines it, pixel by pixel, and bit by bit, in SDR and HDR, on Windows, macOS and Linux.</source>
@@ -1548,6 +1571,16 @@
         <source>Copy</source>
         <extracomment>The color picker: the tooltip of a value, which a click copies.</extracomment>
         <translation>复制</translation>
+    </message>
+    <message>
+        <source>Magnifier zoom: %1</source>
+        <extracomment>The magnifier&apos;s zoom, as its radius&apos;s notice says &quot;Magnifier radius: 125 px&quot;; %1 is e.g. &quot;4:1&quot;.</extracomment>
+        <translation>放大镜缩放：%1</translation>
+    </message>
+    <message>
+        <source>Magnifier radius: %1 px</source>
+        <extracomment>The magnifier&apos;s radius, changed with Ctrl and the wheel: %1 a number of pixels.</extracomment>
+        <translation>放大镜半径：%1 px</translation>
     </message>
     <message>
         <source>Copied: %1</source>

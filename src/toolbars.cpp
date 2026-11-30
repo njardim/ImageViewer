@@ -2,9 +2,9 @@
 // playback.cpp). The toolbar at the top (D-87, D-112): the commands the user chose, as buttons, each
 // run through run() as a key's (D-85), and the "…" panel of what a narrow window cannot hold
 // (D-113); the slideshow's toolbar (D-65): stop, then pause or play, in the same look, a Toolbar of
-// its own (the owner, D-113); and the hiding of the bars, the gallery, the top overlay and the
-// information panel while the pointer is still (AutoHide), after the one delay of the settings. At
-// the top, the toolbar first, then the top overlay, then the slideshow's toolbar, which shows only
+// its own (the owner, D-113); and the hiding of the toolbars, the gallery, the information bar and
+// the information panel while the pointer is still (AutoHide), after the one delay of the settings.
+// At the top, the toolbar first, then the information bar, then the slideshow's toolbar, which shows only
 // while the toolbar does not hold the slideshow's buttons: never two controls for one thing at once
 // (the owner, D-112). What hides by itself gives its place to what is below or above it, as when it
 // is switched off (the owner, D-113). And the tooltips over the image, drawn by us (D-116): a
@@ -18,6 +18,7 @@
 #include <QFileInfo>
 #include <QFontMetricsF>
 #include <QGuiApplication>
+#include <QLoggingCategory>
 #include <QMenu>
 #include <QMetaEnum>
 #include <QPainter>
@@ -34,10 +35,14 @@ constexpr double kMenuGap = 6.0;      // between the toolbar and its "…" panel
 
 } // namespace
 
+// Each tooltip of ours as it is drawn, its lines joined by " / ": the tests read it (D-124).
+Q_LOGGING_CATEGORY(lcTooltip, "imageviewer.tooltip", QtWarningMsg)
+
 std::optional<Glyph> ViewerWindow::glyphFor(Command command)
 {
     switch (command) {
     case Command::Open: return Glyph::Open;
+    case Command::OpenRecent: return Glyph::OpenRecent;
     case Command::ShowInFolder: return Glyph::ShowInFolder;
     case Command::OpenWith: return Glyph::OpenWith;
     case Command::CopyImage: return Glyph::CopyImage;
@@ -63,7 +68,7 @@ std::optional<Glyph> ViewerWindow::glyphFor(Command command)
     case Command::FullScreen: return Glyph::FullScreen;
     case Command::Minimize: return Glyph::Minimize;
     case Command::Info: return Glyph::Info;
-    case Command::InfoOverlay: return Glyph::InfoOverlay;
+    case Command::InfoBar: return Glyph::InfoBar;
     case Command::Checkerboard: return Glyph::Checkerboard;
     case Command::Gallery: return Glyph::Gallery;
     case Command::RotateClockwise: return Glyph::RotateClockwise;
@@ -71,6 +76,7 @@ std::optional<Glyph> ViewerWindow::glyphFor(Command command)
     case Command::FlipHorizontal: return Glyph::FlipHorizontal;
     case Command::FlipVertical: return Glyph::FlipVertical;
     case Command::ColorPicker: return Glyph::ColorPicker;
+    case Command::Magnifier: return Glyph::Magnifier;
     case Command::ExposureUp: return Glyph::ExposureUp;
     case Command::ExposureDown: return Glyph::ExposureDown;
     case Command::ExposureReset: return Glyph::ExposureReset;
@@ -316,6 +322,7 @@ void ViewerWindow::showTip(TipSource source, const QString &text, const QRectF &
         m_tipSize = tip.size();
         m_tipDpr = dpr;
         m_renderer.setOverlay(Renderer::TooltipLayer, tip);
+        qCDebug(lcTooltip).noquote() << "tooltip:" << lines.join(QStringLiteral(" / "));
     }
     requestUpdate();
 }
@@ -398,13 +405,17 @@ void ViewerWindow::toolbarButtonClicked(int id)
     closeToolbarMenu();
     if (id == kSlideshowPause) {
         run(Command::PlayPause);
-    } else if (Command(id) == Command::OpenWith && mainToolbarRect().isValid()) { // its menu under the toolbar
-        if (isCommandEnabled(Command::OpenWith)) {
+    } else if ((Command(id) == Command::OpenWith || Command(id) == Command::OpenRecent) && mainToolbarRect().isValid()) {
+        if (isCommandEnabled(Command(id))) { // its menu under the toolbar, below its button (or "…")
             const QRectF bar = mainToolbarRect();
             const QRectF button = m_mainToolbar.buttonRect(id);
             const double dpr = devicePixelRatio();
             const double left = button.isEmpty() ? bar.right() / dpr - 4 : bar.left() / dpr + button.left();
-            showOpenWithMenu(mapToGlobal(QPointF(left, bar.bottom() / dpr + 2).toPoint()));
+            const QPoint at = mapToGlobal(QPointF(left, bar.bottom() / dpr + 2).toPoint());
+            if (Command(id) == Command::OpenWith)
+                showOpenWithMenu(at);
+            else
+                showRecentMenu(at);
         }
     } else if (id >= 0) {
         run(Command(id));
@@ -457,7 +468,7 @@ void ViewerWindow::toggleMainToolbar()
     closeToolbarMenu();
     m_mainToolbarHide.show();
     updateMainToolbar();
-    updateOverlay(); // the overlay and the slideshow's toolbar move down below it, or back up
+    updateOverlay(); // the information bar and the slideshow's toolbar move down below it, or back up
     requestUpdate();
 }
 
@@ -481,7 +492,7 @@ void ViewerWindow::configureAutoHide()
     m_toolbarHide.configure(m_settings.slideshowToolbarAutoHide, delay);
     m_mainToolbarHide.configure(m_settings.toolbarAutoHide, delay);
     m_galleryHide.configure(m_settings.galleryAutoHide, delay);
-    m_overlayHide.configure(m_settings.overlayAutoHide, delay);
+    m_infoBarHide.configure(m_settings.infoBarAutoHide, delay);
     m_panelHide.configure(m_settings.panelAutoHide, delay);
 }
 
@@ -511,11 +522,11 @@ QRectF ViewerWindow::slideshowToolbarRect() const
 {
     if (!m_slideshowBarShown)
         return {};
-    // Centred below the toolbar and the top overlay where they show, else at the top margin (D-60).
+    // Centred below the toolbar and the information bar where they show, else at the top margin (D-60).
     const double dpr = devicePixelRatio();
     double top = (kEdgeMargin + mainToolbarReserve()) * dpr;
-    if (topOverlayVisible())
-        top += m_topOverlaySize.height() + kEdgeMargin * dpr;
+    if (infoBarVisible())
+        top += m_infoBarSize.height() + kEdgeMargin * dpr;
     const QSizeF size((m_slideshowBar.size() * dpr).toSize());
     return QRectF(QPointF(std::round((deviceSize().width() - size.width()) / 2.0), std::round(top)), size);
 }
@@ -539,7 +550,7 @@ void ViewerWindow::showSlideshowToolbar()
 
 QString ViewerWindow::galleryTipText(int file) const
 {
-    // The top overlay's chosen facts, in its order: the name, dimensions and size on the first line,
+    // The information bar's chosen facts, in its order: the name, dimensions and size on the first line,
     // the others on the second (the owner, D-117); never the zoom, the view's and not the file's (D-120).
     const QString path = m_files.value(file);
     if (path.isEmpty())
@@ -552,30 +563,30 @@ QString ViewerWindow::galleryTipText(int file) const
         if (const QStringList size = thumbnail->image.text(QStringLiteral("Size")).split(QLatin1Char(' ')); size.size() == 2)
             fileSize = QSizeF(size.at(0).toInt(), size.at(1).toInt());
     QStringList first, second;
-    for (OverlayField field : m_settings.overlayFields) {
+    for (InfoBarField field : m_settings.infoBarFields) {
         switch (field) {
-        case OverlayField::Name: first << displayFileName(info.fileName()); break;
-        case OverlayField::Dimensions:
+        case InfoBarField::Name: first << displayFileName(info.fileName()); break;
+        case InfoBarField::Dimensions:
             if (!fileSize.isEmpty())
                 first << QStringLiteral("%1 × %2").arg(locale.toString(int(fileSize.width())), locale.toString(int(fileSize.height())));
             break;
-        case OverlayField::FileSize:
+        case InfoBarField::FileSize:
             if (const qint64 bytes = thumbnail ? thumbnail->fileSize : info.size(); bytes >= 0)
                 first << fileSizeText(bytes, locale);
             break;
-        case OverlayField::Zoom: break;
-        case OverlayField::ColorSpace:
+        case InfoBarField::Zoom: break;
+        case InfoBarField::ColorSpace:
             if (thumbnail && !thumbnail->image.text(QStringLiteral("Color")).isEmpty())
                 second << thumbnail->image.text(QStringLiteral("Color"));
             break;
-        case OverlayField::Modified:
+        case InfoBarField::Modified:
             if (const QDateTime modified = thumbnail ? thumbnail->modified : info.lastModified(); modified.isValid())
                 second << locale.toString(modified, QLocale::ShortFormat);
             break;
-        case OverlayField::Position:
+        case InfoBarField::Position:
             second << QStringLiteral("%1 / %2").arg(locale.toString(file + 1), locale.toString(m_files.size()));
             break;
-        case OverlayField::Output: // the screen's, which would show it
+        case InfoBarField::Output: // the screen's, which would show it
             if (!m_renderer.output().description.isEmpty())
                 second << m_renderer.output().description;
             break;

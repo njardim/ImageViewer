@@ -151,18 +151,7 @@
     </message>
 </context>
 <context>
-    <name>OpenWith</name>
-    <message>
-        <source>Choose an Application</source>
-        <translation>ॲप्लिकेशन निवडा</translation>
-    </message>
-    <message>
-        <source>Applications (*.app)</source>
-        <translation>ॲप्लिकेशन्स (*.app)</translation>
-    </message>
-</context>
-<context>
-    <name>Overlay</name>
+    <name>InfoBar</name>
     <message>
         <source>File name</source>
         <translation>फाइलचे नाव</translation>
@@ -190,6 +179,17 @@
     <message>
         <source>Display output</source>
         <translation>डिस्प्ले आउटपुट</translation>
+    </message>
+</context>
+<context>
+    <name>OpenWith</name>
+    <message>
+        <source>Choose an Application</source>
+        <translation>ॲप्लिकेशन निवडा</translation>
+    </message>
+    <message>
+        <source>Applications (*.app)</source>
+        <translation>ॲप्लिकेशन्स (*.app)</translation>
     </message>
 </context>
 <context>
@@ -257,6 +257,10 @@
         <translation>इंग्रजीव्यतिरिक्त इतर भाषा मशीन भाषांतरे आहेत आणि त्यांचे मूळ भाषिकांकडून पुनरावलोकन होणे बाकी आहे.</translation>
     </message>
     <message>
+        <source>Startup</source>
+        <translation>प्रारंभ</translation>
+    </message>
+    <message>
         <source>Reopen the last image at startup</source>
         <translation>सुरू करताना शेवटची प्रतिमा पुन्हा उघडा</translation>
     </message>
@@ -285,6 +289,10 @@
         <translation>पांढरा</translation>
     </message>
     <message>
+        <source>Auto-hide UI elements after:</source>
+        <translation>इंटरफेस घटक आपोआप लपवा यानंतर:</translation>
+    </message>
+    <message>
         <source>Colors</source>
         <comment>histogram</comment>
         <extracomment>The information panel&apos;s histogram: the red, green and blue channels.</extracomment>
@@ -303,8 +311,8 @@
         <translation>काहीही नाही</translation>
     </message>
     <message>
-        <source>Display the overlay:</source>
-        <translation>ओव्हरले दाखवा:</translation>
+        <source>Appearance</source>
+        <translation>स्वरूप</translation>
     </message>
     <message>
         <source>Toolbar</source>
@@ -390,10 +398,6 @@
         <translation> सेकंद</translation>
     </message>
     <message>
-        <source>Language and text</source>
-        <translation>भाषा आणि मजकूर</translation>
-    </message>
-    <message>
         <source>Small</source>
         <comment>font size</comment>
         <translation>लहान</translation>
@@ -413,16 +417,8 @@
         <translation>फॉन्ट आकार:</translation>
     </message>
     <message>
-        <source>Startup and files</source>
-        <translation>प्रारंभ आणि फायली</translation>
-    </message>
-    <message>
         <source>Show the welcome screen at startup</source>
         <translation>प्रारंभी स्वागत स्क्रीन दाखवा</translation>
-    </message>
-    <message>
-        <source>Over the image</source>
-        <translation>प्रतिमेवर</translation>
     </message>
     <message>
         <source>Fit to the window</source>
@@ -455,12 +451,6 @@
     <message>
         <source>Enlarge images smaller than the window</source>
         <translation>विंडोपेक्षा लहान प्रतिमा मोठ्या करा</translation>
-    </message>
-    <message>
-        <source>Window</source>
-        <comment>settings group</comment>
-        <extracomment>The group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
-        <translation>विंडो</translation>
     </message>
     <message>
         <source>Keep its size</source>
@@ -500,16 +490,18 @@
         <translation>नाव, स्थान, परिमाणे, फाइलचा आकार आणि झूम</translation>
     </message>
     <message>
-        <source>The same as the overlay at the top</source>
-        <translation>वरच्या ओव्हरलेप्रमाणेच</translation>
-    </message>
-    <message>
         <source>Title bar:</source>
         <translation>टायटल बार:</translation>
     </message>
     <message>
-        <source>The panels, the overlay, the gallery, the toolbars and the side buttons</source>
-        <translation>पॅनेल, ओव्हरले, गॅलरी, टूलबार आणि बाजूची बटणे</translation>
+        <source>Magnifier zoom:</source>
+        <extracomment>The magnifier&apos;s own zoom, 2:1 to 32:1; say &quot;zoom&quot; as your language does in &quot;Zoom of a new image:&quot;.</extracomment>
+        <translation>भिंगाचा झूम:</translation>
+    </message>
+    <message>
+        <source>Control the magnifier&apos;s zoom with the mouse wheel, and its radius with %1 + mouse wheel.</source>
+        <extracomment>A note under the magnifier&apos;s settings. %1 is the modifier key as the system names it, &quot;Ctrl&quot; or &quot;⌘&quot;.</extracomment>
+        <translation>माउस व्हीलने भिंगाचा झूम आणि %1 + माउस व्हीलने त्याची त्रिज्या नियंत्रित करा.</translation>
     </message>
     <message>
         <source>Text and icon opacity:</source>
@@ -520,14 +512,6 @@
         <translation>माउस पॉइंटर स्थिर असताना आपोआप लपवा</translation>
     </message>
     <message>
-        <source>For everything set to auto-hide: the bars, the gallery, the overlay, the panel and the mouse pointer.</source>
-        <translation>आपोआप लपवण्यासाठी सेट केलेल्या सर्वांसाठी: बार, गॅलरी, ओव्हरले, पॅनेल आणि माउस पॉइंटर.</translation>
-    </message>
-    <message>
-        <source>Auto-hide elements after:</source>
-        <translation>घटक आपोआप लपवा यानंतर:</translation>
-    </message>
-    <message>
         <source>Information panel</source>
         <translation>माहिती पॅनेल</translation>
     </message>
@@ -536,20 +520,8 @@
         <translation>हिस्टोग्राम:</translation>
     </message>
     <message>
-        <source>Overlay at the top</source>
-        <translation>वर ओव्हरले</translation>
-    </message>
-    <message>
-        <source>Appearance of the panel and the overlay</source>
-        <translation>पॅनेल आणि ओव्हरलेचे स्वरूप</translation>
-    </message>
-    <message>
         <source>Auto-hide the information panel</source>
         <translation>माहिती पॅनेल आपोआप लपवा</translation>
-    </message>
-    <message>
-        <source>Auto-hide the information overlay</source>
-        <translation>माहिती ओव्हरले आपोआप लपवा</translation>
     </message>
     <message>
         <source>Information</source>
@@ -681,6 +653,48 @@
         <translation>नाव</translation>
     </message>
     <message>
+        <source>Language and text</source>
+        <translation>भाषा आणि मजकूर</translation>
+    </message>
+    <message>
+        <source>Application interface</source>
+        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
+        <translation>अ‍ॅप्लिकेशन इंटरफेस</translation>
+    </message>
+    <message>
+        <source>The same as the information bar</source>
+        <translation>माहिती बारप्रमाणेच</translation>
+    </message>
+    <message>
+        <source>Magnifier radius:</source>
+        <translation>भिंगाची त्रिज्या:</translation>
+    </message>
+    <message>
+        <source>Overlay layers</source>
+        <extracomment>The Settings group of what is drawn over the image: the panels, the bars, the gallery, the buttons.</extracomment>
+        <translation>ओव्हरले स्तर</translation>
+    </message>
+    <message>
+        <source>The panels, the information bar, the gallery, the toolbars and the side buttons</source>
+        <translation>पॅनेल, माहिती बार, गॅलरी, टूलबार आणि बाजूची बटणे</translation>
+    </message>
+    <message>
+        <source>For everything set to auto-hide: the toolbars, the information bar, the gallery, the panel and the mouse pointer.</source>
+        <translation>आपोआप लपवण्यासाठी सेट केलेल्या सर्वांसाठी: टूलबार, माहिती बार, गॅलरी, पॅनेल आणि माउस पॉइंटर.</translation>
+    </message>
+    <message>
+        <source>Information bar</source>
+        <translation>माहिती बार</translation>
+    </message>
+    <message>
+        <source>Display the bar:</source>
+        <translation>बार दाखवा:</translation>
+    </message>
+    <message>
+        <source>Auto-hide the information bar</source>
+        <translation>माहिती बार आपोआप लपवा</translation>
+    </message>
+    <message>
         <source>Date modified</source>
         <translation>बदल केल्याची तारीख</translation>
     </message>
@@ -735,11 +749,6 @@
     <message>
         <source>Image Formats</source>
         <translation>प्रतिमा स्वरूपे</translation>
-    </message>
-    <message>
-        <source>Show the information overlay at the top (%1)</source>
-        <extracomment>%1: the keyboard shortcut, e.g. &quot;I&quot;.</extracomment>
-        <translation>वर माहिती ओव्हरले दाखवा (%1)</translation>
     </message>
     <message>
         <source>Navigation</source>
@@ -818,6 +827,11 @@
     <message>
         <source>Restore Defaults</source>
         <translation>डीफॉल्ट पुनर्संचयित करा</translation>
+    </message>
+    <message>
+        <source>Show the information bar at the top (%1)</source>
+        <extracomment>%1: the keyboard shortcut, e.g. &quot;I&quot;.</extracomment>
+        <translation>वर माहिती बार दाखवा (%1)</translation>
     </message>
     <message>
         <source>Slideshow (%1)</source>
@@ -1109,11 +1123,6 @@
         <translation>उघडा…</translation>
     </message>
     <message>
-        <source>Clear Menu</source>
-        <extracomment>Empties the Open Recent menu.</extracomment>
-        <translation>मेनू साफ करा</translation>
-    </message>
-    <message>
         <source>Show in Explorer</source>
         <translation>फाइल एक्सप्लोररमध्ये दाखवा</translation>
     </message>
@@ -1239,8 +1248,8 @@
         <translation>माहिती पॅनेल</translation>
     </message>
     <message>
-        <source>Information Overlay</source>
-        <translation>माहिती ओव्हरले</translation>
+        <source>Information Bar</source>
+        <translation>माहिती बार</translation>
     </message>
     <message>
         <source>Checkerboard Background</source>
@@ -1273,6 +1282,11 @@
     <message>
         <source>Color Picker</source>
         <translation>रंग निवडक</translation>
+    </message>
+    <message>
+        <source>Magnifier</source>
+        <extracomment>The round lens that enlarges the image&apos;s pixels under the pointer.</extracomment>
+        <translation>भिंग</translation>
     </message>
     <message>
         <source>Increase Exposure (+½ EV)</source>
@@ -1326,6 +1340,11 @@
         <translation>अलीकडील उघडा</translation>
     </message>
     <message>
+        <source>Clear List</source>
+        <extracomment>Empties the Open Recent list, in the context menu and on the toolbar.</extracomment>
+        <translation>यादी साफ करा</translation>
+    </message>
+    <message>
         <source>Open With</source>
         <translation>यामध्ये उघडा</translation>
     </message>
@@ -1368,6 +1387,10 @@
     <message>
         <source>Zoom unlocked</source>
         <translation>झूम अनलॉक केला</translation>
+    </message>
+    <message>
+        <source>Check for Updates</source>
+        <translation>अपडेट तपासा</translation>
     </message>
     <message>
         <source>An image viewer you can trust. See every image exactly as its file defines it, pixel by pixel, and bit by bit, in SDR and HDR, on Windows, macOS and Linux.</source>
@@ -1548,6 +1571,16 @@
         <source>Copy</source>
         <extracomment>The color picker: the tooltip of a value, which a click copies.</extracomment>
         <translation>कॉपी करा</translation>
+    </message>
+    <message>
+        <source>Magnifier zoom: %1</source>
+        <extracomment>The magnifier&apos;s zoom, as its radius&apos;s notice says &quot;Magnifier radius: 125 px&quot;; %1 is e.g. &quot;4:1&quot;.</extracomment>
+        <translation>भिंगाचा झूम: %1</translation>
+    </message>
+    <message>
+        <source>Magnifier radius: %1 px</source>
+        <extracomment>The magnifier&apos;s radius, changed with Ctrl and the wheel: %1 a number of pixels.</extracomment>
+        <translation>भिंगाची त्रिज्या: %1 px</translation>
     </message>
     <message>
         <source>Copied: %1</source>

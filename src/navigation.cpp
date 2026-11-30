@@ -490,6 +490,7 @@ void ViewerWindow::editRecentFiles(const std::function<void(QStringList &)> &edi
     m_recent = loadRecentFiles();
     edit(m_recent);
     saveRecentFiles(m_recent);
+    updateMainToolbar(); // Open Recent's button is enabled by the list (D-125)
 }
 
 void ViewerWindow::updateDetail()
@@ -578,6 +579,25 @@ void ViewerWindow::updateGallery()
     if (!m_rendererReady)
         return;
     m_gallery.update({QSizeF(width(), height()), devicePixelRatio(), m_index, m_cache.maxPreloadPixels()});
+    // A thumbnail's tooltip names the file under the pointer (D-116), which can change while the
+    // pointer rests: the wheel scrolls the thumbnails, the next image recentres them, the folder is
+    // listed again (D-124). Every such change lays the gallery out again, here: the tooltip shown
+    // goes, and the new file's comes after the same delay as when the pointer arrives (one timer,
+    // restarted by each change, so after the wheel stops). A thumbnail decoded while its tooltip
+    // shows completes it (dimensions, colour space); its text is asked for again only then, when it
+    // reads the thumbnail's facts and not the file's (a file on a network share answers slowly).
+    const int slot = m_gallery.hover();
+    const int file = slot >= 0 && m_settings.galleryTooltips ? m_gallery.fileAt(slot) : -1;
+    const QString path = m_files.value(file);
+    if (path != m_galleryTipPath) {
+        m_galleryTipPath = path;
+        hideTip(TipSource::Gallery);
+        if (!path.isEmpty())
+            m_tooltipTimer.start(kTooltipDelayMs);
+    } else if (m_tipSource == TipSource::Gallery && m_gallery.thumbnail(path)) {
+        if (const QString text = galleryTipText(file); text != m_tipText)
+            showTip(TipSource::Gallery, text, m_gallery.slotRect(slot), TipPlace::Above);
+    }
 }
 
 void ViewerWindow::galleryClicked(int slot)

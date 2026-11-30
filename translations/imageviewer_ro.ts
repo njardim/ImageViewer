@@ -151,18 +151,7 @@
     </message>
 </context>
 <context>
-    <name>OpenWith</name>
-    <message>
-        <source>Choose an Application</source>
-        <translation>Alegere aplicație</translation>
-    </message>
-    <message>
-        <source>Applications (*.app)</source>
-        <translation>Aplicații (*.app)</translation>
-    </message>
-</context>
-<context>
-    <name>Overlay</name>
+    <name>InfoBar</name>
     <message>
         <source>File name</source>
         <translation>Nume fișier</translation>
@@ -190,6 +179,17 @@
     <message>
         <source>Display output</source>
         <translation>Ieșire afișaj</translation>
+    </message>
+</context>
+<context>
+    <name>OpenWith</name>
+    <message>
+        <source>Choose an Application</source>
+        <translation>Alegere aplicație</translation>
+    </message>
+    <message>
+        <source>Applications (*.app)</source>
+        <translation>Aplicații (*.app)</translation>
     </message>
 </context>
 <context>
@@ -265,6 +265,10 @@
         <translation>Redeschide ultima imagine la pornire</translation>
     </message>
     <message>
+        <source>Startup</source>
+        <translation>Pornire</translation>
+    </message>
+    <message>
         <source>General</source>
         <translation>General</translation>
     </message>
@@ -289,6 +293,10 @@
         <translation>Alb</translation>
     </message>
     <message>
+        <source>Auto-hide UI elements after:</source>
+        <translation>Ascunde automat elementele interfeței după:</translation>
+    </message>
+    <message>
         <source>Colors</source>
         <comment>histogram</comment>
         <extracomment>The information panel&apos;s histogram: the red, green and blue channels.</extracomment>
@@ -307,8 +315,8 @@
         <translation>Niciuna</translation>
     </message>
     <message>
-        <source>Display the overlay:</source>
-        <translation>Afișează suprapunerea:</translation>
+        <source>Appearance</source>
+        <translation>Aspect</translation>
     </message>
     <message>
         <source>Toolbar</source>
@@ -350,20 +358,21 @@
         <translation>Mărimea fontului:</translation>
     </message>
     <message>
-        <source>Startup and files</source>
-        <translation>Pornire și fișiere</translation>
-    </message>
-    <message>
         <source>Show the welcome screen at startup</source>
         <translation>Afișează ecranul de bun venit la pornire</translation>
     </message>
     <message>
-        <source>Over the image</source>
-        <translation>Deasupra imaginii</translation>
+        <source>Application interface</source>
+        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
+        <translation>Interfața aplicației</translation>
     </message>
     <message>
         <source>Remember the window size and position</source>
         <translation>Reține dimensiunea și poziția ferestrei</translation>
+    </message>
+    <message>
+        <source>The same as the information bar</source>
+        <translation>La fel ca bara de informații</translation>
     </message>
     <message>
         <source>Colors</source>
@@ -396,12 +405,6 @@
     <message>
         <source>Enlarge images smaller than the window</source>
         <translation>Mărește imaginile mai mici decât fereastra</translation>
-    </message>
-    <message>
-        <source>Window</source>
-        <comment>settings group</comment>
-        <extracomment>The group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
-        <translation>Fereastră</translation>
     </message>
     <message>
         <source>Keep its size</source>
@@ -445,24 +448,12 @@
         <translation>Bara de titlu:</translation>
     </message>
     <message>
-        <source>The panels, the overlay, the gallery, the toolbars and the side buttons</source>
-        <translation>Panourile, suprapunerea, galeria, barele de instrumente și butoanele laterale</translation>
-    </message>
-    <message>
         <source>Text and icon opacity:</source>
         <translation>Opacitatea textului și a pictogramelor:</translation>
     </message>
     <message>
         <source>Auto-hide the mouse pointer while it is still</source>
         <translation>Ascunde automat indicatorul mouse-ului cât timp stă nemișcat</translation>
-    </message>
-    <message>
-        <source>For everything set to auto-hide: the bars, the gallery, the overlay, the panel and the mouse pointer.</source>
-        <translation>Pentru tot ce se ascunde automat: barele, galeria, suprapunerea, panoul și indicatorul mouse-ului.</translation>
-    </message>
-    <message>
-        <source>Auto-hide elements after:</source>
-        <translation>Ascunde automat elementele după:</translation>
     </message>
     <message>
         <source>Window</source>
@@ -567,12 +558,43 @@
         <translation>Culoarea evidențierii</translation>
     </message>
     <message>
-        <source>Auto-hide the information panel</source>
-        <translation>Ascunde automat panoul de informații</translation>
+        <source>Magnifier zoom:</source>
+        <extracomment>The magnifier&apos;s own zoom, 2:1 to 32:1; say &quot;zoom&quot; as your language does in &quot;Zoom of a new image:&quot;.</extracomment>
+        <translation>Zoomul lupei:</translation>
     </message>
     <message>
-        <source>Auto-hide the information overlay</source>
-        <translation>Ascunde automat suprapunerea de informații</translation>
+        <source>Magnifier radius:</source>
+        <translation>Raza lupei:</translation>
+    </message>
+    <message>
+        <source>Control the magnifier&apos;s zoom with the mouse wheel, and its radius with %1 + mouse wheel.</source>
+        <extracomment>A note under the magnifier&apos;s settings. %1 is the modifier key as the system names it, &quot;Ctrl&quot; or &quot;⌘&quot;.</extracomment>
+        <translation>Controlați zoomul lupei cu rotița mouse-ului, iar raza ei cu %1 + rotița mouse-ului.</translation>
+    </message>
+    <message>
+        <source>Overlay layers</source>
+        <extracomment>The Settings group of what is drawn over the image: the panels, the bars, the gallery, the buttons.</extracomment>
+        <translation>Straturi suprapuse</translation>
+    </message>
+    <message>
+        <source>The panels, the information bar, the gallery, the toolbars and the side buttons</source>
+        <translation>Panourile, bara de informații, galeria, barele de instrumente și butoanele laterale</translation>
+    </message>
+    <message>
+        <source>For everything set to auto-hide: the toolbars, the information bar, the gallery, the panel and the mouse pointer.</source>
+        <translation>Pentru tot ce se ascunde automat: barele de instrumente, bara de informații, galeria, panoul și indicatorul mouse-ului.</translation>
+    </message>
+    <message>
+        <source>Information bar</source>
+        <translation>Bară de informații</translation>
+    </message>
+    <message>
+        <source>Display the bar:</source>
+        <translation>Afișează bara:</translation>
+    </message>
+    <message>
+        <source>Auto-hide the information panel</source>
+        <translation>Ascunde automat panoul de informații</translation>
     </message>
     <message>
         <source>Auto-hide the slideshow toolbar</source>
@@ -654,10 +676,6 @@
         <translation>Câmpuri:</translation>
     </message>
     <message>
-        <source>Appearance of the panel and the overlay</source>
-        <translation>Aspectul panoului și al suprapunerii</translation>
-    </message>
-    <message>
         <source> %</source>
         <extracomment>Unit after a percentage; keep the leading space if your language separates it.</extracomment>
         <translation>%</translation>
@@ -705,6 +723,10 @@
         <translation>Nume</translation>
     </message>
     <message>
+        <source>Auto-hide the information bar</source>
+        <translation>Ascunde automat bara de informații</translation>
+    </message>
+    <message>
         <source>Date modified</source>
         <translation>Data modificării</translation>
     </message>
@@ -727,14 +749,6 @@
     <message>
         <source>Navigation</source>
         <translation>Navigare</translation>
-    </message>
-    <message>
-        <source>The same as the overlay at the top</source>
-        <translation>La fel ca suprapunerea din partea de sus</translation>
-    </message>
-    <message>
-        <source>Overlay at the top</source>
-        <translation>Suprapunere în partea de sus</translation>
     </message>
     <message>
         <source>Start the slideshow in full screen</source>
@@ -815,9 +829,9 @@
         <translation>Restabilire valori implicite</translation>
     </message>
     <message>
-        <source>Show the information overlay at the top (%1)</source>
+        <source>Show the information bar at the top (%1)</source>
         <extracomment>%1: the keyboard shortcut, e.g. &quot;I&quot;.</extracomment>
-        <translation>Afișează suprapunerea de informații în partea de sus (%1)</translation>
+        <translation>Afișează bara de informații în partea de sus (%1)</translation>
     </message>
     <message>
         <source>Slideshow (%1)</source>
@@ -1117,11 +1131,6 @@
         <translation>Deschidere…</translation>
     </message>
     <message>
-        <source>Clear Menu</source>
-        <extracomment>Empties the Open Recent menu.</extracomment>
-        <translation>Golire meniu</translation>
-    </message>
-    <message>
         <source>Show in Explorer</source>
         <translation>Afișare în Explorator de fișiere</translation>
     </message>
@@ -1247,8 +1256,8 @@
         <translation>Panou de informații</translation>
     </message>
     <message>
-        <source>Information Overlay</source>
-        <translation>Suprapunere de informații</translation>
+        <source>Information Bar</source>
+        <translation>Bară de informații</translation>
     </message>
     <message>
         <source>Checkerboard Background</source>
@@ -1281,6 +1290,11 @@
     <message>
         <source>Color Picker</source>
         <translation>Selector de culoare</translation>
+    </message>
+    <message>
+        <source>Magnifier</source>
+        <extracomment>The round lens that enlarges the image&apos;s pixels under the pointer.</extracomment>
+        <translation>Lupă</translation>
     </message>
     <message>
         <source>Increase Exposure (+½ EV)</source>
@@ -1332,6 +1346,11 @@
     <message>
         <source>Open Recent</source>
         <translation>Deschidere recentă</translation>
+    </message>
+    <message>
+        <source>Clear List</source>
+        <extracomment>Empties the Open Recent list, in the context menu and on the toolbar.</extracomment>
+        <translation>Golire listă</translation>
     </message>
     <message>
         <source>Open With</source>
@@ -1398,6 +1417,10 @@
     <message>
         <source>Zoom unlocked</source>
         <translation>Zoom deblocat</translation>
+    </message>
+    <message>
+        <source>Check for Updates</source>
+        <translation>Caută actualizări</translation>
     </message>
     <message>
         <source>An image viewer you can trust. See every image exactly as its file defines it, pixel by pixel, and bit by bit, in SDR and HDR, on Windows, macOS and Linux.</source>
@@ -1548,6 +1571,16 @@
         <source>Copy</source>
         <extracomment>The color picker: the tooltip of a value, which a click copies.</extracomment>
         <translation>Copiere</translation>
+    </message>
+    <message>
+        <source>Magnifier zoom: %1</source>
+        <extracomment>The magnifier&apos;s zoom, as its radius&apos;s notice says &quot;Magnifier radius: 125 px&quot;; %1 is e.g. &quot;4:1&quot;.</extracomment>
+        <translation>Zoomul lupei: %1</translation>
+    </message>
+    <message>
+        <source>Magnifier radius: %1 px</source>
+        <extracomment>The magnifier&apos;s radius, changed with Ctrl and the wheel: %1 a number of pixels.</extracomment>
+        <translation>Raza lupei: %1 px</translation>
     </message>
     <message>
         <source>Copied: %1</source>

@@ -501,7 +501,7 @@
     <message>
         <source>Control the magnifier&apos;s zoom with the mouse wheel, and its radius with %1 + mouse wheel.</source>
         <extracomment>A note under the magnifier&apos;s settings. %1 is the modifier key as the system names it, &quot;Ctrl&quot; or &quot;⌘&quot;.</extracomment>
-        <translation>Controle o zoom da lupa com a roda do rato e o seu raio com %1 + roda do rato.</translation>
+        <translation>Controlar o zoom da lupa com a roda do rato e o seu raio com %1 + roda do rato.</translation>
     </message>
     <message>
         <source>Text and icon opacity:</source>

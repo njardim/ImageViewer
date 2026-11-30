@@ -1241,7 +1241,7 @@
     </message>
     <message>
         <source>Minimize</source>
-        <translation>تصغير</translation>
+        <translation>تصغير النافذة</translation>
     </message>
     <message>
         <source>Information Panel</source>

@@ -501,7 +501,7 @@
     <message>
         <source>Control the magnifier&apos;s zoom with the mouse wheel, and its radius with %1 + mouse wheel.</source>
         <extracomment>A note under the magnifier&apos;s settings. %1 is the modifier key as the system names it, &quot;Ctrl&quot; or &quot;⌘&quot;.</extracomment>
-        <translation>Réglez le zoom de la loupe avec la molette de la souris, et son rayon avec %1 + molette de la souris.</translation>
+        <translation>Régler le zoom de la loupe avec la molette de la souris, et son rayon avec %1 + molette de la souris.</translation>
     </message>
     <message>
         <source>Text and icon opacity:</source>

@@ -670,6 +670,8 @@ void ViewerWindow::applySettings(const Settings &settings)
 {
     const Settings previous = m_settings;
     m_settings = settings;
+    if (m_settings.gridLines != GridLines::None) // what L turns on next (D-134)
+        m_settings.gridLinesLast = m_settings.gridLines;
     m_settings.save();
     if (settings.language != previous.language) {
         applyLanguage(settings.language);

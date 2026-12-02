@@ -69,6 +69,7 @@ std::optional<Glyph> ViewerWindow::glyphFor(Command command)
     case Command::Minimize: return Glyph::Minimize;
     case Command::Info: return Glyph::Info;
     case Command::InfoBar: return Glyph::InfoBar;
+    case Command::GridLines: return Glyph::GridLines;
     case Command::Checkerboard: return Glyph::Checkerboard;
     case Command::Gallery: return Glyph::Gallery;
     case Command::RotateClockwise: return Glyph::RotateClockwise;

@@ -87,6 +87,7 @@ const QList<ViewerWindow::CommandInfo> &ViewerWindow::commands()
         {C::Minimize, {K(Qt::Key_M)}, false}, // keyboard only, in no menu (D-78)
         {C::Info, {K(Qt::Key_P)}, false},
         {C::InfoBar, {K(Qt::Key_I)}, false},
+        {C::GridLines, {K(Qt::Key_L)}, false}, // a free key (the owner, D-134)
         {C::Checkerboard, {K(Qt::Key_B)}, false},
         {C::Gallery, {K(Qt::Key_G)}, false},
         {C::Toolbar, {K(Qt::Key_T)}, false},
@@ -156,6 +157,8 @@ QString ViewerWindow::commandText(Command command) const
     case Command::Minimize: return tr("Minimize");
     case Command::Info: return tr("Information Panel");
     case Command::InfoBar: return tr("Information Bar");
+    //: Lines over the image that cut it into equal parts (Settings → Window: "Grid lines").
+    case Command::GridLines: return tr("Grid Lines");
     case Command::Checkerboard: return tr("Checkerboard Background");
     case Command::Gallery: return tr("Gallery");
     case Command::Toolbar: return tr("Toolbar");
@@ -247,6 +250,7 @@ bool ViewerWindow::isCommandChecked(Command command, bool *checkable) const
     case Command::FullScreen: return visibility() == QWindow::FullScreen;
     case Command::Info: return m_settings.showInfo;
     case Command::InfoBar: return infoBarMode() != InfoBarVisibility::Hidden;
+    case Command::GridLines: return m_settings.gridLines != GridLines::None;
     case Command::Checkerboard: return m_settings.checkerboard;
     case Command::Gallery: return m_settings.showGallery;
     case Command::Toolbar: return m_settings.showToolbar;
@@ -303,6 +307,7 @@ void ViewerWindow::execute(Command command)
     case Command::Minimize: minimize(); break;
     case Command::Info: toggleInfo(); break;
     case Command::InfoBar: toggleInfoBar(); break;
+    case Command::GridLines: toggleGridLines(); break;
     case Command::Checkerboard: toggleCheckerboard(); break;
     case Command::Gallery: toggleGallery(); break;
     case Command::Toolbar: toggleMainToolbar(); break;
@@ -496,6 +501,7 @@ void ViewerWindow::showContextMenu(const QPoint &globalPos)
     addCommand(view, Command::FullScreen);
     addCommand(view, Command::Info);
     addCommand(view, Command::InfoBar);
+    addCommand(view, Command::GridLines);
     addCommand(view, Command::Checkerboard);
     addCommand(view, Command::Gallery);
     addCommand(view, Command::Toolbar);
@@ -611,6 +617,21 @@ void ViewerWindow::toggleInfoBar()
         setPointerAtTop(false);
     }
     updateInfoBar();
+    requestUpdate();
+}
+
+void ViewerWindow::toggleGridLines()
+{
+    // On and off, as the checkerboard (the owner, D-134): off, the parts chosen are kept; on, they come
+    // back, Thirds the first time (Settings::gridLinesLast).
+    savePreference([](Settings &s) {
+        if (s.gridLines == GridLines::None) {
+            s.gridLines = s.gridLinesLast;
+        } else {
+            s.gridLinesLast = s.gridLines;
+            s.gridLines = GridLines::None;
+        }
+    });
     requestUpdate();
 }
 

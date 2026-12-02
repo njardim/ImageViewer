@@ -45,9 +45,11 @@ constexpr std::pair<TitleMode, const char *> kTitleModes[] = {{TitleMode::InfoBa
 constexpr std::pair<HistogramMode, const char *> kHistograms[] = {
     {HistogramMode::Colors, "colors"}, {HistogramMode::Luminance, "luminance"}, {HistogramMode::Off, "off"}};
 constexpr std::pair<GridLines, const char *> kGridLines[] = {
-    {GridLines::None, "none"},         {GridLines::Halves, "halves"}, {GridLines::Thirds, "thirds"},
-    {GridLines::Quarters, "quarters"}, {GridLines::Fifths, "fifths"}, {GridLines::Sixths, "sixths"},
-    {GridLines::Eighths, "eighths"}};
+    {GridLines::None, "none"},          {GridLines::Halves, "halves"},
+    {GridLines::Thirds, "thirds"},      {GridLines::Quarters, "quarters"},
+    {GridLines::Fifths, "fifths"},      {GridLines::Sixths, "sixths"},
+    {GridLines::Eighths, "eighths"},    {GridLines::Sixteenths, "sixteenths"},
+    {GridLines::ThirtySeconds, "thirtySeconds"}};
 constexpr std::pair<GridLineSize, const char *> kGridLineSizes[] = {
     {GridLineSize::Small, "small"}, {GridLineSize::Medium, "medium"}, {GridLineSize::Large, "large"}};
 constexpr std::pair<FontSize, const char *> kFontSizes[] = {
@@ -221,6 +223,12 @@ Settings Settings::load()
     s.gridLines = fromKey(kGridLines, store.value(QStringLiteral("window/gridLines")).toString(), defaults.gridLines);
     s.gridLineSize = fromKey(kGridLineSizes, store.value(QStringLiteral("window/gridLineSize")).toString(),
                              defaults.gridLineSize);
+    s.gridLinesLast = fromKey(kGridLines, store.value(QStringLiteral("window/gridLinesLast")).toString(),
+                              defaults.gridLinesLast);
+    if (s.gridLinesLast == GridLines::None) // what L turns on: never none
+        s.gridLinesLast = defaults.gridLinesLast;
+    if (s.gridLines != GridLines::None)
+        s.gridLinesLast = s.gridLines;
     s.pointerAutoHide = boolValue(store, QStringLiteral("window/pointerAutoHide"), defaults.pointerAutoHide);
     s.showInfo = boolValue(store, QStringLiteral("window/showInfo"), defaults.showInfo);
     s.histogram = fromKey(kHistograms, store.value(QStringLiteral("overlay/histogram")).toString(), defaults.histogram);
@@ -361,6 +369,7 @@ void Settings::save() const
     store.setValue(QStringLiteral("window/title"), QString::fromLatin1(keyOf(kTitleModes, titleMode)));
     store.setValue(QStringLiteral("window/gridLines"), QString::fromLatin1(keyOf(kGridLines, gridLines)));
     store.setValue(QStringLiteral("window/gridLineSize"), QString::fromLatin1(keyOf(kGridLineSizes, gridLineSize)));
+    store.setValue(QStringLiteral("window/gridLinesLast"), QString::fromLatin1(keyOf(kGridLines, gridLinesLast)));
     store.setValue(QStringLiteral("window/pointerAutoHide"), pointerAutoHide);
     store.setValue(QStringLiteral("window/showInfo"), showInfo);
     store.setValue(QStringLiteral("overlay/histogram"), QString::fromLatin1(keyOf(kHistograms, histogram)));

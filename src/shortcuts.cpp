@@ -179,6 +179,8 @@ void SettingsDialog::refreshShortcutTexts()
     m_slideshowBox->setTitle(tr("Slideshow (%1)").arg(keyName("Slideshow")));
     //: %1: the key that shows and hides the toolbar, e.g. "T".
     m_toolbarBox->setTitle(tr("Toolbar (%1)").arg(keyName("Toolbar")));
+    //: Settings → Window: the grid lines over the image. %1: the key that shows and hides them, e.g. "L".
+    m_gridLinesLabel->setText(tr("Grid lines (%1):").arg(keyName("GridLines")));
     //: %1: the keyboard shortcut, e.g. "B".
     m_checkerboard->setText(tr("Show a checkerboard behind transparent areas (%1)").arg(keyName("Checkerboard")));
     //: %1: the keyboard shortcut, e.g. "Ctrl+T".

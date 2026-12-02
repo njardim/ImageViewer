@@ -702,8 +702,13 @@
         <translation>آٹھ حصے</translation>
     </message>
     <message>
-        <source>Grid lines:</source>
-        <translation>گرڈ لائنیں:</translation>
+        <source>Sixteenths</source>
+        <translation>سولہ حصے</translation>
+    </message>
+    <message>
+        <source>Thirty-seconds</source>
+        <extracomment>Grid lines over the image: the image cut into 32 equal parts across and down.</extracomment>
+        <translation>بتیس حصے</translation>
     </message>
     <message>
         <source>Small</source>
@@ -948,6 +953,11 @@
         <source>Toolbar (%1)</source>
         <extracomment>%1: the key that shows and hides the toolbar, e.g. &quot;T&quot;.</extracomment>
         <translation>ٹول بار (%1)</translation>
+    </message>
+    <message>
+        <source>Grid lines (%1):</source>
+        <extracomment>Settings → Window: the grid lines over the image. %1: the key that shows and hides them, e.g. &quot;L&quot;.</extracomment>
+        <translation>گرڈ لائنیں (%1):</translation>
     </message>
     <message>
         <source>Show a checkerboard behind transparent areas (%1)</source>
@@ -1361,6 +1371,11 @@
     <message>
         <source>Information Bar</source>
         <translation>معلوماتی بار</translation>
+    </message>
+    <message>
+        <source>Grid Lines</source>
+        <extracomment>Lines over the image that cut it into equal parts (Settings → Window: &quot;Grid lines&quot;).</extracomment>
+        <translation>گرڈ لائنیں</translation>
     </message>
     <message>
         <source>Checkerboard Background</source>

@@ -565,8 +565,13 @@
         <translation>Ochtúna</translation>
     </message>
     <message>
-        <source>Grid lines:</source>
-        <translation>Línte greille:</translation>
+        <source>Sixteenths</source>
+        <translation>16 chuid</translation>
+    </message>
+    <message>
+        <source>Thirty-seconds</source>
+        <extracomment>Grid lines over the image: the image cut into 32 equal parts across and down.</extracomment>
+        <translation>32 chuid</translation>
     </message>
     <message>
         <source>Small</source>
@@ -948,6 +953,11 @@
         <source>Toolbar (%1)</source>
         <extracomment>%1: the key that shows and hides the toolbar, e.g. &quot;T&quot;.</extracomment>
         <translation>Barra uirlisí (%1)</translation>
+    </message>
+    <message>
+        <source>Grid lines (%1):</source>
+        <extracomment>Settings → Window: the grid lines over the image. %1: the key that shows and hides them, e.g. &quot;L&quot;.</extracomment>
+        <translation>Línte greille (%1):</translation>
     </message>
     <message>
         <source>Show a checkerboard behind transparent areas (%1)</source>
@@ -1369,6 +1379,11 @@
     <message>
         <source>Information Bar</source>
         <translation>Barra faisnéise</translation>
+    </message>
+    <message>
+        <source>Grid Lines</source>
+        <extracomment>Lines over the image that cut it into equal parts (Settings → Window: &quot;Grid lines&quot;).</extracomment>
+        <translation>Línte greille</translation>
     </message>
     <message>
         <source>Checkerboard Background</source>

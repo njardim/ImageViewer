@@ -186,7 +186,12 @@ void SettingsDialog::buildUi()
     m_gridLines->addItem(tr("Fifths"), int(GridLines::Fifths));
     m_gridLines->addItem(tr("Sixths"), int(GridLines::Sixths));
     m_gridLines->addItem(tr("Eighths"), int(GridLines::Eighths));
-    frameForm->addRow(tr("Grid lines:"), m_gridLines);
+    m_gridLines->addItem(tr("Sixteenths"), int(GridLines::Sixteenths)); // the owner, D-134
+    //: Grid lines over the image: the image cut into 32 equal parts across and down.
+    m_gridLines->addItem(tr("Thirty-seconds"), int(GridLines::ThirtySeconds));
+    m_gridLinesLabel = new QLabel; // its text names the command's key (refreshShortcutTexts)
+    m_gridLinesLabel->setBuddy(m_gridLines);
+    frameForm->addRow(m_gridLinesLabel, m_gridLines);
     // Its names alone (the owner, D-132): lines 1, 2 or 3 pixels wide, in dashes 4, 8 or 12 long.
     m_gridLineSize = new QComboBox;
     //: The grid lines' size: thin lines in short dashes.

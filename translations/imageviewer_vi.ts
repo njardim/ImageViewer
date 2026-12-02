@@ -702,8 +702,13 @@
         <translation>Chia tám</translation>
     </message>
     <message>
-        <source>Grid lines:</source>
-        <translation>Đường lưới:</translation>
+        <source>Sixteenths</source>
+        <translation>Chia mười sáu</translation>
+    </message>
+    <message>
+        <source>Thirty-seconds</source>
+        <extracomment>Grid lines over the image: the image cut into 32 equal parts across and down.</extracomment>
+        <translation>Chia ba mươi hai</translation>
     </message>
     <message>
         <source>Small</source>
@@ -948,6 +953,11 @@
         <source>Toolbar (%1)</source>
         <extracomment>%1: the key that shows and hides the toolbar, e.g. &quot;T&quot;.</extracomment>
         <translation>Thanh công cụ (%1)</translation>
+    </message>
+    <message>
+        <source>Grid lines (%1):</source>
+        <extracomment>Settings → Window: the grid lines over the image. %1: the key that shows and hides them, e.g. &quot;L&quot;.</extracomment>
+        <translation>Đường lưới (%1):</translation>
     </message>
     <message>
         <source>Show a checkerboard behind transparent areas (%1)</source>
@@ -1361,6 +1371,11 @@
     <message>
         <source>Information Bar</source>
         <translation>Thanh thông tin</translation>
+    </message>
+    <message>
+        <source>Grid Lines</source>
+        <extracomment>Lines over the image that cut it into equal parts (Settings → Window: &quot;Grid lines&quot;).</extracomment>
+        <translation>Đường lưới</translation>
     </message>
     <message>
         <source>Checkerboard Background</source>

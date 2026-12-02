@@ -101,7 +101,7 @@ public:
         Rename, MoveToTrash, DeletePermanently, UndoTrash, Settings, Quit,
         Previous, Next, First, Last,
         ZoomIn, ZoomOut, Fit, FitWidth, FitHeight, Fill, ActualSize, LockZoom,
-        FullScreen, Minimize, Info, InfoBar, Checkerboard, Gallery, Toolbar,
+        FullScreen, Minimize, Info, InfoBar, GridLines, Checkerboard, Gallery, Toolbar,
         RotateClockwise, RotateCounterclockwise, FlipHorizontal, FlipVertical, ColorPicker, Magnifier,
         ExposureUp, ExposureDown, ExposureReset, ToneMap, ClipWarning,
         PlayPause, PreviousFrame, NextFrame, Slideshow,
@@ -368,6 +368,7 @@ private:
     void translateApplicationMenu(); // ... named in the language shown
     void showOpenDialog();
     void toggleInfoBar();
+    void toggleGridLines(); // L: the grid lines chosen last, or none (D-134)
     void toggleCheckerboard();
     void toggleLockZoom();
     void showSettings();

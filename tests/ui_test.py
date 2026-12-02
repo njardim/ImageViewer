@@ -38,7 +38,7 @@ opened from a folder; every step waits until the expected pixels are on screen, 
      format, in its place; "Specify extensions" in Settings lists what is written, applied at once;
      About is the Settings' last tab; a folder without the chosen formats lists nothing;
  10. the grid lines (D-132): their columns and rows at the image's cuts, their width and their
-     dashes, white and black in turn, exactly;
+     dashes, white and black in turn, exactly; L turns them off and on again (D-134);
 The gallery, an unreadable file's warning sign and an SVG's detail and workers are
 tests/ui_views_test.py's (D-102); the harness both share is tests/ui_driver.py.
 The application runs with its own HOME, XDG_CONFIG_HOME and XDG_DATA_HOME (trash), so the
@@ -706,7 +706,20 @@ try:
                 return not ink.any()  # and nothing else of them
             wait_until("Thirds, medium: lines 2 px wide at the image's cuts, in dashes of 8 px, white and black",
                        grid_drawn)
+            # L (D-134) turns them off, keeping Thirds as what it turns on, then on again.
             focus_viewer()
+
+            def grid_gone():
+                shot = grab()
+                if shot is None:
+                    return False
+                ys, xs = np.nonzero(np.all(shot == grey, axis=2))
+                return xs.size == 600 * 400  # the whole image grey again
+            xdotool("key", "l")
+            wait_until("L turns the grid lines off, and keeps Thirds for the next time",
+                       lambda: grid_gone() and stored(r"(?m)^gridLines=none$") and stored(r"(?m)^gridLinesLast=thirds$"))
+            xdotool("key", "l")
+            wait_until("L turns Thirds on again", lambda: grid_drawn() and stored(r"(?m)^gridLines=thirds$"))
             xdotool("key", "q")
             app.wait(15)
 

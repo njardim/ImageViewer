@@ -319,6 +319,11 @@
         <translation>ٹول بار</translation>
     </message>
     <message>
+        <source>About</source>
+        <extracomment>The Settings&apos; last tab: about the application.</extracomment>
+        <translation>تعارف</translation>
+    </message>
+    <message>
         <source>Custom…</source>
         <translation>حسب ضرورت…</translation>
     </message>
@@ -666,6 +671,68 @@
         <translation>معلوماتی بار جیسا</translation>
     </message>
     <message>
+        <source>None</source>
+        <comment>grid lines</comment>
+        <extracomment>Grid lines over the image: none.</extracomment>
+        <translation>کوئی نہیں</translation>
+    </message>
+    <message>
+        <source>Halves</source>
+        <extracomment>Grid lines over the image: the image cut into two equal parts across and down.</extracomment>
+        <translation>دو حصے</translation>
+    </message>
+    <message>
+        <source>Thirds</source>
+        <translation>تین حصے</translation>
+    </message>
+    <message>
+        <source>Quarters</source>
+        <translation>چار حصے</translation>
+    </message>
+    <message>
+        <source>Fifths</source>
+        <translation>پانچ حصے</translation>
+    </message>
+    <message>
+        <source>Sixths</source>
+        <translation>چھ حصے</translation>
+    </message>
+    <message>
+        <source>Eighths</source>
+        <translation>آٹھ حصے</translation>
+    </message>
+    <message>
+        <source>Sixteenths</source>
+        <translation>سولہ حصے</translation>
+    </message>
+    <message>
+        <source>Thirty-seconds</source>
+        <extracomment>Grid lines over the image: the image cut into 32 equal parts across and down.</extracomment>
+        <translation>بتیس حصے</translation>
+    </message>
+    <message>
+        <source>Small</source>
+        <comment>grid line size</comment>
+        <extracomment>The grid lines&apos; size: thin lines in short dashes.</extracomment>
+        <translation>چھوٹا</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <comment>grid line size</comment>
+        <translation>درمیانہ</translation>
+    </message>
+    <message>
+        <source>Large</source>
+        <comment>grid line size</comment>
+        <translation>بڑا</translation>
+    </message>
+    <message>
+        <source>Size:</source>
+        <comment>grid lines</comment>
+        <extracomment>The grid lines&apos; size, the row below &quot;Grid lines:&quot;.</extracomment>
+        <translation>سائز:</translation>
+    </message>
+    <message>
         <source>Magnifier radius:</source>
         <translation>محدب عدسے کا رداس:</translation>
     </message>
@@ -693,6 +760,50 @@
     <message>
         <source>Auto-hide the information bar</source>
         <translation>معلوماتی بار خودکار طور پر چھپائیں</translation>
+    </message>
+    <message>
+        <source>All supported formats</source>
+        <translation>تمام معاون فارمیٹس</translation>
+    </message>
+    <message>
+        <source>RAW files only</source>
+        <extracomment>Camera RAW files; RAW is a format&apos;s name: keep it as written (D-59).</extracomment>
+        <translation>صرف RAW فائلیں</translation>
+    </message>
+    <message>
+        <source>Non-RAW files only</source>
+        <extracomment>Every supported image but camera RAW files; keep &quot;RAW&quot; as written.</extracomment>
+        <translation>صرف غیر RAW فائلیں</translation>
+    </message>
+    <message>
+        <source>JPEG files only</source>
+        <extracomment>JPEG is a format&apos;s name: keep it as written.</extracomment>
+        <translation>صرف JPEG فائلیں</translation>
+    </message>
+    <message>
+        <source>PNG files only</source>
+        <extracomment>PNG is a format&apos;s name: keep it as written.</extracomment>
+        <translation>صرف PNG فائلیں</translation>
+    </message>
+    <message>
+        <source>GIF files only</source>
+        <extracomment>GIF is a format&apos;s name: keep it as written.</extracomment>
+        <translation>صرف GIF فائلیں</translation>
+    </message>
+    <message>
+        <source>SVG files only</source>
+        <extracomment>SVG is a format&apos;s name: keep it as written.</extracomment>
+        <translation>صرف SVG فائلیں</translation>
+    </message>
+    <message>
+        <source>Specify extensions</source>
+        <extracomment>Chooses the file name extensions written in the field beside it.</extracomment>
+        <translation>ایکسٹینشنز متعین کریں</translation>
+    </message>
+    <message>
+        <source>Filter images:</source>
+        <extracomment>Settings → Navigation → Images: which images the folder shows, as &quot;Sort images by:&quot; orders them.</extracomment>
+        <translation>تصاویر فلٹر کریں:</translation>
     </message>
     <message>
         <source>Date modified</source>
@@ -844,6 +955,11 @@
         <translation>ٹول بار (%1)</translation>
     </message>
     <message>
+        <source>Grid lines (%1):</source>
+        <extracomment>Settings → Window: the grid lines over the image. %1: the key that shows and hides them, e.g. &quot;L&quot;.</extracomment>
+        <translation>گرڈ لائنیں (%1):</translation>
+    </message>
+    <message>
         <source>Show a checkerboard behind transparent areas (%1)</source>
         <extracomment>%1: the keyboard shortcut, e.g. &quot;B&quot;.</extracomment>
         <translation>شفاف حصوں کے پیچھے شطرنج نما پس منظر دکھائیں (%1)</translation>
@@ -878,6 +994,11 @@
     <message>
         <source>File not found: %1</source>
         <translation>فائل نہیں ملی: %1</translation>
+    </message>
+    <message>
+        <source>The folder contains no images of the formats chosen in Settings.</source>
+        <extracomment>The folder has images, but none that Settings&apos; &quot;Filter images&quot; lets through.</extracomment>
+        <translation>فولڈر میں ترتیبات میں منتخب کردہ فارمیٹس کی کوئی تصویر نہیں ہے۔</translation>
     </message>
     <message>
         <source>The folder contains no supported images.</source>
@@ -1252,6 +1373,11 @@
         <translation>معلوماتی بار</translation>
     </message>
     <message>
+        <source>Grid Lines</source>
+        <extracomment>Lines over the image that cut it into equal parts (Settings → Window: &quot;Grid lines&quot;).</extracomment>
+        <translation>گرڈ لائنیں</translation>
+    </message>
+    <message>
         <source>Checkerboard Background</source>
         <translation>شطرنج نما پس منظر</translation>
     </message>
@@ -1387,6 +1513,11 @@
     <message>
         <source>Zoom unlocked</source>
         <translation>زوم ان لاک ہو گیا</translation>
+    </message>
+    <message>
+        <source>Version %1</source>
+        <extracomment>About ImageViewer: under the application&apos;s name. %1 is the version, e.g. &quot;1.3&quot;.</extracomment>
+        <translation>ورژن %1</translation>
     </message>
     <message>
         <source>Check for Updates</source>

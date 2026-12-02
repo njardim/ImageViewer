@@ -534,6 +534,68 @@
         <translation>Ρουμπίνι</translation>
     </message>
     <message>
+        <source>None</source>
+        <comment>grid lines</comment>
+        <extracomment>Grid lines over the image: none.</extracomment>
+        <translation>Καμία</translation>
+    </message>
+    <message>
+        <source>Halves</source>
+        <extracomment>Grid lines over the image: the image cut into two equal parts across and down.</extracomment>
+        <translation>Μισά</translation>
+    </message>
+    <message>
+        <source>Thirds</source>
+        <translation>Τρίτα</translation>
+    </message>
+    <message>
+        <source>Quarters</source>
+        <translation>Τέταρτα</translation>
+    </message>
+    <message>
+        <source>Fifths</source>
+        <translation>Πέμπτα</translation>
+    </message>
+    <message>
+        <source>Sixths</source>
+        <translation>Έκτα</translation>
+    </message>
+    <message>
+        <source>Eighths</source>
+        <translation>Όγδοα</translation>
+    </message>
+    <message>
+        <source>Sixteenths</source>
+        <translation>Δέκατα έκτα</translation>
+    </message>
+    <message>
+        <source>Thirty-seconds</source>
+        <extracomment>Grid lines over the image: the image cut into 32 equal parts across and down.</extracomment>
+        <translation>Τριακοστά δεύτερα</translation>
+    </message>
+    <message>
+        <source>Small</source>
+        <comment>grid line size</comment>
+        <extracomment>The grid lines&apos; size: thin lines in short dashes.</extracomment>
+        <translation>Μικρό</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <comment>grid line size</comment>
+        <translation>Μεσαίο</translation>
+    </message>
+    <message>
+        <source>Large</source>
+        <comment>grid line size</comment>
+        <translation>Μεγάλο</translation>
+    </message>
+    <message>
+        <source>Size:</source>
+        <comment>grid lines</comment>
+        <extracomment>The grid lines&apos; size, the row below &quot;Grid lines:&quot;.</extracomment>
+        <translation>Μέγεθος:</translation>
+    </message>
+    <message>
         <source>Emerald</source>
         <translation>Σμαράγδι</translation>
     </message>
@@ -597,6 +659,50 @@
         <translation>Αυτόματη απόκρυψη του πίνακα πληροφοριών</translation>
     </message>
     <message>
+        <source>All supported formats</source>
+        <translation>Όλες οι υποστηριζόμενες μορφές</translation>
+    </message>
+    <message>
+        <source>RAW files only</source>
+        <extracomment>Camera RAW files; RAW is a format&apos;s name: keep it as written (D-59).</extracomment>
+        <translation>Μόνο αρχεία RAW</translation>
+    </message>
+    <message>
+        <source>Non-RAW files only</source>
+        <extracomment>Every supported image but camera RAW files; keep &quot;RAW&quot; as written.</extracomment>
+        <translation>Μόνο αρχεία εκτός RAW</translation>
+    </message>
+    <message>
+        <source>JPEG files only</source>
+        <extracomment>JPEG is a format&apos;s name: keep it as written.</extracomment>
+        <translation>Μόνο αρχεία JPEG</translation>
+    </message>
+    <message>
+        <source>PNG files only</source>
+        <extracomment>PNG is a format&apos;s name: keep it as written.</extracomment>
+        <translation>Μόνο αρχεία PNG</translation>
+    </message>
+    <message>
+        <source>GIF files only</source>
+        <extracomment>GIF is a format&apos;s name: keep it as written.</extracomment>
+        <translation>Μόνο αρχεία GIF</translation>
+    </message>
+    <message>
+        <source>SVG files only</source>
+        <extracomment>SVG is a format&apos;s name: keep it as written.</extracomment>
+        <translation>Μόνο αρχεία SVG</translation>
+    </message>
+    <message>
+        <source>Specify extensions</source>
+        <extracomment>Chooses the file name extensions written in the field beside it.</extracomment>
+        <translation>Καθορισμός επεκτάσεων</translation>
+    </message>
+    <message>
+        <source>Filter images:</source>
+        <extracomment>Settings → Navigation → Images: which images the folder shows, as &quot;Sort images by:&quot; orders them.</extracomment>
+        <translation>Φιλτράρισμα εικόνων:</translation>
+    </message>
+    <message>
         <source>Auto-hide the slideshow toolbar</source>
         <translation>Αυτόματη απόκρυψη της γραμμής της προβολής διαφανειών</translation>
     </message>
@@ -607,6 +713,11 @@
     <message>
         <source>Auto-hide the gallery</source>
         <translation>Αυτόματη απόκρυψη της συλλογής</translation>
+    </message>
+    <message>
+        <source>About</source>
+        <extracomment>The Settings&apos; last tab: about the application.</extracomment>
+        <translation>Σχετικά</translation>
     </message>
     <message>
         <source>Search extensions, formats and decoders</source>
@@ -844,6 +955,11 @@
         <translation>Γραμμή εργαλείων (%1)</translation>
     </message>
     <message>
+        <source>Grid lines (%1):</source>
+        <extracomment>Settings → Window: the grid lines over the image. %1: the key that shows and hides them, e.g. &quot;L&quot;.</extracomment>
+        <translation>Γραμμές πλέγματος (%1):</translation>
+    </message>
+    <message>
         <source>Show a checkerboard behind transparent areas (%1)</source>
         <extracomment>%1: the keyboard shortcut, e.g. &quot;B&quot;.</extracomment>
         <translation>Εμφάνιση σκακιέρας πίσω από τις διαφανείς περιοχές (%1)</translation>
@@ -891,6 +1007,11 @@
     <message>
         <source>File not found: %1</source>
         <translation>Το αρχείο δεν βρέθηκε: %1</translation>
+    </message>
+    <message>
+        <source>The folder contains no images of the formats chosen in Settings.</source>
+        <extracomment>The folder has images, but none that Settings&apos; &quot;Filter images&quot; lets through.</extracomment>
+        <translation>Ο φάκελος δεν περιέχει εικόνες των μορφών που επιλέχθηκαν στις Ρυθμίσεις.</translation>
     </message>
     <message>
         <source>The folder contains no supported images.</source>
@@ -1260,6 +1381,11 @@
         <translation>Γραμμή πληροφοριών</translation>
     </message>
     <message>
+        <source>Grid Lines</source>
+        <extracomment>Lines over the image that cut it into equal parts (Settings → Window: &quot;Grid lines&quot;).</extracomment>
+        <translation>Γραμμές πλέγματος</translation>
+    </message>
+    <message>
         <source>Checkerboard Background</source>
         <translation>Φόντο σκακιέρας</translation>
     </message>
@@ -1417,6 +1543,11 @@
     <message>
         <source>Zoom unlocked</source>
         <translation>Η μεγέθυνση ξεκλειδώθηκε</translation>
+    </message>
+    <message>
+        <source>Version %1</source>
+        <extracomment>About ImageViewer: under the application&apos;s name. %1 is the version, e.g. &quot;1.3&quot;.</extracomment>
+        <translation>Έκδοση %1</translation>
     </message>
     <message>
         <source>Check for Updates</source>

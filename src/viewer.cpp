@@ -580,6 +580,11 @@ void ViewerWindow::render()
         // it is enlarged until the next one arrives; zooming out, the image takes over.
         const VectorDetail &detail = m_details.shown();
         frame.detail = !detail.path.isEmpty() && detail.path == m_image.path && detail.scale <= shownZoom() * 1.0001;
+        // The grid lines (D-132): whole device pixels, at least one, whatever the screen's scale.
+        const double dpr = devicePixelRatio();
+        frame.gridParts = Settings::gridParts(m_settings.gridLines);
+        frame.gridLine = float(std::max(1.0, std::round(Settings::gridLineWidth(m_settings.gridLineSize) * dpr)));
+        frame.gridDash = float(std::max(1.0, std::round(Settings::gridDashLength(m_settings.gridLineSize) * dpr)));
         if (frame.checkerboard) { // cells of 8 logical pixels, whatever the zoom
             const double cell = 8.0 * devicePixelRatio();
             frame.checkerCells[0] = float(m_image.width * zoom / cell);
@@ -665,6 +670,8 @@ void ViewerWindow::applySettings(const Settings &settings)
 {
     const Settings previous = m_settings;
     m_settings = settings;
+    if (m_settings.gridLines != GridLines::None) // what L turns on next (D-134)
+        m_settings.gridLinesLast = m_settings.gridLines;
     m_settings.save();
     if (settings.language != previous.language) {
         applyLanguage(settings.language);
@@ -695,7 +702,8 @@ void ViewerWindow::applySettings(const Settings &settings)
         && (settings.windowFit != previous.windowFit || settings.windowFitPercent != previous.windowFitPercent))
         matchWindowToImage();
     clampPan(); // "Enlarge small images" can change the fitting zoom
-    if (settings.sortBy != previous.sortBy || settings.sortDescending != previous.sortDescending)
+    if (settings.sortBy != previous.sortBy || settings.sortDescending != previous.sortDescending
+        || settings.folderFilter != previous.folderFilter || settings.filterExtensions != previous.filterExtensions)
         relist();
     else
         scheduleWork(); // preloading switched on or off, looping changed the neighbours

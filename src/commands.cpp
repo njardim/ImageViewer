@@ -2,30 +2,26 @@
 // the context menu, and the dialogs. See viewer.h for the other parts.
 #include "viewer.h"
 
+#include "about.h"
 #include "appearance.h"
 #include "openwith.h"
 
 #include "formats.h"
 
 #include <QCursor>
-#include <QDesktopServices>
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QDir>
 #include <QFileDialog>
 #include <QFileInfo>
-#include <QGridLayout>
 #include <QKeyEvent>
-#include <QLabel>
 #include <QMenu>
 #include <QMenuBar>
 #include <QMessageBox>
 #include <QMetaEnum>
-#include <QPixmap>
 #include <QPushButton>
 #include <QStandardPaths>
 #include <QTranslator>
-#include <QUrl>
 #include <QVBoxLayout>
 #include <QtGui/private/qkeymapper_p.h> // the layout's alternatives for a key press, as QShortcut uses
 
@@ -91,6 +87,7 @@ const QList<ViewerWindow::CommandInfo> &ViewerWindow::commands()
         {C::Minimize, {K(Qt::Key_M)}, false}, // keyboard only, in no menu (D-78)
         {C::Info, {K(Qt::Key_P)}, false},
         {C::InfoBar, {K(Qt::Key_I)}, false},
+        {C::GridLines, {K(Qt::Key_L)}, false}, // a free key (the owner, D-134)
         {C::Checkerboard, {K(Qt::Key_B)}, false},
         {C::Gallery, {K(Qt::Key_G)}, false},
         {C::Toolbar, {K(Qt::Key_T)}, false},
@@ -160,6 +157,8 @@ QString ViewerWindow::commandText(Command command) const
     case Command::Minimize: return tr("Minimize");
     case Command::Info: return tr("Information Panel");
     case Command::InfoBar: return tr("Information Bar");
+    //: Lines over the image that cut it into equal parts (Settings → Window: "Grid lines").
+    case Command::GridLines: return tr("Grid Lines");
     case Command::Checkerboard: return tr("Checkerboard Background");
     case Command::Gallery: return tr("Gallery");
     case Command::Toolbar: return tr("Toolbar");
@@ -251,6 +250,7 @@ bool ViewerWindow::isCommandChecked(Command command, bool *checkable) const
     case Command::FullScreen: return visibility() == QWindow::FullScreen;
     case Command::Info: return m_settings.showInfo;
     case Command::InfoBar: return infoBarMode() != InfoBarVisibility::Hidden;
+    case Command::GridLines: return m_settings.gridLines != GridLines::None;
     case Command::Checkerboard: return m_settings.checkerboard;
     case Command::Gallery: return m_settings.showGallery;
     case Command::Toolbar: return m_settings.showToolbar;
@@ -307,6 +307,7 @@ void ViewerWindow::execute(Command command)
     case Command::Minimize: minimize(); break;
     case Command::Info: toggleInfo(); break;
     case Command::InfoBar: toggleInfoBar(); break;
+    case Command::GridLines: toggleGridLines(); break;
     case Command::Checkerboard: toggleCheckerboard(); break;
     case Command::Gallery: toggleGallery(); break;
     case Command::Toolbar: toggleMainToolbar(); break;
@@ -500,6 +501,7 @@ void ViewerWindow::showContextMenu(const QPoint &globalPos)
     addCommand(view, Command::FullScreen);
     addCommand(view, Command::Info);
     addCommand(view, Command::InfoBar);
+    addCommand(view, Command::GridLines);
     addCommand(view, Command::Checkerboard);
     addCommand(view, Command::Gallery);
     addCommand(view, Command::Toolbar);
@@ -618,6 +620,21 @@ void ViewerWindow::toggleInfoBar()
     requestUpdate();
 }
 
+void ViewerWindow::toggleGridLines()
+{
+    // On and off, as the checkerboard (the owner, D-134): off, the parts chosen are kept; on, they come
+    // back, Thirds the first time (Settings::gridLinesLast).
+    savePreference([](Settings &s) {
+        if (s.gridLines == GridLines::None) {
+            s.gridLines = s.gridLinesLast;
+        } else {
+            s.gridLinesLast = s.gridLines;
+            s.gridLines = GridLines::None;
+        }
+    });
+    requestUpdate();
+}
+
 void ViewerWindow::toggleCheckerboard()
 {
     savePreference([on = !m_settings.checkerboard](Settings &s) { s.checkerboard = on; });
@@ -656,80 +673,17 @@ void ViewerWindow::showAbout()
 {
     QDialog dialog;
     dialog.setWindowTitle(tr("About ImageViewer"));
-    auto *layout = new QGridLayout(&dialog);
-    // The application's icon (D-66), 192 × 192 logical pixels with 8 around it (the owner,
-    // 2026-10-27), sharp at any device pixel ratio.
-    constexpr int kLogo = 192, kLogoMargin = 8;
-    auto *logo = new QLabel;
-    logo->setContentsMargins(kLogoMargin, kLogoMargin, kLogoMargin, kLogoMargin);
-    logo->setFixedSize(kLogo + 2 * kLogoMargin, kLogo + 2 * kLogoMargin);
-    const qreal dpr = devicePixelRatio();
-    QPixmap icon(QStringLiteral(":/imageviewer.png"));
-    icon = icon.scaled(QSize(kLogo, kLogo) * dpr, Qt::KeepAspectRatio, Qt::SmoothTransformation);
-    icon.setDevicePixelRatio(dpr);
-    logo->setPixmap(icon);
-    layout->addWidget(logo, 0, 0, Qt::AlignVCenter);
-    // The name and version, then the button that looks for a newer release (the owner, D-124): the
-    // project's releases in the system's browser, where every package is published (D-19); nothing
-    // is fetched by the application itself.
-    auto *title = new QLabel(QStringLiteral("<h2>ImageViewer %1</h2>").arg(QCoreApplication::applicationVersion().toHtmlEscaped()));
-    title->setTextFormat(Qt::RichText);
-    title->setTextInteractionFlags(Qt::TextSelectableByMouse);
-    auto *updates = new QPushButton(tr("Check for Updates"));
-    updates->setAutoDefault(false); // Enter is OK's
-    connect(updates, &QPushButton::clicked, &dialog, [] {
-        QDesktopServices::openUrl(QUrl(QStringLiteral("https://github.com/njardim/ImageViewer/releases")));
-    });
-    // The third-party licences' sentence in the notes' grey of the Settings (the owner, D-126): it is
-    // the reference to their texts that LGPL-3.0 4(c) and LGPL-2.1 6 ask for beside a copyright notice.
-    // Rich text takes no alpha, and Qt's placeholder grey is often the text's at half: blended over
-    // the dialog's own colour, it shows as the Settings' notes do.
-    const QColor note = dialog.palette().color(QPalette::PlaceholderText);
-    const QColor under = dialog.palette().color(QPalette::Window);
-    const auto blend = [&](float n, float u) { return n * note.alphaF() + u * (1.0f - note.alphaF()); };
-    const QString noteColor = QColor::fromRgbF(blend(note.redF(), under.redF()), blend(note.greenF(), under.greenF()),
-                                               blend(note.blueF(), under.blueF()))
-                                  .name();
-    auto *text = new QLabel(
-        QStringLiteral("<p><b>%1</b></p><p>%2</p><p>%3</p>"
-                       "<p>© 2026 Cristallumnis, Lda.<br>%4</p><p style=\"color:%6\">%5</p>"
-                       "<p><a href=\"https://github.com/njardim/ImageViewer\">github.com/njardim/ImageViewer</a></p>")
-            .arg(// The owner's text (D-78).
-                 tr("An image viewer you can trust. See every image exactly as its file defines it, pixel by pixel, "
-                    "and bit by bit, in SDR and HDR, on Windows, macOS and Linux."),
-                 tr("It opens everything from everyday JPEGs to JPEG XL, AVIF, TIFF, OpenEXR, DPX and camera RAW, "
-                    "with animations played at their own pace, and even the rarest formats are securely handled "
-                    "in isolation, so a damaged file can’t take the viewer down."),
-                 tr("When a highlight is brighter than your display can show, ImageViewer tells you how it handled "
-                    "it instead of quietly deciding for you. Every build is checked against what the screen actually "
-                    "receives, so what you see is exactly what the file says."),
-                 tr("Licensed under the Apache License, Version 2.0."),
-                 tr("The licenses of the third-party components are in the <i>third-party</i> folder "
-                    "installed with the application."),
-                 noteColor));
-    text->setTextFormat(Qt::RichText);
-    text->setTextInteractionFlags(Qt::TextBrowserInteraction);
-    text->setOpenExternalLinks(true);
-    text->setWordWrap(true);
-    text->setMinimumWidth(qRound(500 * fontScale())); // as wide for its text at every font size (D-89)
-    // Every paragraph on the interface's reading side: a label aligns each by its own text, so in a
-    // right-to-left language the Latin ones (the name, the copyright, the link) sat on the left, the
-    // title apart from its button below it (D-124).
-    const Qt::Alignment side = Qt::AlignAbsolute | Qt::AlignTop
-                               | (dialog.layoutDirection() == Qt::RightToLeft ? Qt::AlignRight : Qt::AlignLeft);
-    title->setAlignment(side);
-    text->setAlignment(side);
-    auto *column = new QVBoxLayout;
-    column->addWidget(title);
-    column->addWidget(updates, 0, Qt::AlignLeft);
-    column->addWidget(text);
-    column->addStretch();
-    layout->addLayout(column, 0, 1);
+    // What the Settings' About tab shows too, from the same place (D-130).
+    auto *layout = new QVBoxLayout(&dialog);
+    const int side = aboutMargin(AboutPlace::Dialog); // as much room at the logo's side as beside it (D-131)
+    layout->setContentsMargins(side, side, side, 16);
+    layout->addWidget(aboutPanel(AboutPlace::Dialog));
+    layout->addSpacing(8);
     auto *buttons = new QDialogButtonBox;
     QPushButton *ok = buttons->addButton(tr("OK"), QDialogButtonBox::AcceptRole);
     connect(ok, &QPushButton::clicked, &dialog, &QDialog::accept);
     ok->setDefault(true);
-    layout->addWidget(buttons, 1, 0, 1, 2);
+    layout->addWidget(buttons);
     makeTransient(dialog, this);
     ok->setFocus(); // not the first button in the chain, which Space would press
     dialog.exec();

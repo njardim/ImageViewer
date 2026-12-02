@@ -446,6 +446,17 @@ void drawGlyph(QPainter &p, Glyph glyph, const QColor &colour)
         p.drawLine(QPointF(3, 9), QPointF(21, 9));
         p.drawLine(QPointF(6, 6.5), QPointF(11, 6.5));
         break;
+    case Glyph::GridLines: { // a picture cut into thirds by two lines across and two down (D-134)
+        const QRectF box(4, 4, 16, 16);
+        p.drawRoundedRect(box, 2.2, 2.2);
+        p.setPen(linePen(colour, 1.25)); // thinner than the frame: lines over the picture, not its edge
+        for (int k = 1; k < 3; ++k) {
+            const double at = box.left() + k * box.width() / 3;
+            p.drawLine(QPointF(at, box.top() + 1.2), QPointF(at, box.bottom() - 1.2));
+            p.drawLine(QPointF(box.left() + 1.2, at), QPointF(box.right() - 1.2, at));
+        }
+        break;
+    }
     case Glyph::Checkerboard: { // a square of three by three cells, every other one filled
         const QRectF box(4, 4, 16, 16);
         QPainterPath clip;

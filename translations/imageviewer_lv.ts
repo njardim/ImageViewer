@@ -534,6 +534,68 @@
         <translation>Rubīns</translation>
     </message>
     <message>
+        <source>None</source>
+        <comment>grid lines</comment>
+        <extracomment>Grid lines over the image: none.</extracomment>
+        <translation>Nav</translation>
+    </message>
+    <message>
+        <source>Halves</source>
+        <extracomment>Grid lines over the image: the image cut into two equal parts across and down.</extracomment>
+        <translation>Puses</translation>
+    </message>
+    <message>
+        <source>Thirds</source>
+        <translation>Trešdaļas</translation>
+    </message>
+    <message>
+        <source>Quarters</source>
+        <translation>Ceturtdaļas</translation>
+    </message>
+    <message>
+        <source>Fifths</source>
+        <translation>Piektdaļas</translation>
+    </message>
+    <message>
+        <source>Sixths</source>
+        <translation>Sestdaļas</translation>
+    </message>
+    <message>
+        <source>Eighths</source>
+        <translation>Astotdaļas</translation>
+    </message>
+    <message>
+        <source>Sixteenths</source>
+        <translation>Sešpadsmitdaļas</translation>
+    </message>
+    <message>
+        <source>Thirty-seconds</source>
+        <extracomment>Grid lines over the image: the image cut into 32 equal parts across and down.</extracomment>
+        <translation>Trīsdesmit otrdaļas</translation>
+    </message>
+    <message>
+        <source>Small</source>
+        <comment>grid line size</comment>
+        <extracomment>The grid lines&apos; size: thin lines in short dashes.</extracomment>
+        <translation>Mazs</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <comment>grid line size</comment>
+        <translation>Vidējs</translation>
+    </message>
+    <message>
+        <source>Large</source>
+        <comment>grid line size</comment>
+        <translation>Liels</translation>
+    </message>
+    <message>
+        <source>Size:</source>
+        <comment>grid lines</comment>
+        <extracomment>The grid lines&apos; size, the row below &quot;Grid lines:&quot;.</extracomment>
+        <translation>Izmērs:</translation>
+    </message>
+    <message>
         <source>Emerald</source>
         <translation>Smaragds</translation>
     </message>
@@ -597,6 +659,50 @@
         <translation>Automātiski paslēpt informācijas paneli</translation>
     </message>
     <message>
+        <source>All supported formats</source>
+        <translation>Visi atbalstītie formāti</translation>
+    </message>
+    <message>
+        <source>RAW files only</source>
+        <extracomment>Camera RAW files; RAW is a format&apos;s name: keep it as written (D-59).</extracomment>
+        <translation>Tikai RAW faili</translation>
+    </message>
+    <message>
+        <source>Non-RAW files only</source>
+        <extracomment>Every supported image but camera RAW files; keep &quot;RAW&quot; as written.</extracomment>
+        <translation>Tikai faili, kas nav RAW</translation>
+    </message>
+    <message>
+        <source>JPEG files only</source>
+        <extracomment>JPEG is a format&apos;s name: keep it as written.</extracomment>
+        <translation>Tikai JPEG faili</translation>
+    </message>
+    <message>
+        <source>PNG files only</source>
+        <extracomment>PNG is a format&apos;s name: keep it as written.</extracomment>
+        <translation>Tikai PNG faili</translation>
+    </message>
+    <message>
+        <source>GIF files only</source>
+        <extracomment>GIF is a format&apos;s name: keep it as written.</extracomment>
+        <translation>Tikai GIF faili</translation>
+    </message>
+    <message>
+        <source>SVG files only</source>
+        <extracomment>SVG is a format&apos;s name: keep it as written.</extracomment>
+        <translation>Tikai SVG faili</translation>
+    </message>
+    <message>
+        <source>Specify extensions</source>
+        <extracomment>Chooses the file name extensions written in the field beside it.</extracomment>
+        <translation>Norādīt paplašinājumus</translation>
+    </message>
+    <message>
+        <source>Filter images:</source>
+        <extracomment>Settings → Navigation → Images: which images the folder shows, as &quot;Sort images by:&quot; orders them.</extracomment>
+        <translation>Filtrēt attēlus:</translation>
+    </message>
+    <message>
         <source>Auto-hide the slideshow toolbar</source>
         <translation>Automātiski paslēpt slaidrādes rīkjoslu</translation>
     </message>
@@ -607,6 +713,11 @@
     <message>
         <source>Auto-hide the gallery</source>
         <translation>Automātiski paslēpt galeriju</translation>
+    </message>
+    <message>
+        <source>About</source>
+        <extracomment>The Settings&apos; last tab: about the application.</extracomment>
+        <translation>Par</translation>
     </message>
     <message>
         <source>Search extensions, formats and decoders</source>
@@ -844,6 +955,11 @@
         <translation>Rīkjosla (%1)</translation>
     </message>
     <message>
+        <source>Grid lines (%1):</source>
+        <extracomment>Settings → Window: the grid lines over the image. %1: the key that shows and hides them, e.g. &quot;L&quot;.</extracomment>
+        <translation>Režģa līnijas (%1):</translation>
+    </message>
+    <message>
         <source>Show a checkerboard behind transparent areas (%1)</source>
         <extracomment>%1: the keyboard shortcut, e.g. &quot;B&quot;.</extracomment>
         <translation>Rādīt rūtiņu rakstu aiz caurspīdīgiem apgabaliem (%1)</translation>
@@ -891,6 +1007,11 @@
     <message>
         <source>File not found: %1</source>
         <translation>Fails nav atrasts: %1</translation>
+    </message>
+    <message>
+        <source>The folder contains no images of the formats chosen in Settings.</source>
+        <extracomment>The folder has images, but none that Settings&apos; &quot;Filter images&quot; lets through.</extracomment>
+        <translation>Mapē nav iestatījumos izvēlēto formātu attēlu.</translation>
     </message>
     <message>
         <source>The folder contains no supported images.</source>
@@ -1260,6 +1381,11 @@
         <translation>Informācijas josla</translation>
     </message>
     <message>
+        <source>Grid Lines</source>
+        <extracomment>Lines over the image that cut it into equal parts (Settings → Window: &quot;Grid lines&quot;).</extracomment>
+        <translation>Režģa līnijas</translation>
+    </message>
+    <message>
         <source>Checkerboard Background</source>
         <translation>Rūtiņu fons</translation>
     </message>
@@ -1417,6 +1543,11 @@
     <message>
         <source>Zoom unlocked</source>
         <translation>Tālummaiņa atbloķēta</translation>
+    </message>
+    <message>
+        <source>Version %1</source>
+        <extracomment>About ImageViewer: under the application&apos;s name. %1 is the version, e.g. &quot;1.3&quot;.</extracomment>
+        <translation>Versija %1</translation>
     </message>
     <message>
         <source>Check for Updates</source>

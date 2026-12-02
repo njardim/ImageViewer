@@ -262,12 +262,13 @@ QString ViewerWindow::magnifierZoomNotice() const
     return tr("Magnifier zoom: %1").arg(magnifierZoomText(m_settings.magnifierZoom));
 }
 
-bool ViewerWindow::magnifierWheel(const QWheelEvent *e, bool gesture)
+bool ViewerWindow::magnifierWheel(const QWheelEvent *e)
 {
     // While it is on, Ctrl and the wheel change its radius and never zoom the view, wherever the
-    // wheel is not the gallery's or a bar's; over the lens the wheel alone changes its zoom, and a
-    // trackpad's scroll without Ctrl pans, as ever (the owner, D-125, D-126). Each change is saved,
-    // as the Settings save it: the magnifier comes back as it was left.
+    // wheel is not the gallery's or a bar's; over the lens the wheel alone changes its zoom (the
+    // owner, D-125, D-126), and so does a trackpad's two-finger scroll, as ⌘ and the scroll change
+    // its radius (the owner, D-130: there it panned, and the lens's zoom could not be reached).
+    // Each change is saved, as the Settings save it: the magnifier comes back as it was left.
     if (!m_magnifier.on())
         return false;
     if (e->modifiers() & Qt::ControlModifier) {
@@ -281,7 +282,7 @@ bool ViewerWindow::magnifierWheel(const QWheelEvent *e, bool gesture)
         }
         return true;
     }
-    if (gesture || !magnifierShows())
+    if (!magnifierShows())
         return false;
     const int factor = m_magnifier.wheelFactor(m_settings.magnifierZoom, e->angleDelta().y());
     if (factor != m_settings.magnifierZoom) {

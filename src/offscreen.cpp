@@ -39,6 +39,9 @@ struct Uniforms {
     float lens[4];     // xy: its centre, z: its radius, device pixels; w: how many times larger (0: none)
     float lensRing[4]; // x: the ring's width, y: its grey (sRGB-encoded), z: its opacity, w: the dark line's width
     float lensTexture[4]; // xy: the image texture's size in texels, zw: the zoom's detail's (D-126)
+    // The grid lines (D-132): x its parts across the image (0: none), y a line's width and z a dash's
+    // length, device pixels.
+    float grid[4];
 };
 
 // Mirrors color::applyOutputStage(); the PQ terms of the EETF are precomputed here.
@@ -204,7 +207,8 @@ void Renderer::recordFrame(QRhiCommandBuffer *cb, QRhiRenderTarget *target, QRhi
     }
     updates->updateDynamicBuffer(m_vertices, 0, sizeof vertices, vertices);
 
-    static_assert(sizeof(Uniforms) == kUniformBytes, "uniform block must match the shaders"); // twelve layers, the picker, the magnifier (D-115 to D-117, D-125)
+    // Twelve layers, the picker, the magnifier, the grid lines (D-115 to D-117, D-125, D-132).
+    static_assert(sizeof(Uniforms) == kUniformBytes, "uniform block must match the shaders");
     Uniforms u{};
     std::memcpy(u.clipCorrection, projection.constData(), sizeof u.clipCorrection);
     setStage(&u, stageFor(output, frame));
@@ -287,6 +291,11 @@ void Renderer::recordFrame(QRhiCommandBuffer *cb, QRhiRenderTarget *target, QRhi
             u.lensTexture[2] = float(m_detailTexture->pixelSize().width());
             u.lensTexture[3] = float(m_detailTexture->pixelSize().height());
         }
+    }
+    if (m_hasImage && !r.isEmpty() && frame.gridParts >= 2) {
+        u.grid[0] = float(frame.gridParts);
+        u.grid[1] = std::max(1.0f, frame.gridLine);
+        u.grid[2] = std::max(1.0f, frame.gridDash);
     }
     updates->updateDynamicBuffer(m_imageUniforms, 0, sizeof u, &u);
 

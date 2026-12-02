@@ -34,6 +34,11 @@ opened from a folder; every step waits until the expected pixels are on screen, 
      keyboard, are saved as settings (D-56); I and the information bar's checkbox in Settings are one
      switch; the Settings dialog opens again on the tab it last closed on, after a restart too
      (D-84);
+  9. the folder's filter (D-130): a group lists its formats and the image opened, whatever its
+     format, in its place; "Specify extensions" in Settings lists what is written, applied at once;
+     About is the Settings' last tab; a folder without the chosen formats lists nothing;
+ 10. the grid lines (D-132): their columns and rows at the image's cuts, their width and their
+     dashes, white and black in turn, exactly; L turns them off and on again (D-134);
 The gallery, an unreadable file's warning sign and an SVG's detail and workers are
 tests/ui_views_test.py's (D-102); the harness both share is tests/ui_driver.py.
 The application runs with its own HOME, XDG_CONFIG_HOME and XDG_DATA_HOME (trash), so the
@@ -46,6 +51,7 @@ env:   UI_TEST_DIR  where to keep the files, the log and the last screenshot (de
 import configparser
 import os
 import re
+import shutil
 import sys
 import time
 
@@ -508,7 +514,7 @@ try:
             if not dialog:
                 fail("Ctrl+, did not open the Settings dialog")
             xdotool("windowfocus", "--sync", dialog)
-            xdotool("key", "ctrl+shift+Tab", "Tab")  # the last tab, Shortcuts; then its list
+            xdotool("key", "ctrl+shift+Tab", "ctrl+shift+Tab", "Tab")  # Shortcuts, before About (D-130); then its list
             xdotool("type", "--delay", "50", "Previous")  # Previous Image: Left, PgUp
             xdotool("key", "Tab")
             xdotool("key", "n")  # recorded in the Shortcut field in place of Left
@@ -569,9 +575,9 @@ try:
             if not dialog:
                 fail("Ctrl+, did not open the Settings dialog")
             xdotool("windowfocus", "--sync", dialog)
-            # It opens on Shortcuts, where it closed before the restart (D-84): three tabs on, past
-            # General and Window, Information; past the panel's box and its histogram, the information bar's.
-            xdotool("key", "ctrl+Tab", "ctrl+Tab", "ctrl+Tab", "Tab", "Tab", "Tab", "space")
+            # It opens on Shortcuts, where it closed before the restart (D-84): four tabs on, past About
+            # (D-130), General and Window, Information; past the panel's box and its histogram, the information bar's.
+            xdotool("key", "ctrl+Tab", "ctrl+Tab", "ctrl+Tab", "ctrl+Tab", "Tab", "Tab", "Tab", "space")
             info = dict(line.split("=", 1) for line in xdotool("getwindowgeometry", "--shell", dialog).stdout.split())
             xdotool("mousemove", "--sync", str(int(info["X"]) + int(info["WIDTH"]) - 50),
                     str(int(info["Y"]) + int(info["HEIGHT"]) - 24))
@@ -581,6 +587,139 @@ try:
             xdotool("key", "Escape")
             wait_until("Settings closes", lambda: not xdotool("search", "--onlyvisible", "--name", "^Settings$").stdout.split())
             focus_viewer()
+            xdotool("key", "q")
+            app.wait(15)
+
+            # 9. The folder's filter (D-130), read from the title's position: JPEG files only lists the
+            # folder's two JPEGs and the PNG it was opened on, in its place, and the arrows step through
+            # them; in Settings → Navigation → Images, "Specify extensions" (the list's last) enables the
+            # field beside it, whose ".gif" and "png" alike Apply lists at once, the image shown kept;
+            # About is the Settings' last tab; a folder with none of the chosen formats lists nothing.
+            filter_dir = os.path.join(work, "filter")
+            os.makedirs(filter_dir)
+            test_data = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
+            for source, name in (("orient6.jpg", "a.jpg"), ("alpha8.png", "b.png"), ("palette.gif", "c.gif"),
+                                 ("orient6.jpg", "d.jpeg")):
+                shutil.copy(os.path.join(test_data, source), os.path.join(filter_dir, name))
+
+            def titled(name, position):
+                return lambda: viewer()[0].startswith(f"{name}   ·   {position}   ·   ")
+            edit_settings(("navigation", "filter", "jpeg"), ("window", "title", "everything"))
+            app = launch([os.path.join(filter_dir, "b.png")], log)
+            wait_until("JPEG files only: the PNG opened, in its place among the folder's two JPEGs", titled("b.png", "2 / 3"))
+            focus_viewer()
+            xdotool("key", "Right")
+            wait_until("Right: the next JPEG", titled("d.jpeg", "3 / 3"))
+            xdotool("key", "Right")
+            wait_until("Right again: the first, the GIF left out", titled("a.jpg", "1 / 3"))
+            xdotool("key", "ctrl+comma")
+            dialog = find_dialog("Settings")
+            if not dialog:
+                fail("Ctrl+, did not open the Settings dialog")
+            xdotool("windowfocus", "--sync", dialog)
+            # It opens on Information, where section 8 closed it: Navigation is the next tab, the filter its
+            # first field; End takes the list's last choice. Then, with the focus still in the tabs, back past
+            # General to About, and Apply.
+            xdotool("key", "ctrl+Tab", "Tab", "End", "Tab")
+            xdotool("type", "--delay", "50", "GIF, png")
+            xdotool("key", "Tab")  # leaving the field writes it as it is stored
+            xdotool("key", "ctrl+shift+Tab", "ctrl+shift+Tab", "ctrl+shift+Tab", "ctrl+shift+Tab")
+            listings = log_text().count("listed:")
+            info = dict(line.split("=", 1) for line in xdotool("getwindowgeometry", "--shell", dialog).stdout.split())
+            xdotool("mousemove", "--sync", str(int(info["X"]) + int(info["WIDTH"]) - 50),
+                    str(int(info["Y"]) + int(info["HEIGHT"]) - 24))
+            xdotool("click", "1")  # Apply
+            wait_until("Specify extensions and \"GIF, png\" applied are saved as \".gif, .png\"",
+                       lambda: stored(r"(?m)^filter=extensions$") and stored(r'(?m)^filterExtensions="?\.gif, \.png"?$'))
+            wait_until("and the folder is listed again at once", lambda: log_text().count("listed:") > listings)
+            xdotool("key", "Escape")
+            wait_until("Settings closes", lambda: not xdotool("search", "--onlyvisible", "--name", "^Settings$").stdout.split())
+            wait_until("on About, the ninth and last tab (D-130)", lambda: stored(r"(?m)^settingsTab=8$"))
+            focus_viewer()
+            xdotool("key", "Right")
+            wait_until("Right: the PNG, after the image shown", titled("b.png", "2 / 3"))
+            xdotool("key", "Right")
+            wait_until("Right: the GIF", titled("c.gif", "3 / 3"))
+            xdotool("key", "q")
+            app.wait(15)
+            edit_settings(("navigation", "filter", "svg"))
+            app = launch([filter_dir], log)
+            wait_until("SVG files only: a folder without one lists nothing and leaves out its four images",
+                       lambda: "listed: 0 images, 4 left out by the filter" in log_text())
+            focus_viewer()
+            xdotool("key", "q")
+            app.wait(15)
+
+            # 10. The grid lines (D-132), over a plain grey image at 100 %: Thirds in the medium size draw two
+            # columns and two rows of lines 2 pixels wide at the image's cuts, in dashes of 8 pixels, white
+            # and black in turn from the image's top (a column) or left edge (a row); a column where both
+            # cross; the grey everywhere else.
+            grid_dir = os.path.join(work, "grid")
+            os.makedirs(grid_dir)
+            grey = (176, 184, 189)
+            Image.new("RGB", (600, 400), grey).save(os.path.join(grid_dir, "grey.png"))
+            edit_settings(("window", "gridLines", "thirds"), ("window", "gridLineSize", "medium"),
+                          ("view", "fitMode", "window"), ("view", "lockZoom", "false"),
+                          ("view", "enlargeSmallImages", "false"))
+            app = launch([os.path.join(grid_dir, "grey.png")], log)
+
+            def lines_of(mask):
+                """Runs of consecutive indices where `mask` holds."""
+                runs = []
+                for i in np.nonzero(mask)[0]:
+                    if runs and i == runs[-1][-1] + 1:
+                        runs[-1].append(int(i))
+                    else:
+                        runs.append([int(i)])
+                return runs
+
+            def grid_drawn():
+                shot = grab()
+                if shot is None:
+                    return False
+                ys, xs = np.nonzero(np.all(shot == grey, axis=2))
+                if xs.size < 10000:
+                    return False
+                left, top, right, bottom = int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1
+                if (right - left, bottom - top) != (600, 400):  # at 100 %
+                    return False
+                image = shot[top:bottom, left:right]
+                ink = np.all((image == 0) | (image == 255), axis=2)  # every pixel of a line is black or white
+                columns = lines_of(ink[100:300].all(axis=0))  # the middle rows, away from the rows' lines
+                rows = lines_of(ink[:, 50:150].all(axis=1))
+                if [len(c) for c in columns] != [2, 2] or [len(r) for r in rows] != [2, 2]:
+                    return False
+                if any(abs((c[0] + c[-1] + 1) / 2 - 600 * k / 3) > 1 for k, c in enumerate(columns, 1)) \
+                        or any(abs((r[0] + r[-1] + 1) / 2 - 400 * k / 3) > 1 for k, r in enumerate(rows, 1)):
+                    return False
+                dash = (np.arange(600) // 8) % 2 == 0  # white first, from the edge
+                for c in sum(columns, []):
+                    if not np.array_equal(image[:, c, 0] == 255, dash[:400]):
+                        return False
+                crossing = np.zeros(600, bool)
+                crossing[sum(columns, [])] = True
+                for r in sum(rows, []):
+                    if not np.array_equal((image[r, :, 0] == 255)[~crossing], dash[~crossing]):
+                        return False
+                ink[:, sum(columns, [])] = False
+                ink[sum(rows, []), :] = False
+                return not ink.any()  # and nothing else of them
+            wait_until("Thirds, medium: lines 2 px wide at the image's cuts, in dashes of 8 px, white and black",
+                       grid_drawn)
+            # L (D-134) turns them off, keeping Thirds as what it turns on, then on again.
+            focus_viewer()
+
+            def grid_gone():
+                shot = grab()
+                if shot is None:
+                    return False
+                ys, xs = np.nonzero(np.all(shot == grey, axis=2))
+                return xs.size == 600 * 400  # the whole image grey again
+            xdotool("key", "l")
+            wait_until("L turns the grid lines off, and keeps Thirds for the next time",
+                       lambda: grid_gone() and stored(r"(?m)^gridLines=none$") and stored(r"(?m)^gridLinesLast=thirds$"))
+            xdotool("key", "l")
+            wait_until("L turns Thirds on again", lambda: grid_drawn() and stored(r"(?m)^gridLines=thirds$"))
             xdotool("key", "q")
             app.wait(15)
 

@@ -82,7 +82,8 @@ qt_add_executable(imageviewer
     src/toolbar.h src/toolbar.cpp src/glyphs.h src/glyphs.cpp
     src/colorpicker.h src/colorpicker.cpp src/histogram.h src/histogram.cpp src/magnifier.h src/magnifier.cpp
     src/cache.h src/cache.cpp
-    src/settings.h src/settings.cpp src/settingsdialog.cpp src/shortcuts.cpp src/toolbarsettings.cpp
+    src/settings.h src/settings.cpp src/settingsdialog.cpp src/shortcuts.cpp src/toolbarsettings.cpp src/formatsettings.cpp
+    src/about.h src/about.cpp
     src/appearance.h src/appearance.cpp
     src/renderer.h src/renderer.cpp src/offscreen.cpp
     src/image.h src/image.cpp

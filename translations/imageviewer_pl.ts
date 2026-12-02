@@ -534,6 +534,68 @@
         <translation>Rubin</translation>
     </message>
     <message>
+        <source>None</source>
+        <comment>grid lines</comment>
+        <extracomment>Grid lines over the image: none.</extracomment>
+        <translation>Brak</translation>
+    </message>
+    <message>
+        <source>Halves</source>
+        <extracomment>Grid lines over the image: the image cut into two equal parts across and down.</extracomment>
+        <translation>2 części</translation>
+    </message>
+    <message>
+        <source>Thirds</source>
+        <translation>3 części</translation>
+    </message>
+    <message>
+        <source>Quarters</source>
+        <translation>4 części</translation>
+    </message>
+    <message>
+        <source>Fifths</source>
+        <translation>5 części</translation>
+    </message>
+    <message>
+        <source>Sixths</source>
+        <translation>6 części</translation>
+    </message>
+    <message>
+        <source>Eighths</source>
+        <translation>8 części</translation>
+    </message>
+    <message>
+        <source>Sixteenths</source>
+        <translation>16 części</translation>
+    </message>
+    <message>
+        <source>Thirty-seconds</source>
+        <extracomment>Grid lines over the image: the image cut into 32 equal parts across and down.</extracomment>
+        <translation>32 części</translation>
+    </message>
+    <message>
+        <source>Small</source>
+        <comment>grid line size</comment>
+        <extracomment>The grid lines&apos; size: thin lines in short dashes.</extracomment>
+        <translation>Mały</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <comment>grid line size</comment>
+        <translation>Średni</translation>
+    </message>
+    <message>
+        <source>Large</source>
+        <comment>grid line size</comment>
+        <translation>Duży</translation>
+    </message>
+    <message>
+        <source>Size:</source>
+        <comment>grid lines</comment>
+        <extracomment>The grid lines&apos; size, the row below &quot;Grid lines:&quot;.</extracomment>
+        <translation>Rozmiar:</translation>
+    </message>
+    <message>
         <source>Emerald</source>
         <translation>Szmaragd</translation>
     </message>
@@ -597,6 +659,50 @@
         <translation>Automatycznie ukrywaj panel informacji</translation>
     </message>
     <message>
+        <source>All supported formats</source>
+        <translation>Wszystkie obsługiwane formaty</translation>
+    </message>
+    <message>
+        <source>RAW files only</source>
+        <extracomment>Camera RAW files; RAW is a format&apos;s name: keep it as written (D-59).</extracomment>
+        <translation>Tylko pliki RAW</translation>
+    </message>
+    <message>
+        <source>Non-RAW files only</source>
+        <extracomment>Every supported image but camera RAW files; keep &quot;RAW&quot; as written.</extracomment>
+        <translation>Tylko pliki inne niż RAW</translation>
+    </message>
+    <message>
+        <source>JPEG files only</source>
+        <extracomment>JPEG is a format&apos;s name: keep it as written.</extracomment>
+        <translation>Tylko pliki JPEG</translation>
+    </message>
+    <message>
+        <source>PNG files only</source>
+        <extracomment>PNG is a format&apos;s name: keep it as written.</extracomment>
+        <translation>Tylko pliki PNG</translation>
+    </message>
+    <message>
+        <source>GIF files only</source>
+        <extracomment>GIF is a format&apos;s name: keep it as written.</extracomment>
+        <translation>Tylko pliki GIF</translation>
+    </message>
+    <message>
+        <source>SVG files only</source>
+        <extracomment>SVG is a format&apos;s name: keep it as written.</extracomment>
+        <translation>Tylko pliki SVG</translation>
+    </message>
+    <message>
+        <source>Specify extensions</source>
+        <extracomment>Chooses the file name extensions written in the field beside it.</extracomment>
+        <translation>Określ rozszerzenia</translation>
+    </message>
+    <message>
+        <source>Filter images:</source>
+        <extracomment>Settings → Navigation → Images: which images the folder shows, as &quot;Sort images by:&quot; orders them.</extracomment>
+        <translation>Filtruj obrazy:</translation>
+    </message>
+    <message>
         <source>Auto-hide the slideshow toolbar</source>
         <translation>Automatycznie ukrywaj pasek pokazu slajdów</translation>
     </message>
@@ -607,6 +713,11 @@
     <message>
         <source>Auto-hide the gallery</source>
         <translation>Automatycznie ukrywaj galerię</translation>
+    </message>
+    <message>
+        <source>About</source>
+        <extracomment>The Settings&apos; last tab: about the application.</extracomment>
+        <translation>O programie</translation>
     </message>
     <message>
         <source>Search extensions, formats and decoders</source>
@@ -844,6 +955,11 @@
         <translation>Pasek narzędzi (%1)</translation>
     </message>
     <message>
+        <source>Grid lines (%1):</source>
+        <extracomment>Settings → Window: the grid lines over the image. %1: the key that shows and hides them, e.g. &quot;L&quot;.</extracomment>
+        <translation>Linie siatki (%1):</translation>
+    </message>
+    <message>
         <source>Show a checkerboard behind transparent areas (%1)</source>
         <extracomment>%1: the keyboard shortcut, e.g. &quot;B&quot;.</extracomment>
         <translation>Pokaż szachownicę za przezroczystymi obszarami (%1)</translation>
@@ -891,6 +1007,11 @@
     <message>
         <source>File not found: %1</source>
         <translation>Nie znaleziono pliku: %1</translation>
+    </message>
+    <message>
+        <source>The folder contains no images of the formats chosen in Settings.</source>
+        <extracomment>The folder has images, but none that Settings&apos; &quot;Filter images&quot; lets through.</extracomment>
+        <translation>Folder nie zawiera obrazów w formatach wybranych w Ustawieniach.</translation>
     </message>
     <message>
         <source>The folder contains no supported images.</source>
@@ -1260,6 +1381,11 @@
         <translation>Pasek informacji</translation>
     </message>
     <message>
+        <source>Grid Lines</source>
+        <extracomment>Lines over the image that cut it into equal parts (Settings → Window: &quot;Grid lines&quot;).</extracomment>
+        <translation>Linie siatki</translation>
+    </message>
+    <message>
         <source>Checkerboard Background</source>
         <translation>Tło w szachownicę</translation>
     </message>
@@ -1417,6 +1543,11 @@
     <message>
         <source>Zoom unlocked</source>
         <translation>Powiększenie odblokowane</translation>
+    </message>
+    <message>
+        <source>Version %1</source>
+        <extracomment>About ImageViewer: under the application&apos;s name. %1 is the version, e.g. &quot;1.3&quot;.</extracomment>
+        <translation>Wersja %1</translation>
     </message>
     <message>
         <source>Check for Updates</source>

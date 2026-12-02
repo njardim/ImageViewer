@@ -17,15 +17,6 @@
 
 Q_LOGGING_CATEGORY(lcNavigation, "imageviewer.navigation", QtWarningMsg)
 
-namespace {
-// Same directory, so the name decides; Windows and macOS file systems ignore case.
-#if defined(Q_OS_WIN) || defined(Q_OS_MACOS)
-constexpr Qt::CaseSensitivity kFileNameCase = Qt::CaseInsensitive;
-#else
-constexpr Qt::CaseSensitivity kFileNameCase = Qt::CaseSensitive;
-#endif
-} // namespace
-
 void ViewerWindow::openFile(const QString &path)
 {
     const QFileInfo info(path);
@@ -39,7 +30,11 @@ void ViewerWindow::openFile(const QString &path)
         const QString folder = info.absoluteFilePath();
         listFolder(folder, [this, folder](FolderListing listing) {
             if (listing.files.isEmpty()) { // keep the current list and image
-                reportOpenFailure(tr("The folder contains no supported images."));
+                //: The folder has images, but none that Settings' "Filter images" lets through.
+                const QString why = listing.filteredOut > 0
+                                        ? tr("The folder contains no images of the formats chosen in Settings.")
+                                        : tr("The folder contains no supported images.");
+                reportOpenFailure(why);
                 return;
             }
             m_files = std::move(listing.files);
@@ -360,13 +355,18 @@ void ViewerWindow::setFolder(const QString &folder)
         m_folderWatcher.addPath(m_folder);
 }
 
-void ViewerWindow::listFolder(const QString &folder, std::function<void(FolderListing)> done)
+void ViewerWindow::listFolder(const QString &folder, std::function<void(FolderListing)> done, const QString &keep)
 {
     const quint64 generation = ++m_listing;
-    QtConcurrent::run(&listImages, folder, m_settings.sortBy, m_settings.sortDescending)
+    // The filter's formats only (D-130); the image shown stays in its place among them, whatever its format.
+    QtConcurrent::run(&listImages, folder, m_settings.sortBy, m_settings.sortDescending,
+                      filterSuffixes(m_settings.folderFilter, m_settings.filterExtensions), keep)
         .then(this, [this, generation, done = std::move(done)](FolderListing listing) {
-            if (generation == m_listing) // another folder or another order was asked for meanwhile
-                done(std::move(listing));
+            if (generation != m_listing) // another folder or another order was asked for meanwhile
+                return;
+            qCInfo(lcNavigation).noquote() << "listed:" << listing.files.size() << "images," << listing.filteredOut
+                                           << "left out by the filter";
+            done(std::move(listing));
         });
 }
 
@@ -375,10 +375,14 @@ void ViewerWindow::relist()
     if (m_folder.isEmpty())
         return;
     const QString folder = m_folder;
-    listFolder(folder, [this, folder](FolderListing listing) {
-        if (folder == m_folder)
-            applyListing(std::move(listing));
-    });
+    const QString current = currentPath();
+    listFolder(
+        folder,
+        [this, folder](FolderListing listing) {
+            if (folder == m_folder)
+                applyListing(std::move(listing));
+        },
+        QFileInfo(current).absolutePath() == folder ? current : QString());
 }
 
 void ViewerWindow::applyListing(FolderListing listing)

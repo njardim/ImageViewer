@@ -28,6 +28,10 @@ constexpr std::pair<InfoBarField, const char *> kFields[] = {
     {InfoBarField::Position, "position"}, {InfoBarField::Output, "output"}};
 constexpr std::pair<FolderSort, const char *> kSorts[] = {
     {FolderSort::Name, "name"}, {FolderSort::Modified, "modified"}, {FolderSort::Size, "size"}};
+constexpr std::pair<FolderFilter, const char *> kFilters[] = {
+    {FolderFilter::All, "all"},   {FolderFilter::Raw, "raw"}, {FolderFilter::NonRaw, "nonRaw"},
+    {FolderFilter::Jpeg, "jpeg"}, {FolderFilter::Png, "png"}, {FolderFilter::Gif, "gif"},
+    {FolderFilter::Svg, "svg"},   {FolderFilter::Extensions, "extensions"}};
 // The view preferences of D-51.
 constexpr std::pair<FitMode, const char *> kFitModes[] = {
     {FitMode::Window, "window"}, {FitMode::Width, "width"}, {FitMode::Height, "height"}, {FitMode::Fill, "fill"},
@@ -40,6 +44,14 @@ constexpr std::pair<TitleMode, const char *> kTitleModes[] = {{TitleMode::InfoBa
                                                               {TitleMode::Everything, "everything"}};
 constexpr std::pair<HistogramMode, const char *> kHistograms[] = {
     {HistogramMode::Colors, "colors"}, {HistogramMode::Luminance, "luminance"}, {HistogramMode::Off, "off"}};
+constexpr std::pair<GridLines, const char *> kGridLines[] = {
+    {GridLines::None, "none"},          {GridLines::Halves, "halves"},
+    {GridLines::Thirds, "thirds"},      {GridLines::Quarters, "quarters"},
+    {GridLines::Fifths, "fifths"},      {GridLines::Sixths, "sixths"},
+    {GridLines::Eighths, "eighths"},    {GridLines::Sixteenths, "sixteenths"},
+    {GridLines::ThirtySeconds, "thirtySeconds"}};
+constexpr std::pair<GridLineSize, const char *> kGridLineSizes[] = {
+    {GridLineSize::Small, "small"}, {GridLineSize::Medium, "medium"}, {GridLineSize::Large, "large"}};
 constexpr std::pair<FontSize, const char *> kFontSizes[] = {
     {FontSize::Small, "small"}, {FontSize::Medium, "medium"}, {FontSize::Large, "large"}};
 
@@ -208,6 +220,15 @@ Settings Settings::load()
     s.windowFitPercent = sizeValue(store, QStringLiteral("window/matchImagePercent"), defaults.windowFitPercent,
                                     kMinWindowFitPercent, kMaxWindowFitPercent);
     s.titleMode = fromKey(kTitleModes, store.value(QStringLiteral("window/title")).toString(), defaults.titleMode);
+    s.gridLines = fromKey(kGridLines, store.value(QStringLiteral("window/gridLines")).toString(), defaults.gridLines);
+    s.gridLineSize = fromKey(kGridLineSizes, store.value(QStringLiteral("window/gridLineSize")).toString(),
+                             defaults.gridLineSize);
+    s.gridLinesLast = fromKey(kGridLines, store.value(QStringLiteral("window/gridLinesLast")).toString(),
+                              defaults.gridLinesLast);
+    if (s.gridLinesLast == GridLines::None) // what L turns on: never none
+        s.gridLinesLast = defaults.gridLinesLast;
+    if (s.gridLines != GridLines::None)
+        s.gridLinesLast = s.gridLines;
     s.pointerAutoHide = boolValue(store, QStringLiteral("window/pointerAutoHide"), defaults.pointerAutoHide);
     s.showInfo = boolValue(store, QStringLiteral("window/showInfo"), defaults.showInfo);
     s.histogram = fromKey(kHistograms, store.value(QStringLiteral("overlay/histogram")).toString(), defaults.histogram);
@@ -240,6 +261,13 @@ Settings Settings::load()
     s.sideZones = boolValue(store, QStringLiteral("navigation/sideZones"), defaults.sideZones);
     s.sideZoneWidth = sizeValue(store, QStringLiteral("navigation/sideZoneWidth"), defaults.sideZoneWidth,
                                  kMinSideZoneWidth, kMaxSideZoneWidth);
+    s.folderFilter = fromKey(kFilters, store.value(QStringLiteral("navigation/filter")).toString(), defaults.folderFilter);
+    // Only extensions this build opens, each once (parseExtensions()), whatever was stored; a list
+    // written by hand without quotes is read by QSettings as several values.
+    const QVariant extensions = store.value(QStringLiteral("navigation/filterExtensions"));
+    s.filterExtensions = parseExtensions(extensions.typeId() == QMetaType::QStringList
+                                             ? extensions.toStringList().join(u',')
+                                             : extensions.toString());
     s.sortBy = fromKey(kSorts, store.value(QStringLiteral("navigation/sortBy")).toString(), defaults.sortBy);
     s.sortDescending = boolValue(store, QStringLiteral("navigation/sortDescending"), defaults.sortDescending);
     s.preload = boolValue(store, QStringLiteral("navigation/preload"), defaults.preload);
@@ -339,6 +367,9 @@ void Settings::save() const
     store.setValue(QStringLiteral("window/matchImage"), QString::fromLatin1(keyOf(kWindowFits, windowFit)));
     store.setValue(QStringLiteral("window/matchImagePercent"), windowFitPercent);
     store.setValue(QStringLiteral("window/title"), QString::fromLatin1(keyOf(kTitleModes, titleMode)));
+    store.setValue(QStringLiteral("window/gridLines"), QString::fromLatin1(keyOf(kGridLines, gridLines)));
+    store.setValue(QStringLiteral("window/gridLineSize"), QString::fromLatin1(keyOf(kGridLineSizes, gridLineSize)));
+    store.setValue(QStringLiteral("window/gridLinesLast"), QString::fromLatin1(keyOf(kGridLines, gridLinesLast)));
     store.setValue(QStringLiteral("window/pointerAutoHide"), pointerAutoHide);
     store.setValue(QStringLiteral("window/showInfo"), showInfo);
     store.setValue(QStringLiteral("overlay/histogram"), QString::fromLatin1(keyOf(kHistograms, histogram)));
@@ -356,6 +387,8 @@ void Settings::save() const
     store.setValue(QStringLiteral("navigation/loop"), loop);
     store.setValue(QStringLiteral("navigation/sideZones"), sideZones);
     store.setValue(QStringLiteral("navigation/sideZoneWidth"), sideZoneWidth);
+    store.setValue(QStringLiteral("navigation/filter"), QString::fromLatin1(keyOf(kFilters, folderFilter)));
+    store.setValue(QStringLiteral("navigation/filterExtensions"), extensionsText(filterExtensions));
     store.setValue(QStringLiteral("navigation/sortBy"), QString::fromLatin1(keyOf(kSorts, sortBy)));
     store.setValue(QStringLiteral("navigation/sortDescending"), sortDescending);
     store.setValue(QStringLiteral("navigation/preload"), preload);

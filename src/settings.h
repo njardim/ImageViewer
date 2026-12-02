@@ -11,6 +11,7 @@
 #include <array>
 #include <cmath>
 #include <functional>
+#include <iterator>
 #include <optional>
 
 #include <QColor>
@@ -29,6 +30,7 @@ class QDoubleSpinBox;
 class QGroupBox;
 class QKeySequenceEdit;
 class QLabel;
+class QLineEdit;
 class QListWidget;
 class QListWidgetItem;
 class QPushButton;
@@ -54,6 +56,11 @@ enum class TitleMode { InfoBar, Name, Details, Everything };
 enum class HistogramMode { Colors, Luminance, Off };
 // The interface's text (D-85): the system's size, 2 or 4 pixels larger.
 enum class FontSize { Small, Medium, Large };
+// The grid lines over the image (the owner, D-132, D-134): none, or the image's width and height each
+// cut into 2, 3, 4, 5, 6, 8, 16 or 32 equal parts; and their size: lines 1, 2 or 3 logical pixels wide,
+// in dashes 4, 8 or 12 long, white and black in turn.
+enum class GridLines { None, Halves, Thirds, Quarters, Fifths, Sixths, Eighths, Sixteenths, ThirtySeconds };
+enum class GridLineSize { Small, Medium, Large };
 
 // Preferences the user sets (Settings dialog and a few toggles that persist).
 struct Settings {
@@ -84,6 +91,11 @@ struct Settings {
     WindowFit windowFit = WindowFit::Never;
     int windowFitPercent = 80;       // largest share of the screen the window takes for an image
     TitleMode titleMode = TitleMode::InfoBar; // the owner's default (2026-11-18)
+    GridLines gridLines = GridLines::None;    // the Application interface group's last rows (D-132)
+    GridLineSize gridLineSize = GridLineSize::Small;
+    // The parts L and the toolbar's button turn on (D-134): the grid lines chosen last, never None;
+    // Thirds until one is chosen. It follows `gridLines` whenever that is not None.
+    GridLines gridLinesLast = GridLines::Thirds;
     bool pointerAutoHide = true;     // the pointer hides while it is still (autoHideMs)
     // Everything drawn over the image, the overlay layers (D-49, D-114): the panels, the information
     // bar, the gallery, the toolbars and their "…" panel, the side buttons; one background and one
@@ -103,6 +115,10 @@ struct Settings {
     bool loop = true;          // wrap from the last image to the first and back: keys, mouse, slideshow, gallery
     bool sideZones = true;     // click the left/right edge of the window for previous/next
     int sideZoneWidth = 100;   // logical pixels (200 until 0.2, D-36)
+    // Which formats the folder shows (the owner, D-130): all, a group, or the extensions written,
+    // lower case and without the dot (parseExtensions()); the extensions are kept whatever is chosen.
+    FolderFilter folderFilter = FolderFilter::All;
+    QStringList filterExtensions;
     FolderSort sortBy = FolderSort::Name;
     bool sortDescending = false;
     bool preload = true;       // decode the next and previous images in advance (D-33)
@@ -159,14 +175,25 @@ struct Settings {
         tile.setAlpha(int(std::lround(std::max(0, backgroundOpacity - (hovered ? kHoverFade : 0)) * 2.55)));
         return tile;
     }
+    // The grid lines' parts across the image (0: none), and a line's width and a dash's length in
+    // logical pixels (D-132).
+    static int gridParts(GridLines lines)
+    {
+        constexpr int parts[] = {0, 2, 3, 4, 5, 6, 8, 16, 32};
+        static_assert(std::size(parts) == std::size_t(GridLines::ThirtySeconds) + 1, "one count for every choice");
+        return parts[std::clamp(int(lines), 0, int(std::size(parts)) - 1)];
+    }
+    static int gridLineWidth(GridLineSize size) { return int(size) + 1; }    // 1, 2, 3
+    static int gridDashLength(GridLineSize size) { return 4 * gridLineWidth(size); } // 4, 8, 12
     static constexpr int kMinAutoHideMs = 500;
     static constexpr int kMaxAutoHideMs = 10000;
 
-    // The toolbar's buttons as the owner designed them (2026-11-18, 2026-11-24, 2026-11-29, 2026-11-30):
-    // open, then open recent and open with, both off at first; first, previous, the slideshow, next,
-    // last; the rotations, the flips, the color picker and the magnifier; the checkerboard, the
-    // gallery, full screen; settings and quit, the last group. A button of this layout that is not on
-    // the bar keeps its place in the Settings' Toolbar tab (D-127).
+    // The toolbar's buttons as the owner designed them (2026-11-18, 2026-11-24, 2026-11-29, 2026-11-30,
+    // 2026-12-02): open, then open recent and open with, both off at first; first, previous, the
+    // slideshow, next, last; the rotations, the flips, the color picker and the magnifier; the grid
+    // lines, off at first, the checkerboard, the gallery, full screen; settings and quit, the last
+    // group. A button of this layout that is not on the bar keeps its place in the Settings' Toolbar
+    // tab (D-127, D-134).
     static constexpr QLatin1StringView kToolbarSeparator{"Separator"};
     static QStringList toolbarLayout() // in the header, as defaultInfoBarFields()
     {
@@ -175,7 +202,8 @@ struct Settings {
                 QStringLiteral("First"), QStringLiteral("Previous"), QStringLiteral("Slideshow"), QStringLiteral("Next"),
                 QStringLiteral("Last"), separator, QStringLiteral("RotateCounterclockwise"),
                 QStringLiteral("RotateClockwise"), QStringLiteral("FlipHorizontal"), QStringLiteral("FlipVertical"),
-                QStringLiteral("ColorPicker"), QStringLiteral("Magnifier"), separator, QStringLiteral("Checkerboard"),
+                QStringLiteral("ColorPicker"), QStringLiteral("Magnifier"), separator, QStringLiteral("GridLines"),
+                QStringLiteral("Checkerboard"),
                 QStringLiteral("Gallery"), QStringLiteral("FullScreen"), separator, QStringLiteral("Settings"),
                 QStringLiteral("Quit")};
     }
@@ -184,6 +212,7 @@ struct Settings {
         QStringList buttons = toolbarLayout();
         buttons.removeAll(QStringLiteral("OpenRecent")); // off at first (the owner, D-127)
         buttons.removeAll(QStringLiteral("OpenWith"));
+        buttons.removeAll(QStringLiteral("GridLines")); // off at first (the owner, D-134)
         return buttons;
     }
     // The last group, in its order: always at the end, after a separator of its own, and on the bar
@@ -293,6 +322,7 @@ private:
     void updateApplyButton();
     void setValues(const Settings &settings);
     void fitInfoBarFields();
+    void alignFilterAndSort(); // the filter's list and the sort's as wide, at every font size
     void fitToFont(); // after another font size: the information bar's fields all shown, room for the labels
     // A row of colour swatches and "Custom…" (the window's background, the interface's highlight).
     struct ColorChoice {
@@ -307,6 +337,8 @@ private:
                       const QString &dialogTitle);
     void setColor(ColorChoice &choice, const QColor &color);
     void moveInfoBarField(int delta);
+    // formatsettings.cpp: the Image Formats tab (D-58).
+    QWidget *buildFormatsTab();
     // toolbarsettings.cpp: the Toolbar tab (D-112).
     QWidget *buildToolbarTab();
     QListWidgetItem *separatorItem() const;
@@ -359,6 +391,9 @@ private:
     QComboBox *m_windowFit = nullptr;
     QSpinBox *m_windowFitPercent = nullptr;
     QComboBox *m_titleMode = nullptr;
+    QLabel *m_gridLinesLabel = nullptr; // names the command's key (refreshShortcutTexts)
+    QComboBox *m_gridLines = nullptr;
+    QComboBox *m_gridLineSize = nullptr;
     QCheckBox *m_showInfo = nullptr;
     QComboBox *m_histogram = nullptr;
     QCheckBox *m_showInfoBar = nullptr;
@@ -373,6 +408,8 @@ private:
     QCheckBox *m_loop = nullptr;
     QCheckBox *m_sideZones = nullptr;
     QSpinBox *m_sideZoneWidth = nullptr;
+    QComboBox *m_folderFilter = nullptr;
+    QLineEdit *m_filterExtensions = nullptr;
     QComboBox *m_sortBy = nullptr;
     QCheckBox *m_sortDescending = nullptr;
     QCheckBox *m_preload = nullptr;

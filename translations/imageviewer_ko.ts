@@ -534,6 +534,68 @@
         <translation>루비</translation>
     </message>
     <message>
+        <source>None</source>
+        <comment>grid lines</comment>
+        <extracomment>Grid lines over the image: none.</extracomment>
+        <translation>없음</translation>
+    </message>
+    <message>
+        <source>Halves</source>
+        <extracomment>Grid lines over the image: the image cut into two equal parts across and down.</extracomment>
+        <translation>2등분</translation>
+    </message>
+    <message>
+        <source>Thirds</source>
+        <translation>3등분</translation>
+    </message>
+    <message>
+        <source>Quarters</source>
+        <translation>4등분</translation>
+    </message>
+    <message>
+        <source>Fifths</source>
+        <translation>5등분</translation>
+    </message>
+    <message>
+        <source>Sixths</source>
+        <translation>6등분</translation>
+    </message>
+    <message>
+        <source>Eighths</source>
+        <translation>8등분</translation>
+    </message>
+    <message>
+        <source>Sixteenths</source>
+        <translation>16등분</translation>
+    </message>
+    <message>
+        <source>Thirty-seconds</source>
+        <extracomment>Grid lines over the image: the image cut into 32 equal parts across and down.</extracomment>
+        <translation>32등분</translation>
+    </message>
+    <message>
+        <source>Small</source>
+        <comment>grid line size</comment>
+        <extracomment>The grid lines&apos; size: thin lines in short dashes.</extracomment>
+        <translation>작게</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <comment>grid line size</comment>
+        <translation>보통</translation>
+    </message>
+    <message>
+        <source>Large</source>
+        <comment>grid line size</comment>
+        <translation>크게</translation>
+    </message>
+    <message>
+        <source>Size:</source>
+        <comment>grid lines</comment>
+        <extracomment>The grid lines&apos; size, the row below &quot;Grid lines:&quot;.</extracomment>
+        <translation>크기:</translation>
+    </message>
+    <message>
         <source>Emerald</source>
         <translation>에메랄드</translation>
     </message>
@@ -597,6 +659,50 @@
         <translation>정보 패널 자동 숨기기</translation>
     </message>
     <message>
+        <source>All supported formats</source>
+        <translation>지원되는 모든 형식</translation>
+    </message>
+    <message>
+        <source>RAW files only</source>
+        <extracomment>Camera RAW files; RAW is a format&apos;s name: keep it as written (D-59).</extracomment>
+        <translation>RAW 파일만</translation>
+    </message>
+    <message>
+        <source>Non-RAW files only</source>
+        <extracomment>Every supported image but camera RAW files; keep &quot;RAW&quot; as written.</extracomment>
+        <translation>RAW가 아닌 파일만</translation>
+    </message>
+    <message>
+        <source>JPEG files only</source>
+        <extracomment>JPEG is a format&apos;s name: keep it as written.</extracomment>
+        <translation>JPEG 파일만</translation>
+    </message>
+    <message>
+        <source>PNG files only</source>
+        <extracomment>PNG is a format&apos;s name: keep it as written.</extracomment>
+        <translation>PNG 파일만</translation>
+    </message>
+    <message>
+        <source>GIF files only</source>
+        <extracomment>GIF is a format&apos;s name: keep it as written.</extracomment>
+        <translation>GIF 파일만</translation>
+    </message>
+    <message>
+        <source>SVG files only</source>
+        <extracomment>SVG is a format&apos;s name: keep it as written.</extracomment>
+        <translation>SVG 파일만</translation>
+    </message>
+    <message>
+        <source>Specify extensions</source>
+        <extracomment>Chooses the file name extensions written in the field beside it.</extracomment>
+        <translation>확장자 지정</translation>
+    </message>
+    <message>
+        <source>Filter images:</source>
+        <extracomment>Settings → Navigation → Images: which images the folder shows, as &quot;Sort images by:&quot; orders them.</extracomment>
+        <translation>이미지 필터:</translation>
+    </message>
+    <message>
         <source>Auto-hide the slideshow toolbar</source>
         <translation>슬라이드 쇼 도구 모음 자동 숨기기</translation>
     </message>
@@ -607,6 +713,11 @@
     <message>
         <source>Auto-hide the gallery</source>
         <translation>갤러리 자동 숨기기</translation>
+    </message>
+    <message>
+        <source>About</source>
+        <extracomment>The Settings&apos; last tab: about the application.</extracomment>
+        <translation>정보</translation>
     </message>
     <message>
         <source>Search extensions, formats and decoders</source>
@@ -844,6 +955,11 @@
         <translation>도구 모음(%1)</translation>
     </message>
     <message>
+        <source>Grid lines (%1):</source>
+        <extracomment>Settings → Window: the grid lines over the image. %1: the key that shows and hides them, e.g. &quot;L&quot;.</extracomment>
+        <translation>격자선 (%1):</translation>
+    </message>
+    <message>
         <source>Show a checkerboard behind transparent areas (%1)</source>
         <extracomment>%1: the keyboard shortcut, e.g. &quot;B&quot;.</extracomment>
         <translation>투명 영역 뒤에 체크무늬 표시(%1)</translation>
@@ -891,6 +1007,11 @@
     <message>
         <source>File not found: %1</source>
         <translation>파일을 찾을 수 없음: %1</translation>
+    </message>
+    <message>
+        <source>The folder contains no images of the formats chosen in Settings.</source>
+        <extracomment>The folder has images, but none that Settings&apos; &quot;Filter images&quot; lets through.</extracomment>
+        <translation>폴더에 설정에서 선택한 형식의 이미지가 없습니다.</translation>
     </message>
     <message>
         <source>The folder contains no supported images.</source>
@@ -1260,6 +1381,11 @@
         <translation>정보 표시줄</translation>
     </message>
     <message>
+        <source>Grid Lines</source>
+        <extracomment>Lines over the image that cut it into equal parts (Settings → Window: &quot;Grid lines&quot;).</extracomment>
+        <translation>격자선</translation>
+    </message>
+    <message>
         <source>Checkerboard Background</source>
         <translation>체크무늬 배경</translation>
     </message>
@@ -1417,6 +1543,11 @@
     <message>
         <source>Zoom unlocked</source>
         <translation>배율 고정 해제됨</translation>
+    </message>
+    <message>
+        <source>Version %1</source>
+        <extracomment>About ImageViewer: under the application&apos;s name. %1 is the version, e.g. &quot;1.3&quot;.</extracomment>
+        <translation>버전 %1</translation>
     </message>
     <message>
         <source>Check for Updates</source>

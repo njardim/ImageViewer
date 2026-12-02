@@ -319,6 +319,11 @@
         <translation>شريط الأدوات</translation>
     </message>
     <message>
+        <source>About</source>
+        <extracomment>The Settings&apos; last tab: about the application.</extracomment>
+        <translation>حول</translation>
+    </message>
+    <message>
         <source>Custom…</source>
         <translation>مخصص…</translation>
     </message>
@@ -666,6 +671,68 @@
         <translation>مثل شريط المعلومات</translation>
     </message>
     <message>
+        <source>None</source>
+        <comment>grid lines</comment>
+        <extracomment>Grid lines over the image: none.</extracomment>
+        <translation>بلا</translation>
+    </message>
+    <message>
+        <source>Halves</source>
+        <extracomment>Grid lines over the image: the image cut into two equal parts across and down.</extracomment>
+        <translation>أنصاف</translation>
+    </message>
+    <message>
+        <source>Thirds</source>
+        <translation>أثلاث</translation>
+    </message>
+    <message>
+        <source>Quarters</source>
+        <translation>أرباع</translation>
+    </message>
+    <message>
+        <source>Fifths</source>
+        <translation>أخماس</translation>
+    </message>
+    <message>
+        <source>Sixths</source>
+        <translation>أسداس</translation>
+    </message>
+    <message>
+        <source>Eighths</source>
+        <translation>أثمان</translation>
+    </message>
+    <message>
+        <source>Sixteenths</source>
+        <translation>أجزاء من ستة عشر</translation>
+    </message>
+    <message>
+        <source>Thirty-seconds</source>
+        <extracomment>Grid lines over the image: the image cut into 32 equal parts across and down.</extracomment>
+        <translation>أجزاء من اثنين وثلاثين</translation>
+    </message>
+    <message>
+        <source>Small</source>
+        <comment>grid line size</comment>
+        <extracomment>The grid lines&apos; size: thin lines in short dashes.</extracomment>
+        <translation>صغير</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <comment>grid line size</comment>
+        <translation>متوسط</translation>
+    </message>
+    <message>
+        <source>Large</source>
+        <comment>grid line size</comment>
+        <translation>كبير</translation>
+    </message>
+    <message>
+        <source>Size:</source>
+        <comment>grid lines</comment>
+        <extracomment>The grid lines&apos; size, the row below &quot;Grid lines:&quot;.</extracomment>
+        <translation>الحجم:</translation>
+    </message>
+    <message>
         <source>Magnifier radius:</source>
         <translation>نصف قطر العدسة المكبرة:</translation>
     </message>
@@ -693,6 +760,50 @@
     <message>
         <source>Auto-hide the information bar</source>
         <translation>إخفاء شريط المعلومات تلقائيًا</translation>
+    </message>
+    <message>
+        <source>All supported formats</source>
+        <translation>كل التنسيقات المدعومة</translation>
+    </message>
+    <message>
+        <source>RAW files only</source>
+        <extracomment>Camera RAW files; RAW is a format&apos;s name: keep it as written (D-59).</extracomment>
+        <translation>ملفات RAW فقط</translation>
+    </message>
+    <message>
+        <source>Non-RAW files only</source>
+        <extracomment>Every supported image but camera RAW files; keep &quot;RAW&quot; as written.</extracomment>
+        <translation>الملفات غير RAW فقط</translation>
+    </message>
+    <message>
+        <source>JPEG files only</source>
+        <extracomment>JPEG is a format&apos;s name: keep it as written.</extracomment>
+        <translation>ملفات JPEG فقط</translation>
+    </message>
+    <message>
+        <source>PNG files only</source>
+        <extracomment>PNG is a format&apos;s name: keep it as written.</extracomment>
+        <translation>ملفات PNG فقط</translation>
+    </message>
+    <message>
+        <source>GIF files only</source>
+        <extracomment>GIF is a format&apos;s name: keep it as written.</extracomment>
+        <translation>ملفات GIF فقط</translation>
+    </message>
+    <message>
+        <source>SVG files only</source>
+        <extracomment>SVG is a format&apos;s name: keep it as written.</extracomment>
+        <translation>ملفات SVG فقط</translation>
+    </message>
+    <message>
+        <source>Specify extensions</source>
+        <extracomment>Chooses the file name extensions written in the field beside it.</extracomment>
+        <translation>تحديد الامتدادات</translation>
+    </message>
+    <message>
+        <source>Filter images:</source>
+        <extracomment>Settings → Navigation → Images: which images the folder shows, as &quot;Sort images by:&quot; orders them.</extracomment>
+        <translation>تصفية الصور:</translation>
     </message>
     <message>
         <source>Date modified</source>
@@ -844,6 +955,11 @@
         <translation>شريط الأدوات (%1)</translation>
     </message>
     <message>
+        <source>Grid lines (%1):</source>
+        <extracomment>Settings → Window: the grid lines over the image. %1: the key that shows and hides them, e.g. &quot;L&quot;.</extracomment>
+        <translation>خطوط الشبكة (%1):</translation>
+    </message>
+    <message>
         <source>Show a checkerboard behind transparent areas (%1)</source>
         <extracomment>%1: the keyboard shortcut, e.g. &quot;B&quot;.</extracomment>
         <translation>إظهار نمط رقعة الشطرنج خلف المناطق الشفافة (%1)</translation>
@@ -878,6 +994,11 @@
     <message>
         <source>File not found: %1</source>
         <translation>لم يتم العثور على الملف: %1</translation>
+    </message>
+    <message>
+        <source>The folder contains no images of the formats chosen in Settings.</source>
+        <extracomment>The folder has images, but none that Settings&apos; &quot;Filter images&quot; lets through.</extracomment>
+        <translation>لا يحتوي المجلد على صور بالتنسيقات المختارة في الإعدادات.</translation>
     </message>
     <message>
         <source>The folder contains no supported images.</source>
@@ -1252,6 +1373,11 @@
         <translation>شريط المعلومات</translation>
     </message>
     <message>
+        <source>Grid Lines</source>
+        <extracomment>Lines over the image that cut it into equal parts (Settings → Window: &quot;Grid lines&quot;).</extracomment>
+        <translation>خطوط الشبكة</translation>
+    </message>
+    <message>
         <source>Checkerboard Background</source>
         <translation>خلفية رقعة الشطرنج</translation>
     </message>
@@ -1387,6 +1513,11 @@
     <message>
         <source>Zoom unlocked</source>
         <translation>تم إلغاء قفل التكبير</translation>
+    </message>
+    <message>
+        <source>Version %1</source>
+        <extracomment>About ImageViewer: under the application&apos;s name. %1 is the version, e.g. &quot;1.3&quot;.</extracomment>
+        <translation>الإصدار %1</translation>
     </message>
     <message>
         <source>Check for Updates</source>

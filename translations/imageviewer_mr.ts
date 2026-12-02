@@ -319,6 +319,11 @@
         <translation>टूलबार</translation>
     </message>
     <message>
+        <source>About</source>
+        <extracomment>The Settings&apos; last tab: about the application.</extracomment>
+        <translation>माहिती</translation>
+    </message>
+    <message>
         <source>Custom…</source>
         <translation>सानुकूल…</translation>
     </message>
@@ -666,6 +671,68 @@
         <translation>माहिती बारप्रमाणेच</translation>
     </message>
     <message>
+        <source>None</source>
+        <comment>grid lines</comment>
+        <extracomment>Grid lines over the image: none.</extracomment>
+        <translation>काहीही नाही</translation>
+    </message>
+    <message>
+        <source>Halves</source>
+        <extracomment>Grid lines over the image: the image cut into two equal parts across and down.</extracomment>
+        <translation>दोन भाग</translation>
+    </message>
+    <message>
+        <source>Thirds</source>
+        <translation>तीन भाग</translation>
+    </message>
+    <message>
+        <source>Quarters</source>
+        <translation>चार भाग</translation>
+    </message>
+    <message>
+        <source>Fifths</source>
+        <translation>पाच भाग</translation>
+    </message>
+    <message>
+        <source>Sixths</source>
+        <translation>सहा भाग</translation>
+    </message>
+    <message>
+        <source>Eighths</source>
+        <translation>आठ भाग</translation>
+    </message>
+    <message>
+        <source>Sixteenths</source>
+        <translation>सोळा भाग</translation>
+    </message>
+    <message>
+        <source>Thirty-seconds</source>
+        <extracomment>Grid lines over the image: the image cut into 32 equal parts across and down.</extracomment>
+        <translation>बत्तीस भाग</translation>
+    </message>
+    <message>
+        <source>Small</source>
+        <comment>grid line size</comment>
+        <extracomment>The grid lines&apos; size: thin lines in short dashes.</extracomment>
+        <translation>लहान</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <comment>grid line size</comment>
+        <translation>मध्यम</translation>
+    </message>
+    <message>
+        <source>Large</source>
+        <comment>grid line size</comment>
+        <translation>मोठा</translation>
+    </message>
+    <message>
+        <source>Size:</source>
+        <comment>grid lines</comment>
+        <extracomment>The grid lines&apos; size, the row below &quot;Grid lines:&quot;.</extracomment>
+        <translation>आकार:</translation>
+    </message>
+    <message>
         <source>Magnifier radius:</source>
         <translation>भिंगाची त्रिज्या:</translation>
     </message>
@@ -693,6 +760,50 @@
     <message>
         <source>Auto-hide the information bar</source>
         <translation>माहिती बार आपोआप लपवा</translation>
+    </message>
+    <message>
+        <source>All supported formats</source>
+        <translation>सर्व समर्थित स्वरूपे</translation>
+    </message>
+    <message>
+        <source>RAW files only</source>
+        <extracomment>Camera RAW files; RAW is a format&apos;s name: keep it as written (D-59).</extracomment>
+        <translation>फक्त RAW फाइल्स</translation>
+    </message>
+    <message>
+        <source>Non-RAW files only</source>
+        <extracomment>Every supported image but camera RAW files; keep &quot;RAW&quot; as written.</extracomment>
+        <translation>फक्त RAW नसलेल्या फाइल्स</translation>
+    </message>
+    <message>
+        <source>JPEG files only</source>
+        <extracomment>JPEG is a format&apos;s name: keep it as written.</extracomment>
+        <translation>फक्त JPEG फाइल्स</translation>
+    </message>
+    <message>
+        <source>PNG files only</source>
+        <extracomment>PNG is a format&apos;s name: keep it as written.</extracomment>
+        <translation>फक्त PNG फाइल्स</translation>
+    </message>
+    <message>
+        <source>GIF files only</source>
+        <extracomment>GIF is a format&apos;s name: keep it as written.</extracomment>
+        <translation>फक्त GIF फाइल्स</translation>
+    </message>
+    <message>
+        <source>SVG files only</source>
+        <extracomment>SVG is a format&apos;s name: keep it as written.</extracomment>
+        <translation>फक्त SVG फाइल्स</translation>
+    </message>
+    <message>
+        <source>Specify extensions</source>
+        <extracomment>Chooses the file name extensions written in the field beside it.</extracomment>
+        <translation>विस्तार निर्दिष्ट करा</translation>
+    </message>
+    <message>
+        <source>Filter images:</source>
+        <extracomment>Settings → Navigation → Images: which images the folder shows, as &quot;Sort images by:&quot; orders them.</extracomment>
+        <translation>प्रतिमा फिल्टर करा:</translation>
     </message>
     <message>
         <source>Date modified</source>
@@ -844,6 +955,11 @@
         <translation>टूलबार (%1)</translation>
     </message>
     <message>
+        <source>Grid lines (%1):</source>
+        <extracomment>Settings → Window: the grid lines over the image. %1: the key that shows and hides them, e.g. &quot;L&quot;.</extracomment>
+        <translation>ग्रिड रेषा (%1):</translation>
+    </message>
+    <message>
         <source>Show a checkerboard behind transparent areas (%1)</source>
         <extracomment>%1: the keyboard shortcut, e.g. &quot;B&quot;.</extracomment>
         <translation>पारदर्शक भागांच्या मागे चेकरबोर्ड दाखवा (%1)</translation>
@@ -878,6 +994,11 @@
     <message>
         <source>File not found: %1</source>
         <translation>फाइल सापडली नाही: %1</translation>
+    </message>
+    <message>
+        <source>The folder contains no images of the formats chosen in Settings.</source>
+        <extracomment>The folder has images, but none that Settings&apos; &quot;Filter images&quot; lets through.</extracomment>
+        <translation>फोल्डरमध्ये सेटिंग्जमध्ये निवडलेल्या स्वरूपांची कोणतीही प्रतिमा नाही.</translation>
     </message>
     <message>
         <source>The folder contains no supported images.</source>
@@ -1252,6 +1373,11 @@
         <translation>माहिती बार</translation>
     </message>
     <message>
+        <source>Grid Lines</source>
+        <extracomment>Lines over the image that cut it into equal parts (Settings → Window: &quot;Grid lines&quot;).</extracomment>
+        <translation>ग्रिड रेषा</translation>
+    </message>
+    <message>
         <source>Checkerboard Background</source>
         <translation>चेकरबोर्ड पार्श्वभूमी</translation>
     </message>
@@ -1387,6 +1513,11 @@
     <message>
         <source>Zoom unlocked</source>
         <translation>झूम अनलॉक केला</translation>
+    </message>
+    <message>
+        <source>Version %1</source>
+        <extracomment>About ImageViewer: under the application&apos;s name. %1 is the version, e.g. &quot;1.3&quot;.</extracomment>
+        <translation>आवृत्ती %1</translation>
     </message>
     <message>
         <source>Check for Updates</source>

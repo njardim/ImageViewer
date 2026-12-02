@@ -319,6 +319,11 @@
         <translation>工具栏</translation>
     </message>
     <message>
+        <source>About</source>
+        <extracomment>The Settings&apos; last tab: about the application.</extracomment>
+        <translation>关于</translation>
+    </message>
+    <message>
         <source>Custom…</source>
         <translation>自定义…</translation>
     </message>
@@ -666,6 +671,68 @@
         <translation>与信息栏相同</translation>
     </message>
     <message>
+        <source>None</source>
+        <comment>grid lines</comment>
+        <extracomment>Grid lines over the image: none.</extracomment>
+        <translation>无</translation>
+    </message>
+    <message>
+        <source>Halves</source>
+        <extracomment>Grid lines over the image: the image cut into two equal parts across and down.</extracomment>
+        <translation>二等分</translation>
+    </message>
+    <message>
+        <source>Thirds</source>
+        <translation>三等分</translation>
+    </message>
+    <message>
+        <source>Quarters</source>
+        <translation>四等分</translation>
+    </message>
+    <message>
+        <source>Fifths</source>
+        <translation>五等分</translation>
+    </message>
+    <message>
+        <source>Sixths</source>
+        <translation>六等分</translation>
+    </message>
+    <message>
+        <source>Eighths</source>
+        <translation>八等分</translation>
+    </message>
+    <message>
+        <source>Sixteenths</source>
+        <translation>十六等分</translation>
+    </message>
+    <message>
+        <source>Thirty-seconds</source>
+        <extracomment>Grid lines over the image: the image cut into 32 equal parts across and down.</extracomment>
+        <translation>三十二等分</translation>
+    </message>
+    <message>
+        <source>Small</source>
+        <comment>grid line size</comment>
+        <extracomment>The grid lines&apos; size: thin lines in short dashes.</extracomment>
+        <translation>小</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <comment>grid line size</comment>
+        <translation>中</translation>
+    </message>
+    <message>
+        <source>Large</source>
+        <comment>grid line size</comment>
+        <translation>大</translation>
+    </message>
+    <message>
+        <source>Size:</source>
+        <comment>grid lines</comment>
+        <extracomment>The grid lines&apos; size, the row below &quot;Grid lines:&quot;.</extracomment>
+        <translation>大小：</translation>
+    </message>
+    <message>
         <source>Magnifier radius:</source>
         <translation>放大镜半径：</translation>
     </message>
@@ -693,6 +760,50 @@
     <message>
         <source>Auto-hide the information bar</source>
         <translation>自动隐藏信息栏</translation>
+    </message>
+    <message>
+        <source>All supported formats</source>
+        <translation>所有受支持的格式</translation>
+    </message>
+    <message>
+        <source>RAW files only</source>
+        <extracomment>Camera RAW files; RAW is a format&apos;s name: keep it as written (D-59).</extracomment>
+        <translation>仅 RAW 文件</translation>
+    </message>
+    <message>
+        <source>Non-RAW files only</source>
+        <extracomment>Every supported image but camera RAW files; keep &quot;RAW&quot; as written.</extracomment>
+        <translation>仅非 RAW 文件</translation>
+    </message>
+    <message>
+        <source>JPEG files only</source>
+        <extracomment>JPEG is a format&apos;s name: keep it as written.</extracomment>
+        <translation>仅 JPEG 文件</translation>
+    </message>
+    <message>
+        <source>PNG files only</source>
+        <extracomment>PNG is a format&apos;s name: keep it as written.</extracomment>
+        <translation>仅 PNG 文件</translation>
+    </message>
+    <message>
+        <source>GIF files only</source>
+        <extracomment>GIF is a format&apos;s name: keep it as written.</extracomment>
+        <translation>仅 GIF 文件</translation>
+    </message>
+    <message>
+        <source>SVG files only</source>
+        <extracomment>SVG is a format&apos;s name: keep it as written.</extracomment>
+        <translation>仅 SVG 文件</translation>
+    </message>
+    <message>
+        <source>Specify extensions</source>
+        <extracomment>Chooses the file name extensions written in the field beside it.</extracomment>
+        <translation>指定扩展名</translation>
+    </message>
+    <message>
+        <source>Filter images:</source>
+        <extracomment>Settings → Navigation → Images: which images the folder shows, as &quot;Sort images by:&quot; orders them.</extracomment>
+        <translation>筛选图像：</translation>
     </message>
     <message>
         <source>Date modified</source>
@@ -844,6 +955,11 @@
         <translation>工具栏（%1）</translation>
     </message>
     <message>
+        <source>Grid lines (%1):</source>
+        <extracomment>Settings → Window: the grid lines over the image. %1: the key that shows and hides them, e.g. &quot;L&quot;.</extracomment>
+        <translation>网格线（%1）：</translation>
+    </message>
+    <message>
         <source>Show a checkerboard behind transparent areas (%1)</source>
         <extracomment>%1: the keyboard shortcut, e.g. &quot;B&quot;.</extracomment>
         <translation>在透明区域后显示棋盘格背景（%1）</translation>
@@ -878,6 +994,11 @@
     <message>
         <source>File not found: %1</source>
         <translation>找不到文件：%1</translation>
+    </message>
+    <message>
+        <source>The folder contains no images of the formats chosen in Settings.</source>
+        <extracomment>The folder has images, but none that Settings&apos; &quot;Filter images&quot; lets through.</extracomment>
+        <translation>该文件夹中没有设置中所选格式的图像。</translation>
     </message>
     <message>
         <source>The folder contains no supported images.</source>
@@ -1252,6 +1373,11 @@
         <translation>信息栏</translation>
     </message>
     <message>
+        <source>Grid Lines</source>
+        <extracomment>Lines over the image that cut it into equal parts (Settings → Window: &quot;Grid lines&quot;).</extracomment>
+        <translation>网格线</translation>
+    </message>
+    <message>
         <source>Checkerboard Background</source>
         <translation>棋盘格背景</translation>
     </message>
@@ -1387,6 +1513,11 @@
     <message>
         <source>Zoom unlocked</source>
         <translation>缩放已解锁</translation>
+    </message>
+    <message>
+        <source>Version %1</source>
+        <extracomment>About ImageViewer: under the application&apos;s name. %1 is the version, e.g. &quot;1.3&quot;.</extracomment>
+        <translation>版本 %1</translation>
     </message>
     <message>
         <source>Check for Updates</source>

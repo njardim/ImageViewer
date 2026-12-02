@@ -319,6 +319,11 @@
         <translation>టూల్‌బార్</translation>
     </message>
     <message>
+        <source>About</source>
+        <extracomment>The Settings&apos; last tab: about the application.</extracomment>
+        <translation>గురించి</translation>
+    </message>
+    <message>
         <source>Custom…</source>
         <translation>అనుకూలం…</translation>
     </message>
@@ -666,6 +671,68 @@
         <translation>సమాచార పట్టీ లాగే</translation>
     </message>
     <message>
+        <source>None</source>
+        <comment>grid lines</comment>
+        <extracomment>Grid lines over the image: none.</extracomment>
+        <translation>ఏదీ కాదు</translation>
+    </message>
+    <message>
+        <source>Halves</source>
+        <extracomment>Grid lines over the image: the image cut into two equal parts across and down.</extracomment>
+        <translation>రెండు భాగాలు</translation>
+    </message>
+    <message>
+        <source>Thirds</source>
+        <translation>మూడు భాగాలు</translation>
+    </message>
+    <message>
+        <source>Quarters</source>
+        <translation>నాలుగు భాగాలు</translation>
+    </message>
+    <message>
+        <source>Fifths</source>
+        <translation>ఐదు భాగాలు</translation>
+    </message>
+    <message>
+        <source>Sixths</source>
+        <translation>ఆరు భాగాలు</translation>
+    </message>
+    <message>
+        <source>Eighths</source>
+        <translation>ఎనిమిది భాగాలు</translation>
+    </message>
+    <message>
+        <source>Sixteenths</source>
+        <translation>పదహారు భాగాలు</translation>
+    </message>
+    <message>
+        <source>Thirty-seconds</source>
+        <extracomment>Grid lines over the image: the image cut into 32 equal parts across and down.</extracomment>
+        <translation>ముప్పై రెండు భాగాలు</translation>
+    </message>
+    <message>
+        <source>Small</source>
+        <comment>grid line size</comment>
+        <extracomment>The grid lines&apos; size: thin lines in short dashes.</extracomment>
+        <translation>చిన్నది</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <comment>grid line size</comment>
+        <translation>మధ్యస్థం</translation>
+    </message>
+    <message>
+        <source>Large</source>
+        <comment>grid line size</comment>
+        <translation>పెద్దది</translation>
+    </message>
+    <message>
+        <source>Size:</source>
+        <comment>grid lines</comment>
+        <extracomment>The grid lines&apos; size, the row below &quot;Grid lines:&quot;.</extracomment>
+        <translation>పరిమాణం:</translation>
+    </message>
+    <message>
         <source>Magnifier radius:</source>
         <translation>భూతద్దం వ్యాసార్థం:</translation>
     </message>
@@ -693,6 +760,50 @@
     <message>
         <source>Auto-hide the information bar</source>
         <translation>సమాచార పట్టీని స్వయంచాలకంగా దాచు</translation>
+    </message>
+    <message>
+        <source>All supported formats</source>
+        <translation>మద్దతు ఉన్న అన్ని ఫార్మాట్‌లు</translation>
+    </message>
+    <message>
+        <source>RAW files only</source>
+        <extracomment>Camera RAW files; RAW is a format&apos;s name: keep it as written (D-59).</extracomment>
+        <translation>RAW ఫైల్‌లు మాత్రమే</translation>
+    </message>
+    <message>
+        <source>Non-RAW files only</source>
+        <extracomment>Every supported image but camera RAW files; keep &quot;RAW&quot; as written.</extracomment>
+        <translation>RAW కాని ఫైల్‌లు మాత్రమే</translation>
+    </message>
+    <message>
+        <source>JPEG files only</source>
+        <extracomment>JPEG is a format&apos;s name: keep it as written.</extracomment>
+        <translation>JPEG ఫైల్‌లు మాత్రమే</translation>
+    </message>
+    <message>
+        <source>PNG files only</source>
+        <extracomment>PNG is a format&apos;s name: keep it as written.</extracomment>
+        <translation>PNG ఫైల్‌లు మాత్రమే</translation>
+    </message>
+    <message>
+        <source>GIF files only</source>
+        <extracomment>GIF is a format&apos;s name: keep it as written.</extracomment>
+        <translation>GIF ఫైల్‌లు మాత్రమే</translation>
+    </message>
+    <message>
+        <source>SVG files only</source>
+        <extracomment>SVG is a format&apos;s name: keep it as written.</extracomment>
+        <translation>SVG ఫైల్‌లు మాత్రమే</translation>
+    </message>
+    <message>
+        <source>Specify extensions</source>
+        <extracomment>Chooses the file name extensions written in the field beside it.</extracomment>
+        <translation>ఎక్స్‌టెన్షన్‌లను పేర్కొనండి</translation>
+    </message>
+    <message>
+        <source>Filter images:</source>
+        <extracomment>Settings → Navigation → Images: which images the folder shows, as &quot;Sort images by:&quot; orders them.</extracomment>
+        <translation>చిత్రాలను ఫిల్టర్ చేయి:</translation>
     </message>
     <message>
         <source>Date modified</source>
@@ -844,6 +955,11 @@
         <translation>టూల్‌బార్ (%1)</translation>
     </message>
     <message>
+        <source>Grid lines (%1):</source>
+        <extracomment>Settings → Window: the grid lines over the image. %1: the key that shows and hides them, e.g. &quot;L&quot;.</extracomment>
+        <translation>గ్రిడ్ గీతలు (%1):</translation>
+    </message>
+    <message>
         <source>Show a checkerboard behind transparent areas (%1)</source>
         <extracomment>%1: the keyboard shortcut, e.g. &quot;B&quot;.</extracomment>
         <translation>పారదర్శక ప్రాంతాల వెనుక చెకర్‌బోర్డ్ చూపు (%1)</translation>
@@ -878,6 +994,11 @@
     <message>
         <source>File not found: %1</source>
         <translation>ఫైల్ కనుగొనబడలేదు: %1</translation>
+    </message>
+    <message>
+        <source>The folder contains no images of the formats chosen in Settings.</source>
+        <extracomment>The folder has images, but none that Settings&apos; &quot;Filter images&quot; lets through.</extracomment>
+        <translation>సెట్టింగ్‌లలో ఎంచుకున్న ఫార్మాట్‌ల చిత్రాలు ఫోల్డర్‌లో లేవు.</translation>
     </message>
     <message>
         <source>The folder contains no supported images.</source>
@@ -1252,6 +1373,11 @@
         <translation>సమాచార పట్టీ</translation>
     </message>
     <message>
+        <source>Grid Lines</source>
+        <extracomment>Lines over the image that cut it into equal parts (Settings → Window: &quot;Grid lines&quot;).</extracomment>
+        <translation>గ్రిడ్ గీతలు</translation>
+    </message>
+    <message>
         <source>Checkerboard Background</source>
         <translation>చెకర్‌బోర్డ్ నేపథ్యం</translation>
     </message>
@@ -1387,6 +1513,11 @@
     <message>
         <source>Zoom unlocked</source>
         <translation>జూమ్ అన్‌లాక్ చేయబడింది</translation>
+    </message>
+    <message>
+        <source>Version %1</source>
+        <extracomment>About ImageViewer: under the application&apos;s name. %1 is the version, e.g. &quot;1.3&quot;.</extracomment>
+        <translation>వెర్షన్ %1</translation>
     </message>
     <message>
         <source>Check for Updates</source>

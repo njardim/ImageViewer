@@ -144,9 +144,21 @@ QIcon messageIcon(QMessageBox::Icon icon)
 }
 
 // The system's own style (or the one named by -style or QT_STYLE_OVERRIDE), with our icons where
-// it would take the system's.
+// it would take the system's, and one rule on its palette.
 class AppStyle final : public QProxyStyle {
 public:
+    // Disabled text in one colour, the system's own for it (the owner, D-131): a disabled field's
+    // placeholder (".jpg, .png, …", a shortcut field's) takes the palette's disabled text, as a
+    // disabled spin box's value does, instead of the placeholder grey, darker on some systems. Qt
+    // polishes the system's palette through the style, again at each change of the system's
+    // theme, so the rule follows light and dark `[code: qapplication.cpp basePalette()]`.
+    void polish(QPalette &palette) override
+    {
+        QProxyStyle::polish(palette);
+        palette.setColor(QPalette::Disabled, QPalette::PlaceholderText, palette.color(QPalette::Disabled, QPalette::Text));
+    }
+    using QProxyStyle::polish; // its widget and application overloads, as they are
+
     QIcon standardIcon(StandardPixmap icon, const QStyleOption *option, const QWidget *widget) const override
     {
         switch (icon) {

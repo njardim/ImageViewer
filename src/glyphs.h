@@ -13,7 +13,7 @@ enum class Glyph {
     // The commands' own, in the order of the command table.
     Open, OpenRecent, ShowInFolder, OpenWith, CopyImage, CopyPath, Rename, MoveToTrash, DeletePermanently, UndoTrash,
     Settings, Quit, Previous, Next, First, Last, ZoomIn, ZoomOut, Fit, FitWidth, FitHeight, Fill, ActualSize,
-    LockZoom, FullScreen, Minimize, Info, InfoBar, Checkerboard, Gallery, RotateClockwise,
+    LockZoom, FullScreen, Minimize, Info, InfoBar, GridLines, Checkerboard, Gallery, RotateClockwise,
     RotateCounterclockwise, FlipHorizontal, FlipVertical, ColorPicker, Magnifier, ExposureUp, ExposureDown, ExposureReset, ToneMap,
     ClipWarning, PlayPause, PreviousFrame, NextFrame, Slideshow,
     // The slideshow's states in its button's place, and the button of what a narrow toolbar cannot hold.

@@ -319,6 +319,11 @@
         <translation>工具栏</translation>
     </message>
     <message>
+        <source>About</source>
+        <extracomment>The Settings&apos; last tab: about the application.</extracomment>
+        <translation>关于</translation>
+    </message>
+    <message>
         <source>Custom…</source>
         <translation>自定义…</translation>
     </message>
@@ -695,6 +700,50 @@
         <translation>自动隐藏信息栏</translation>
     </message>
     <message>
+        <source>All supported formats</source>
+        <translation>所有受支持的格式</translation>
+    </message>
+    <message>
+        <source>RAW files only</source>
+        <extracomment>Camera RAW files; RAW is a format&apos;s name: keep it as written (D-59).</extracomment>
+        <translation>仅 RAW 文件</translation>
+    </message>
+    <message>
+        <source>Non-RAW files only</source>
+        <extracomment>Every supported image but camera RAW files; keep &quot;RAW&quot; as written.</extracomment>
+        <translation>仅非 RAW 文件</translation>
+    </message>
+    <message>
+        <source>JPEG files only</source>
+        <extracomment>JPEG is a format&apos;s name: keep it as written.</extracomment>
+        <translation>仅 JPEG 文件</translation>
+    </message>
+    <message>
+        <source>PNG files only</source>
+        <extracomment>PNG is a format&apos;s name: keep it as written.</extracomment>
+        <translation>仅 PNG 文件</translation>
+    </message>
+    <message>
+        <source>GIF files only</source>
+        <extracomment>GIF is a format&apos;s name: keep it as written.</extracomment>
+        <translation>仅 GIF 文件</translation>
+    </message>
+    <message>
+        <source>SVG files only</source>
+        <extracomment>SVG is a format&apos;s name: keep it as written.</extracomment>
+        <translation>仅 SVG 文件</translation>
+    </message>
+    <message>
+        <source>Specify extensions</source>
+        <extracomment>Chooses the file name extensions written in the field beside it.</extracomment>
+        <translation>指定扩展名</translation>
+    </message>
+    <message>
+        <source>Filter images:</source>
+        <extracomment>Settings → Navigation → Images: which images the folder shows, as &quot;Sort images by:&quot; orders them.</extracomment>
+        <translation>筛选图像：</translation>
+    </message>
+    <message>
         <source>Date modified</source>
         <translation>修改日期</translation>
     </message>
@@ -878,6 +927,10 @@
     <message>
         <source>File not found: %1</source>
         <translation>找不到文件：%1</translation>
+    </message>
+    <message>
+        <source>The folder contains no images of the formats chosen in Settings.</source>
+        <translation>该文件夹中没有设置中所选格式的图像。</translation>
     </message>
     <message>
         <source>The folder contains no supported images.</source>
@@ -1387,6 +1440,11 @@
     <message>
         <source>Zoom unlocked</source>
         <translation>缩放已解锁</translation>
+    </message>
+    <message>
+        <source>Version %1</source>
+        <extracomment>About ImageViewer: under the application&apos;s name. %1 is the version, e.g. &quot;1.3&quot;.</extracomment>
+        <translation>版本 %1</translation>
     </message>
     <message>
         <source>Check for Updates</source>

@@ -319,6 +319,11 @@
         <translation>Thanh công cụ</translation>
     </message>
     <message>
+        <source>About</source>
+        <extracomment>The Settings&apos; last tab: about the application.</extracomment>
+        <translation>Giới thiệu</translation>
+    </message>
+    <message>
         <source>Custom…</source>
         <translation>Tùy chỉnh…</translation>
     </message>
@@ -695,6 +700,50 @@
         <translation>Tự động ẩn thanh thông tin</translation>
     </message>
     <message>
+        <source>All supported formats</source>
+        <translation>Tất cả định dạng được hỗ trợ</translation>
+    </message>
+    <message>
+        <source>RAW files only</source>
+        <extracomment>Camera RAW files; RAW is a format&apos;s name: keep it as written (D-59).</extracomment>
+        <translation>Chỉ tệp RAW</translation>
+    </message>
+    <message>
+        <source>Non-RAW files only</source>
+        <extracomment>Every supported image but camera RAW files; keep &quot;RAW&quot; as written.</extracomment>
+        <translation>Chỉ tệp không phải RAW</translation>
+    </message>
+    <message>
+        <source>JPEG files only</source>
+        <extracomment>JPEG is a format&apos;s name: keep it as written.</extracomment>
+        <translation>Chỉ tệp JPEG</translation>
+    </message>
+    <message>
+        <source>PNG files only</source>
+        <extracomment>PNG is a format&apos;s name: keep it as written.</extracomment>
+        <translation>Chỉ tệp PNG</translation>
+    </message>
+    <message>
+        <source>GIF files only</source>
+        <extracomment>GIF is a format&apos;s name: keep it as written.</extracomment>
+        <translation>Chỉ tệp GIF</translation>
+    </message>
+    <message>
+        <source>SVG files only</source>
+        <extracomment>SVG is a format&apos;s name: keep it as written.</extracomment>
+        <translation>Chỉ tệp SVG</translation>
+    </message>
+    <message>
+        <source>Specify extensions</source>
+        <extracomment>Chooses the file name extensions written in the field beside it.</extracomment>
+        <translation>Chỉ định phần mở rộng</translation>
+    </message>
+    <message>
+        <source>Filter images:</source>
+        <extracomment>Settings → Navigation → Images: which images the folder shows, as &quot;Sort images by:&quot; orders them.</extracomment>
+        <translation>Lọc ảnh:</translation>
+    </message>
+    <message>
         <source>Date modified</source>
         <translation>Ngày sửa đổi</translation>
     </message>
@@ -878,6 +927,10 @@
     <message>
         <source>File not found: %1</source>
         <translation>Không tìm thấy tệp: %1</translation>
+    </message>
+    <message>
+        <source>The folder contains no images of the formats chosen in Settings.</source>
+        <translation>Thư mục không chứa ảnh nào thuộc các định dạng đã chọn trong Cài đặt.</translation>
     </message>
     <message>
         <source>The folder contains no supported images.</source>
@@ -1387,6 +1440,11 @@
     <message>
         <source>Zoom unlocked</source>
         <translation>Đã mở khóa thu phóng</translation>
+    </message>
+    <message>
+        <source>Version %1</source>
+        <extracomment>About ImageViewer: under the application&apos;s name. %1 is the version, e.g. &quot;1.3&quot;.</extracomment>
+        <translation>Phiên bản %1</translation>
     </message>
     <message>
         <source>Check for Updates</source>

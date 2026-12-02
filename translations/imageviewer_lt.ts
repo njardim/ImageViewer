@@ -597,6 +597,50 @@
         <translation>Automatiškai slėpti informacijos skydelį</translation>
     </message>
     <message>
+        <source>All supported formats</source>
+        <translation>Visi palaikomi formatai</translation>
+    </message>
+    <message>
+        <source>RAW files only</source>
+        <extracomment>Camera RAW files; RAW is a format&apos;s name: keep it as written (D-59).</extracomment>
+        <translation>Tik RAW failai</translation>
+    </message>
+    <message>
+        <source>Non-RAW files only</source>
+        <extracomment>Every supported image but camera RAW files; keep &quot;RAW&quot; as written.</extracomment>
+        <translation>Tik ne RAW failai</translation>
+    </message>
+    <message>
+        <source>JPEG files only</source>
+        <extracomment>JPEG is a format&apos;s name: keep it as written.</extracomment>
+        <translation>Tik JPEG failai</translation>
+    </message>
+    <message>
+        <source>PNG files only</source>
+        <extracomment>PNG is a format&apos;s name: keep it as written.</extracomment>
+        <translation>Tik PNG failai</translation>
+    </message>
+    <message>
+        <source>GIF files only</source>
+        <extracomment>GIF is a format&apos;s name: keep it as written.</extracomment>
+        <translation>Tik GIF failai</translation>
+    </message>
+    <message>
+        <source>SVG files only</source>
+        <extracomment>SVG is a format&apos;s name: keep it as written.</extracomment>
+        <translation>Tik SVG failai</translation>
+    </message>
+    <message>
+        <source>Specify extensions</source>
+        <extracomment>Chooses the file name extensions written in the field beside it.</extracomment>
+        <translation>Nurodyti plėtinius</translation>
+    </message>
+    <message>
+        <source>Filter images:</source>
+        <extracomment>Settings → Navigation → Images: which images the folder shows, as &quot;Sort images by:&quot; orders them.</extracomment>
+        <translation>Filtruoti vaizdus:</translation>
+    </message>
+    <message>
         <source>Auto-hide the slideshow toolbar</source>
         <translation>Automatiškai slėpti skaidrių demonstracijos įrankių juostą</translation>
     </message>
@@ -607,6 +651,11 @@
     <message>
         <source>Auto-hide the gallery</source>
         <translation>Automatiškai slėpti galeriją</translation>
+    </message>
+    <message>
+        <source>About</source>
+        <extracomment>The Settings&apos; last tab: about the application.</extracomment>
+        <translation>Apie</translation>
     </message>
     <message>
         <source>Search extensions, formats and decoders</source>
@@ -891,6 +940,10 @@
     <message>
         <source>File not found: %1</source>
         <translation>Failas nerastas: %1</translation>
+    </message>
+    <message>
+        <source>The folder contains no images of the formats chosen in Settings.</source>
+        <translation>Aplanke nėra nustatymuose pasirinktų formatų vaizdų.</translation>
     </message>
     <message>
         <source>The folder contains no supported images.</source>
@@ -1417,6 +1470,11 @@
     <message>
         <source>Zoom unlocked</source>
         <translation>Mastelis atrakintas</translation>
+    </message>
+    <message>
+        <source>Version %1</source>
+        <extracomment>About ImageViewer: under the application&apos;s name. %1 is the version, e.g. &quot;1.3&quot;.</extracomment>
+        <translation>Versija %1</translation>
     </message>
     <message>
         <source>Check for Updates</source>

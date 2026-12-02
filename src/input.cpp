@@ -291,11 +291,11 @@ void ViewerWindow::wheelEvent(QWheelEvent *e)
             m_gallery.scroll(-steps);
         return;
     }
+    if (magnifierWheel(e)) // its zoom over the lens, its radius with Ctrl, a trackpad's too (D-125 to D-127, D-130)
+        return;
     const QPointingDevice *device = e->pointingDevice();
     const bool gesture = e->phase() != Qt::NoScrollPhase
                          || (device && device->type() == QInputDevice::DeviceType::TouchPad);
-    if (magnifierWheel(e, gesture)) // its zoom over the lens, its radius with Ctrl (D-125 to D-127)
-        return;
     if (gesture && !(e->modifiers() & Qt::ControlModifier)) {
         if (canPan()) {
             const QPointF delta = !e->pixelDelta().isNull() ? QPointF(e->pixelDelta())

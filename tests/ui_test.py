@@ -34,6 +34,9 @@ opened from a folder; every step waits until the expected pixels are on screen, 
      keyboard, are saved as settings (D-56); I and the information bar's checkbox in Settings are one
      switch; the Settings dialog opens again on the tab it last closed on, after a restart too
      (D-84);
+  9. the folder's filter (D-130): a group lists its formats and the image opened, whatever its
+     format, in its place; "Specify extensions" in Settings lists what is written, applied at once;
+     About is the Settings' last tab; a folder without the chosen formats lists nothing;
 The gallery, an unreadable file's warning sign and an SVG's detail and workers are
 tests/ui_views_test.py's (D-102); the harness both share is tests/ui_driver.py.
 The application runs with its own HOME, XDG_CONFIG_HOME and XDG_DATA_HOME (trash), so the
@@ -46,6 +49,7 @@ env:   UI_TEST_DIR  where to keep the files, the log and the last screenshot (de
 import configparser
 import os
 import re
+import shutil
 import sys
 import time
 
@@ -508,7 +512,7 @@ try:
             if not dialog:
                 fail("Ctrl+, did not open the Settings dialog")
             xdotool("windowfocus", "--sync", dialog)
-            xdotool("key", "ctrl+shift+Tab", "Tab")  # the last tab, Shortcuts; then its list
+            xdotool("key", "ctrl+shift+Tab", "ctrl+shift+Tab", "Tab")  # Shortcuts, before About (D-130); then its list
             xdotool("type", "--delay", "50", "Previous")  # Previous Image: Left, PgUp
             xdotool("key", "Tab")
             xdotool("key", "n")  # recorded in the Shortcut field in place of Left
@@ -569,9 +573,9 @@ try:
             if not dialog:
                 fail("Ctrl+, did not open the Settings dialog")
             xdotool("windowfocus", "--sync", dialog)
-            # It opens on Shortcuts, where it closed before the restart (D-84): three tabs on, past
-            # General and Window, Information; past the panel's box and its histogram, the information bar's.
-            xdotool("key", "ctrl+Tab", "ctrl+Tab", "ctrl+Tab", "Tab", "Tab", "Tab", "space")
+            # It opens on Shortcuts, where it closed before the restart (D-84): four tabs on, past About
+            # (D-130), General and Window, Information; past the panel's box and its histogram, the information bar's.
+            xdotool("key", "ctrl+Tab", "ctrl+Tab", "ctrl+Tab", "ctrl+Tab", "Tab", "Tab", "Tab", "space")
             info = dict(line.split("=", 1) for line in xdotool("getwindowgeometry", "--shell", dialog).stdout.split())
             xdotool("mousemove", "--sync", str(int(info["X"]) + int(info["WIDTH"]) - 50),
                     str(int(info["Y"]) + int(info["HEIGHT"]) - 24))
@@ -580,6 +584,66 @@ try:
                        lambda: stored(r"(?m)^showInfoBar=true$") and info_bar_visible())
             xdotool("key", "Escape")
             wait_until("Settings closes", lambda: not xdotool("search", "--onlyvisible", "--name", "^Settings$").stdout.split())
+            focus_viewer()
+            xdotool("key", "q")
+            app.wait(15)
+
+            # 9. The folder's filter (D-130), read from the title's position: JPEG files only lists the
+            # folder's two JPEGs and the PNG it was opened on, in its place, and the arrows step through
+            # them; in Settings → Navigation → Images, "Specify extensions" (the list's last) enables the
+            # field beside it, whose ".gif" and "png" alike Apply lists at once, the image shown kept;
+            # About is the Settings' last tab; a folder with none of the chosen formats lists nothing.
+            filter_dir = os.path.join(work, "filter")
+            os.makedirs(filter_dir)
+            test_data = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
+            for source, name in (("orient6.jpg", "a.jpg"), ("alpha8.png", "b.png"), ("palette.gif", "c.gif"),
+                                 ("orient6.jpg", "d.jpeg")):
+                shutil.copy(os.path.join(test_data, source), os.path.join(filter_dir, name))
+
+            def titled(name, position):
+                return lambda: viewer()[0].startswith(f"{name}   ·   {position}   ·   ")
+            edit_settings(("navigation", "filter", "jpeg"), ("window", "title", "everything"))
+            app = launch([os.path.join(filter_dir, "b.png")], log)
+            wait_until("JPEG files only: the PNG opened, in its place among the folder's two JPEGs", titled("b.png", "2 / 3"))
+            focus_viewer()
+            xdotool("key", "Right")
+            wait_until("Right: the next JPEG", titled("d.jpeg", "3 / 3"))
+            xdotool("key", "Right")
+            wait_until("Right again: the first, the GIF left out", titled("a.jpg", "1 / 3"))
+            xdotool("key", "ctrl+comma")
+            dialog = find_dialog("Settings")
+            if not dialog:
+                fail("Ctrl+, did not open the Settings dialog")
+            xdotool("windowfocus", "--sync", dialog)
+            # It opens on Information, where section 8 closed it: Navigation is the next tab, the filter its
+            # first field; End takes the list's last choice. Then, with the focus still in the tabs, back past
+            # General to About, and Apply.
+            xdotool("key", "ctrl+Tab", "Tab", "End", "Tab")
+            xdotool("type", "--delay", "50", "GIF, png")
+            xdotool("key", "Tab")  # leaving the field writes it as it is stored
+            xdotool("key", "ctrl+shift+Tab", "ctrl+shift+Tab", "ctrl+shift+Tab", "ctrl+shift+Tab")
+            listings = log_text().count("listed:")
+            info = dict(line.split("=", 1) for line in xdotool("getwindowgeometry", "--shell", dialog).stdout.split())
+            xdotool("mousemove", "--sync", str(int(info["X"]) + int(info["WIDTH"]) - 50),
+                    str(int(info["Y"]) + int(info["HEIGHT"]) - 24))
+            xdotool("click", "1")  # Apply
+            wait_until("Specify extensions and \"GIF, png\" applied are saved as \".gif, .png\"",
+                       lambda: stored(r"(?m)^filter=extensions$") and stored(r'(?m)^filterExtensions="?\.gif, \.png"?$'))
+            wait_until("and the folder is listed again at once", lambda: log_text().count("listed:") > listings)
+            xdotool("key", "Escape")
+            wait_until("Settings closes", lambda: not xdotool("search", "--onlyvisible", "--name", "^Settings$").stdout.split())
+            wait_until("on About, the ninth and last tab (D-130)", lambda: stored(r"(?m)^settingsTab=8$"))
+            focus_viewer()
+            xdotool("key", "Right")
+            wait_until("Right: the PNG, after the image shown", titled("b.png", "2 / 3"))
+            xdotool("key", "Right")
+            wait_until("Right: the GIF", titled("c.gif", "3 / 3"))
+            xdotool("key", "q")
+            app.wait(15)
+            edit_settings(("navigation", "filter", "svg"))
+            app = launch([filter_dir], log)
+            wait_until("SVG files only: a folder without one lists nothing and leaves out its four images",
+                       lambda: "listed: 0 images, 4 left out by the filter" in log_text())
             focus_viewer()
             xdotool("key", "q")
             app.wait(15)

@@ -319,6 +319,11 @@
         <translation>ツールバー</translation>
     </message>
     <message>
+        <source>About</source>
+        <extracomment>The Settings&apos; last tab: about the application.</extracomment>
+        <translation>情報</translation>
+    </message>
+    <message>
         <source>Custom…</source>
         <translation>カスタム…</translation>
     </message>
@@ -695,6 +700,50 @@
         <translation>情報バーを自動で隠す</translation>
     </message>
     <message>
+        <source>All supported formats</source>
+        <translation>対応しているすべての形式</translation>
+    </message>
+    <message>
+        <source>RAW files only</source>
+        <extracomment>Camera RAW files; RAW is a format&apos;s name: keep it as written (D-59).</extracomment>
+        <translation>RAW ファイルのみ</translation>
+    </message>
+    <message>
+        <source>Non-RAW files only</source>
+        <extracomment>Every supported image but camera RAW files; keep &quot;RAW&quot; as written.</extracomment>
+        <translation>RAW 以外のファイルのみ</translation>
+    </message>
+    <message>
+        <source>JPEG files only</source>
+        <extracomment>JPEG is a format&apos;s name: keep it as written.</extracomment>
+        <translation>JPEG ファイルのみ</translation>
+    </message>
+    <message>
+        <source>PNG files only</source>
+        <extracomment>PNG is a format&apos;s name: keep it as written.</extracomment>
+        <translation>PNG ファイルのみ</translation>
+    </message>
+    <message>
+        <source>GIF files only</source>
+        <extracomment>GIF is a format&apos;s name: keep it as written.</extracomment>
+        <translation>GIF ファイルのみ</translation>
+    </message>
+    <message>
+        <source>SVG files only</source>
+        <extracomment>SVG is a format&apos;s name: keep it as written.</extracomment>
+        <translation>SVG ファイルのみ</translation>
+    </message>
+    <message>
+        <source>Specify extensions</source>
+        <extracomment>Chooses the file name extensions written in the field beside it.</extracomment>
+        <translation>拡張子を指定</translation>
+    </message>
+    <message>
+        <source>Filter images:</source>
+        <extracomment>Settings → Navigation → Images: which images the folder shows, as &quot;Sort images by:&quot; orders them.</extracomment>
+        <translation>画像の絞り込み：</translation>
+    </message>
+    <message>
         <source>Date modified</source>
         <translation>更新日時</translation>
     </message>
@@ -878,6 +927,10 @@
     <message>
         <source>File not found: %1</source>
         <translation>ファイルが見つかりません：%1</translation>
+    </message>
+    <message>
+        <source>The folder contains no images of the formats chosen in Settings.</source>
+        <translation>このフォルダーには、設定で選んだ形式の画像がありません。</translation>
     </message>
     <message>
         <source>The folder contains no supported images.</source>
@@ -1387,6 +1440,11 @@
     <message>
         <source>Zoom unlocked</source>
         <translation>ズームの固定を解除しました</translation>
+    </message>
+    <message>
+        <source>Version %1</source>
+        <extracomment>About ImageViewer: under the application&apos;s name. %1 is the version, e.g. &quot;1.3&quot;.</extracomment>
+        <translation>バージョン %1</translation>
     </message>
     <message>
         <source>Check for Updates</source>

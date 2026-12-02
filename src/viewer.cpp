@@ -695,7 +695,8 @@ void ViewerWindow::applySettings(const Settings &settings)
         && (settings.windowFit != previous.windowFit || settings.windowFitPercent != previous.windowFitPercent))
         matchWindowToImage();
     clampPan(); // "Enlarge small images" can change the fitting zoom
-    if (settings.sortBy != previous.sortBy || settings.sortDescending != previous.sortDescending)
+    if (settings.sortBy != previous.sortBy || settings.sortDescending != previous.sortDescending
+        || settings.folderFilter != previous.folderFilter || settings.filterExtensions != previous.filterExtensions)
         relist();
     else
         scheduleWork(); // preloading switched on or off, looping changed the neighbours

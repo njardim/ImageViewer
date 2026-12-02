@@ -597,6 +597,50 @@
         <translation>Piilota tietopaneeli automaattisesti</translation>
     </message>
     <message>
+        <source>All supported formats</source>
+        <translation>Kaikki tuetut muodot</translation>
+    </message>
+    <message>
+        <source>RAW files only</source>
+        <extracomment>Camera RAW files; RAW is a format&apos;s name: keep it as written (D-59).</extracomment>
+        <translation>Vain RAW-tiedostot</translation>
+    </message>
+    <message>
+        <source>Non-RAW files only</source>
+        <extracomment>Every supported image but camera RAW files; keep &quot;RAW&quot; as written.</extracomment>
+        <translation>Vain muut kuin RAW-tiedostot</translation>
+    </message>
+    <message>
+        <source>JPEG files only</source>
+        <extracomment>JPEG is a format&apos;s name: keep it as written.</extracomment>
+        <translation>Vain JPEG-tiedostot</translation>
+    </message>
+    <message>
+        <source>PNG files only</source>
+        <extracomment>PNG is a format&apos;s name: keep it as written.</extracomment>
+        <translation>Vain PNG-tiedostot</translation>
+    </message>
+    <message>
+        <source>GIF files only</source>
+        <extracomment>GIF is a format&apos;s name: keep it as written.</extracomment>
+        <translation>Vain GIF-tiedostot</translation>
+    </message>
+    <message>
+        <source>SVG files only</source>
+        <extracomment>SVG is a format&apos;s name: keep it as written.</extracomment>
+        <translation>Vain SVG-tiedostot</translation>
+    </message>
+    <message>
+        <source>Specify extensions</source>
+        <extracomment>Chooses the file name extensions written in the field beside it.</extracomment>
+        <translation>Määritä tiedostopäätteet</translation>
+    </message>
+    <message>
+        <source>Filter images:</source>
+        <extracomment>Settings → Navigation → Images: which images the folder shows, as &quot;Sort images by:&quot; orders them.</extracomment>
+        <translation>Kuvien suodatus:</translation>
+    </message>
+    <message>
         <source>Auto-hide the slideshow toolbar</source>
         <translation>Piilota diaesityksen työkalurivi automaattisesti</translation>
     </message>
@@ -607,6 +651,11 @@
     <message>
         <source>Auto-hide the gallery</source>
         <translation>Piilota galleria automaattisesti</translation>
+    </message>
+    <message>
+        <source>About</source>
+        <extracomment>The Settings&apos; last tab: about the application.</extracomment>
+        <translation>Tietoja</translation>
     </message>
     <message>
         <source>Search extensions, formats and decoders</source>
@@ -891,6 +940,10 @@
     <message>
         <source>File not found: %1</source>
         <translation>Tiedostoa ei löytynyt: %1</translation>
+    </message>
+    <message>
+        <source>The folder contains no images of the formats chosen in Settings.</source>
+        <translation>Kansiossa ei ole Asetuksissa valittujen muotojen kuvia.</translation>
     </message>
     <message>
         <source>The folder contains no supported images.</source>
@@ -1417,6 +1470,11 @@
     <message>
         <source>Zoom unlocked</source>
         <translation>Zoomauksen lukitus poistettu</translation>
+    </message>
+    <message>
+        <source>Version %1</source>
+        <extracomment>About ImageViewer: under the application&apos;s name. %1 is the version, e.g. &quot;1.3&quot;.</extracomment>
+        <translation>Versio %1</translation>
     </message>
     <message>
         <source>Check for Updates</source>

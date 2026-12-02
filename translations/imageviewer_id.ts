@@ -319,6 +319,11 @@
         <translation>Bilah alat</translation>
     </message>
     <message>
+        <source>About</source>
+        <extracomment>The Settings&apos; last tab: about the application.</extracomment>
+        <translation>Tentang</translation>
+    </message>
+    <message>
         <source>Custom…</source>
         <translation>Kustom…</translation>
     </message>
@@ -695,6 +700,50 @@
         <translation>Sembunyikan bilah informasi otomatis</translation>
     </message>
     <message>
+        <source>All supported formats</source>
+        <translation>Semua format yang didukung</translation>
+    </message>
+    <message>
+        <source>RAW files only</source>
+        <extracomment>Camera RAW files; RAW is a format&apos;s name: keep it as written (D-59).</extracomment>
+        <translation>Hanya file RAW</translation>
+    </message>
+    <message>
+        <source>Non-RAW files only</source>
+        <extracomment>Every supported image but camera RAW files; keep &quot;RAW&quot; as written.</extracomment>
+        <translation>Hanya file non-RAW</translation>
+    </message>
+    <message>
+        <source>JPEG files only</source>
+        <extracomment>JPEG is a format&apos;s name: keep it as written.</extracomment>
+        <translation>Hanya file JPEG</translation>
+    </message>
+    <message>
+        <source>PNG files only</source>
+        <extracomment>PNG is a format&apos;s name: keep it as written.</extracomment>
+        <translation>Hanya file PNG</translation>
+    </message>
+    <message>
+        <source>GIF files only</source>
+        <extracomment>GIF is a format&apos;s name: keep it as written.</extracomment>
+        <translation>Hanya file GIF</translation>
+    </message>
+    <message>
+        <source>SVG files only</source>
+        <extracomment>SVG is a format&apos;s name: keep it as written.</extracomment>
+        <translation>Hanya file SVG</translation>
+    </message>
+    <message>
+        <source>Specify extensions</source>
+        <extracomment>Chooses the file name extensions written in the field beside it.</extracomment>
+        <translation>Tentukan ekstensi</translation>
+    </message>
+    <message>
+        <source>Filter images:</source>
+        <extracomment>Settings → Navigation → Images: which images the folder shows, as &quot;Sort images by:&quot; orders them.</extracomment>
+        <translation>Filter gambar:</translation>
+    </message>
+    <message>
         <source>Date modified</source>
         <translation>Tanggal diubah</translation>
     </message>
@@ -878,6 +927,10 @@
     <message>
         <source>File not found: %1</source>
         <translation>File tidak ditemukan: %1</translation>
+    </message>
+    <message>
+        <source>The folder contains no images of the formats chosen in Settings.</source>
+        <translation>Folder tidak berisi gambar dengan format yang dipilih di Pengaturan.</translation>
     </message>
     <message>
         <source>The folder contains no supported images.</source>
@@ -1387,6 +1440,11 @@
     <message>
         <source>Zoom unlocked</source>
         <translation>Kunci zoom dibuka</translation>
+    </message>
+    <message>
+        <source>Version %1</source>
+        <extracomment>About ImageViewer: under the application&apos;s name. %1 is the version, e.g. &quot;1.3&quot;.</extracomment>
+        <translation>Versi %1</translation>
     </message>
     <message>
         <source>Check for Updates</source>

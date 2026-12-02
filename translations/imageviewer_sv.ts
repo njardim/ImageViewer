@@ -597,6 +597,50 @@
         <translation>Dölj informationspanelen automatiskt</translation>
     </message>
     <message>
+        <source>All supported formats</source>
+        <translation>Alla format som stöds</translation>
+    </message>
+    <message>
+        <source>RAW files only</source>
+        <extracomment>Camera RAW files; RAW is a format&apos;s name: keep it as written (D-59).</extracomment>
+        <translation>Endast RAW-filer</translation>
+    </message>
+    <message>
+        <source>Non-RAW files only</source>
+        <extracomment>Every supported image but camera RAW files; keep &quot;RAW&quot; as written.</extracomment>
+        <translation>Endast icke-RAW-filer</translation>
+    </message>
+    <message>
+        <source>JPEG files only</source>
+        <extracomment>JPEG is a format&apos;s name: keep it as written.</extracomment>
+        <translation>Endast JPEG-filer</translation>
+    </message>
+    <message>
+        <source>PNG files only</source>
+        <extracomment>PNG is a format&apos;s name: keep it as written.</extracomment>
+        <translation>Endast PNG-filer</translation>
+    </message>
+    <message>
+        <source>GIF files only</source>
+        <extracomment>GIF is a format&apos;s name: keep it as written.</extracomment>
+        <translation>Endast GIF-filer</translation>
+    </message>
+    <message>
+        <source>SVG files only</source>
+        <extracomment>SVG is a format&apos;s name: keep it as written.</extracomment>
+        <translation>Endast SVG-filer</translation>
+    </message>
+    <message>
+        <source>Specify extensions</source>
+        <extracomment>Chooses the file name extensions written in the field beside it.</extracomment>
+        <translation>Ange filändelser</translation>
+    </message>
+    <message>
+        <source>Filter images:</source>
+        <extracomment>Settings → Navigation → Images: which images the folder shows, as &quot;Sort images by:&quot; orders them.</extracomment>
+        <translation>Filtrera bilder:</translation>
+    </message>
+    <message>
         <source>Auto-hide the slideshow toolbar</source>
         <translation>Dölj bildspelets verktygsfält automatiskt</translation>
     </message>
@@ -607,6 +651,11 @@
     <message>
         <source>Auto-hide the gallery</source>
         <translation>Dölj galleriet automatiskt</translation>
+    </message>
+    <message>
+        <source>About</source>
+        <extracomment>The Settings&apos; last tab: about the application.</extracomment>
+        <translation>Om</translation>
     </message>
     <message>
         <source>Search extensions, formats and decoders</source>
@@ -891,6 +940,10 @@
     <message>
         <source>File not found: %1</source>
         <translation>Filen hittades inte: %1</translation>
+    </message>
+    <message>
+        <source>The folder contains no images of the formats chosen in Settings.</source>
+        <translation>Mappen innehåller inga bilder i de format som valts i Inställningar.</translation>
     </message>
     <message>
         <source>The folder contains no supported images.</source>
@@ -1417,6 +1470,11 @@
     <message>
         <source>Zoom unlocked</source>
         <translation>Zoomen är upplåst</translation>
+    </message>
+    <message>
+        <source>Version %1</source>
+        <extracomment>About ImageViewer: under the application&apos;s name. %1 is the version, e.g. &quot;1.3&quot;.</extracomment>
+        <translation>Version %1</translation>
     </message>
     <message>
         <source>Check for Updates</source>

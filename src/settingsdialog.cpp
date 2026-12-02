@@ -2,10 +2,9 @@
 // the values to the viewer, which applies them at once.
 #include "settings.h"
 
+#include "about.h"
 #include "appearance.h"
-#include "formats.h"
 
-#include <QAction>
 #include <QApplication>
 #include <QButtonGroup>
 #include <QCheckBox>
@@ -16,7 +15,6 @@
 #include <QFormLayout>
 #include <QGroupBox>
 #include <QHBoxLayout>
-#include <QHeaderView>
 #include <QKeySequence>
 #include <QLabel>
 #include <QLineEdit>
@@ -24,7 +22,6 @@
 #include <QPainter>
 #include <QPushButton>
 #include <QSpinBox>
-#include <QTableWidget>
 #include <QTabWidget>
 #include <QToolButton>
 #include <QVBoxLayout>
@@ -42,20 +39,6 @@ const QColor kBackgroundPresets[] = {QColor(0x00, 0x00, 0x00), QColor(0x21, 0x21
 // stone's #0F52BA, which hardly shows on the black bar), gold and diamond.
 const QColor kHighlightPresets[] = {QColor(224, 17, 95), QColor(80, 200, 120), QColor(30, 100, 220),
                                     QColor(255, 215, 0), QColor(235, 242, 255)};
-
-// An extension, shown left to right and sorted without the isolation marks: with them, ".avif"
-// + PDI sorted after ".avifs".
-class ExtensionItem final : public QTableWidgetItem {
-public:
-    explicit ExtensionItem(const QString &suffix) : QTableWidgetItem(leftToRight(suffix))
-    {
-        setData(Qt::UserRole, suffix);
-    }
-    bool operator<(const QTableWidgetItem &other) const override
-    {
-        return data(Qt::UserRole).toString() < other.data(Qt::UserRole).toString();
-    }
-};
 
 QIcon swatchIcon(const QColor &color)
 {
@@ -320,10 +303,46 @@ void SettingsDialog::buildUi()
     auto *navigationLayout = new QVBoxLayout(navigation);
     auto *imagesBox = new QGroupBox(tr("Images"));
     auto *imagesForm = new QFormLayout(imagesBox);
+    // Which formats the folder shows, the group's first row, then their order (the owner, D-130): a group
+    // takes every extension of its formats; the field beside it, the extensions written, while chosen.
+    m_folderFilter = new QComboBox;
+    m_folderFilter->addItem(tr("All supported formats"), int(FolderFilter::All));
+    //: Camera RAW files; RAW is a format's name: keep it as written (D-59).
+    m_folderFilter->addItem(tr("RAW files only"), int(FolderFilter::Raw));
+    //: Every supported image but camera RAW files; keep "RAW" as written.
+    m_folderFilter->addItem(tr("Non-RAW files only"), int(FolderFilter::NonRaw));
+    //: JPEG is a format's name: keep it as written.
+    m_folderFilter->addItem(tr("JPEG files only"), int(FolderFilter::Jpeg));
+    //: PNG is a format's name: keep it as written.
+    m_folderFilter->addItem(tr("PNG files only"), int(FolderFilter::Png));
+    //: GIF is a format's name: keep it as written.
+    m_folderFilter->addItem(tr("GIF files only"), int(FolderFilter::Gif));
+    //: SVG is a format's name: keep it as written.
+    m_folderFilter->addItem(tr("SVG files only"), int(FolderFilter::Svg));
+    //: Chooses the file name extensions written in the field beside it.
+    m_folderFilter->addItem(tr("Specify extensions"), int(FolderFilter::Extensions));
+    m_filterExtensions = new QLineEdit;
+    // Extensions are written as they are in every language, left to right (D-59).
+    m_filterExtensions->setPlaceholderText(leftToRight(QStringLiteral(".jpg, .png, …")));
+    m_filterExtensions->setAccessibleName(tr("Specify extensions"));
+    // As stored once the field is left: ".jpg, .png", what this build does not open left out.
+    connect(m_filterExtensions, &QLineEdit::editingFinished, m_filterExtensions, [this] {
+        m_filterExtensions->setText(extensionsText(parseExtensions(m_filterExtensions->text())));
+    });
+    connect(m_filterExtensions, &QLineEdit::textChanged, this, &SettingsDialog::updateApplyButton);
+    connect(m_folderFilter, &QComboBox::currentIndexChanged, m_filterExtensions, [this] {
+        m_filterExtensions->setEnabled(FolderFilter(m_folderFilter->currentData().toInt()) == FolderFilter::Extensions);
+    });
+    auto *filterRow = new QHBoxLayout;
+    filterRow->addWidget(m_folderFilter);
+    filterRow->addWidget(m_filterExtensions, 1);
+    //: Settings → Navigation → Images: which images the folder shows, as "Sort images by:" orders them.
+    imagesForm->addRow(tr("Filter images:"), filterRow);
     m_sortBy = new QComboBox;
     m_sortBy->addItem(tr("Name"), int(FolderSort::Name));
     m_sortBy->addItem(tr("Date modified"), int(FolderSort::Modified));
     m_sortBy->addItem(tr("Size"), int(FolderSort::Size));
+    m_sortBy->setMinimumWidth(m_folderFilter->sizeHint().width()); // the two lists one under the other, as wide
     m_sortDescending = new QCheckBox(tr("Descending"));
     auto *sortRow = new QHBoxLayout;
     sortRow->addWidget(m_sortBy);
@@ -393,93 +412,21 @@ void SettingsDialog::buildUi()
     //: "&&" is shown as a single "&".
     tabs->addTab(color, tr("Color && HDR"));
 
-    // Image formats (D-58): what this build opens, straight from the format registry.
-    auto *formatsPage = new QWidget;
-    auto *formatsLayout = new QVBoxLayout(formatsPage);
-    const QList<SuffixRow> suffixRows = supportedSuffixTable();
-    //: %1: how many file name extensions the viewer opens, e.g. "134".
-    auto *formatsTotal = new QLabel(tr("Total supported image formats: %1").arg(QLocale().toString(suffixRows.size())));
-    formatsTotal->setAlignment(Qt::AlignTrailing | Qt::AlignVCenter);
-    formatsLayout->addWidget(formatsTotal);
-    // A search in every column but "#" (D-78), in the table's room: the dialog keeps its height.
-    auto *formatsSearch = new QLineEdit;
-    //: Placeholder of the field that filters the table of image formats.
-    formatsSearch->setPlaceholderText(tr("Search extensions, formats and decoders"));
-    formatsSearch->setClearButtonEnabled(true);
-    // A magnifying glass at the field's start says "search" at a glance; a click on it goes to the field.
-    QAction *searchMark = formatsSearch->addAction(searchIcon(formatsSearch->palette().color(QPalette::PlaceholderText)),
-                                                   QLineEdit::LeadingPosition);
-    searchMark->setText(tr("Search"));
-    connect(searchMark, &QAction::triggered, formatsSearch, [formatsSearch] { formatsSearch->setFocus(); });
-    auto *searchRow = new QHBoxLayout;
-    auto *searchLabel = new QLabel(tr("Search:")); // names the field for screen readers too
-    searchLabel->setBuddy(formatsSearch);
-    searchRow->addWidget(searchLabel);
-    searchRow->addWidget(formatsSearch, 1);
-    formatsLayout->addLayout(searchRow);
-    auto *formatsTable = new QTableWidget(int(suffixRows.size()), 5);
-    // "#" is a symbol, the same in every language: it numbers the rows.
-    formatsTable->setHorizontalHeaderLabels({QStringLiteral("#"), tr("Extension"), tr("Format"), tr("Decoder"), tr("Decoder version")});
-    formatsTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
-    formatsTable->setSelectionBehavior(QAbstractItemView::SelectRows);
-    formatsTable->verticalHeader()->hide();
-    formatsTable->verticalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
-    for (int row = 0; row < suffixRows.size(); ++row) {
-        const SuffixRow &r = suffixRows.at(row);
-        auto *number = new QTableWidgetItem;
-        number->setTextAlignment(Qt::AlignTrailing | Qt::AlignVCenter);
-        formatsTable->setItem(row, 0, number);
-        // Isolated left to right: in Arabic and Urdu ".jxl" read "jxl." (as the Shortcuts tab's keys).
-        formatsTable->setItem(row, 1, new ExtensionItem(r.suffix));
-        formatsTable->setItem(row, 2, new QTableWidgetItem(r.formats));
-        formatsTable->setItem(row, 3, new QTableWidgetItem(r.decoder));
-        formatsTable->setItem(row, 4, new QTableWidgetItem(r.version));
-    }
-    // "#" counts the rows as shown, 1 to the number shown, whatever the order and the search, and
-    // is not a sort key: a click on it changes nothing. The table sorts itself here rather than
-    // through the view's own sorting, which would sort again by "#" whenever its numbers change.
-    // The search matches the extension without its isolation marks (".cr" finds ".cr2"), in any case.
-    const auto renumber = [formatsTable, formatsSearch] {
-        const QString text = formatsSearch->text().trimmed();
-        int shown = 0;
-        for (int row = 0; row < formatsTable->rowCount(); ++row) {
-            bool match = text.isEmpty();
-            for (int column = 1; column < formatsTable->columnCount() && !match; ++column) {
-                const QTableWidgetItem *item = formatsTable->item(row, column);
-                match = (column == 1 ? item->data(Qt::UserRole).toString() : item->text()).contains(text, Qt::CaseInsensitive);
-            }
-            formatsTable->setRowHidden(row, !match);
-            if (match)
-                formatsTable->item(row, 0)->setData(Qt::DisplayRole, ++shown);
-        }
-    };
-    connect(formatsSearch, &QLineEdit::textChanged, formatsTable, renumber);
-    QHeaderView *formatsHeader = formatsTable->horizontalHeader();
-    formatsHeader->setSectionsClickable(true);
-    formatsHeader->setSortIndicatorShown(true);
-    formatsTable->sortItems(1, Qt::AscendingOrder); // by extension
-    formatsHeader->setSortIndicator(1, Qt::AscendingOrder);
-    renumber();
-    auto sorted = std::make_shared<std::pair<int, Qt::SortOrder>>(1, Qt::AscendingOrder);
-    connect(formatsHeader, &QHeaderView::sortIndicatorChanged, formatsTable,
-            [formatsTable, formatsHeader, renumber, sorted](int column, Qt::SortOrder order) {
-                if (column == 0) { // the header moved its indicator to "#": back where it was
-                    const QSignalBlocker block(formatsHeader);
-                    formatsHeader->setSortIndicator(sorted->first, sorted->second);
-                    return;
-                }
-                *sorted = {column, order};
-                formatsTable->sortItems(column, order);
-                renumber();
-            });
-    // The table sizes its columns to their contents; Format and Decoder share what is left,
-    // equally, so the two are as wide as each other and the widest.
-    formatsHeader->setSectionResizeMode(QHeaderView::ResizeToContents);
-    formatsHeader->setSectionResizeMode(2, QHeaderView::Stretch);
-    formatsHeader->setSectionResizeMode(3, QHeaderView::Stretch);
-    formatsLayout->addWidget(formatsTable, 1);
-    tabs->addTab(formatsPage, tr("Image Formats"));
+    // Image formats (D-58): what this build opens, straight from the format registry (formatsettings.cpp).
+    tabs->addTab(buildFormatsTab(), tr("Image Formats"));
     tabs->addTab(buildShortcutsTab(), tr("Shortcuts"));
+    // The last tab, About ImageViewer as its dialog shows it, from the same place (the owner, D-130).
+    auto *about = new QWidget;
+    auto *aboutLayout = new QVBoxLayout(about);
+    aboutLayout->addStretch(1);
+    auto *aboutRow = new QHBoxLayout;
+    aboutRow->addStretch(1);
+    aboutRow->addWidget(aboutPanel(false), 8);
+    aboutRow->addStretch(1);
+    aboutLayout->addLayout(aboutRow);
+    aboutLayout->addStretch(2);
+    //: The Settings' last tab: about the application.
+    tabs->addTab(about, tr("About"));
 
     auto *buttons = new QDialogButtonBox;
     QPushButton *ok = buttons->addButton(tr("OK"), QDialogButtonBox::AcceptRole);
@@ -645,6 +592,9 @@ void SettingsDialog::setValues(const Settings &settings)
     m_sideZones->setChecked(settings.sideZones);
     m_sideZoneWidth->setValue(settings.sideZoneWidth);
     m_sideZoneWidth->setEnabled(settings.sideZones);
+    m_folderFilter->setCurrentIndex(std::max(0, m_folderFilter->findData(int(settings.folderFilter))));
+    m_filterExtensions->setText(extensionsText(settings.filterExtensions));
+    m_filterExtensions->setEnabled(settings.folderFilter == FolderFilter::Extensions);
     m_sortBy->setCurrentIndex(std::max(0, m_sortBy->findData(int(settings.sortBy))));
     m_sortDescending->setChecked(settings.sortDescending);
     m_preload->setChecked(settings.preload);
@@ -773,6 +723,8 @@ Settings SettingsDialog::settings() const
     s.loop = m_loop->isChecked();
     s.sideZones = m_sideZones->isChecked();
     s.sideZoneWidth = m_sideZoneWidth->value();
+    s.folderFilter = FolderFilter(m_folderFilter->currentData().toInt());
+    s.filterExtensions = parseExtensions(m_filterExtensions->text());
     s.sortBy = FolderSort(m_sortBy->currentData().toInt());
     s.sortDescending = m_sortDescending->isChecked();
     s.preload = m_preload->isChecked();

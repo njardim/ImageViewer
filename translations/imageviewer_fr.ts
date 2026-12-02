@@ -319,6 +319,11 @@
         <translation>Barre d’outils</translation>
     </message>
     <message>
+        <source>About</source>
+        <extracomment>The Settings&apos; last tab: about the application.</extracomment>
+        <translation>À propos</translation>
+    </message>
+    <message>
         <source>Custom…</source>
         <translation>Personnalisé…</translation>
     </message>
@@ -695,6 +700,50 @@
         <translation>Masquer automatiquement la barre d’informations</translation>
     </message>
     <message>
+        <source>All supported formats</source>
+        <translation>Tous les formats pris en charge</translation>
+    </message>
+    <message>
+        <source>RAW files only</source>
+        <extracomment>Camera RAW files; RAW is a format&apos;s name: keep it as written (D-59).</extracomment>
+        <translation>Fichiers RAW uniquement</translation>
+    </message>
+    <message>
+        <source>Non-RAW files only</source>
+        <extracomment>Every supported image but camera RAW files; keep &quot;RAW&quot; as written.</extracomment>
+        <translation>Fichiers non RAW uniquement</translation>
+    </message>
+    <message>
+        <source>JPEG files only</source>
+        <extracomment>JPEG is a format&apos;s name: keep it as written.</extracomment>
+        <translation>Fichiers JPEG uniquement</translation>
+    </message>
+    <message>
+        <source>PNG files only</source>
+        <extracomment>PNG is a format&apos;s name: keep it as written.</extracomment>
+        <translation>Fichiers PNG uniquement</translation>
+    </message>
+    <message>
+        <source>GIF files only</source>
+        <extracomment>GIF is a format&apos;s name: keep it as written.</extracomment>
+        <translation>Fichiers GIF uniquement</translation>
+    </message>
+    <message>
+        <source>SVG files only</source>
+        <extracomment>SVG is a format&apos;s name: keep it as written.</extracomment>
+        <translation>Fichiers SVG uniquement</translation>
+    </message>
+    <message>
+        <source>Specify extensions</source>
+        <extracomment>Chooses the file name extensions written in the field beside it.</extracomment>
+        <translation>Indiquer les extensions</translation>
+    </message>
+    <message>
+        <source>Filter images:</source>
+        <extracomment>Settings → Navigation → Images: which images the folder shows, as &quot;Sort images by:&quot; orders them.</extracomment>
+        <translation>Filtrer les images&#xa0;:</translation>
+    </message>
+    <message>
         <source>Date modified</source>
         <translation>Date de modification</translation>
     </message>
@@ -878,6 +927,10 @@
     <message>
         <source>File not found: %1</source>
         <translation>Fichier introuvable&#xa0;: %1</translation>
+    </message>
+    <message>
+        <source>The folder contains no images of the formats chosen in Settings.</source>
+        <translation>Le dossier ne contient aucune image des formats choisis dans les Paramètres.</translation>
     </message>
     <message>
         <source>The folder contains no supported images.</source>
@@ -1387,6 +1440,11 @@
     <message>
         <source>Zoom unlocked</source>
         <translation>Zoom déverrouillé</translation>
+    </message>
+    <message>
+        <source>Version %1</source>
+        <extracomment>About ImageViewer: under the application&apos;s name. %1 is the version, e.g. &quot;1.3&quot;.</extracomment>
+        <translation>Version %1</translation>
     </message>
     <message>
         <source>Check for Updates</source>

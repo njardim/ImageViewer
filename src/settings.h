@@ -29,6 +29,7 @@ class QDoubleSpinBox;
 class QGroupBox;
 class QKeySequenceEdit;
 class QLabel;
+class QLineEdit;
 class QListWidget;
 class QListWidgetItem;
 class QPushButton;
@@ -103,6 +104,10 @@ struct Settings {
     bool loop = true;          // wrap from the last image to the first and back: keys, mouse, slideshow, gallery
     bool sideZones = true;     // click the left/right edge of the window for previous/next
     int sideZoneWidth = 100;   // logical pixels (200 until 0.2, D-36)
+    // Which formats the folder shows (the owner, D-130): all, a group, or the extensions written,
+    // lower case and without the dot (parseExtensions()); the extensions are kept whatever is chosen.
+    FolderFilter folderFilter = FolderFilter::All;
+    QStringList filterExtensions;
     FolderSort sortBy = FolderSort::Name;
     bool sortDescending = false;
     bool preload = true;       // decode the next and previous images in advance (D-33)
@@ -307,6 +312,8 @@ private:
                       const QString &dialogTitle);
     void setColor(ColorChoice &choice, const QColor &color);
     void moveInfoBarField(int delta);
+    // formatsettings.cpp: the Image Formats tab (D-58).
+    QWidget *buildFormatsTab();
     // toolbarsettings.cpp: the Toolbar tab (D-112).
     QWidget *buildToolbarTab();
     QListWidgetItem *separatorItem() const;
@@ -373,6 +380,8 @@ private:
     QCheckBox *m_loop = nullptr;
     QCheckBox *m_sideZones = nullptr;
     QSpinBox *m_sideZoneWidth = nullptr;
+    QComboBox *m_folderFilter = nullptr;
+    QLineEdit *m_filterExtensions = nullptr;
     QComboBox *m_sortBy = nullptr;
     QCheckBox *m_sortDescending = nullptr;
     QCheckBox *m_preload = nullptr;

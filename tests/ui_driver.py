@@ -35,7 +35,7 @@ pictures = os.path.join(home, "pictures")
 config = os.path.join(work, "config")
 data = os.path.join(home, ".local", "share")
 # A reused UI_TEST_DIR must not carry an earlier run's settings, trash or test files into this one.
-for d in (home, config, *(os.path.join(work, name) for name in ("zoom", "wide", "gallery", "churn", "line", "svgs"))):
+for d in (home, config, *(os.path.join(work, name) for name in ("zoom", "wide", "gallery", "churn", "line", "svgs", "filter"))):
     shutil.rmtree(d, ignore_errors=True)
 for d in (pictures, config, data):
     os.makedirs(d, exist_ok=True)

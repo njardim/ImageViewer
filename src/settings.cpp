@@ -28,6 +28,10 @@ constexpr std::pair<InfoBarField, const char *> kFields[] = {
     {InfoBarField::Position, "position"}, {InfoBarField::Output, "output"}};
 constexpr std::pair<FolderSort, const char *> kSorts[] = {
     {FolderSort::Name, "name"}, {FolderSort::Modified, "modified"}, {FolderSort::Size, "size"}};
+constexpr std::pair<FolderFilter, const char *> kFilters[] = {
+    {FolderFilter::All, "all"},   {FolderFilter::Raw, "raw"}, {FolderFilter::NonRaw, "nonRaw"},
+    {FolderFilter::Jpeg, "jpeg"}, {FolderFilter::Png, "png"}, {FolderFilter::Gif, "gif"},
+    {FolderFilter::Svg, "svg"},   {FolderFilter::Extensions, "extensions"}};
 // The view preferences of D-51.
 constexpr std::pair<FitMode, const char *> kFitModes[] = {
     {FitMode::Window, "window"}, {FitMode::Width, "width"}, {FitMode::Height, "height"}, {FitMode::Fill, "fill"},
@@ -240,6 +244,13 @@ Settings Settings::load()
     s.sideZones = boolValue(store, QStringLiteral("navigation/sideZones"), defaults.sideZones);
     s.sideZoneWidth = sizeValue(store, QStringLiteral("navigation/sideZoneWidth"), defaults.sideZoneWidth,
                                  kMinSideZoneWidth, kMaxSideZoneWidth);
+    s.folderFilter = fromKey(kFilters, store.value(QStringLiteral("navigation/filter")).toString(), defaults.folderFilter);
+    // Only extensions this build opens, each once (parseExtensions()), whatever was stored; a list
+    // written by hand without quotes is read by QSettings as several values.
+    const QVariant extensions = store.value(QStringLiteral("navigation/filterExtensions"));
+    s.filterExtensions = parseExtensions(extensions.typeId() == QMetaType::QStringList
+                                             ? extensions.toStringList().join(u',')
+                                             : extensions.toString());
     s.sortBy = fromKey(kSorts, store.value(QStringLiteral("navigation/sortBy")).toString(), defaults.sortBy);
     s.sortDescending = boolValue(store, QStringLiteral("navigation/sortDescending"), defaults.sortDescending);
     s.preload = boolValue(store, QStringLiteral("navigation/preload"), defaults.preload);
@@ -356,6 +367,8 @@ void Settings::save() const
     store.setValue(QStringLiteral("navigation/loop"), loop);
     store.setValue(QStringLiteral("navigation/sideZones"), sideZones);
     store.setValue(QStringLiteral("navigation/sideZoneWidth"), sideZoneWidth);
+    store.setValue(QStringLiteral("navigation/filter"), QString::fromLatin1(keyOf(kFilters, folderFilter)));
+    store.setValue(QStringLiteral("navigation/filterExtensions"), extensionsText(filterExtensions));
     store.setValue(QStringLiteral("navigation/sortBy"), QString::fromLatin1(keyOf(kSorts, sortBy)));
     store.setValue(QStringLiteral("navigation/sortDescending"), sortDescending);
     store.setValue(QStringLiteral("navigation/preload"), preload);

@@ -191,9 +191,9 @@ private:
     // the pointer shows the image larger and stands for the pointer over the image; the side zones
     // rest, as while picking. The picker and it are never on together.
     void toggleMagnifier();
-    // The wheel while it is on: its zoom over the lens, its radius with Ctrl; true when it took the
-    // wheel (`gesture`: a trackpad's scroll, which pans without Ctrl).
-    bool magnifierWheel(const QWheelEvent *e, bool gesture);
+    // The wheel, or a trackpad's scroll, while it is on: its zoom over the lens, its radius with Ctrl;
+    // true when it took the wheel.
+    bool magnifierWheel(const QWheelEvent *e);
     QString magnifierZoomNotice() const; // "Magnifier zoom: 4:1", when it is turned on or its zoom changes
     bool overInterface(const QPointF &position) const; // logical pixels: on anything drawn over the image
     bool magnifierShows() const;   // the lens under the pointer this frame
@@ -237,10 +237,11 @@ private:
     void watchFile(const QString &path); // the one file watched, the image on screen; empty: none
     void reloadCurrent();               // decode the shown file again, keeping the view
     void setFolder(const QString &folder);
-    void relist();                      // folder sorted per the settings, keeping the current file
+    void relist();                      // folder sorted and filtered per the settings, keeping the current file
     // Lists `folder` on a worker thread (a large folder took half a second) and hands the
-    // sorted files to `done` on this thread, unless a newer listing was started meanwhile.
-    void listFolder(const QString &folder, std::function<void(FolderListing)> done);
+    // sorted files to `done` on this thread, unless a newer listing was started meanwhile. The
+    // settings' filter (D-130) leaves out other formats, but not `keep`, the image shown.
+    void listFolder(const QString &folder, std::function<void(FolderListing)> done, const QString &keep = {});
     void applyListing(FolderListing listing);
     void refreshFolder();               // after a change on disk
     void removeCurrentFromList();       // the file is gone: the next one takes its place

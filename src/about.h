@@ -5,7 +5,13 @@
 
 class QWidget;
 
-// A new widget holding all of it, laid out for the interface's reading direction and font size. In
-// `dialog` (the About dialog) its text column keeps a width of its own; in the Settings it takes the
-// tab's width and sits in the tab's middle.
-QWidget *aboutPanel(bool dialog);
+// Where it is shown: the About dialog, or the Settings' About tab, whose room takes a larger logo.
+enum class AboutPlace { Dialog, SettingsTab };
+
+// A new widget holding all of it, laid out for the interface's reading direction and font size: the
+// logo beside the text, centred against it, as much room between them as the margin that the place
+// gives the panel at the logo's side, aboutMargin() (the owner, D-131). In the dialog the text keeps a
+// width of its own; in the Settings' tab it runs to the tab's other side and wraps there.
+QWidget *aboutPanel(AboutPlace place);
+// The margin a place gives the panel at the logo's side, and at the text's in the Settings' tab.
+int aboutMargin(AboutPlace place);

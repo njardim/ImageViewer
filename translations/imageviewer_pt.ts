@@ -930,6 +930,7 @@
     </message>
     <message>
         <source>The folder contains no images of the formats chosen in Settings.</source>
+        <extracomment>The folder has images, but none that Settings&apos; &quot;Filter images&quot; lets through.</extracomment>
         <translation>A pasta não contém imagens dos formatos escolhidos nas Definições.</translation>
     </message>
     <message>

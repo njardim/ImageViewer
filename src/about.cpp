@@ -6,27 +6,33 @@
 
 #include <QCoreApplication>
 #include <QDesktopServices>
+#include <QEvent>
 #include <QFrame>
 #include <QHBoxLayout>
 #include <QImage>
 #include <QLabel>
+#include <QList>
 #include <QPainter>
 #include <QPushButton>
 #include <QUrl>
 #include <QVBoxLayout>
 #include <QWidget>
 
+#include <utility>
+
 namespace {
 
-// The application's icon (D-66), 192 × 192 logical pixels with 8 around it (the owner, 2026-10-27),
-// drawn at the device pixel ratio of the screen it is on, sharp on any.
+// The application's icon (D-66), `size` logical pixels square with 8 around it, drawn at the device
+// pixel ratio of the screen it is on, sharp on any.
 class Logo final : public QWidget {
 public:
-    Logo()
+    explicit Logo(int size) : m_size(size)
     {
-        setFixedSize(kSize + 2 * kMargin, kSize + 2 * kMargin);
+        setFixedSize(size + 2 * kMargin, size + 2 * kMargin);
         setAccessibleName(QStringLiteral("ImageViewer"));
     }
+
+    static constexpr int kMargin = 8; // around the picture, inside the widget
 
 protected:
     void paintEvent(QPaintEvent *) override
@@ -34,7 +40,7 @@ protected:
         const qreal dpr = devicePixelRatioF();
         if (m_image.isNull() || m_dpr != dpr) { // smoothly scaled once per screen, not at every paint
             static const QImage source(QStringLiteral(":/imageviewer.png"));
-            m_image = source.scaled(QSize(kSize, kSize) * dpr, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+            m_image = source.scaled(QSize(m_size, m_size) * dpr, Qt::KeepAspectRatio, Qt::SmoothTransformation);
             m_image.setDevicePixelRatio(dpr);
             m_dpr = dpr;
         }
@@ -42,11 +48,52 @@ protected:
     }
 
 private:
-    static constexpr int kSize = 192;
-    static constexpr int kMargin = 8;
+    int m_size;
     QImage m_image;
     qreal m_dpr = 0.0;
 };
+
+// The panel itself: its text column keeps its width for the interface's font, also when the font
+// size changes while it is shown (the Settings apply it at once, D-85).
+class Panel final : public QWidget {
+public:
+    explicit Panel(AboutPlace place) : m_place(place) {}
+    void setColumn(QList<QLabel *> paragraphs)
+    {
+        m_paragraphs = std::move(paragraphs);
+        fitColumn();
+    }
+
+protected:
+    void changeEvent(QEvent *event) override
+    {
+        if (event->type() == QEvent::FontChange)
+            fitColumn();
+        QWidget::changeEvent(event);
+    }
+
+private:
+    void fitColumn()
+    {
+        // In the dialog, as wide for its text at every font size (D-89); in the Settings' tab the text
+        // runs to the tab's right side and wraps there, at every font size (the owner, D-131).
+        if (m_place != AboutPlace::Dialog)
+            return;
+        const int width = qRound(500 * fontScale());
+        for (QLabel *paragraphs : std::as_const(m_paragraphs))
+            paragraphs->setMinimumWidth(width);
+    }
+
+    AboutPlace m_place;
+    QList<QLabel *> m_paragraphs;
+};
+
+// The logo's size in logical pixels, a multiple of 4: 192 in the dialog (the owner, 2026-10-27), 256 in
+// the Settings' tab, which has the room (the owner, D-131).
+int logoSize(AboutPlace place)
+{
+    return place == AboutPlace::SettingsTab ? 256 : 192;
+}
 
 // The Settings' notes' grey (QPalette::PlaceholderText) as rich text can show it: rich text takes no
 // alpha, and Qt's placeholder grey is often the text's at half, so it is blended over the window's
@@ -63,9 +110,16 @@ QString noteColor(const QPalette &palette)
 
 } // namespace
 
-QWidget *aboutPanel(bool dialog)
+int aboutMargin(AboutPlace place)
 {
-    auto *panel = new QWidget;
+    // 28 + the logo's 8: 36 visible pixels in the tab, as the owner's sample has them; 20 + 8 in the
+    // dialog, its margin.
+    return (place == AboutPlace::SettingsTab ? 36 : 28) - Logo::kMargin;
+}
+
+QWidget *aboutPanel(AboutPlace place)
+{
+    auto *panel = new Panel(place);
     const QString grey = noteColor(panel->palette());
     // Every line on the interface's reading side: a label aligns each paragraph by its own text, so in a
     // right-to-left language the Latin ones (the name, the copyright, the link) sat on the left (D-124).
@@ -126,18 +180,10 @@ QWidget *aboutPanel(bool dialog)
             .arg(licence, thirdParty, grey));
     legal->setTextInteractionFlags(Qt::TextBrowserInteraction);
     legal->setOpenExternalLinks(true);
-    // The text column as wide for its text at every font size (D-89): in the dialog a width of its own,
-    // in the Settings the tab's, up to as much.
-    const int width = qRound(500 * fontScale());
-    for (QLabel *paragraphs : {description, legal}) {
-        if (dialog)
-            paragraphs->setMinimumWidth(width);
-        else
-            paragraphs->setMaximumWidth(qRound(width * 1.2));
-    }
+    panel->setColumn({description, legal});
 
-    // The logo beside the column, at its top; in the column, the name, the version and the button
-    // together, then the description and, set apart by a line, the legal lines.
+    // The logo beside the column, centred against it (the owner, D-131); in the column, the name, the
+    // version and the button together, then the description and, set apart by a line, the legal lines.
     auto *column = new QVBoxLayout;
     column->setSpacing(0);
     column->addWidget(name);
@@ -154,11 +200,19 @@ QWidget *aboutPanel(bool dialog)
     column->addWidget(line);
     column->addSpacing(10);
     column->addWidget(legal);
-    column->addStretch();
     auto *row = new QHBoxLayout(panel);
-    row->setContentsMargins(0, 0, 0, 0);
-    row->setSpacing(16);
-    row->addWidget(new Logo, 0, Qt::AlignTop);
+    // In the tab the text ends as far from the tab's side as the picture begins from the other: the
+    // tab's margin plus the logo's own, on the text's side.
+    // (A layout's margins are not mirrored in a right-to-left language: the text's side is the left there.)
+    const int textSide = place == AboutPlace::SettingsTab ? Logo::kMargin : 0;
+    if (panel->layoutDirection() == Qt::RightToLeft)
+        row->setContentsMargins(textSide, 0, 0, 0);
+    else
+        row->setContentsMargins(0, 0, textSide, 0);
+    // As much room between the picture and the text as at the picture's other side (the owner, D-131):
+    // the place's margin there (aboutMargin()) plus the logo's own.
+    row->setSpacing(aboutMargin(place));
+    row->addWidget(new Logo(logoSize(place)), 0, Qt::AlignVCenter);
     row->addLayout(column, 1);
     return panel;
 }

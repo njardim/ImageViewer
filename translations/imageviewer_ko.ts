@@ -943,6 +943,7 @@
     </message>
     <message>
         <source>The folder contains no images of the formats chosen in Settings.</source>
+        <extracomment>The folder has images, but none that Settings&apos; &quot;Filter images&quot; lets through.</extracomment>
         <translation>폴더에 설정에서 선택한 형식의 이미지가 없습니다.</translation>
     </message>
     <message>

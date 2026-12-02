@@ -930,6 +930,7 @@
     </message>
     <message>
         <source>The folder contains no images of the formats chosen in Settings.</source>
+        <extracomment>The folder has images, but none that Settings&apos; &quot;Filter images&quot; lets through.</extracomment>
         <translation>సెట్టింగ్‌లలో ఎంచుకున్న ఫార్మాట్‌ల చిత్రాలు ఫోల్డర్‌లో లేవు.</translation>
     </message>
     <message>

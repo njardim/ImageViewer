@@ -298,6 +298,7 @@ private:
     void updateApplyButton();
     void setValues(const Settings &settings);
     void fitInfoBarFields();
+    void alignFilterAndSort(); // the filter's list and the sort's as wide, at every font size
     void fitToFont(); // after another font size: the information bar's fields all shown, room for the labels
     // A row of colour swatches and "Custom…" (the window's background, the interface's highlight).
     struct ColorChoice {

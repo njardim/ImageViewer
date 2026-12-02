@@ -930,6 +930,7 @@
     </message>
     <message>
         <source>The folder contains no images of the formats chosen in Settings.</source>
+        <extracomment>The folder has images, but none that Settings&apos; &quot;Filter images&quot; lets through.</extracomment>
         <translation>Thư mục không chứa ảnh nào thuộc các định dạng đã chọn trong Cài đặt.</translation>
     </message>
     <message>

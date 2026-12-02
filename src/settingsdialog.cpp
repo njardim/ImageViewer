@@ -342,13 +342,13 @@ void SettingsDialog::buildUi()
     m_sortBy->addItem(tr("Name"), int(FolderSort::Name));
     m_sortBy->addItem(tr("Date modified"), int(FolderSort::Modified));
     m_sortBy->addItem(tr("Size"), int(FolderSort::Size));
-    m_sortBy->setMinimumWidth(m_folderFilter->sizeHint().width()); // the two lists one under the other, as wide
     m_sortDescending = new QCheckBox(tr("Descending"));
     auto *sortRow = new QHBoxLayout;
     sortRow->addWidget(m_sortBy);
     sortRow->addWidget(m_sortDescending);
     sortRow->addStretch();
     imagesForm->addRow(tr("Sort images by:"), sortRow);
+    alignFilterAndSort();
     // Everything that steps through the folder follows the loop (D-117).
     m_loop = new QCheckBox(tr("After the last image, continue with the first"));
     imagesForm->addRow(m_loop);
@@ -415,16 +415,15 @@ void SettingsDialog::buildUi()
     // Image formats (D-58): what this build opens, straight from the format registry (formatsettings.cpp).
     tabs->addTab(buildFormatsTab(), tr("Image Formats"));
     tabs->addTab(buildShortcutsTab(), tr("Shortcuts"));
-    // The last tab, About ImageViewer as its dialog shows it, from the same place (the owner, D-130).
+    // The last tab, About ImageViewer as its dialog shows it, from the same place (the owner, D-130): from
+    // the reading side, the text running to the other side, in the middle of the tab's height (D-131).
     auto *about = new QWidget;
     auto *aboutLayout = new QVBoxLayout(about);
+    const int aboutSide = aboutMargin(AboutPlace::SettingsTab);
+    aboutLayout->setContentsMargins(aboutSide, aboutSide, aboutSide, aboutSide);
     aboutLayout->addStretch(1);
-    auto *aboutRow = new QHBoxLayout;
-    aboutRow->addStretch(1);
-    aboutRow->addWidget(aboutPanel(false), 8);
-    aboutRow->addStretch(1);
-    aboutLayout->addLayout(aboutRow);
-    aboutLayout->addStretch(2);
+    aboutLayout->addWidget(aboutPanel(AboutPlace::SettingsTab));
+    aboutLayout->addStretch(1);
     //: The Settings' last tab: about the application.
     tabs->addTab(about, tr("About"));
 
@@ -538,9 +537,16 @@ void SettingsDialog::fitInfoBarFields()
                                       + 2 * m_infoBarFields->frameWidth() + 2);
 }
 
+void SettingsDialog::alignFilterAndSort()
+{
+    // The two lists one under the other, as wide: the filter's names are the longer (D-130).
+    m_sortBy->setMinimumWidth(m_folderFilter->sizeHint().width());
+}
+
 void SettingsDialog::fitToFont()
 {
     fitInfoBarFields();
+    alignFilterAndSort();
     resize(size().expandedTo(sizeHint() + QSize(qRound(100 * fontScale()), 0))); // as when opened
 }
 

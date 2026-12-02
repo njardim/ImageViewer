@@ -654,8 +654,9 @@ void ViewerWindow::showAbout()
     dialog.setWindowTitle(tr("About ImageViewer"));
     // What the Settings' About tab shows too, from the same place (D-130).
     auto *layout = new QVBoxLayout(&dialog);
-    layout->setContentsMargins(20, 20, 20, 16); // room around the logo and the name, as in the Settings' tab
-    layout->addWidget(aboutPanel(true));
+    const int side = aboutMargin(AboutPlace::Dialog); // as much room at the logo's side as beside it (D-131)
+    layout->setContentsMargins(side, side, side, 16);
+    layout->addWidget(aboutPanel(AboutPlace::Dialog));
     layout->addSpacing(8);
     auto *buttons = new QDialogButtonBox;
     QPushButton *ok = buttons->addButton(tr("OK"), QDialogButtonBox::AcceptRole);

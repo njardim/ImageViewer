@@ -30,10 +30,11 @@ void ViewerWindow::openFile(const QString &path)
         const QString folder = info.absoluteFilePath();
         listFolder(folder, [this, folder](FolderListing listing) {
             if (listing.files.isEmpty()) { // keep the current list and image
-                reportOpenFailure(listing.filteredOut > 0
-                                      //: The folder has images, but none that Settings' "Filter images" lets through.
-                                      ? tr("The folder contains no images of the formats chosen in Settings.")
-                                      : tr("The folder contains no supported images."));
+                //: The folder has images, but none that Settings' "Filter images" lets through.
+                const QString why = listing.filteredOut > 0
+                                        ? tr("The folder contains no images of the formats chosen in Settings.")
+                                        : tr("The folder contains no supported images.");
+                reportOpenFailure(why);
                 return;
             }
             m_files = std::move(listing.files);

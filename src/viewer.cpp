@@ -580,6 +580,11 @@ void ViewerWindow::render()
         // it is enlarged until the next one arrives; zooming out, the image takes over.
         const VectorDetail &detail = m_details.shown();
         frame.detail = !detail.path.isEmpty() && detail.path == m_image.path && detail.scale <= shownZoom() * 1.0001;
+        // The grid lines (D-132): whole device pixels, at least one, whatever the screen's scale.
+        const double dpr = devicePixelRatio();
+        frame.gridParts = Settings::gridParts(m_settings.gridLines);
+        frame.gridLine = float(std::max(1.0, std::round(Settings::gridLineWidth(m_settings.gridLineSize) * dpr)));
+        frame.gridDash = float(std::max(1.0, std::round(Settings::gridDashLength(m_settings.gridLineSize) * dpr)));
         if (frame.checkerboard) { // cells of 8 logical pixels, whatever the zoom
             const double cell = 8.0 * devicePixelRatio();
             frame.checkerCells[0] = float(m_image.width * zoom / cell);

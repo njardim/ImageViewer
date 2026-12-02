@@ -671,6 +671,63 @@
         <translation>माहिती बारप्रमाणेच</translation>
     </message>
     <message>
+        <source>None</source>
+        <comment>grid lines</comment>
+        <extracomment>Grid lines over the image: none.</extracomment>
+        <translation>काहीही नाही</translation>
+    </message>
+    <message>
+        <source>Halves</source>
+        <extracomment>Grid lines over the image: the image cut into two equal parts across and down.</extracomment>
+        <translation>दोन भाग</translation>
+    </message>
+    <message>
+        <source>Thirds</source>
+        <translation>तीन भाग</translation>
+    </message>
+    <message>
+        <source>Quarters</source>
+        <translation>चार भाग</translation>
+    </message>
+    <message>
+        <source>Fifths</source>
+        <translation>पाच भाग</translation>
+    </message>
+    <message>
+        <source>Sixths</source>
+        <translation>सहा भाग</translation>
+    </message>
+    <message>
+        <source>Eighths</source>
+        <translation>आठ भाग</translation>
+    </message>
+    <message>
+        <source>Grid lines:</source>
+        <translation>ग्रिड रेषा:</translation>
+    </message>
+    <message>
+        <source>Small</source>
+        <comment>grid line size</comment>
+        <extracomment>The grid lines&apos; size: thin lines in short dashes.</extracomment>
+        <translation>लहान</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <comment>grid line size</comment>
+        <translation>मध्यम</translation>
+    </message>
+    <message>
+        <source>Large</source>
+        <comment>grid line size</comment>
+        <translation>मोठा</translation>
+    </message>
+    <message>
+        <source>Size:</source>
+        <comment>grid lines</comment>
+        <extracomment>The grid lines&apos; size, the row below &quot;Grid lines:&quot;.</extracomment>
+        <translation>आकार:</translation>
+    </message>
+    <message>
         <source>Magnifier radius:</source>
         <translation>भिंगाची त्रिज्या:</translation>
     </message>

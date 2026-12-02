@@ -534,6 +534,63 @@
         <translation>Rubin</translation>
     </message>
     <message>
+        <source>None</source>
+        <comment>grid lines</comment>
+        <extracomment>Grid lines over the image: none.</extracomment>
+        <translation>Niciuna</translation>
+    </message>
+    <message>
+        <source>Halves</source>
+        <extracomment>Grid lines over the image: the image cut into two equal parts across and down.</extracomment>
+        <translation>Jumătăți</translation>
+    </message>
+    <message>
+        <source>Thirds</source>
+        <translation>Treimi</translation>
+    </message>
+    <message>
+        <source>Quarters</source>
+        <translation>Sferturi</translation>
+    </message>
+    <message>
+        <source>Fifths</source>
+        <translation>Cincimi</translation>
+    </message>
+    <message>
+        <source>Sixths</source>
+        <translation>Șesimi</translation>
+    </message>
+    <message>
+        <source>Eighths</source>
+        <translation>Optimi</translation>
+    </message>
+    <message>
+        <source>Grid lines:</source>
+        <translation>Linii de grilă:</translation>
+    </message>
+    <message>
+        <source>Small</source>
+        <comment>grid line size</comment>
+        <extracomment>The grid lines&apos; size: thin lines in short dashes.</extracomment>
+        <translation>Mică</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <comment>grid line size</comment>
+        <translation>Medie</translation>
+    </message>
+    <message>
+        <source>Large</source>
+        <comment>grid line size</comment>
+        <translation>Mare</translation>
+    </message>
+    <message>
+        <source>Size:</source>
+        <comment>grid lines</comment>
+        <extracomment>The grid lines&apos; size, the row below &quot;Grid lines:&quot;.</extracomment>
+        <translation>Dimensiune:</translation>
+    </message>
+    <message>
         <source>Emerald</source>
         <translation>Smarald</translation>
     </message>

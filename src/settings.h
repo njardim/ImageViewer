@@ -11,6 +11,7 @@
 #include <array>
 #include <cmath>
 #include <functional>
+#include <iterator>
 #include <optional>
 
 #include <QColor>
@@ -55,6 +56,11 @@ enum class TitleMode { InfoBar, Name, Details, Everything };
 enum class HistogramMode { Colors, Luminance, Off };
 // The interface's text (D-85): the system's size, 2 or 4 pixels larger.
 enum class FontSize { Small, Medium, Large };
+// The grid lines over the image (the owner, D-132): none, or the image's width and height each cut into
+// 2, 3, 4, 5, 6 or 8 equal parts; and their size: lines 1, 2 or 3 logical pixels wide, in dashes 4, 8
+// or 12 long, white and black in turn.
+enum class GridLines { None, Halves, Thirds, Quarters, Fifths, Sixths, Eighths };
+enum class GridLineSize { Small, Medium, Large };
 
 // Preferences the user sets (Settings dialog and a few toggles that persist).
 struct Settings {
@@ -85,6 +91,8 @@ struct Settings {
     WindowFit windowFit = WindowFit::Never;
     int windowFitPercent = 80;       // largest share of the screen the window takes for an image
     TitleMode titleMode = TitleMode::InfoBar; // the owner's default (2026-11-18)
+    GridLines gridLines = GridLines::None;    // the Application interface group's last rows (D-132)
+    GridLineSize gridLineSize = GridLineSize::Small;
     bool pointerAutoHide = true;     // the pointer hides while it is still (autoHideMs)
     // Everything drawn over the image, the overlay layers (D-49, D-114): the panels, the information
     // bar, the gallery, the toolbars and their "…" panel, the side buttons; one background and one
@@ -164,6 +172,15 @@ struct Settings {
         tile.setAlpha(int(std::lround(std::max(0, backgroundOpacity - (hovered ? kHoverFade : 0)) * 2.55)));
         return tile;
     }
+    // The grid lines' parts across the image (0: none), and a line's width and a dash's length in
+    // logical pixels (D-132).
+    static int gridParts(GridLines lines)
+    {
+        constexpr int parts[] = {0, 2, 3, 4, 5, 6, 8};
+        return parts[std::clamp(int(lines), 0, int(std::size(parts)) - 1)];
+    }
+    static int gridLineWidth(GridLineSize size) { return int(size) + 1; }    // 1, 2, 3
+    static int gridDashLength(GridLineSize size) { return 4 * gridLineWidth(size); } // 4, 8, 12
     static constexpr int kMinAutoHideMs = 500;
     static constexpr int kMaxAutoHideMs = 10000;
 
@@ -367,6 +384,8 @@ private:
     QComboBox *m_windowFit = nullptr;
     QSpinBox *m_windowFitPercent = nullptr;
     QComboBox *m_titleMode = nullptr;
+    QComboBox *m_gridLines = nullptr;
+    QComboBox *m_gridLineSize = nullptr;
     QCheckBox *m_showInfo = nullptr;
     QComboBox *m_histogram = nullptr;
     QCheckBox *m_showInfoBar = nullptr;

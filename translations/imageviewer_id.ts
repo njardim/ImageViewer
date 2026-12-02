@@ -671,6 +671,63 @@
         <translation>Sama seperti bilah informasi</translation>
     </message>
     <message>
+        <source>None</source>
+        <comment>grid lines</comment>
+        <extracomment>Grid lines over the image: none.</extracomment>
+        <translation>Tidak ada</translation>
+    </message>
+    <message>
+        <source>Halves</source>
+        <extracomment>Grid lines over the image: the image cut into two equal parts across and down.</extracomment>
+        <translation>Perdua</translation>
+    </message>
+    <message>
+        <source>Thirds</source>
+        <translation>Pertiga</translation>
+    </message>
+    <message>
+        <source>Quarters</source>
+        <translation>Perempat</translation>
+    </message>
+    <message>
+        <source>Fifths</source>
+        <translation>Perlima</translation>
+    </message>
+    <message>
+        <source>Sixths</source>
+        <translation>Perenam</translation>
+    </message>
+    <message>
+        <source>Eighths</source>
+        <translation>Perdelapan</translation>
+    </message>
+    <message>
+        <source>Grid lines:</source>
+        <translation>Garis kisi:</translation>
+    </message>
+    <message>
+        <source>Small</source>
+        <comment>grid line size</comment>
+        <extracomment>The grid lines&apos; size: thin lines in short dashes.</extracomment>
+        <translation>Kecil</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <comment>grid line size</comment>
+        <translation>Sedang</translation>
+    </message>
+    <message>
+        <source>Large</source>
+        <comment>grid line size</comment>
+        <translation>Besar</translation>
+    </message>
+    <message>
+        <source>Size:</source>
+        <comment>grid lines</comment>
+        <extracomment>The grid lines&apos; size, the row below &quot;Grid lines:&quot;.</extracomment>
+        <translation>Ukuran:</translation>
+    </message>
+    <message>
         <source>Magnifier radius:</source>
         <translation>Jari-jari kaca pembesar:</translation>
     </message>

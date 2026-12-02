@@ -534,6 +534,63 @@
         <translation>Rubino</translation>
     </message>
     <message>
+        <source>None</source>
+        <comment>grid lines</comment>
+        <extracomment>Grid lines over the image: none.</extracomment>
+        <translation>Nessuna</translation>
+    </message>
+    <message>
+        <source>Halves</source>
+        <extracomment>Grid lines over the image: the image cut into two equal parts across and down.</extracomment>
+        <translation>Metà</translation>
+    </message>
+    <message>
+        <source>Thirds</source>
+        <translation>Terzi</translation>
+    </message>
+    <message>
+        <source>Quarters</source>
+        <translation>Quarti</translation>
+    </message>
+    <message>
+        <source>Fifths</source>
+        <translation>Quinti</translation>
+    </message>
+    <message>
+        <source>Sixths</source>
+        <translation>Sesti</translation>
+    </message>
+    <message>
+        <source>Eighths</source>
+        <translation>Ottavi</translation>
+    </message>
+    <message>
+        <source>Grid lines:</source>
+        <translation>Linee della griglia:</translation>
+    </message>
+    <message>
+        <source>Small</source>
+        <comment>grid line size</comment>
+        <extracomment>The grid lines&apos; size: thin lines in short dashes.</extracomment>
+        <translation>Piccola</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <comment>grid line size</comment>
+        <translation>Media</translation>
+    </message>
+    <message>
+        <source>Large</source>
+        <comment>grid line size</comment>
+        <translation>Grande</translation>
+    </message>
+    <message>
+        <source>Size:</source>
+        <comment>grid lines</comment>
+        <extracomment>The grid lines&apos; size, the row below &quot;Grid lines:&quot;.</extracomment>
+        <translation>Dimensione:</translation>
+    </message>
+    <message>
         <source>Emerald</source>
         <translation>Smeraldo</translation>
     </message>

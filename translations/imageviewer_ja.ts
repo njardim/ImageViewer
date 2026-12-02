@@ -671,6 +671,63 @@
         <translation>情報バーと同じ</translation>
     </message>
     <message>
+        <source>None</source>
+        <comment>grid lines</comment>
+        <extracomment>Grid lines over the image: none.</extracomment>
+        <translation>なし</translation>
+    </message>
+    <message>
+        <source>Halves</source>
+        <extracomment>Grid lines over the image: the image cut into two equal parts across and down.</extracomment>
+        <translation>2分割</translation>
+    </message>
+    <message>
+        <source>Thirds</source>
+        <translation>3分割</translation>
+    </message>
+    <message>
+        <source>Quarters</source>
+        <translation>4分割</translation>
+    </message>
+    <message>
+        <source>Fifths</source>
+        <translation>5分割</translation>
+    </message>
+    <message>
+        <source>Sixths</source>
+        <translation>6分割</translation>
+    </message>
+    <message>
+        <source>Eighths</source>
+        <translation>8分割</translation>
+    </message>
+    <message>
+        <source>Grid lines:</source>
+        <translation>グリッド線：</translation>
+    </message>
+    <message>
+        <source>Small</source>
+        <comment>grid line size</comment>
+        <extracomment>The grid lines&apos; size: thin lines in short dashes.</extracomment>
+        <translation>小</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <comment>grid line size</comment>
+        <translation>中</translation>
+    </message>
+    <message>
+        <source>Large</source>
+        <comment>grid line size</comment>
+        <translation>大</translation>
+    </message>
+    <message>
+        <source>Size:</source>
+        <comment>grid lines</comment>
+        <extracomment>The grid lines&apos; size, the row below &quot;Grid lines:&quot;.</extracomment>
+        <translation>サイズ：</translation>
+    </message>
+    <message>
         <source>Magnifier radius:</source>
         <translation>拡大鏡の半径:</translation>
     </message>

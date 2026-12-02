@@ -45,6 +45,9 @@ layout(std140, binding = 0) uniform Params {
     vec4 lens;
     vec4 lensRing;
     vec4 lensTexture;
+    // The grid lines (D-132): grid.x the parts the image's width and height are each cut into (< 2: none),
+    // grid.y a line's width and grid.z a dash's length, device pixels.
+    vec4 grid;
 };
 
 layout(binding = 1) uniform sampler2D tex; // the image
@@ -207,12 +210,42 @@ vec4 picker(vec2 p)
     return vec4(0.0);
 }
 
-// The image, or the window's background beyond it, as the view shows it at `p` (device pixels).
+vec3 overUi(vec3 under, vec4 ui, bool present);
+
+// The cut of `parts` along an axis of `length` pixels from `start` nearest the pixel centre `x`: 1 when
+// its line, `width` whole pixels about the cut, covers x; the cuts at the edges have none.
+float onCut(float x, float start, float length, float parts, float width)
+{
+    float k = clamp(floor((x - start) / length * parts + 0.5), 1.0, parts - 1.0);
+    float first = floor(start + k * length / parts - 0.5 * width + 0.5); // the line's first pixel column (row)
+    return x >= first && x < first + width ? 1.0 : 0.0;
+}
+
+// The grid lines (D-132) over the image at `p` (a pixel centre): dashes of grid.z pixels, white and black
+// in turn from the image's top (a column) or left edge (a row), as the interface draws them (white at SDR
+// white); a column where both cross.
+vec3 gridded(vec2 p, vec3 rgb)
+{
+    if (grid.x < 2.0 || !within(p, imageRect))
+        return rgb;
+    float along;
+    if (onCut(p.x, imageRect.x, imageRect.z, grid.x, grid.y) > 0.5)
+        along = p.y - imageRect.y;
+    else if (onCut(p.y, imageRect.y, imageRect.w, grid.x, grid.y) > 0.5)
+        along = p.x - imageRect.x;
+    else
+        return rgb;
+    float white = mod(floor(along / grid.z), 2.0) < 1.0 ? 1.0 : 0.0;
+    return overUi(rgb, vec4(vec3(white), 1.0), true);
+}
+
+// The image, or the window's background beyond it, as the view shows it at `p` (device pixels), the
+// grid lines over the image.
 vec3 viewAt(vec2 p)
 {
     vec2 d = p - imageRect.xy;
     vec3 rgb = displayed(uvMap.xy + d.x * uvMap.zw + d.y * uvMapY.xy);
-    return within(p, imageRect) ? rgb : outside.rgb;
+    return within(p, imageRect) ? gridded(p, rgb) : outside.rgb;
 }
 
 // Coverage of the band from radius a to b at the distance r, its edges antialiased over a pixel.
@@ -220,8 +253,6 @@ float band(float r, float a, float b)
 {
     return clamp(r - a + 0.5, 0.0, 1.0) * clamp(b - r + 0.5, 0.0, 1.0);
 }
-
-vec3 overUi(vec3 under, vec4 ui, bool present);
 
 // The magnifier (D-125) at `p` over `rgb`, what the view shows there: within the lens, the point of
 // the view it enlarges, each texel a square (its centre, from the full-size level: these pixels are
@@ -281,14 +312,14 @@ vec3 overUi(vec3 under, vec4 ui, bool present)
 
 void main()
 {
+    vec2 p = vec2(gl_FragCoord.x, modes.w != 0 ? uvMapY.z - gl_FragCoord.y : gl_FragCoord.y);
     if (v_texcoord.x > -0.5) { // the image quad: coordinates in [0, 1]
-        fragColor = vec4(encodeOutput(displayed(v_texcoord)), 1.0);
+        fragColor = vec4(encodeOutput(gridded(p, displayed(v_texcoord))), 1.0);
         return;
     }
     // Overlay quad number `layer` (its texture coordinates carry -1 - layer); after the twelve layers,
     // the magnifier's quad (D-125), drawn over the image and under every layer.
     int layer = int(-v_texcoord.x + 0.5) - 1;
-    vec2 p = vec2(gl_FragCoord.x, modes.w != 0 ? uvMapY.z - gl_FragCoord.y : gl_FragCoord.y);
     // Every texture is read on every pixel of the quad (the same branch for all of them, so the
     // image's mipmaps get well-defined derivatives); the rectangles choose what counts.
     vec3 rgb = lensed(p, viewAt(p));

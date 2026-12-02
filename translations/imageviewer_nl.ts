@@ -534,6 +534,63 @@
         <translation>Robijn</translation>
     </message>
     <message>
+        <source>None</source>
+        <comment>grid lines</comment>
+        <extracomment>Grid lines over the image: none.</extracomment>
+        <translation>Geen</translation>
+    </message>
+    <message>
+        <source>Halves</source>
+        <extracomment>Grid lines over the image: the image cut into two equal parts across and down.</extracomment>
+        <translation>Helften</translation>
+    </message>
+    <message>
+        <source>Thirds</source>
+        <translation>Derden</translation>
+    </message>
+    <message>
+        <source>Quarters</source>
+        <translation>Vierden</translation>
+    </message>
+    <message>
+        <source>Fifths</source>
+        <translation>Vijfden</translation>
+    </message>
+    <message>
+        <source>Sixths</source>
+        <translation>Zesden</translation>
+    </message>
+    <message>
+        <source>Eighths</source>
+        <translation>Achtsten</translation>
+    </message>
+    <message>
+        <source>Grid lines:</source>
+        <translation>Rasterlijnen:</translation>
+    </message>
+    <message>
+        <source>Small</source>
+        <comment>grid line size</comment>
+        <extracomment>The grid lines&apos; size: thin lines in short dashes.</extracomment>
+        <translation>Klein</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <comment>grid line size</comment>
+        <translation>Middel</translation>
+    </message>
+    <message>
+        <source>Large</source>
+        <comment>grid line size</comment>
+        <translation>Groot</translation>
+    </message>
+    <message>
+        <source>Size:</source>
+        <comment>grid lines</comment>
+        <extracomment>The grid lines&apos; size, the row below &quot;Grid lines:&quot;.</extracomment>
+        <translation>Grootte:</translation>
+    </message>
+    <message>
         <source>Emerald</source>
         <translation>Smaragd</translation>
     </message>

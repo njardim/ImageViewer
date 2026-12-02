@@ -534,6 +534,63 @@
         <translation>Rubin</translation>
     </message>
     <message>
+        <source>None</source>
+        <comment>grid lines</comment>
+        <extracomment>Grid lines over the image: none.</extracomment>
+        <translation>Xejn</translation>
+    </message>
+    <message>
+        <source>Halves</source>
+        <extracomment>Grid lines over the image: the image cut into two equal parts across and down.</extracomment>
+        <translation>Żewġ partijiet</translation>
+    </message>
+    <message>
+        <source>Thirds</source>
+        <translation>Tliet partijiet</translation>
+    </message>
+    <message>
+        <source>Quarters</source>
+        <translation>Erba&apos; partijiet</translation>
+    </message>
+    <message>
+        <source>Fifths</source>
+        <translation>Ħames partijiet</translation>
+    </message>
+    <message>
+        <source>Sixths</source>
+        <translation>Sitt partijiet</translation>
+    </message>
+    <message>
+        <source>Eighths</source>
+        <translation>Tmien partijiet</translation>
+    </message>
+    <message>
+        <source>Grid lines:</source>
+        <translation>Linji tal-grilja:</translation>
+    </message>
+    <message>
+        <source>Small</source>
+        <comment>grid line size</comment>
+        <extracomment>The grid lines&apos; size: thin lines in short dashes.</extracomment>
+        <translation>Żgħir</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <comment>grid line size</comment>
+        <translation>Medju</translation>
+    </message>
+    <message>
+        <source>Large</source>
+        <comment>grid line size</comment>
+        <translation>Kbir</translation>
+    </message>
+    <message>
+        <source>Size:</source>
+        <comment>grid lines</comment>
+        <extracomment>The grid lines&apos; size, the row below &quot;Grid lines:&quot;.</extracomment>
+        <translation>Daqs:</translation>
+    </message>
+    <message>
         <source>Emerald</source>
         <translation>Żmerald</translation>
     </message>

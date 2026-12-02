@@ -534,6 +534,63 @@
         <translation>Rúbaí</translation>
     </message>
     <message>
+        <source>None</source>
+        <comment>grid lines</comment>
+        <extracomment>Grid lines over the image: none.</extracomment>
+        <translation>Dada</translation>
+    </message>
+    <message>
+        <source>Halves</source>
+        <extracomment>Grid lines over the image: the image cut into two equal parts across and down.</extracomment>
+        <translation>Leatha</translation>
+    </message>
+    <message>
+        <source>Thirds</source>
+        <translation>Trianta</translation>
+    </message>
+    <message>
+        <source>Quarters</source>
+        <translation>Ceathrúna</translation>
+    </message>
+    <message>
+        <source>Fifths</source>
+        <translation>Cúigithe</translation>
+    </message>
+    <message>
+        <source>Sixths</source>
+        <translation>Séithe</translation>
+    </message>
+    <message>
+        <source>Eighths</source>
+        <translation>Ochtúna</translation>
+    </message>
+    <message>
+        <source>Grid lines:</source>
+        <translation>Línte greille:</translation>
+    </message>
+    <message>
+        <source>Small</source>
+        <comment>grid line size</comment>
+        <extracomment>The grid lines&apos; size: thin lines in short dashes.</extracomment>
+        <translation>Beag</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <comment>grid line size</comment>
+        <translation>Meánach</translation>
+    </message>
+    <message>
+        <source>Large</source>
+        <comment>grid line size</comment>
+        <translation>Mór</translation>
+    </message>
+    <message>
+        <source>Size:</source>
+        <comment>grid lines</comment>
+        <extracomment>The grid lines&apos; size, the row below &quot;Grid lines:&quot;.</extracomment>
+        <translation>Méid:</translation>
+    </message>
+    <message>
         <source>Emerald</source>
         <translation>Smaragaid</translation>
     </message>

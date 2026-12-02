@@ -534,6 +534,63 @@
         <translation>Рубин</translation>
     </message>
     <message>
+        <source>None</source>
+        <comment>grid lines</comment>
+        <extracomment>Grid lines over the image: none.</extracomment>
+        <translation>Без</translation>
+    </message>
+    <message>
+        <source>Halves</source>
+        <extracomment>Grid lines over the image: the image cut into two equal parts across and down.</extracomment>
+        <translation>Половини</translation>
+    </message>
+    <message>
+        <source>Thirds</source>
+        <translation>Третини</translation>
+    </message>
+    <message>
+        <source>Quarters</source>
+        <translation>Четвъртини</translation>
+    </message>
+    <message>
+        <source>Fifths</source>
+        <translation>Петини</translation>
+    </message>
+    <message>
+        <source>Sixths</source>
+        <translation>Шестини</translation>
+    </message>
+    <message>
+        <source>Eighths</source>
+        <translation>Осмини</translation>
+    </message>
+    <message>
+        <source>Grid lines:</source>
+        <translation>Линии на мрежата:</translation>
+    </message>
+    <message>
+        <source>Small</source>
+        <comment>grid line size</comment>
+        <extracomment>The grid lines&apos; size: thin lines in short dashes.</extracomment>
+        <translation>Малък</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <comment>grid line size</comment>
+        <translation>Среден</translation>
+    </message>
+    <message>
+        <source>Large</source>
+        <comment>grid line size</comment>
+        <translation>Голям</translation>
+    </message>
+    <message>
+        <source>Size:</source>
+        <comment>grid lines</comment>
+        <extracomment>The grid lines&apos; size, the row below &quot;Grid lines:&quot;.</extracomment>
+        <translation>Размер:</translation>
+    </message>
+    <message>
         <source>Emerald</source>
         <translation>Изумруд</translation>
     </message>

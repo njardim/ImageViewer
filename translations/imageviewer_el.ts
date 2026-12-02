@@ -534,6 +534,63 @@
         <translation>Ρουμπίνι</translation>
     </message>
     <message>
+        <source>None</source>
+        <comment>grid lines</comment>
+        <extracomment>Grid lines over the image: none.</extracomment>
+        <translation>Καμία</translation>
+    </message>
+    <message>
+        <source>Halves</source>
+        <extracomment>Grid lines over the image: the image cut into two equal parts across and down.</extracomment>
+        <translation>Μισά</translation>
+    </message>
+    <message>
+        <source>Thirds</source>
+        <translation>Τρίτα</translation>
+    </message>
+    <message>
+        <source>Quarters</source>
+        <translation>Τέταρτα</translation>
+    </message>
+    <message>
+        <source>Fifths</source>
+        <translation>Πέμπτα</translation>
+    </message>
+    <message>
+        <source>Sixths</source>
+        <translation>Έκτα</translation>
+    </message>
+    <message>
+        <source>Eighths</source>
+        <translation>Όγδοα</translation>
+    </message>
+    <message>
+        <source>Grid lines:</source>
+        <translation>Γραμμές πλέγματος:</translation>
+    </message>
+    <message>
+        <source>Small</source>
+        <comment>grid line size</comment>
+        <extracomment>The grid lines&apos; size: thin lines in short dashes.</extracomment>
+        <translation>Μικρό</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <comment>grid line size</comment>
+        <translation>Μεσαίο</translation>
+    </message>
+    <message>
+        <source>Large</source>
+        <comment>grid line size</comment>
+        <translation>Μεγάλο</translation>
+    </message>
+    <message>
+        <source>Size:</source>
+        <comment>grid lines</comment>
+        <extracomment>The grid lines&apos; size, the row below &quot;Grid lines:&quot;.</extracomment>
+        <translation>Μέγεθος:</translation>
+    </message>
+    <message>
         <source>Emerald</source>
         <translation>Σμαράγδι</translation>
     </message>

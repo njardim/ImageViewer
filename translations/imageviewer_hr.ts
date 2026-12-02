@@ -534,6 +534,63 @@
         <translation>Rubin</translation>
     </message>
     <message>
+        <source>None</source>
+        <comment>grid lines</comment>
+        <extracomment>Grid lines over the image: none.</extracomment>
+        <translation>Bez</translation>
+    </message>
+    <message>
+        <source>Halves</source>
+        <extracomment>Grid lines over the image: the image cut into two equal parts across and down.</extracomment>
+        <translation>Polovine</translation>
+    </message>
+    <message>
+        <source>Thirds</source>
+        <translation>Trećine</translation>
+    </message>
+    <message>
+        <source>Quarters</source>
+        <translation>Četvrtine</translation>
+    </message>
+    <message>
+        <source>Fifths</source>
+        <translation>Petine</translation>
+    </message>
+    <message>
+        <source>Sixths</source>
+        <translation>Šestine</translation>
+    </message>
+    <message>
+        <source>Eighths</source>
+        <translation>Osmine</translation>
+    </message>
+    <message>
+        <source>Grid lines:</source>
+        <translation>Linije mreže:</translation>
+    </message>
+    <message>
+        <source>Small</source>
+        <comment>grid line size</comment>
+        <extracomment>The grid lines&apos; size: thin lines in short dashes.</extracomment>
+        <translation>Mala</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <comment>grid line size</comment>
+        <translation>Srednja</translation>
+    </message>
+    <message>
+        <source>Large</source>
+        <comment>grid line size</comment>
+        <translation>Velika</translation>
+    </message>
+    <message>
+        <source>Size:</source>
+        <comment>grid lines</comment>
+        <extracomment>The grid lines&apos; size, the row below &quot;Grid lines:&quot;.</extracomment>
+        <translation>Veličina:</translation>
+    </message>
+    <message>
         <source>Emerald</source>
         <translation>Smaragd</translation>
     </message>

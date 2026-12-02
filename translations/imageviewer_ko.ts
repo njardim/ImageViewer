@@ -534,6 +534,63 @@
         <translation>루비</translation>
     </message>
     <message>
+        <source>None</source>
+        <comment>grid lines</comment>
+        <extracomment>Grid lines over the image: none.</extracomment>
+        <translation>없음</translation>
+    </message>
+    <message>
+        <source>Halves</source>
+        <extracomment>Grid lines over the image: the image cut into two equal parts across and down.</extracomment>
+        <translation>2등분</translation>
+    </message>
+    <message>
+        <source>Thirds</source>
+        <translation>3등분</translation>
+    </message>
+    <message>
+        <source>Quarters</source>
+        <translation>4등분</translation>
+    </message>
+    <message>
+        <source>Fifths</source>
+        <translation>5등분</translation>
+    </message>
+    <message>
+        <source>Sixths</source>
+        <translation>6등분</translation>
+    </message>
+    <message>
+        <source>Eighths</source>
+        <translation>8등분</translation>
+    </message>
+    <message>
+        <source>Grid lines:</source>
+        <translation>격자선:</translation>
+    </message>
+    <message>
+        <source>Small</source>
+        <comment>grid line size</comment>
+        <extracomment>The grid lines&apos; size: thin lines in short dashes.</extracomment>
+        <translation>작게</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <comment>grid line size</comment>
+        <translation>보통</translation>
+    </message>
+    <message>
+        <source>Large</source>
+        <comment>grid line size</comment>
+        <translation>크게</translation>
+    </message>
+    <message>
+        <source>Size:</source>
+        <comment>grid lines</comment>
+        <extracomment>The grid lines&apos; size, the row below &quot;Grid lines:&quot;.</extracomment>
+        <translation>크기:</translation>
+    </message>
+    <message>
         <source>Emerald</source>
         <translation>에메랄드</translation>
     </message>

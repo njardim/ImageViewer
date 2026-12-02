@@ -174,6 +174,30 @@ void SettingsDialog::buildUi()
     m_titleMode->addItem(tr("Name, position, dimensions, file size and zoom"), int(TitleMode::Everything));
     m_titleMode->addItem(tr("The same as the information bar"), int(TitleMode::InfoBar));
     frameForm->addRow(tr("Title bar:"), m_titleMode);
+    // The grid lines over the image, the group's last rows (the owner, D-132): how many parts, then the
+    // lines' size, which waits while there are none.
+    m_gridLines = new QComboBox;
+    //: Grid lines over the image: none.
+    m_gridLines->addItem(tr("None", "grid lines"), int(GridLines::None));
+    //: Grid lines over the image: the image cut into two equal parts across and down.
+    m_gridLines->addItem(tr("Halves"), int(GridLines::Halves));
+    m_gridLines->addItem(tr("Thirds"), int(GridLines::Thirds));
+    m_gridLines->addItem(tr("Quarters"), int(GridLines::Quarters));
+    m_gridLines->addItem(tr("Fifths"), int(GridLines::Fifths));
+    m_gridLines->addItem(tr("Sixths"), int(GridLines::Sixths));
+    m_gridLines->addItem(tr("Eighths"), int(GridLines::Eighths));
+    frameForm->addRow(tr("Grid lines:"), m_gridLines);
+    // Its names alone (the owner, D-132): lines 1, 2 or 3 pixels wide, in dashes 4, 8 or 12 long.
+    m_gridLineSize = new QComboBox;
+    //: The grid lines' size: thin lines in short dashes.
+    m_gridLineSize->addItem(tr("Small", "grid line size"), int(GridLineSize::Small));
+    m_gridLineSize->addItem(tr("Medium", "grid line size"), int(GridLineSize::Medium));
+    m_gridLineSize->addItem(tr("Large", "grid line size"), int(GridLineSize::Large));
+    //: The grid lines' size, the row below "Grid lines:".
+    frameForm->addRow(tr("Size:", "grid lines"), m_gridLineSize);
+    connect(m_gridLines, &QComboBox::currentIndexChanged, this, [this] {
+        m_gridLineSize->setEnabled(GridLines(m_gridLines->currentData().toInt()) != GridLines::None);
+    });
     windowLayout->addWidget(frameBox);
     auto *colorsBox = new QGroupBox(tr("Colors"));
     auto *colorsForm = new QFormLayout(colorsBox);
@@ -571,6 +595,9 @@ void SettingsDialog::setValues(const Settings &settings)
     m_windowFitPercent->setValue(settings.windowFitPercent);
     m_windowFitPercent->setEnabled(settings.windowFit != WindowFit::Never);
     m_titleMode->setCurrentIndex(std::max(0, m_titleMode->findData(int(settings.titleMode))));
+    m_gridLines->setCurrentIndex(std::max(0, m_gridLines->findData(int(settings.gridLines))));
+    m_gridLineSize->setCurrentIndex(std::max(0, m_gridLineSize->findData(int(settings.gridLineSize))));
+    m_gridLineSize->setEnabled(settings.gridLines != GridLines::None);
     m_showInfo->setChecked(settings.showInfo);
     m_showInfoBar->setChecked(settings.showInfoBar);
     m_infoBarVisibility->setCurrentIndex(std::max(0, m_infoBarVisibility->findData(int(settings.infoBarVisibility))));
@@ -710,6 +737,8 @@ Settings SettingsDialog::settings() const
     s.windowFit = WindowFit(m_windowFit->currentData().toInt());
     s.windowFitPercent = m_windowFitPercent->value();
     s.titleMode = TitleMode(m_titleMode->currentData().toInt());
+    s.gridLines = GridLines(m_gridLines->currentData().toInt());
+    s.gridLineSize = GridLineSize(m_gridLineSize->currentData().toInt());
     s.pointerAutoHide = m_pointerAutoHide->isChecked();
     s.showInfo = m_showInfo->isChecked();
     s.showInfoBar = m_showInfoBar->isChecked();

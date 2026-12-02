@@ -534,6 +534,63 @@
         <translation>Rubīns</translation>
     </message>
     <message>
+        <source>None</source>
+        <comment>grid lines</comment>
+        <extracomment>Grid lines over the image: none.</extracomment>
+        <translation>Nav</translation>
+    </message>
+    <message>
+        <source>Halves</source>
+        <extracomment>Grid lines over the image: the image cut into two equal parts across and down.</extracomment>
+        <translation>Puses</translation>
+    </message>
+    <message>
+        <source>Thirds</source>
+        <translation>Trešdaļas</translation>
+    </message>
+    <message>
+        <source>Quarters</source>
+        <translation>Ceturtdaļas</translation>
+    </message>
+    <message>
+        <source>Fifths</source>
+        <translation>Piektdaļas</translation>
+    </message>
+    <message>
+        <source>Sixths</source>
+        <translation>Sestdaļas</translation>
+    </message>
+    <message>
+        <source>Eighths</source>
+        <translation>Astotdaļas</translation>
+    </message>
+    <message>
+        <source>Grid lines:</source>
+        <translation>Režģa līnijas:</translation>
+    </message>
+    <message>
+        <source>Small</source>
+        <comment>grid line size</comment>
+        <extracomment>The grid lines&apos; size: thin lines in short dashes.</extracomment>
+        <translation>Mazs</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <comment>grid line size</comment>
+        <translation>Vidējs</translation>
+    </message>
+    <message>
+        <source>Large</source>
+        <comment>grid line size</comment>
+        <translation>Liels</translation>
+    </message>
+    <message>
+        <source>Size:</source>
+        <comment>grid lines</comment>
+        <extracomment>The grid lines&apos; size, the row below &quot;Grid lines:&quot;.</extracomment>
+        <translation>Izmērs:</translation>
+    </message>
+    <message>
         <source>Emerald</source>
         <translation>Smaragds</translation>
     </message>

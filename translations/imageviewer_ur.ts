@@ -671,6 +671,63 @@
         <translation>معلوماتی بار جیسا</translation>
     </message>
     <message>
+        <source>None</source>
+        <comment>grid lines</comment>
+        <extracomment>Grid lines over the image: none.</extracomment>
+        <translation>کوئی نہیں</translation>
+    </message>
+    <message>
+        <source>Halves</source>
+        <extracomment>Grid lines over the image: the image cut into two equal parts across and down.</extracomment>
+        <translation>دو حصے</translation>
+    </message>
+    <message>
+        <source>Thirds</source>
+        <translation>تین حصے</translation>
+    </message>
+    <message>
+        <source>Quarters</source>
+        <translation>چار حصے</translation>
+    </message>
+    <message>
+        <source>Fifths</source>
+        <translation>پانچ حصے</translation>
+    </message>
+    <message>
+        <source>Sixths</source>
+        <translation>چھ حصے</translation>
+    </message>
+    <message>
+        <source>Eighths</source>
+        <translation>آٹھ حصے</translation>
+    </message>
+    <message>
+        <source>Grid lines:</source>
+        <translation>گرڈ لائنیں:</translation>
+    </message>
+    <message>
+        <source>Small</source>
+        <comment>grid line size</comment>
+        <extracomment>The grid lines&apos; size: thin lines in short dashes.</extracomment>
+        <translation>چھوٹا</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <comment>grid line size</comment>
+        <translation>درمیانہ</translation>
+    </message>
+    <message>
+        <source>Large</source>
+        <comment>grid line size</comment>
+        <translation>بڑا</translation>
+    </message>
+    <message>
+        <source>Size:</source>
+        <comment>grid lines</comment>
+        <extracomment>The grid lines&apos; size, the row below &quot;Grid lines:&quot;.</extracomment>
+        <translation>سائز:</translation>
+    </message>
+    <message>
         <source>Magnifier radius:</source>
         <translation>محدب عدسے کا رداس:</translation>
     </message>

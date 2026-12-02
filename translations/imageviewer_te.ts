@@ -671,6 +671,63 @@
         <translation>సమాచార పట్టీ లాగే</translation>
     </message>
     <message>
+        <source>None</source>
+        <comment>grid lines</comment>
+        <extracomment>Grid lines over the image: none.</extracomment>
+        <translation>ఏదీ కాదు</translation>
+    </message>
+    <message>
+        <source>Halves</source>
+        <extracomment>Grid lines over the image: the image cut into two equal parts across and down.</extracomment>
+        <translation>రెండు భాగాలు</translation>
+    </message>
+    <message>
+        <source>Thirds</source>
+        <translation>మూడు భాగాలు</translation>
+    </message>
+    <message>
+        <source>Quarters</source>
+        <translation>నాలుగు భాగాలు</translation>
+    </message>
+    <message>
+        <source>Fifths</source>
+        <translation>ఐదు భాగాలు</translation>
+    </message>
+    <message>
+        <source>Sixths</source>
+        <translation>ఆరు భాగాలు</translation>
+    </message>
+    <message>
+        <source>Eighths</source>
+        <translation>ఎనిమిది భాగాలు</translation>
+    </message>
+    <message>
+        <source>Grid lines:</source>
+        <translation>గ్రిడ్ గీతలు:</translation>
+    </message>
+    <message>
+        <source>Small</source>
+        <comment>grid line size</comment>
+        <extracomment>The grid lines&apos; size: thin lines in short dashes.</extracomment>
+        <translation>చిన్నది</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <comment>grid line size</comment>
+        <translation>మధ్యస్థం</translation>
+    </message>
+    <message>
+        <source>Large</source>
+        <comment>grid line size</comment>
+        <translation>పెద్దది</translation>
+    </message>
+    <message>
+        <source>Size:</source>
+        <comment>grid lines</comment>
+        <extracomment>The grid lines&apos; size, the row below &quot;Grid lines:&quot;.</extracomment>
+        <translation>పరిమాణం:</translation>
+    </message>
+    <message>
         <source>Magnifier radius:</source>
         <translation>భూతద్దం వ్యాసార్థం:</translation>
     </message>

@@ -671,6 +671,63 @@
         <translation>与信息栏相同</translation>
     </message>
     <message>
+        <source>None</source>
+        <comment>grid lines</comment>
+        <extracomment>Grid lines over the image: none.</extracomment>
+        <translation>无</translation>
+    </message>
+    <message>
+        <source>Halves</source>
+        <extracomment>Grid lines over the image: the image cut into two equal parts across and down.</extracomment>
+        <translation>二等分</translation>
+    </message>
+    <message>
+        <source>Thirds</source>
+        <translation>三等分</translation>
+    </message>
+    <message>
+        <source>Quarters</source>
+        <translation>四等分</translation>
+    </message>
+    <message>
+        <source>Fifths</source>
+        <translation>五等分</translation>
+    </message>
+    <message>
+        <source>Sixths</source>
+        <translation>六等分</translation>
+    </message>
+    <message>
+        <source>Eighths</source>
+        <translation>八等分</translation>
+    </message>
+    <message>
+        <source>Grid lines:</source>
+        <translation>网格线：</translation>
+    </message>
+    <message>
+        <source>Small</source>
+        <comment>grid line size</comment>
+        <extracomment>The grid lines&apos; size: thin lines in short dashes.</extracomment>
+        <translation>小</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <comment>grid line size</comment>
+        <translation>中</translation>
+    </message>
+    <message>
+        <source>Large</source>
+        <comment>grid line size</comment>
+        <translation>大</translation>
+    </message>
+    <message>
+        <source>Size:</source>
+        <comment>grid lines</comment>
+        <extracomment>The grid lines&apos; size, the row below &quot;Grid lines:&quot;.</extracomment>
+        <translation>大小：</translation>
+    </message>
+    <message>
         <source>Magnifier radius:</source>
         <translation>放大镜半径：</translation>
     </message>

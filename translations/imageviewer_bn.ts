@@ -671,6 +671,63 @@
         <translation>তথ্য বারের মতোই</translation>
     </message>
     <message>
+        <source>None</source>
+        <comment>grid lines</comment>
+        <extracomment>Grid lines over the image: none.</extracomment>
+        <translation>কোনোটি নয়</translation>
+    </message>
+    <message>
+        <source>Halves</source>
+        <extracomment>Grid lines over the image: the image cut into two equal parts across and down.</extracomment>
+        <translation>দুই ভাগ</translation>
+    </message>
+    <message>
+        <source>Thirds</source>
+        <translation>তিন ভাগ</translation>
+    </message>
+    <message>
+        <source>Quarters</source>
+        <translation>চার ভাগ</translation>
+    </message>
+    <message>
+        <source>Fifths</source>
+        <translation>পাঁচ ভাগ</translation>
+    </message>
+    <message>
+        <source>Sixths</source>
+        <translation>ছয় ভাগ</translation>
+    </message>
+    <message>
+        <source>Eighths</source>
+        <translation>আট ভাগ</translation>
+    </message>
+    <message>
+        <source>Grid lines:</source>
+        <translation>গ্রিড লাইন:</translation>
+    </message>
+    <message>
+        <source>Small</source>
+        <comment>grid line size</comment>
+        <extracomment>The grid lines&apos; size: thin lines in short dashes.</extracomment>
+        <translation>ছোট</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <comment>grid line size</comment>
+        <translation>মাঝারি</translation>
+    </message>
+    <message>
+        <source>Large</source>
+        <comment>grid line size</comment>
+        <translation>বড়</translation>
+    </message>
+    <message>
+        <source>Size:</source>
+        <comment>grid lines</comment>
+        <extracomment>The grid lines&apos; size, the row below &quot;Grid lines:&quot;.</extracomment>
+        <translation>আকার:</translation>
+    </message>
+    <message>
         <source>Magnifier radius:</source>
         <translation>বিবর্ধকের ব্যাসার্ধ:</translation>
     </message>

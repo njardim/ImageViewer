@@ -121,6 +121,12 @@ public:
         float lensRingGrey = 240.0f / 255.0f;
         float lensRingOpacity = 1.0f;
         float lensLine = 1.0f;
+        // The grid lines (D-132), device pixels: the image's width and height each cut into `gridParts`
+        // equal parts (0: none), a line `gridLine` wide at every cut but the image's edges, in dashes
+        // `gridDash` long, white (SDR white, as the interface) and black in turn, from the image's edge.
+        int gridParts = 0;
+        float gridLine = 1.0f;
+        float gridDash = 4.0f;
     };
 
     // The texture coordinates (0 to 1 across the texture, x then y) under `position` (device pixels)
@@ -182,7 +188,7 @@ public:
 private:
     static constexpr int kVertexStride = 4 * sizeof(float); // x, y, u, v
     static constexpr int kQuadBytes = 4 * kVertexStride;
-    static constexpr int kUniformBytes = 576; // the shaders' uniform block (offscreen.cpp's Uniforms)
+    static constexpr int kUniformBytes = 592; // the shaders' uniform block (offscreen.cpp's Uniforms)
     static constexpr int kQuads = 2 + OverlayLayerCount; // the image's, the magnifier's (D-125), one per layer
 
     bool createRhi();

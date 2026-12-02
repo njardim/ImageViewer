@@ -671,6 +671,63 @@
         <translation>Giống thanh thông tin</translation>
     </message>
     <message>
+        <source>None</source>
+        <comment>grid lines</comment>
+        <extracomment>Grid lines over the image: none.</extracomment>
+        <translation>Không</translation>
+    </message>
+    <message>
+        <source>Halves</source>
+        <extracomment>Grid lines over the image: the image cut into two equal parts across and down.</extracomment>
+        <translation>Chia đôi</translation>
+    </message>
+    <message>
+        <source>Thirds</source>
+        <translation>Chia ba</translation>
+    </message>
+    <message>
+        <source>Quarters</source>
+        <translation>Chia tư</translation>
+    </message>
+    <message>
+        <source>Fifths</source>
+        <translation>Chia năm</translation>
+    </message>
+    <message>
+        <source>Sixths</source>
+        <translation>Chia sáu</translation>
+    </message>
+    <message>
+        <source>Eighths</source>
+        <translation>Chia tám</translation>
+    </message>
+    <message>
+        <source>Grid lines:</source>
+        <translation>Đường lưới:</translation>
+    </message>
+    <message>
+        <source>Small</source>
+        <comment>grid line size</comment>
+        <extracomment>The grid lines&apos; size: thin lines in short dashes.</extracomment>
+        <translation>Nhỏ</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <comment>grid line size</comment>
+        <translation>Vừa</translation>
+    </message>
+    <message>
+        <source>Large</source>
+        <comment>grid line size</comment>
+        <translation>Lớn</translation>
+    </message>
+    <message>
+        <source>Size:</source>
+        <comment>grid lines</comment>
+        <extracomment>The grid lines&apos; size, the row below &quot;Grid lines:&quot;.</extracomment>
+        <translation>Kích thước:</translation>
+    </message>
+    <message>
         <source>Magnifier radius:</source>
         <translation>Bán kính kính lúp:</translation>
     </message>

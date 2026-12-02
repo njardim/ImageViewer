@@ -534,6 +534,63 @@
         <translation>Rubin</translation>
     </message>
     <message>
+        <source>None</source>
+        <comment>grid lines</comment>
+        <extracomment>Grid lines over the image: none.</extracomment>
+        <translation>Brak</translation>
+    </message>
+    <message>
+        <source>Halves</source>
+        <extracomment>Grid lines over the image: the image cut into two equal parts across and down.</extracomment>
+        <translation>2 części</translation>
+    </message>
+    <message>
+        <source>Thirds</source>
+        <translation>3 części</translation>
+    </message>
+    <message>
+        <source>Quarters</source>
+        <translation>4 części</translation>
+    </message>
+    <message>
+        <source>Fifths</source>
+        <translation>5 części</translation>
+    </message>
+    <message>
+        <source>Sixths</source>
+        <translation>6 części</translation>
+    </message>
+    <message>
+        <source>Eighths</source>
+        <translation>8 części</translation>
+    </message>
+    <message>
+        <source>Grid lines:</source>
+        <translation>Linie siatki:</translation>
+    </message>
+    <message>
+        <source>Small</source>
+        <comment>grid line size</comment>
+        <extracomment>The grid lines&apos; size: thin lines in short dashes.</extracomment>
+        <translation>Mały</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <comment>grid line size</comment>
+        <translation>Średni</translation>
+    </message>
+    <message>
+        <source>Large</source>
+        <comment>grid line size</comment>
+        <translation>Duży</translation>
+    </message>
+    <message>
+        <source>Size:</source>
+        <comment>grid lines</comment>
+        <extracomment>The grid lines&apos; size, the row below &quot;Grid lines:&quot;.</extracomment>
+        <translation>Rozmiar:</translation>
+    </message>
+    <message>
         <source>Emerald</source>
         <translation>Szmaragd</translation>
     </message>

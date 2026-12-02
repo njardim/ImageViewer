@@ -534,6 +534,63 @@
         <translation>Yakut</translation>
     </message>
     <message>
+        <source>None</source>
+        <comment>grid lines</comment>
+        <extracomment>Grid lines over the image: none.</extracomment>
+        <translation>Yok</translation>
+    </message>
+    <message>
+        <source>Halves</source>
+        <extracomment>Grid lines over the image: the image cut into two equal parts across and down.</extracomment>
+        <translation>2 parça</translation>
+    </message>
+    <message>
+        <source>Thirds</source>
+        <translation>3 parça</translation>
+    </message>
+    <message>
+        <source>Quarters</source>
+        <translation>4 parça</translation>
+    </message>
+    <message>
+        <source>Fifths</source>
+        <translation>5 parça</translation>
+    </message>
+    <message>
+        <source>Sixths</source>
+        <translation>6 parça</translation>
+    </message>
+    <message>
+        <source>Eighths</source>
+        <translation>8 parça</translation>
+    </message>
+    <message>
+        <source>Grid lines:</source>
+        <translation>Izgara çizgileri:</translation>
+    </message>
+    <message>
+        <source>Small</source>
+        <comment>grid line size</comment>
+        <extracomment>The grid lines&apos; size: thin lines in short dashes.</extracomment>
+        <translation>Küçük</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <comment>grid line size</comment>
+        <translation>Orta</translation>
+    </message>
+    <message>
+        <source>Large</source>
+        <comment>grid line size</comment>
+        <translation>Büyük</translation>
+    </message>
+    <message>
+        <source>Size:</source>
+        <comment>grid lines</comment>
+        <extracomment>The grid lines&apos; size, the row below &quot;Grid lines:&quot;.</extracomment>
+        <translation>Boyut:</translation>
+    </message>
+    <message>
         <source>Emerald</source>
         <translation>Zümrüt</translation>
     </message>

@@ -671,6 +671,63 @@
         <translation>مثل شريط المعلومات</translation>
     </message>
     <message>
+        <source>None</source>
+        <comment>grid lines</comment>
+        <extracomment>Grid lines over the image: none.</extracomment>
+        <translation>بلا</translation>
+    </message>
+    <message>
+        <source>Halves</source>
+        <extracomment>Grid lines over the image: the image cut into two equal parts across and down.</extracomment>
+        <translation>أنصاف</translation>
+    </message>
+    <message>
+        <source>Thirds</source>
+        <translation>أثلاث</translation>
+    </message>
+    <message>
+        <source>Quarters</source>
+        <translation>أرباع</translation>
+    </message>
+    <message>
+        <source>Fifths</source>
+        <translation>أخماس</translation>
+    </message>
+    <message>
+        <source>Sixths</source>
+        <translation>أسداس</translation>
+    </message>
+    <message>
+        <source>Eighths</source>
+        <translation>أثمان</translation>
+    </message>
+    <message>
+        <source>Grid lines:</source>
+        <translation>خطوط الشبكة:</translation>
+    </message>
+    <message>
+        <source>Small</source>
+        <comment>grid line size</comment>
+        <extracomment>The grid lines&apos; size: thin lines in short dashes.</extracomment>
+        <translation>صغير</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <comment>grid line size</comment>
+        <translation>متوسط</translation>
+    </message>
+    <message>
+        <source>Large</source>
+        <comment>grid line size</comment>
+        <translation>كبير</translation>
+    </message>
+    <message>
+        <source>Size:</source>
+        <comment>grid lines</comment>
+        <extracomment>The grid lines&apos; size, the row below &quot;Grid lines:&quot;.</extracomment>
+        <translation>الحجم:</translation>
+    </message>
+    <message>
         <source>Magnifier radius:</source>
         <translation>نصف قطر العدسة المكبرة:</translation>
     </message>

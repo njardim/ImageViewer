@@ -671,6 +671,63 @@
         <translation>Identique à la barre d’informations</translation>
     </message>
     <message>
+        <source>None</source>
+        <comment>grid lines</comment>
+        <extracomment>Grid lines over the image: none.</extracomment>
+        <translation>Aucune</translation>
+    </message>
+    <message>
+        <source>Halves</source>
+        <extracomment>Grid lines over the image: the image cut into two equal parts across and down.</extracomment>
+        <translation>Moitiés</translation>
+    </message>
+    <message>
+        <source>Thirds</source>
+        <translation>Tiers</translation>
+    </message>
+    <message>
+        <source>Quarters</source>
+        <translation>Quarts</translation>
+    </message>
+    <message>
+        <source>Fifths</source>
+        <translation>Cinquièmes</translation>
+    </message>
+    <message>
+        <source>Sixths</source>
+        <translation>Sixièmes</translation>
+    </message>
+    <message>
+        <source>Eighths</source>
+        <translation>Huitièmes</translation>
+    </message>
+    <message>
+        <source>Grid lines:</source>
+        <translation>Lignes de grille&#xa0;:</translation>
+    </message>
+    <message>
+        <source>Small</source>
+        <comment>grid line size</comment>
+        <extracomment>The grid lines&apos; size: thin lines in short dashes.</extracomment>
+        <translation>Petite</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <comment>grid line size</comment>
+        <translation>Moyenne</translation>
+    </message>
+    <message>
+        <source>Large</source>
+        <comment>grid line size</comment>
+        <translation>Grande</translation>
+    </message>
+    <message>
+        <source>Size:</source>
+        <comment>grid lines</comment>
+        <extracomment>The grid lines&apos; size, the row below &quot;Grid lines:&quot;.</extracomment>
+        <translation>Taille&#xa0;:</translation>
+    </message>
+    <message>
         <source>Magnifier radius:</source>
         <translation>Rayon de la loupe :</translation>
     </message>

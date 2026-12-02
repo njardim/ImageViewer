@@ -671,6 +671,63 @@
         <translation>Как информационная строка</translation>
     </message>
     <message>
+        <source>None</source>
+        <comment>grid lines</comment>
+        <extracomment>Grid lines over the image: none.</extracomment>
+        <translation>Нет</translation>
+    </message>
+    <message>
+        <source>Halves</source>
+        <extracomment>Grid lines over the image: the image cut into two equal parts across and down.</extracomment>
+        <translation>Половины</translation>
+    </message>
+    <message>
+        <source>Thirds</source>
+        <translation>Трети</translation>
+    </message>
+    <message>
+        <source>Quarters</source>
+        <translation>Четверти</translation>
+    </message>
+    <message>
+        <source>Fifths</source>
+        <translation>Пятые доли</translation>
+    </message>
+    <message>
+        <source>Sixths</source>
+        <translation>Шестые доли</translation>
+    </message>
+    <message>
+        <source>Eighths</source>
+        <translation>Восьмые доли</translation>
+    </message>
+    <message>
+        <source>Grid lines:</source>
+        <translation>Линии сетки:</translation>
+    </message>
+    <message>
+        <source>Small</source>
+        <comment>grid line size</comment>
+        <extracomment>The grid lines&apos; size: thin lines in short dashes.</extracomment>
+        <translation>Маленький</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <comment>grid line size</comment>
+        <translation>Средний</translation>
+    </message>
+    <message>
+        <source>Large</source>
+        <comment>grid line size</comment>
+        <translation>Большой</translation>
+    </message>
+    <message>
+        <source>Size:</source>
+        <comment>grid lines</comment>
+        <extracomment>The grid lines&apos; size, the row below &quot;Grid lines:&quot;.</extracomment>
+        <translation>Размер:</translation>
+    </message>
+    <message>
         <source>Magnifier radius:</source>
         <translation>Радиус лупы:</translation>
     </message>

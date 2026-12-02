@@ -37,6 +37,8 @@ opened from a folder; every step waits until the expected pixels are on screen, 
   9. the folder's filter (D-130): a group lists its formats and the image opened, whatever its
      format, in its place; "Specify extensions" in Settings lists what is written, applied at once;
      About is the Settings' last tab; a folder without the chosen formats lists nothing;
+ 10. the grid lines (D-132): their columns and rows at the image's cuts, their width and their
+     dashes, white and black in turn, exactly;
 The gallery, an unreadable file's warning sign and an SVG's detail and workers are
 tests/ui_views_test.py's (D-102); the harness both share is tests/ui_driver.py.
 The application runs with its own HOME, XDG_CONFIG_HOME and XDG_DATA_HOME (trash), so the
@@ -644,6 +646,66 @@ try:
             app = launch([filter_dir], log)
             wait_until("SVG files only: a folder without one lists nothing and leaves out its four images",
                        lambda: "listed: 0 images, 4 left out by the filter" in log_text())
+            focus_viewer()
+            xdotool("key", "q")
+            app.wait(15)
+
+            # 10. The grid lines (D-132), over a plain grey image at 100 %: Thirds in the medium size draw two
+            # columns and two rows of lines 2 pixels wide at the image's cuts, in dashes of 8 pixels, white
+            # and black in turn from the image's top (a column) or left edge (a row); a column where both
+            # cross; the grey everywhere else.
+            grid_dir = os.path.join(work, "grid")
+            os.makedirs(grid_dir)
+            grey = (176, 184, 189)
+            Image.new("RGB", (600, 400), grey).save(os.path.join(grid_dir, "grey.png"))
+            edit_settings(("window", "gridLines", "thirds"), ("window", "gridLineSize", "medium"),
+                          ("view", "fitMode", "window"), ("view", "lockZoom", "false"),
+                          ("view", "enlargeSmallImages", "false"))
+            app = launch([os.path.join(grid_dir, "grey.png")], log)
+
+            def lines_of(mask):
+                """Runs of consecutive indices where `mask` holds."""
+                runs = []
+                for i in np.nonzero(mask)[0]:
+                    if runs and i == runs[-1][-1] + 1:
+                        runs[-1].append(int(i))
+                    else:
+                        runs.append([int(i)])
+                return runs
+
+            def grid_drawn():
+                shot = grab()
+                if shot is None:
+                    return False
+                ys, xs = np.nonzero(np.all(shot == grey, axis=2))
+                if xs.size < 10000:
+                    return False
+                left, top, right, bottom = int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1
+                if (right - left, bottom - top) != (600, 400):  # at 100 %
+                    return False
+                image = shot[top:bottom, left:right]
+                ink = np.all((image == 0) | (image == 255), axis=2)  # every pixel of a line is black or white
+                columns = lines_of(ink[100:300].all(axis=0))  # the middle rows, away from the rows' lines
+                rows = lines_of(ink[:, 50:150].all(axis=1))
+                if [len(c) for c in columns] != [2, 2] or [len(r) for r in rows] != [2, 2]:
+                    return False
+                if any(abs((c[0] + c[-1] + 1) / 2 - 600 * k / 3) > 1 for k, c in enumerate(columns, 1)) \
+                        or any(abs((r[0] + r[-1] + 1) / 2 - 400 * k / 3) > 1 for k, r in enumerate(rows, 1)):
+                    return False
+                dash = (np.arange(600) // 8) % 2 == 0  # white first, from the edge
+                for c in sum(columns, []):
+                    if not np.array_equal(image[:, c, 0] == 255, dash[:400]):
+                        return False
+                crossing = np.zeros(600, bool)
+                crossing[sum(columns, [])] = True
+                for r in sum(rows, []):
+                    if not np.array_equal((image[r, :, 0] == 255)[~crossing], dash[~crossing]):
+                        return False
+                ink[:, sum(columns, [])] = False
+                ink[sum(rows, []), :] = False
+                return not ink.any()  # and nothing else of them
+            wait_until("Thirds, medium: lines 2 px wide at the image's cuts, in dashes of 8 px, white and black",
+                       grid_drawn)
             focus_viewer()
             xdotool("key", "q")
             app.wait(15)

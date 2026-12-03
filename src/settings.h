@@ -277,6 +277,9 @@ QString infoBarFieldName(InfoBarField field);
 // A magnifier's zoom as the interface writes it, "4:1": `factor` screen pixels for each pixel of the
 // image, both numbers in the interface's digits (D-127).
 QString magnifierZoomText(int factor);
+// The grid lines' choice as the Settings name it, "Thirds" (D-132): their list, the toolbar's menu and
+// the notices.
+QString gridLinesName(GridLines lines);
 
 // A key as shortcuts compare it, pressed or recorded: Shift is part of a printed symbol ("!" is
 // Shift+1 and "+" Shift+= on a US keyboard), so it is ignored for every character key but

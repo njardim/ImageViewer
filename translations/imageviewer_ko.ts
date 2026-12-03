@@ -592,7 +592,7 @@
     <message>
         <source>Size:</source>
         <comment>grid lines</comment>
-        <extracomment>The grid lines&apos; size, the row below &quot;Grid lines:&quot;.</extracomment>
+        <extracomment>The grid lines&apos; size, beside the list of &quot;Grid lines:&quot;.</extracomment>
         <translation>크기:</translation>
     </message>
     <message>
@@ -1386,6 +1386,21 @@
         <translation>격자선</translation>
     </message>
     <message>
+        <source>Show Grid Lines</source>
+        <extracomment>Turns the grid lines over the image on and off.</extracomment>
+        <translation>격자선 표시</translation>
+    </message>
+    <message>
+        <source>More Grid Lines</source>
+        <extracomment>The grid lines: the image cut into more parts (thirds after halves, and so on).</extracomment>
+        <translation>격자선 늘리기</translation>
+    </message>
+    <message>
+        <source>Fewer Grid Lines</source>
+        <extracomment>The grid lines: the image cut into fewer parts, down to none.</extracomment>
+        <translation>격자선 줄이기</translation>
+    </message>
+    <message>
         <source>Checkerboard Background</source>
         <translation>체크무늬 배경</translation>
     </message>
@@ -1535,6 +1550,11 @@
     <message>
         <source>Open Image</source>
         <translation>이미지 열기</translation>
+    </message>
+    <message>
+        <source>Grid lines: %1</source>
+        <extracomment>A notice after L, Shift+L or Ctrl+L. %1 is the choice, e.g. &quot;Thirds&quot; or &quot;None&quot;.</extracomment>
+        <translation>격자선: %1</translation>
     </message>
     <message>
         <source>Zoom locked: the next images keep it</source>

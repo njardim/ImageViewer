@@ -101,7 +101,8 @@ public:
         Rename, MoveToTrash, DeletePermanently, UndoTrash, Settings, Quit,
         Previous, Next, First, Last,
         ZoomIn, ZoomOut, Fit, FitWidth, FitHeight, Fill, ActualSize, LockZoom,
-        FullScreen, Minimize, Info, InfoBar, GridLines, Checkerboard, Gallery, Toolbar,
+        FullScreen, Minimize, Info, InfoBar, GridLines, ShowGridLines, MoreGridLines, FewerGridLines, Checkerboard,
+        Gallery, Toolbar,
         RotateClockwise, RotateCounterclockwise, FlipHorizontal, FlipVertical, ColorPicker, Magnifier,
         ExposureUp, ExposureDown, ExposureReset, ToneMap, ClipWarning,
         PlayPause, PreviousFrame, NextFrame, Slideshow,
@@ -368,7 +369,13 @@ private:
     void translateApplicationMenu(); // ... named in the language shown
     void showOpenDialog();
     void toggleInfoBar();
-    void toggleGridLines(); // L: the grid lines chosen last, or none (D-134)
+    // The grid lines (D-132, D-134, D-135): L on and off, Shift+L more parts and Ctrl+L fewer, each with a
+    // notice; and their choices as a menu, the toolbar's button's and the View menu's.
+    void toggleGridLines();
+    void stepGridLines(int step);
+    void setGridLines(GridLines lines, bool notice);
+    void fillGridLinesMenu(QMenu *menu, bool withCommands);
+    void showGridLinesMenu(const QPoint &globalPos);
     void toggleCheckerboard();
     void toggleLockZoom();
     void showSettings();

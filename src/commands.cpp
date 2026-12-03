@@ -8,6 +8,7 @@
 
 #include "formats.h"
 
+#include <QActionGroup>
 #include <QCursor>
 #include <QDialog>
 #include <QDialogButtonBox>
@@ -87,7 +88,10 @@ const QList<ViewerWindow::CommandInfo> &ViewerWindow::commands()
         {C::Minimize, {K(Qt::Key_M)}, false}, // keyboard only, in no menu (D-78)
         {C::Info, {K(Qt::Key_P)}, false},
         {C::InfoBar, {K(Qt::Key_I)}, false},
-        {C::GridLines, {K(Qt::Key_L)}, false}, // a free key (the owner, D-134)
+        {C::GridLines, {}, false}, // their choices as a menu: the toolbar's button, the View menu's (D-135)
+        {C::ShowGridLines, {K(Qt::Key_L)}, false}, // a free key (the owner, D-134)
+        {C::MoreGridLines, {K(Qt::SHIFT | Qt::Key_L)}, true}, // the owner, D-135
+        {C::FewerGridLines, {K(Qt::CTRL | Qt::Key_L)}, true},
         {C::Checkerboard, {K(Qt::Key_B)}, false},
         {C::Gallery, {K(Qt::Key_G)}, false},
         {C::Toolbar, {K(Qt::Key_T)}, false},
@@ -159,6 +163,12 @@ QString ViewerWindow::commandText(Command command) const
     case Command::InfoBar: return tr("Information Bar");
     //: Lines over the image that cut it into equal parts (Settings → Window: "Grid lines").
     case Command::GridLines: return tr("Grid Lines");
+    //: Turns the grid lines over the image on and off.
+    case Command::ShowGridLines: return tr("Show Grid Lines");
+    //: The grid lines: the image cut into more parts (thirds after halves, and so on).
+    case Command::MoreGridLines: return tr("More Grid Lines");
+    //: The grid lines: the image cut into fewer parts, down to none.
+    case Command::FewerGridLines: return tr("Fewer Grid Lines");
     case Command::Checkerboard: return tr("Checkerboard Background");
     case Command::Gallery: return tr("Gallery");
     case Command::Toolbar: return tr("Toolbar");
@@ -233,6 +243,8 @@ bool ViewerWindow::isCommandEnabled(Command command) const
     case Command::ExposureReset: return hasImage;
     case Command::ColorPicker: return m_pickerOn || hasImage; // a picker on can always be left
     case Command::Magnifier: return m_magnifier.on() || hasImage; // likewise the magnifier
+    case Command::MoreGridLines: return m_settings.gridLines != GridLines::ThirtySeconds;
+    case Command::FewerGridLines: return m_settings.gridLines != GridLines::None;
     default: return true;
     }
 }
@@ -250,7 +262,8 @@ bool ViewerWindow::isCommandChecked(Command command, bool *checkable) const
     case Command::FullScreen: return visibility() == QWindow::FullScreen;
     case Command::Info: return m_settings.showInfo;
     case Command::InfoBar: return infoBarMode() != InfoBarVisibility::Hidden;
-    case Command::GridLines: return m_settings.gridLines != GridLines::None;
+    case Command::GridLines: // the button's disc while they show
+    case Command::ShowGridLines: return m_settings.gridLines != GridLines::None;
     case Command::Checkerboard: return m_settings.checkerboard;
     case Command::Gallery: return m_settings.showGallery;
     case Command::Toolbar: return m_settings.showToolbar;
@@ -307,7 +320,10 @@ void ViewerWindow::execute(Command command)
     case Command::Minimize: minimize(); break;
     case Command::Info: toggleInfo(); break;
     case Command::InfoBar: toggleInfoBar(); break;
-    case Command::GridLines: toggleGridLines(); break;
+    case Command::GridLines: showGridLinesMenu(QCursor::pos()); break;
+    case Command::ShowGridLines: toggleGridLines(); break;
+    case Command::MoreGridLines: stepGridLines(+1); break;
+    case Command::FewerGridLines: stepGridLines(-1); break;
     case Command::Checkerboard: toggleCheckerboard(); break;
     case Command::Gallery: toggleGallery(); break;
     case Command::Toolbar: toggleMainToolbar(); break;
@@ -501,7 +517,7 @@ void ViewerWindow::showContextMenu(const QPoint &globalPos)
     addCommand(view, Command::FullScreen);
     addCommand(view, Command::Info);
     addCommand(view, Command::InfoBar);
-    addCommand(view, Command::GridLines);
+    fillGridLinesMenu(view->addMenu(commandText(Command::GridLines)), true);
     addCommand(view, Command::Checkerboard);
     addCommand(view, Command::Gallery);
     addCommand(view, Command::Toolbar);
@@ -624,15 +640,65 @@ void ViewerWindow::toggleGridLines()
 {
     // On and off, as the checkerboard (the owner, D-134): off, the parts chosen are kept; on, they come
     // back, Thirds the first time (Settings::gridLinesLast).
-    savePreference([](Settings &s) {
-        if (s.gridLines == GridLines::None) {
-            s.gridLines = s.gridLinesLast;
-        } else {
+    setGridLines(m_settings.gridLines == GridLines::None ? m_settings.gridLinesLast : GridLines::None, true);
+}
+
+void ViewerWindow::stepGridLines(int step)
+{
+    // Through the Settings' list, in its order of more parts, and no further than its ends (the owner,
+    // D-135): Shift+L from none to halves and on to thirty-seconds, Ctrl+L back down to none.
+    const int lines = std::clamp(int(m_settings.gridLines) + step, int(GridLines::None), int(GridLines::ThirtySeconds));
+    setGridLines(GridLines(lines), true);
+}
+
+void ViewerWindow::setGridLines(GridLines lines, bool notice)
+{
+    // What L turns on next follows every choice but none (D-134).
+    savePreference([lines](Settings &s) {
+        if (s.gridLines != GridLines::None && lines == GridLines::None)
             s.gridLinesLast = s.gridLines;
-            s.gridLines = GridLines::None;
-        }
+        s.gridLines = lines;
+        if (lines != GridLines::None)
+            s.gridLinesLast = lines;
     });
+    if (notice) // from the keyboard, which shows nothing of the choice otherwise
+        //: A notice after L, Shift+L or Ctrl+L. %1 is the choice, e.g. "Thirds" or "None".
+        showNotice(tr("Grid lines: %1").arg(gridLinesName(lines)));
     requestUpdate();
+}
+
+void ViewerWindow::fillGridLinesMenu(QMenu *menu, bool withCommands)
+{
+    // The Settings' choices, the one shown ticked (the owner, D-135); in the View menu also the keys'
+    // commands, there with their keys.
+    auto *choices = new QActionGroup(menu);
+    for (int choice = int(GridLines::None); choice <= int(GridLines::ThirtySeconds); ++choice) {
+        const auto lines = GridLines(choice);
+        QAction *action = menu->addAction(gridLinesName(lines));
+        action->setCheckable(true);
+        action->setChecked(lines == m_settings.gridLines);
+        choices->addAction(action);
+        connect(action, &QAction::triggered, this, [this, lines] { m_menuChoice = [this, lines] { setGridLines(lines, false); }; });
+    }
+    if (!withCommands)
+        return;
+    menu->addSeparator();
+    addCommand(menu, Command::ShowGridLines);
+    addCommand(menu, Command::MoreGridLines);
+    addCommand(menu, Command::FewerGridLines);
+}
+
+void ViewerWindow::showGridLinesMenu(const QPoint &globalPos)
+{
+    // The choices as a menu of their own: the toolbar's button.
+    QMenu menu;
+    fillGridLinesMenu(&menu, false);
+    makeTransient(menu, this);
+    cancelPress();
+    m_menuChoice = nullptr;
+    menu.exec(globalPos);
+    if (std::function<void()> choice = std::exchange(m_menuChoice, nullptr))
+        QMetaObject::invokeMethod(this, std::move(choice), Qt::QueuedConnection);
 }
 
 void ViewerWindow::toggleCheckerboard()

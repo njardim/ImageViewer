@@ -38,7 +38,8 @@ opened from a folder; every step waits until the expected pixels are on screen, 
      format, in its place; "Specify extensions" in Settings lists what is written, applied at once;
      About is the Settings' last tab; a folder without the chosen formats lists nothing;
  10. the grid lines (D-132): their columns and rows at the image's cuts, their width and their
-     dashes, white and black in turn, exactly; L turns them off and on again (D-134);
+     dashes, white and black in turn, exactly; L turns them off and on again (D-134); Shift+L and
+     Ctrl+L step through the choices, and their menu chooses one (D-135);
 The gallery, an unreadable file's warning sign and an SVG's detail and workers are
 tests/ui_views_test.py's (D-102); the harness both share is tests/ui_driver.py.
 The application runs with its own HOME, XDG_CONFIG_HOME and XDG_DATA_HOME (trash), so the
@@ -617,10 +618,10 @@ try:
             if not dialog:
                 fail("Ctrl+, did not open the Settings dialog")
             xdotool("windowfocus", "--sync", dialog)
-            # It opens on Information, where section 8 closed it: Navigation is the next tab, the filter its
-            # first field; End takes the list's last choice. Then, with the focus still in the tabs, back past
-            # General to About, and Apply.
-            xdotool("key", "ctrl+Tab", "Tab", "End", "Tab")
+            # It opens on Information, where section 8 closed it: Navigation is the next tab, the filter the
+            # field after the sort's list and box (D-135); End takes the list's last choice. Then, with the
+            # focus still in the tabs, back past General to About, and Apply.
+            xdotool("key", "ctrl+Tab", "Tab", "Tab", "Tab", "End", "Tab")
             xdotool("type", "--delay", "50", "GIF, png")
             xdotool("key", "Tab")  # leaving the field writes it as it is stored
             xdotool("key", "ctrl+shift+Tab", "ctrl+shift+Tab", "ctrl+shift+Tab", "ctrl+shift+Tab")
@@ -659,6 +660,7 @@ try:
             grey = (176, 184, 189)
             Image.new("RGB", (600, 400), grey).save(os.path.join(grid_dir, "grey.png"))
             edit_settings(("window", "gridLines", "thirds"), ("window", "gridLineSize", "medium"),
+                          ("shortcuts", "GridLines", "J"),  # the menu's command has no key of its own
                           ("view", "fitMode", "window"), ("view", "lockZoom", "false"),
                           ("view", "enlargeSmallImages", "false"))
             app = launch([os.path.join(grid_dir, "grey.png")], log)
@@ -720,6 +722,17 @@ try:
                        lambda: grid_gone() and stored(r"(?m)^gridLines=none$") and stored(r"(?m)^gridLinesLast=thirds$"))
             xdotool("key", "l")
             wait_until("L turns Thirds on again", lambda: grid_drawn() and stored(r"(?m)^gridLines=thirds$"))
+            # Shift+L more parts, Ctrl+L fewer, down to none and no further (D-135).
+            xdotool("key", "shift+l")
+            wait_until("Shift+L: quarters", lambda: stored(r"(?m)^gridLines=quarters$"))
+            xdotool("key", "ctrl+l", "ctrl+l", "ctrl+l", "ctrl+l")
+            wait_until("Ctrl+L: thirds, halves, none, and none again",
+                       lambda: grid_gone() and stored(r"(?m)^gridLines=none$") and stored(r"(?m)^gridLinesLast=halves$"))
+            # The choices as a menu (the toolbar's button's): the sixth row, Sixths, chosen with the keys.
+            xdotool("key", "j")
+            time.sleep(1)
+            xdotool("key", *(["Down"] * 6), "Return")
+            wait_until("the menu chooses Sixths", lambda: stored(r"(?m)^gridLines=sixths$"))
             xdotool("key", "q")
             app.wait(15)
 

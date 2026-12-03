@@ -91,9 +91,9 @@ struct Settings {
     WindowFit windowFit = WindowFit::Never;
     int windowFitPercent = 80;       // largest share of the screen the window takes for an image
     TitleMode titleMode = TitleMode::InfoBar; // the owner's default (2026-11-18)
-    GridLines gridLines = GridLines::None;    // the Application interface group's last rows (D-132)
+    GridLines gridLines = GridLines::None;    // the Application interface group's last row (D-132, D-135)
     GridLineSize gridLineSize = GridLineSize::Small;
-    // The parts L and the toolbar's button turn on (D-134): the grid lines chosen last, never None;
+    // The parts L turns on (D-134, D-135): the grid lines chosen last, never None;
     // Thirds until one is chosen. It follows `gridLines` whenever that is not None.
     GridLines gridLinesLast = GridLines::Thirds;
     bool pointerAutoHide = true;     // the pointer hides while it is still (autoHideMs)
@@ -277,6 +277,9 @@ QString infoBarFieldName(InfoBarField field);
 // A magnifier's zoom as the interface writes it, "4:1": `factor` screen pixels for each pixel of the
 // image, both numbers in the interface's digits (D-127).
 QString magnifierZoomText(int factor);
+// The grid lines' choice as the Settings name it, "Thirds" (D-132): their list, the toolbar's menu and
+// the notices.
+QString gridLinesName(GridLines lines);
 
 // A key as shortcuts compare it, pressed or recorded: Shift is part of a printed symbol ("!" is
 // Shift+1 and "+" Shift+= on a US keyboard), so it is ignored for every character key but

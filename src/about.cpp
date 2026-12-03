@@ -200,7 +200,7 @@ QWidget *aboutPanel(AboutPlace place)
     column->addWidget(line);
     column->addSpacing(10);
     column->addWidget(legal);
-    auto *row = new QHBoxLayout(panel);
+    auto *row = new QHBoxLayout;
     // In the tab the text ends as far from the tab's side as the picture begins from the other: the
     // tab's margin plus the logo's own, on the text's side.
     // (A layout's margins are not mirrored in a right-to-left language: the text's side is the left there.)
@@ -214,5 +214,13 @@ QWidget *aboutPanel(AboutPlace place)
     row->setSpacing(aboutMargin(place));
     row->addWidget(new Logo(logoSize(place)), 0, Qt::AlignVCenter);
     row->addLayout(column, 1);
+    // The panel keeps the logo and the text together at their own height, in the middle of whatever
+    // height it is given, the dialog's or the tab's alike, and the text runs across its width: a larger
+    // dialog spread the room between the paragraphs, which the tab's own stretches had hidden (D-135).
+    auto *outer = new QVBoxLayout(panel);
+    outer->setContentsMargins(0, 0, 0, 0);
+    outer->addStretch(1);
+    outer->addLayout(row);
+    outer->addStretch(1);
     return panel;
 }

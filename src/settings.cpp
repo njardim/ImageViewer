@@ -170,6 +170,27 @@ const QList<InfoBarField> &Settings::allInfoBarFields()
     return all;
 }
 
+QString gridLinesName(GridLines lines)
+{
+    // The Settings' words (their context, SettingsDialog, keeps the translations), for the toolbar's menu
+    // and the notices too (D-135).
+    switch (lines) {
+    //: Grid lines over the image: none.
+    case GridLines::None: return QCoreApplication::translate("SettingsDialog", "None", "grid lines");
+    //: Grid lines over the image: the image cut into two equal parts across and down.
+    case GridLines::Halves: return QCoreApplication::translate("SettingsDialog", "Halves");
+    case GridLines::Thirds: return QCoreApplication::translate("SettingsDialog", "Thirds");
+    case GridLines::Quarters: return QCoreApplication::translate("SettingsDialog", "Quarters");
+    case GridLines::Fifths: return QCoreApplication::translate("SettingsDialog", "Fifths");
+    case GridLines::Sixths: return QCoreApplication::translate("SettingsDialog", "Sixths");
+    case GridLines::Eighths: return QCoreApplication::translate("SettingsDialog", "Eighths");
+    case GridLines::Sixteenths: return QCoreApplication::translate("SettingsDialog", "Sixteenths");
+    //: Grid lines over the image: the image cut into 32 equal parts across and down.
+    case GridLines::ThirtySeconds: return QCoreApplication::translate("SettingsDialog", "Thirty-seconds");
+    }
+    return {};
+}
+
 QString magnifierZoomText(int factor)
 {
     const QLocale locale;

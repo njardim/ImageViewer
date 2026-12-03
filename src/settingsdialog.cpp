@@ -174,32 +174,30 @@ void SettingsDialog::buildUi()
     m_titleMode->addItem(tr("Name, position, dimensions, file size and zoom"), int(TitleMode::Everything));
     m_titleMode->addItem(tr("The same as the information bar"), int(TitleMode::InfoBar));
     frameForm->addRow(tr("Title bar:"), m_titleMode);
-    // The grid lines over the image, the group's last rows (the owner, D-132): how many parts, then the
-    // lines' size, which waits while there are none.
+    // The grid lines over the image, the group's last row (the owner, D-132): how many parts, and beside
+    // them the lines' size, which waits while there are none (the owner, D-135: one row, the dialog
+    // shorter).
     m_gridLines = new QComboBox;
-    //: Grid lines over the image: none.
-    m_gridLines->addItem(tr("None", "grid lines"), int(GridLines::None));
-    //: Grid lines over the image: the image cut into two equal parts across and down.
-    m_gridLines->addItem(tr("Halves"), int(GridLines::Halves));
-    m_gridLines->addItem(tr("Thirds"), int(GridLines::Thirds));
-    m_gridLines->addItem(tr("Quarters"), int(GridLines::Quarters));
-    m_gridLines->addItem(tr("Fifths"), int(GridLines::Fifths));
-    m_gridLines->addItem(tr("Sixths"), int(GridLines::Sixths));
-    m_gridLines->addItem(tr("Eighths"), int(GridLines::Eighths));
-    m_gridLines->addItem(tr("Sixteenths"), int(GridLines::Sixteenths)); // the owner, D-134
-    //: Grid lines over the image: the image cut into 32 equal parts across and down.
-    m_gridLines->addItem(tr("Thirty-seconds"), int(GridLines::ThirtySeconds));
+    for (int lines = int(GridLines::None); lines <= int(GridLines::ThirtySeconds); ++lines)
+        m_gridLines->addItem(gridLinesName(GridLines(lines)), lines);
     m_gridLinesLabel = new QLabel; // its text names the command's key (refreshShortcutTexts)
     m_gridLinesLabel->setBuddy(m_gridLines);
-    frameForm->addRow(m_gridLinesLabel, m_gridLines);
     // Its names alone (the owner, D-132): lines 1, 2 or 3 pixels wide, in dashes 4, 8 or 12 long.
     m_gridLineSize = new QComboBox;
     //: The grid lines' size: thin lines in short dashes.
     m_gridLineSize->addItem(tr("Small", "grid line size"), int(GridLineSize::Small));
     m_gridLineSize->addItem(tr("Medium", "grid line size"), int(GridLineSize::Medium));
     m_gridLineSize->addItem(tr("Large", "grid line size"), int(GridLineSize::Large));
-    //: The grid lines' size, the row below "Grid lines:".
-    frameForm->addRow(tr("Size:", "grid lines"), m_gridLineSize);
+    //: The grid lines' size, beside the list of "Grid lines:".
+    auto *gridSizeLabel = new QLabel(tr("Size:", "grid lines"));
+    gridSizeLabel->setBuddy(m_gridLineSize);
+    auto *gridRow = new QHBoxLayout;
+    gridRow->addWidget(m_gridLines);
+    gridRow->addSpacing(12);
+    gridRow->addWidget(gridSizeLabel);
+    gridRow->addWidget(m_gridLineSize);
+    gridRow->addStretch();
+    frameForm->addRow(m_gridLinesLabel, gridRow);
     connect(m_gridLines, &QComboBox::currentIndexChanged, this, [this] {
         m_gridLineSize->setEnabled(GridLines(m_gridLines->currentData().toInt()) != GridLines::None);
     });
@@ -332,8 +330,19 @@ void SettingsDialog::buildUi()
     auto *navigationLayout = new QVBoxLayout(navigation);
     auto *imagesBox = new QGroupBox(tr("Images"));
     auto *imagesForm = new QFormLayout(imagesBox);
-    // Which formats the folder shows, the group's first row, then their order (the owner, D-130): a group
-    // takes every extension of its formats; the field beside it, the extensions written, while chosen.
+    m_sortBy = new QComboBox;
+    m_sortBy->addItem(tr("Name"), int(FolderSort::Name));
+    m_sortBy->addItem(tr("Date modified"), int(FolderSort::Modified));
+    m_sortBy->addItem(tr("Size"), int(FolderSort::Size));
+    m_sortDescending = new QCheckBox(tr("Descending"));
+    auto *sortRow = new QHBoxLayout;
+    sortRow->addWidget(m_sortBy);
+    sortRow->addWidget(m_sortDescending);
+    sortRow->addStretch();
+    imagesForm->addRow(tr("Sort images by:"), sortRow);
+    // Which formats the folder shows, the group's second row, below their order (the owner, D-130,
+    // D-135): a group takes every extension of its formats; the field beside it, the extensions written,
+    // while chosen.
     m_folderFilter = new QComboBox;
     m_folderFilter->addItem(tr("All supported formats"), int(FolderFilter::All));
     //: Camera RAW files; RAW is a format's name: keep it as written (D-59).
@@ -367,16 +376,6 @@ void SettingsDialog::buildUi()
     filterRow->addWidget(m_filterExtensions, 1);
     //: Settings → Navigation → Images: which images the folder shows, as "Sort images by:" orders them.
     imagesForm->addRow(tr("Filter images:"), filterRow);
-    m_sortBy = new QComboBox;
-    m_sortBy->addItem(tr("Name"), int(FolderSort::Name));
-    m_sortBy->addItem(tr("Date modified"), int(FolderSort::Modified));
-    m_sortBy->addItem(tr("Size"), int(FolderSort::Size));
-    m_sortDescending = new QCheckBox(tr("Descending"));
-    auto *sortRow = new QHBoxLayout;
-    sortRow->addWidget(m_sortBy);
-    sortRow->addWidget(m_sortDescending);
-    sortRow->addStretch();
-    imagesForm->addRow(tr("Sort images by:"), sortRow);
     alignFilterAndSort();
     // Everything that steps through the folder follows the loop (D-117).
     m_loop = new QCheckBox(tr("After the last image, continue with the first"));
@@ -445,14 +444,13 @@ void SettingsDialog::buildUi()
     tabs->addTab(buildFormatsTab(), tr("Image Formats"));
     tabs->addTab(buildShortcutsTab(), tr("Shortcuts"));
     // The last tab, About ImageViewer as its dialog shows it, from the same place (the owner, D-130): from
-    // the reading side, the text running to the other side, in the middle of the tab's height (D-131).
+    // the reading side, the text running to the other side, in the middle of the tab's height (D-131), as
+    // the panel itself places it (D-135); the tab gives it only its margins.
     auto *about = new QWidget;
     auto *aboutLayout = new QVBoxLayout(about);
     const int aboutSide = aboutMargin(AboutPlace::SettingsTab);
     aboutLayout->setContentsMargins(aboutSide, aboutSide, aboutSide, aboutSide);
-    aboutLayout->addStretch(1);
     aboutLayout->addWidget(aboutPanel(AboutPlace::SettingsTab));
-    aboutLayout->addStretch(1);
     //: The Settings' last tab: about the application.
     tabs->addTab(about, tr("About"));
 

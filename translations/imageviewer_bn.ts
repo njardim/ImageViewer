@@ -729,7 +729,7 @@
     <message>
         <source>Size:</source>
         <comment>grid lines</comment>
-        <extracomment>The grid lines&apos; size, the row below &quot;Grid lines:&quot;.</extracomment>
+        <extracomment>The grid lines&apos; size, beside the list of &quot;Grid lines:&quot;.</extracomment>
         <translation>আকার:</translation>
     </message>
     <message>
@@ -1378,6 +1378,21 @@
         <translation>গ্রিড লাইন</translation>
     </message>
     <message>
+        <source>Show Grid Lines</source>
+        <extracomment>Turns the grid lines over the image on and off.</extracomment>
+        <translation>গ্রিড লাইন দেখান</translation>
+    </message>
+    <message>
+        <source>More Grid Lines</source>
+        <extracomment>The grid lines: the image cut into more parts (thirds after halves, and so on).</extracomment>
+        <translation>আরও গ্রিড লাইন</translation>
+    </message>
+    <message>
+        <source>Fewer Grid Lines</source>
+        <extracomment>The grid lines: the image cut into fewer parts, down to none.</extracomment>
+        <translation>কম গ্রিড লাইন</translation>
+    </message>
+    <message>
         <source>Checkerboard Background</source>
         <translation>দাবার ছকের পটভূমি</translation>
     </message>
@@ -1505,6 +1520,11 @@
     <message>
         <source>Jump to</source>
         <translation>এতে যান</translation>
+    </message>
+    <message>
+        <source>Grid lines: %1</source>
+        <extracomment>A notice after L, Shift+L or Ctrl+L. %1 is the choice, e.g. &quot;Thirds&quot; or &quot;None&quot;.</extracomment>
+        <translation>গ্রিড লাইন: %1</translation>
     </message>
     <message>
         <source>Zoom locked: the next images keep it</source>

@@ -90,6 +90,9 @@ std::optional<Glyph> ViewerWindow::glyphFor(Command command)
     // A submenu's own item, the toolbar itself, the Help menu's: not buttons.
     case Command::ClearRecent:
     case Command::OpenWithOther:
+    case Command::ShowGridLines: // the keys of the grid lines' button's menu (D-135)
+    case Command::MoreGridLines:
+    case Command::FewerGridLines:
     case Command::Toolbar:
     case Command::About:
     case Command::AboutQt: break;
@@ -406,7 +409,8 @@ void ViewerWindow::toolbarButtonClicked(int id)
     closeToolbarMenu();
     if (id == kSlideshowPause) {
         run(Command::PlayPause);
-    } else if ((Command(id) == Command::OpenWith || Command(id) == Command::OpenRecent) && mainToolbarRect().isValid()) {
+    } else if ((Command(id) == Command::OpenWith || Command(id) == Command::OpenRecent || Command(id) == Command::GridLines)
+               && mainToolbarRect().isValid()) {
         if (isCommandEnabled(Command(id))) { // its menu under the toolbar, below its button (or "…")
             const QRectF bar = mainToolbarRect();
             const QRectF button = m_mainToolbar.buttonRect(id);
@@ -415,6 +419,8 @@ void ViewerWindow::toolbarButtonClicked(int id)
             const QPoint at = mapToGlobal(QPointF(left, bar.bottom() / dpr + 2).toPoint());
             if (Command(id) == Command::OpenWith)
                 showOpenWithMenu(at);
+            else if (Command(id) == Command::GridLines)
+                showGridLinesMenu(at); // the grid lines' choices (the owner, D-135)
             else
                 showRecentMenu(at);
         }

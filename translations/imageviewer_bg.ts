@@ -315,10 +315,6 @@
         <translation>Без</translation>
     </message>
     <message>
-        <source>Appearance</source>
-        <translation>Облик</translation>
-    </message>
-    <message>
         <source>Toolbar</source>
         <translation>Лента с инструменти</translation>
     </message>
@@ -363,7 +359,7 @@
     </message>
     <message>
         <source>Application interface</source>
-        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
+        <extracomment>The Settings group of the window&apos;s own options: its size, its position, the grid lines over the image.</extracomment>
         <translation>Интерфейс на приложението</translation>
     </message>
     <message>
@@ -442,10 +438,6 @@
     <message>
         <source>Name, position, dimensions, file size and zoom</source>
         <translation>Име, позиция, размери, размер на файла и мащаб</translation>
-    </message>
-    <message>
-        <source>Title bar:</source>
-        <translation>Заглавна лента:</translation>
     </message>
     <message>
         <source>Text and icon opacity:</source>
@@ -655,6 +647,14 @@
         <translation>Показване на лентата:</translation>
     </message>
     <message>
+        <source>Title bar</source>
+        <translation>Заглавна лента</translation>
+    </message>
+    <message>
+        <source>Title bar text:</source>
+        <translation>Текст на заглавната лента:</translation>
+    </message>
+    <message>
         <source>Auto-hide the information panel</source>
         <translation>Автоматично скриване на информационния панел</translation>
     </message>
@@ -794,10 +794,6 @@
     <message>
         <source>Background opacity:</source>
         <translation>Непрозрачност на фона:</translation>
-    </message>
-    <message>
-        <source>Outline the text</source>
-        <translation>Контур около текста</translation>
     </message>
     <message>
         <source> s</source>
@@ -1533,6 +1529,42 @@
         <source>Color &amp;&amp; HDR</source>
         <extracomment>&quot;&amp;&amp;&quot; is shown as a single &quot;&amp;&quot;.</extracomment>
         <translation>Цвят &amp;&amp; HDR</translation>
+    </message>
+    <message>
+        <source>File</source>
+        <comment>macOS menu bar</comment>
+        <extracomment>The title of macOS&apos;s standard File menu: as macOS names it in your language (German: Ablage).</extracomment>
+        <translation>Файл</translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <comment>macOS menu bar</comment>
+        <extracomment>The title of macOS&apos;s standard Edit menu: as macOS names it in your language (German: Bearbeiten).</extracomment>
+        <translation>Редакция</translation>
+    </message>
+    <message>
+        <source>View</source>
+        <comment>macOS menu bar</comment>
+        <extracomment>The title of macOS&apos;s standard View menu: as macOS names it in your language (German: Darstellung).</extracomment>
+        <translation>Изглед</translation>
+    </message>
+    <message>
+        <source>Window</source>
+        <comment>macOS menu bar</comment>
+        <extracomment>The title of macOS&apos;s standard Window menu: as macOS names it in your language (German: Fenster).</extracomment>
+        <translation>Прозорец</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <comment>macOS menu bar</comment>
+        <extracomment>The title of macOS&apos;s standard Help menu: as macOS names it in your language (German: Hilfe).</extracomment>
+        <translation>Помощ</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <comment>macOS menu bar</comment>
+        <extracomment>The macOS menu bar&apos;s Edit menu, its first item while nothing can be undone; once a file has been moved to the trash it reads &quot;Undo Move to Trash&quot;. As macOS names Undo in your language.</extracomment>
+        <translation>Отмяна</translation>
     </message>
     <message>
         <source>Jump to</source>

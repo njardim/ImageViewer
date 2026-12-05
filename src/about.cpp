@@ -144,13 +144,10 @@ QWidget *aboutPanel(AboutPlace place)
     auto *version = label(QStringLiteral("<span style=\"color:%1\">%2</span>")
                               .arg(grey, versionText.arg(leftToRight(QCoreApplication::applicationVersion())).toHtmlEscaped()));
     version->setTextInteractionFlags(Qt::TextSelectableByMouse);
-    // The button that looks for a newer release (the owner, D-124): the project's releases in the
-    // system's browser, where every package is published (D-19); nothing is fetched by the application.
+    // The button that looks for a newer release (the owner, D-124); nothing is fetched by the application.
     auto *updates = new QPushButton(QCoreApplication::translate("ViewerWindow", "Check for Updates"));
     updates->setAutoDefault(false); // Enter is OK's
-    QObject::connect(updates, &QPushButton::clicked, updates, [] {
-        QDesktopServices::openUrl(QUrl(QStringLiteral("https://github.com/njardim/ImageViewer/releases")));
-    });
+    QObject::connect(updates, &QPushButton::clicked, updates, &openReleasesPage);
 
     // What it is, in the owner's words (D-78): its promise in bold, then what it opens and how it shows it.
     const QString promise = QCoreApplication::translate(
@@ -223,4 +220,9 @@ QWidget *aboutPanel(AboutPlace place)
     outer->addLayout(row);
     outer->addStretch(1);
     return panel;
+}
+
+void openReleasesPage()
+{
+    QDesktopServices::openUrl(QUrl(QStringLiteral("https://github.com/njardim/ImageViewer/releases")));
 }

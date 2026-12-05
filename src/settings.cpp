@@ -276,7 +276,9 @@ Settings Settings::load()
     }
     s.backgroundOpacity = sizeValue(store, QStringLiteral("window/backgroundOpacity"), defaults.backgroundOpacity, 0, 100);
     s.textOpacity = sizeValue(store, QStringLiteral("window/textOpacity"), defaults.textOpacity, kMinTextOpacity, 100);
-    s.overlayOutline = boolValue(store, QStringLiteral("overlay/outline"), defaults.overlayOutline);
+    // Dormant (the owner, D-139): its option is commented out in the Settings, so the outline keeps its
+    // default, off, whatever is stored; the stored value is left as it is for the day it comes back.
+    // s.overlayOutline = boolValue(store, QStringLiteral("overlay/outline"), defaults.overlayOutline);
 
     s.loop = boolValue(store, QStringLiteral("navigation/loop"), defaults.loop);
     s.sideZones = boolValue(store, QStringLiteral("navigation/sideZones"), defaults.sideZones);
@@ -404,7 +406,7 @@ void Settings::save() const
     store.setValue(QStringLiteral("infoBar/fields"), ids.join(QLatin1Char(',')));
     store.setValue(QStringLiteral("window/backgroundOpacity"), backgroundOpacity);
     store.setValue(QStringLiteral("window/textOpacity"), textOpacity);
-    store.setValue(QStringLiteral("overlay/outline"), overlayOutline);
+    // store.setValue(QStringLiteral("overlay/outline"), overlayOutline); // dormant (D-139), see load()
     store.setValue(QStringLiteral("navigation/loop"), loop);
     store.setValue(QStringLiteral("navigation/sideZones"), sideZones);
     store.setValue(QStringLiteral("navigation/sideZoneWidth"), sideZoneWidth);

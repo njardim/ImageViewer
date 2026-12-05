@@ -311,8 +311,12 @@
         <translation>Không</translation>
     </message>
     <message>
-        <source>Appearance</source>
-        <translation>Hình thức</translation>
+        <source>Title bar</source>
+        <translation>Thanh tiêu đề</translation>
+    </message>
+    <message>
+        <source>Title bar text:</source>
+        <translation>Văn bản thanh tiêu đề:</translation>
     </message>
     <message>
         <source>Toolbar</source>
@@ -392,10 +396,6 @@
     <message>
         <source>Background opacity:</source>
         <translation>Độ mờ đục của nền:</translation>
-    </message>
-    <message>
-        <source>Outline the text</source>
-        <translation>Tạo viền cho văn bản</translation>
     </message>
     <message>
         <source> s</source>
@@ -493,10 +493,6 @@
     <message>
         <source>Name, position, dimensions, file size and zoom</source>
         <translation>Tên, vị trí, kích thước, dung lượng tệp và mức thu phóng</translation>
-    </message>
-    <message>
-        <source>Title bar:</source>
-        <translation>Thanh tiêu đề:</translation>
     </message>
     <message>
         <source>Magnifier zoom:</source>
@@ -663,7 +659,7 @@
     </message>
     <message>
         <source>Application interface</source>
-        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
+        <extracomment>The Settings group of the window&apos;s own options: its size, its position, the grid lines over the image.</extracomment>
         <translation>Giao diện ứng dụng</translation>
     </message>
     <message>
@@ -1627,6 +1623,42 @@
     <message>
         <source>Help</source>
         <translation>Trợ giúp</translation>
+    </message>
+    <message>
+        <source>File</source>
+        <comment>macOS menu bar</comment>
+        <extracomment>The title of macOS&apos;s standard File menu: as macOS names it in your language (German: Ablage).</extracomment>
+        <translation>Tệp</translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <comment>macOS menu bar</comment>
+        <extracomment>The title of macOS&apos;s standard Edit menu: as macOS names it in your language (German: Bearbeiten).</extracomment>
+        <translation>Sửa</translation>
+    </message>
+    <message>
+        <source>View</source>
+        <comment>macOS menu bar</comment>
+        <extracomment>The title of macOS&apos;s standard View menu: as macOS names it in your language (German: Darstellung).</extracomment>
+        <translation>Xem</translation>
+    </message>
+    <message>
+        <source>Window</source>
+        <comment>macOS menu bar</comment>
+        <extracomment>The title of macOS&apos;s standard Window menu: as macOS names it in your language (German: Fenster).</extracomment>
+        <translation>Cửa sổ</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <comment>macOS menu bar</comment>
+        <extracomment>The title of macOS&apos;s standard Help menu: as macOS names it in your language (German: Hilfe).</extracomment>
+        <translation>Trợ giúp</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <comment>macOS menu bar</comment>
+        <extracomment>The macOS menu bar&apos;s Edit menu, its first item while nothing can be undone; once a file has been moved to the trash it reads &quot;Undo Move to Trash&quot;. As macOS names Undo in your language.</extracomment>
+        <translation>Hoàn tác</translation>
     </message>
     <message>
         <source>Images (%1);;All files (*)</source>

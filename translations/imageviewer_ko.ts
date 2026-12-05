@@ -315,10 +315,6 @@
         <translation>없음</translation>
     </message>
     <message>
-        <source>Appearance</source>
-        <translation>모양</translation>
-    </message>
-    <message>
         <source>Toolbar</source>
         <translation>도구 모음</translation>
     </message>
@@ -363,7 +359,7 @@
     </message>
     <message>
         <source>Application interface</source>
-        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
+        <extracomment>The Settings group of the window&apos;s own options: its size, its position, the grid lines over the image.</extracomment>
         <translation>응용 프로그램 인터페이스</translation>
     </message>
     <message>
@@ -442,10 +438,6 @@
     <message>
         <source>Name, position, dimensions, file size and zoom</source>
         <translation>이름, 위치, 이미지 크기, 파일 크기, 배율</translation>
-    </message>
-    <message>
-        <source>Title bar:</source>
-        <translation>제목 표시줄:</translation>
     </message>
     <message>
         <source>Text and icon opacity:</source>
@@ -655,6 +647,14 @@
         <translation>표시줄 표시:</translation>
     </message>
     <message>
+        <source>Title bar</source>
+        <translation>제목 표시줄</translation>
+    </message>
+    <message>
+        <source>Title bar text:</source>
+        <translation>제목 표시줄 텍스트:</translation>
+    </message>
+    <message>
         <source>Auto-hide the information panel</source>
         <translation>정보 패널 자동 숨기기</translation>
     </message>
@@ -794,10 +794,6 @@
     <message>
         <source>Background opacity:</source>
         <translation>배경 불투명도:</translation>
-    </message>
-    <message>
-        <source>Outline the text</source>
-        <translation>텍스트에 윤곽선 넣기</translation>
     </message>
     <message>
         <source> s</source>
@@ -1533,6 +1529,42 @@
         <source>Color &amp;&amp; HDR</source>
         <extracomment>&quot;&amp;&amp;&quot; is shown as a single &quot;&amp;&quot;.</extracomment>
         <translation>색상 &amp;&amp; HDR</translation>
+    </message>
+    <message>
+        <source>File</source>
+        <comment>macOS menu bar</comment>
+        <extracomment>The title of macOS&apos;s standard File menu: as macOS names it in your language (German: Ablage).</extracomment>
+        <translation>파일</translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <comment>macOS menu bar</comment>
+        <extracomment>The title of macOS&apos;s standard Edit menu: as macOS names it in your language (German: Bearbeiten).</extracomment>
+        <translation>편집</translation>
+    </message>
+    <message>
+        <source>View</source>
+        <comment>macOS menu bar</comment>
+        <extracomment>The title of macOS&apos;s standard View menu: as macOS names it in your language (German: Darstellung).</extracomment>
+        <translation>보기</translation>
+    </message>
+    <message>
+        <source>Window</source>
+        <comment>macOS menu bar</comment>
+        <extracomment>The title of macOS&apos;s standard Window menu: as macOS names it in your language (German: Fenster).</extracomment>
+        <translation>윈도우</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <comment>macOS menu bar</comment>
+        <extracomment>The title of macOS&apos;s standard Help menu: as macOS names it in your language (German: Hilfe).</extracomment>
+        <translation>도움말</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <comment>macOS menu bar</comment>
+        <extracomment>The macOS menu bar&apos;s Edit menu, its first item while nothing can be undone; once a file has been moved to the trash it reads &quot;Undo Move to Trash&quot;. As macOS names Undo in your language.</extracomment>
+        <translation>실행 취소</translation>
     </message>
     <message>
         <source>Jump to</source>

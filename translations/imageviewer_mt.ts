@@ -315,10 +315,6 @@
         <translation>Xejn</translation>
     </message>
     <message>
-        <source>Appearance</source>
-        <translation>Dehra</translation>
-    </message>
-    <message>
         <source>Toolbar</source>
         <translation>Barra tal-għodod</translation>
     </message>
@@ -363,7 +359,7 @@
     </message>
     <message>
         <source>Application interface</source>
-        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
+        <extracomment>The Settings group of the window&apos;s own options: its size, its position, the grid lines over the image.</extracomment>
         <translation>Interfaċċja tal-applikazzjoni</translation>
     </message>
     <message>
@@ -442,10 +438,6 @@
     <message>
         <source>Name, position, dimensions, file size and zoom</source>
         <translation>Isem, pożizzjoni, dimensjonijiet, daqs tal-fajl u zoom</translation>
-    </message>
-    <message>
-        <source>Title bar:</source>
-        <translation>Bar tat-titlu:</translation>
     </message>
     <message>
         <source>Text and icon opacity:</source>
@@ -655,6 +647,14 @@
         <translation>Uri l-bar:</translation>
     </message>
     <message>
+        <source>Title bar</source>
+        <translation>Bar tat-titlu</translation>
+    </message>
+    <message>
+        <source>Title bar text:</source>
+        <translation>Test tal-bar tat-titlu:</translation>
+    </message>
+    <message>
         <source>Auto-hide the information panel</source>
         <translation>Aħbi l-pannell tal-informazzjoni awtomatikament</translation>
     </message>
@@ -794,10 +794,6 @@
     <message>
         <source>Background opacity:</source>
         <translation>Opaċità tal-isfond:</translation>
-    </message>
-    <message>
-        <source>Outline the text</source>
-        <translation>Agħti kontorn lit-test</translation>
     </message>
     <message>
         <source> s</source>
@@ -1533,6 +1529,42 @@
         <source>Color &amp;&amp; HDR</source>
         <extracomment>&quot;&amp;&amp;&quot; is shown as a single &quot;&amp;&quot;.</extracomment>
         <translation>Kulur &amp;&amp; HDR</translation>
+    </message>
+    <message>
+        <source>File</source>
+        <comment>macOS menu bar</comment>
+        <extracomment>The title of macOS&apos;s standard File menu: as macOS names it in your language (German: Ablage).</extracomment>
+        <translation>Fajl</translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <comment>macOS menu bar</comment>
+        <extracomment>The title of macOS&apos;s standard Edit menu: as macOS names it in your language (German: Bearbeiten).</extracomment>
+        <translation>Editja</translation>
+    </message>
+    <message>
+        <source>View</source>
+        <comment>macOS menu bar</comment>
+        <extracomment>The title of macOS&apos;s standard View menu: as macOS names it in your language (German: Darstellung).</extracomment>
+        <translation>Veduta</translation>
+    </message>
+    <message>
+        <source>Window</source>
+        <comment>macOS menu bar</comment>
+        <extracomment>The title of macOS&apos;s standard Window menu: as macOS names it in your language (German: Fenster).</extracomment>
+        <translation>Tieqa</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <comment>macOS menu bar</comment>
+        <extracomment>The title of macOS&apos;s standard Help menu: as macOS names it in your language (German: Hilfe).</extracomment>
+        <translation>Għajnuna</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <comment>macOS menu bar</comment>
+        <extracomment>The macOS menu bar&apos;s Edit menu, its first item while nothing can be undone; once a file has been moved to the trash it reads &quot;Undo Move to Trash&quot;. As macOS names Undo in your language.</extracomment>
+        <translation>Annulla</translation>
     </message>
     <message>
         <source>Jump to</source>

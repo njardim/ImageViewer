@@ -62,7 +62,7 @@ The packages are **not signed yet**:
 | T | Toolbar at the top |
 | G | Gallery: the folder's thumbnails at the bottom |
 | Z | Lock the zoom for the next images |
-| F, F11, double-click | Full screen |
+| F, F11, double-click (⌃⌘F on macOS too) | Full screen |
 | R / Shift+R | Rotate right (clockwise) / left (counterclockwise) |
 | Shift+W / Shift+H | Mirror horizontally / vertically |
 | I / P | Information bar at the top / information panel |
@@ -80,13 +80,13 @@ The packages are **not signed yet**:
 | F2 or Return | Rename |
 | Delete (⌘⌫ on macOS) / Ctrl+Z | Move to the trash / undo |
 | Shift+Delete (⌘⇧⌫ on macOS) | Delete permanently |
-| O / Shift+O | Open a file / open it with another application |
+| O (⌘O on macOS too) / Shift+O | Open a file / open it with another application |
 | Ctrl+Shift+E | Show the file in the file manager |
-| M | Minimize the window |
+| M (⌘M on macOS too) | Minimize the window |
 | Ctrl+, | Settings |
 | V | About ImageViewer |
 | Q (or Ctrl+Q) | Quit |
-| Right-click | Menu with every command |
+| Right-click | Menu with every command (on macOS, the menu bar too) |
 
 On macOS, Ctrl is ⌘. Every shortcut can be changed in *Settings → Shortcuts*. The defaults follow one rule: single keys view, navigate and open, Shift + a key does that key's other command, ⌘/Ctrl does the application's other commands; none needs the fn key of a MacBook.
 
@@ -98,7 +98,7 @@ Every change is built and tested on Windows, macOS and Linux; the on-screen and 
 - **On screen:** an 8-bit image shown at 100 % must be identical to the file, bit for bit.
 - **Decoding:** a Display P3 red keeps its value outside sRGB, an EXR its values above SDR white, a 16-bit JPEG XL all 16 bits; every format with a test file decodes it exactly; every frame of the test animations has the right color and duration. The same tests run again on the packaged application on a clean machine.
 - **Damaged files:** every test file, corrupted a dozen ways, must decode or fail cleanly within a time limit.
-- **Interaction:** a simulated user clicks the window's sides, flips and rotates the image (compared pixel for pixel), uses the trash and its undo, renames, deletes, watches files change underneath, uses the gallery, the slideshow and its toolbar, the toolbar, the color picker, the histogram, the zoom modes and the settings, and quits with the session saved. On macOS, quitting from the application menu is tested too.
+- **Interaction:** a simulated user clicks the window's sides, flips and rotates the image (compared pixel for pixel), uses the trash and its undo, renames, deletes, watches files change underneath, uses the gallery, the slideshow and its toolbar, the toolbar, the color picker, the histogram, the zoom modes and the settings, and quits with the session saved. On macOS, the menu bar is tested too (its menus, items and keys, each key and item acting once), and quitting from it.
 
 [`docs/PLAN.md`](docs/PLAN.md) lists the fidelity criteria (§7), the decisions behind them (§2) and the test results (§1).
 

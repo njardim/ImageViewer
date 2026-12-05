@@ -94,6 +94,8 @@ public:
     void openFile(const QString &path);
     // Shows the window where the previous session left it (when remembered), else at a default size.
     void showRestored(const SessionState &session);
+    // macOS, before the application object: the menu bar gets none of AppKit's own items (D-136).
+    static void prepareMenuBar();
 
     // Every user command: one table drives the keyboard, the context menu and its submenus.
     enum class Command {
@@ -106,7 +108,7 @@ public:
         RotateClockwise, RotateCounterclockwise, FlipHorizontal, FlipVertical, ColorPicker, Magnifier,
         ExposureUp, ExposureDown, ExposureReset, ToneMap, ClipWarning,
         PlayPause, PreviousFrame, NextFrame, Slideshow,
-        About, AboutQt,
+        About, CheckForUpdates, AboutQt,
     };
     Q_ENUM(Command) // its names are the keys of the user's shortcuts (D-52)
 
@@ -304,8 +306,6 @@ private:
     void toolbarButtonClicked(int id); // a button of either bar, or a row of the "…" panel
     void closeToolbarMenu();
     void showOpenWithMenu(const QPoint &globalPos);
-    void showRecentMenu(const QPoint &globalPos); // Open Recent as a menu of its own (D-125)
-    void fillRecentMenu(QMenu *menu); // the recent files and "Clear List": the context menu's and the toolbar's
     void fillOpenWithMenu(QMenu *menu); // the system's applications for the image, and "Other Application…"
     void toggleMainToolbar();
     bool slideshowInMainToolbar() const; // its buttons show there: the slideshow's own toolbar does not (D-112)
@@ -362,11 +362,8 @@ private:
     bool isCommandChecked(Command command, bool *checkable) const;
     void run(Command command);     // every way of giving a command comes here: keys, menus, mouse
     void execute(Command command); // run()'s work, once the command is enabled
+    const CommandInfo *commandForKey(const QKeyEvent *e) const; // the command a key press gives, if any
     bool executeShortcut(QKeyEvent *e); // true when a command took the key
-    QAction *addCommand(QMenu *menu, Command command);
-    void showContextMenu(const QPoint &globalPos);
-    void installApplicationMenu();   // macOS: About and Settings in the application menu (D-96)
-    void translateApplicationMenu(); // ... named in the language shown
     void showOpenDialog();
     void toggleInfoBar();
     // The grid lines (D-132, D-134, D-135): L on and off, Shift+L more parts and Ctrl+L fewer, each with a
@@ -374,8 +371,24 @@ private:
     void toggleGridLines();
     void stepGridLines(int step);
     void setGridLines(GridLines lines, bool notice);
+
+    // menus.cpp: the context menu, the menus of their own (the toolbar's buttons) and, on macOS, the
+    // menu bar (D-30, D-96, D-136); what any of them chose runs once it is gone (D-85).
+    QAction *addCommand(QMenu *menu, Command command);
+    void popUpMenu(QMenu &menu, const QPoint &globalPos); // shows a menu of ours, then runs its choice
+    void showContextMenu(const QPoint &globalPos);
+    void fillViewMenu(QMenu *view, bool menuBar); // the menu bar's has Jump to, and Full Screen in Window
+    void fillImageMenu(QMenu *image);
+    void fillColorMenu(QMenu *color);
+    void fillJumpMenu(QMenu *go);
+    void showRecentMenu(const QPoint &globalPos); // Open Recent as a menu of its own (D-125)
+    void fillRecentMenu(QMenu *menu); // the recent files and "Clear List": the context menu's and the toolbar's
     void fillGridLinesMenu(QMenu *menu, bool withCommands);
     void showGridLinesMenu(const QPoint &globalPos);
+    void installMenuBar();   // macOS: the menu bar, with About and Settings in the application menu
+    void translateMenuBar(); // ... in the language shown
+    void updateMenuBar();    // ... its keys, ticks and greyed items as they are now
+    QString menuBarText(Command command) const; // the Edit menu's shorter names, else commandText()
     void toggleCheckerboard();
     void toggleLockZoom();
     void showSettings();
@@ -471,9 +484,13 @@ private:
     QString m_redrawFailedPath;
     QSize m_redrawFailed;
     VectorDetails m_details; // the zoom's detail of an SVG, drawn beside the decodes
-    std::unique_ptr<QMenuBar> m_menuBar; // macOS: the application's menu bar (installApplicationMenu())
-    std::unique_ptr<QTranslator> m_menuTranslator; // macOS: its About and Settings in our words
-    QAction *m_aboutAction = nullptr, *m_settingsAction = nullptr;
+    struct MenuBar { // macOS: the application's menu bar (installMenuBar())
+        std::unique_ptr<QMenuBar> bar;
+        std::unique_ptr<QTranslator> translator; // the application menu's About and Settings in our words
+        QAction *about = nullptr, *updates = nullptr, *settings = nullptr; // the application menu's own
+        QMenu *file = nullptr, *edit = nullptr, *view = nullptr, *image = nullptr, *color = nullptr;
+        QMenu *window = nullptr, *help = nullptr, *jump = nullptr, *recent = nullptr, *openWith = nullptr;
+    } m_menuBar; // its items name their command, or their grid lines' choice, in a property (updateMenuBar())
     int m_decodeGeneration = 0;           // changes when decoded descriptions become outdated (language)
     QFutureWatcher<QImage> m_copyWatcher; // full-resolution decode for the clipboard
     bool m_copyBusy = false;              // as m_decodeBusy, for m_copyWatcher
@@ -533,7 +550,7 @@ private:
     bool m_glidePending = false; // the window is about to change: the glide starts when it has
     bool m_maximizedBeforeFullScreen = false;
     Qt::WindowStates m_statesBeforeMinimize; // full screen or maximized: given back by returnFromMinimized()
-    std::function<void()> m_menuChoice; // what the context menu chose: run once the menu is gone
+    std::function<void()> m_menuChoice; // what a menu chose: run once the menu is gone (popUpMenu(), D-85)
 
     bool m_dragging = false;
     QPointF m_dragOrigin;

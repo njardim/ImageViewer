@@ -1535,6 +1535,54 @@
         <translation>Barvy &amp;&amp; HDR</translation>
     </message>
     <message>
+        <source>File</source>
+        <comment>macOS menu bar</comment>
+        <extracomment>The title of macOS&apos;s standard File menu: as macOS names it in your language (German: Ablage).</extracomment>
+        <translation>Soubor</translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <comment>macOS menu bar</comment>
+        <extracomment>The title of macOS&apos;s standard Edit menu: as macOS names it in your language (German: Bearbeiten).</extracomment>
+        <translation>Úpravy</translation>
+    </message>
+    <message>
+        <source>View</source>
+        <comment>macOS menu bar</comment>
+        <extracomment>The title of macOS&apos;s standard View menu: as macOS names it in your language (German: Darstellung).</extracomment>
+        <translation>Zobrazení</translation>
+    </message>
+    <message>
+        <source>Window</source>
+        <comment>macOS menu bar</comment>
+        <extracomment>The title of macOS&apos;s standard Window menu: as macOS names it in your language (German: Fenster).</extracomment>
+        <translation>Okno</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <comment>macOS menu bar</comment>
+        <extracomment>The title of macOS&apos;s standard Help menu: as macOS names it in your language (German: Hilfe).</extracomment>
+        <translation>Nápověda</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <comment>macOS menu bar</comment>
+        <extracomment>macOS menu bar, Edit menu: undoes the last move to the trash (the context menu&apos;s &quot;Undo Move to Trash&quot;).</extracomment>
+        <translation>Zpět</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <comment>macOS menu bar</comment>
+        <extracomment>macOS menu bar, Edit menu: copies the image (the context menu&apos;s &quot;Copy Image&quot;).</extracomment>
+        <translation>Kopírovat</translation>
+    </message>
+    <message>
+        <source>Copy Path</source>
+        <comment>macOS menu bar</comment>
+        <extracomment>macOS menu bar, Edit menu: copies the file&apos;s path (the context menu&apos;s &quot;Copy File Path&quot;).</extracomment>
+        <translation>Kopírovat cestu</translation>
+    </message>
+    <message>
         <source>Jump to</source>
         <translation>Přejít na</translation>
     </message>

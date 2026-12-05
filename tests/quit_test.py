@@ -9,9 +9,13 @@ crash report for it. Two rounds: right after the image appears (a preload is usu
 decoding) and after the application has gone idle. A failing round is run again under lldb,
 which prints every thread's backtrace at the crash. A viewer still running after a quit
 that was sent fails too; only a machine that refuses every route skips the test.
-In the idle round, first the application menu (D-96): About ImageViewer, a separator,
-Settings… (our words, not Qt's "Preferences..."), a separator; each opens its window; and the
-menu bar shows no other menu. Then the window's close button, which must quit the viewer as before.
+In the idle round, first the menu bar (D-96, D-136): its menus and every item, in order, with
+none of AppKit's own (Enter Full Screen, Start Dictation, Emoji & Symbols); the application
+menu's About ImageViewer, Check for Updates, a separator, Settings… (our words, not Qt's
+"Preferences..."), a separator; the keys its items show; About and Settings open their windows;
+an item chosen with the mouse gives its command once, and so does a key that an item shows,
+whichever of the window and the menu bar takes it (the viewer's log of its commands). Then the
+window's close button, which must quit the viewer as before.
 
 Meant for CI machines: macOS keeps preferences in cfprefsd, which no environment variable
 redirects, so the viewer runs with the user's own preferences and saves its session there.
@@ -50,33 +54,122 @@ def osascript(script):
     return result.returncode == 0, (result.stdout + result.stderr).strip()
 
 
-def check_application_menu(pid):
-    """The application menu (D-96): None when this machine lets no script read the menu bar,
-    otherwise a failure, or "" when it reads About ImageViewer, a separator, Settings…, a separator,
-    each item opens its window, and the bar has no other menu."""
+# The menu bar on macOS (D-136): its menus, and each one's items in order ("missing value": a separator).
+MENUS = ["Apple", "ImageViewer", "File", "Edit", "View", "Image", "Color & HDR", "Window", "Help"]
+ITEMS = {
+    "File": ["Open…", "Open Recent", "Open With", "Show in Finder", "missing value", "Rename…", "Move to Trash…",
+             "Delete Permanently…"],
+    "Edit": ["Undo", "missing value", "Copy", "Copy Path"],
+    "View": ["Zoom In", "Zoom Out", "Lock Zoom", "Magnifier", "missing value", "Fit to Window", "Fit to Width",
+             "Fit to Height", "Fill Window", "Actual Size (100 %)", "missing value", "Information Panel",
+             "Information Bar", "Grid Lines", "Checkerboard Background", "Gallery", "Toolbar", "missing value",
+             "Slideshow", "Jump to"],
+    "Image": ["Rotate Left", "Rotate Right", "missing value", "Flip Horizontally", "Flip Vertically"],
+    "Color & HDR": ["Increase Exposure (+½ EV)", "Decrease Exposure (−½ EV)", "Reset Exposure", "missing value",
+                    "Tone Mapping (BT.2390)", "Highlight Altered Pixels", "missing value", "Color Picker"],
+    "Window": ["Minimize", "Full Screen"],
+    "Help": ["About ImageViewer", "About Qt"],
+}
+# Keys the items show: the character and the modifiers as the accessibility API gives them
+# (0: ⌘; 4: ⌃⌘; 8: no ⌘).
+KEYS = [("File", "Open…", "O", 0), ("View", "Gallery", "G", 8), ("Window", "Full Screen", "F", 4),
+        ("Window", "Minimize", "M", 0), ("Edit", "Copy", "C", 0)]
+
+
+def command_count(log_path, command):
+    """How many times the viewer has given a command, by its log (imageviewer.commands)."""
+    text = open(log_path, encoding="utf-8", errors="replace").read()
+    return sum(1 for line in text.splitlines() if line.rstrip().endswith(f"imageviewer.commands: command {command}"))
+
+
+def once(log_path, command, action):
+    """"" when `action` makes the viewer give `command` exactly once, otherwise what it did."""
+    before = command_count(log_path, command)
+    ok, output = action()
+    if not ok:
+        return f"could not be sent: {output}"
+    for _ in range(20):
+        time.sleep(0.25)
+        if command_count(log_path, command) > before:
+            break
+    time.sleep(1.5)  # a second time would come by now
+    given = command_count(log_path, command) - before
+    return "" if given == 1 else f"gave {command} {given} times"
+
+
+def check_menu_bar(pid, log_path):
+    """The menu bar (D-96, D-136): None when this machine lets no script read the menu bar,
+    otherwise "" or what is wrong; every menu's differences are reported together."""
     process = f'tell application "System Events" to tell (first process whose unix id is {pid})\n'
     app_menu = "menu 1 of menu bar item 2 of menu bar 1"
     ok, menus = osascript(process + "set frontmost to true\nname of every menu bar item of menu bar 1\nend tell")
     if not ok:
-        print(f"application menu not readable: {menus}")
+        print(f"menu bar not readable: {menus}")
         return None
-    if menus.split(", ") != ["Apple", "ImageViewer"]:
-        return f"the menu bar shows {menus!r}, not the Apple and ImageViewer menus alone"
+    problems = []
+    if menus.split(", ") != MENUS:
+        problems.append(f"the menu bar shows {menus!r}, not {MENUS!r}")
     ok, names = osascript(process + f"name of every menu item of {app_menu}\nend tell")
     items = names.split(", ") if ok else []
-    if items[:4] != ["About ImageViewer", "missing value", "Settings…", "missing value"]:
-        return f"the application menu begins {items[:4]!r}, not About ImageViewer, a separator, Settings…, a separator"
-    for item, title in (("About ImageViewer", "About ImageViewer"), ("Settings…", "Settings")):
-        ok, output = osascript(process + f'click menu item "{item}" of {app_menu}\nend tell')
+    expected = ["About ImageViewer", "Check for Updates", "missing value", "Settings…", "missing value"]
+    if items[:5] != expected:
+        problems.append(f"the application menu begins {items[:5]!r}, not {expected!r}")
+    for menu, expected in ITEMS.items():
+        ok, names = osascript(process + f'name of every menu item of menu 1 of menu bar item "{menu}" of menu bar 1\nend tell')
+        items = names.split(", ") if ok else [names]
+        if menu == "Help":  # the system's search field, when it shows, is an item without a name
+            items = [item for item in items if item != "missing value"]
+        if menu == "File":  # without the confirmation of Settings, Move to Trash has no "…"
+            items = ["Move to Trash…" if item == "Move to Trash" else item for item in items]
+        if items != expected:
+            problems.append(f"the {menu} menu has {items!r}, not {expected!r}")
+        else:
+            print(f"menu bar: {menu}: {len(items)} items as expected")
+    for menu, item, char, modifiers in KEYS:
+        where = f'menu item "{item}" of menu 1 of menu bar item "{menu}" of menu bar 1'
+        ok, shown = osascript(process + f'{{value of attribute "AXMenuItemCmdChar" of {where}, '
+                                        f'value of attribute "AXMenuItemCmdModifiers" of {where}}}\nend tell')
+        if shown.lower() != f"{char}, {modifiers}".lower():
+            problems.append(f"{menu} > {item} shows the key {shown!r}, not {char!r} with modifiers {modifiers}")
+    if problems:
+        return "; ".join(problems)
+    print("menu bar: every menu, item and key as expected")
+
+    # A key an item shows gives its command once (a plain key, Shift and ⌘), and so does an item chosen
+    # with the mouse, in a menu and in a submenu; each twice, which leaves the viewer as it was.
+    def keystroke(key, using=""):
+        return lambda: osascript(process + f'set frontmost to true\nkeystroke "{key}"{using}\nend tell')
+
+    def click(path):
+        return lambda: osascript(process + f"set frontmost to true\nclick {path}\nend tell")
+
+    view = 'menu 1 of menu bar item "View" of menu bar 1'
+    grid = f'menu 1 of menu item "Grid Lines" of {view}'
+    for label, command, action in (
+            ("G", "Gallery", keystroke("g")), ("G again", "Gallery", keystroke("g")),
+            ("Shift+L", "MoreGridLines", keystroke("l", " using {shift down}")),
+            ("Cmd+L", "FewerGridLines", keystroke("l", " using {command down}")),
+            ("View > Gallery", "Gallery", click(f'menu item "Gallery" of {view}')),
+            ("View > Gallery again", "Gallery", click(f'menu item "Gallery" of {view}')),
+            ("View > Grid Lines > More Grid Lines", "MoreGridLines", click(f'menu item "More Grid Lines" of {grid}')),
+            ("View > Grid Lines > Fewer Grid Lines", "FewerGridLines", click(f'menu item "Fewer Grid Lines" of {grid}')),
+            ("Edit > Copy Path", "CopyPath", click('menu item "Copy Path" of menu 1 of menu bar item "Edit" of menu bar 1'))):
+        if failure := once(log_path, command, action):
+            return f"{label}: {failure}"
+        print(f"menu bar: {label} gives {command} once")
+
+    for menu_path, item, title in ((app_menu, "About ImageViewer", "About ImageViewer"), (app_menu, "Settings…", "Settings"),
+                                   ('menu 1 of menu bar item "Help" of menu bar 1', "About ImageViewer", "About ImageViewer")):
+        ok, output = osascript(process + f'click menu item "{item}" of {menu_path}\nend tell')
         if not ok:
-            return f"the application menu's {item} could not be chosen: {output}"
+            return f"the menu item {item} could not be chosen: {output}"
         for _ in range(20):
             time.sleep(0.5)
             ok, windows = osascript(process + "name of every window\nend tell")
             if ok and title in windows.split(", "):
                 break
         else:
-            return f"the application menu's {item} opened no {title} window (windows: {windows!r})"
+            return f"the menu item {item} opened no {title} window (windows: {windows!r})"
         osascript(process + "key code 53\nend tell")  # Escape closes it
         for _ in range(20):
             time.sleep(0.5)
@@ -85,7 +178,7 @@ def check_application_menu(pid):
                 break
         else:
             return f"the {title} window did not close on Escape"
-        print(f"application menu: {item} opens the {title} window")
+        print(f"menu bar: {item} opens the {title} window")
     return ""
 
 
@@ -140,7 +233,7 @@ def run_round(label, settle_s, debugger=False):
             return f"{label}: the image was not shown within {DEADLINE_S} s (exit code {app.returncode})"
         time.sleep(settle_s)
         close_button = label == "idle"
-        if close_button and (failure := check_application_menu(pid)):
+        if close_button and (failure := check_menu_bar(pid, log_path)):
             app.kill()
             app.wait()
             print(open(log_path, encoding="utf-8", errors="replace").read())

@@ -476,6 +476,8 @@ int main(int argc, char *argv[])
     if (console)
         attachParentConsole();
 #endif
+    if (!console)
+        ViewerWindow::prepareMenuBar(); // before the application object makes the menus (D-136)
     const std::unique_ptr<QCoreApplication> app = console ? std::make_unique<QCoreApplication>(argc, argv)
                                                           : std::make_unique<QApplication>(argc, argv);
     QCoreApplication::setApplicationName(QStringLiteral("ImageViewer"));

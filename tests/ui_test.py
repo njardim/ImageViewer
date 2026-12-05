@@ -35,7 +35,8 @@ opened from a folder; every step waits until the expected pixels are on screen, 
      switch; the Settings dialog opens again on the tab it last closed on, after a restart too
      (D-84);
   9. the folder's filter (D-130): a group lists its formats and the image opened, whatever its
-     format, in its place; "Specify extensions" in Settings lists what is written, applied at once;
+     format, in its place; "Specify extensions" in Settings gives its field the focus (D-137) and
+     lists what is written, applied at once;
      About is the Settings' last tab; a folder without the chosen formats lists nothing;
  10. the grid lines (D-132): their columns and rows at the image's cuts, their width and their
      dashes, white and black in turn, exactly; L turns them off and on again (D-134); Shift+L and
@@ -577,8 +578,9 @@ try:
                 fail("Ctrl+, did not open the Settings dialog")
             xdotool("windowfocus", "--sync", dialog)
             # It opens on Shortcuts, where it closed before the restart (D-84): four tabs on, past About
-            # (D-130), General and Window, Information; past the panel's box and its histogram, the information bar's.
-            xdotool("key", "ctrl+Tab", "ctrl+Tab", "ctrl+Tab", "ctrl+Tab", "Tab", "Tab", "Tab", "space")
+            # (D-130), General and Window, Information; past the panel's box, its histogram and its auto-hide
+            # (D-139), the information bar's.
+            xdotool("key", "ctrl+Tab", "ctrl+Tab", "ctrl+Tab", "ctrl+Tab", "Tab", "Tab", "Tab", "Tab", "space")
             info = dict(line.split("=", 1) for line in xdotool("getwindowgeometry", "--shell", dialog).stdout.split())
             xdotool("mousemove", "--sync", str(int(info["X"]) + int(info["WIDTH"]) - 50),
                     str(int(info["Y"]) + int(info["HEIGHT"]) - 24))
@@ -594,7 +596,8 @@ try:
             # 9. The folder's filter (D-130), read from the title's position: JPEG files only lists the
             # folder's two JPEGs and the PNG it was opened on, in its place, and the arrows step through
             # them; in Settings → Navigation → Images, "Specify extensions" (the list's last) enables the
-            # field beside it, whose ".gif" and "png" alike Apply lists at once, the image shown kept;
+            # field beside it and gives it the focus, whose ".gif" and "png" alike Apply lists at once, the
+            # image shown kept;
             # About is the Settings' last tab; a folder with none of the chosen formats lists nothing.
             filter_dir = os.path.join(work, "filter")
             os.makedirs(filter_dir)
@@ -619,9 +622,11 @@ try:
                 fail("Ctrl+, did not open the Settings dialog")
             xdotool("windowfocus", "--sync", dialog)
             # It opens on Information, where section 8 closed it: Navigation is the next tab, the filter the
-            # field after the sort's list and box (D-135); End takes the list's last choice. Then, with the
-            # focus still in the tabs, back past General to About, and Apply.
-            xdotool("key", "ctrl+Tab", "Tab", "Tab", "Tab", "End", "Tab")
+            # field after the sort's list and box (D-135); End takes the list's last choice, which gives the
+            # extensions' field the focus at once (D-137): what is typed next is in it. Then, with the focus
+            # still in the tabs, back past General to About, and Apply.
+            xdotool("key", "ctrl+Tab", "Tab", "Tab", "Tab", "End")
+            time.sleep(0.5)
             xdotool("type", "--delay", "50", "GIF, png")
             xdotool("key", "Tab")  # leaving the field writes it as it is stored
             xdotool("key", "ctrl+shift+Tab", "ctrl+shift+Tab", "ctrl+shift+Tab", "ctrl+shift+Tab")

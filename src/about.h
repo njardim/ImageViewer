@@ -15,3 +15,6 @@ enum class AboutPlace { Dialog, SettingsTab };
 QWidget *aboutPanel(AboutPlace place);
 // The margin a place gives the panel at the logo's side, and at the text's in the Settings' tab.
 int aboutMargin(AboutPlace place);
+// The project's releases in the system's browser, where every package is published (D-19): what the
+// button "Check for Updates" opens, and the macOS application menu's item of that name (D-136).
+void openReleasesPage();

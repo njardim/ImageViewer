@@ -95,6 +95,7 @@ std::optional<Glyph> ViewerWindow::glyphFor(Command command)
     case Command::FewerGridLines:
     case Command::Toolbar:
     case Command::About:
+    case Command::CheckForUpdates:
     case Command::AboutQt: break;
     }
     return std::nullopt;
@@ -460,12 +461,7 @@ void ViewerWindow::showOpenWithMenu(const QPoint &globalPos)
 {
     QMenu menu;
     fillOpenWithMenu(&menu);
-    makeTransient(menu, this);
-    cancelPress();
-    m_menuChoice = nullptr;
-    menu.exec(globalPos);
-    if (std::function<void()> choice = std::exchange(m_menuChoice, nullptr))
-        QMetaObject::invokeMethod(this, std::move(choice), Qt::QueuedConnection);
+    popUpMenu(menu, globalPos);
 }
 
 void ViewerWindow::toggleMainToolbar()

@@ -13,6 +13,7 @@
 #include <QCursor>
 #include <QFileInfo>
 #include <QGuiApplication>
+#include <QKeyEvent>
 #include <QLocale>
 #include <QLoggingCategory>
 #include <QMessageBox>
@@ -107,7 +108,7 @@ ViewerWindow::ViewerWindow(QVulkanInstance *vulkan)
         requestUpdate();
     });
     m_recent = loadRecentFiles();
-    installApplicationMenu();
+    installMenuBar();
     m_noticeTimer.setSingleShot(true);
     connect(&m_noticeTimer, &QTimer::timeout, this, [this] {
         m_notice.clear();
@@ -285,6 +286,15 @@ bool ViewerWindow::event(QEvent *e)
         }
         break;
     }
+    case QEvent::ShortcutOverride:
+        // A key that gives a command is the window's: it comes as a key press, to keyPressEvent(), and
+        // never also as a shortcut, the macOS menu bar's item with that key (D-136). It then acts once,
+        // held or not as the command wants, on every keyboard layout, as on Windows and Linux.
+        if (commandForKey(static_cast<QKeyEvent *>(e))) {
+            e->accept();
+            return true;
+        }
+        break;
     case QEvent::ContextMenu: { // Menu key, Shift+F10
         auto *menu = static_cast<QContextMenuEvent *>(e);
         showContextMenu(menu->reason() == QContextMenuEvent::Mouse ? menu->globalPos()
@@ -675,7 +685,7 @@ void ViewerWindow::applySettings(const Settings &settings)
     m_settings.save();
     if (settings.language != previous.language) {
         applyLanguage(settings.language);
-        translateApplicationMenu();
+        translateMenuBar();
         // Descriptions are composed while decoding: decode again for the new language,
         // including a decode still running (its result is dropped when it arrives).
         ++m_decodeGeneration;
@@ -694,6 +704,7 @@ void ViewerWindow::applySettings(const Settings &settings)
         || settings.infoBarAutoHide != previous.infoBarAutoHide || settings.panelAutoHide != previous.panelAutoHide)
         configureAutoHide(); // each shows at once, and hides again as now set
     updateMainToolbar();
+    updateMenuBar(); // the user's keys in its items (D-136)
     m_renderer.setOutputPreference(settings.output);
     // The shown image takes a new zoom mode at once, unless its zoom is locked or was set by hand.
     if (settings.fitMode != previous.fitMode && m_fit && !settings.lockZoom)

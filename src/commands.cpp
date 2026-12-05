@@ -1,5 +1,5 @@
-// ViewerWindow, part 4 (decision D-30): the command table that drives the keyboard and
-// the context menu, and the dialogs. See viewer.h for the other parts.
+// ViewerWindow, part 4 (decision D-30): the command table that drives the keyboard, the menus
+// (menus.cpp) and the toolbar, and the dialogs. See viewer.h for the other parts.
 #include "viewer.h"
 
 #include "about.h"
@@ -8,7 +8,6 @@
 
 #include "formats.h"
 
-#include <QActionGroup>
 #include <QCursor>
 #include <QDialog>
 #include <QDialogButtonBox>
@@ -16,18 +15,17 @@
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QKeyEvent>
-#include <QMenu>
-#include <QMenuBar>
 #include <QMessageBox>
 #include <QMetaEnum>
 #include <QPushButton>
 #include <QStandardPaths>
-#include <QTranslator>
 #include <QVBoxLayout>
 #include <QtGui/private/qkeymapper_p.h> // the layout's alternatives for a key press, as QShortcut uses
 
 #include <algorithm>
 #include <utility>
+
+Q_LOGGING_CATEGORY(lcCommands, "imageviewer.commands", QtWarningMsg)
 
 void makeTransient(QWidget &widget, QWindow *parent)
 {
@@ -49,6 +47,8 @@ const QList<ViewerWindow::CommandInfo> &ViewerWindow::commands()
     // Shift+O, its second command, opens with another application; the information bar, shown at
     // startup, is I, and the information panel P (D-81). The toolbar is T, and the tone mapping, which
     // had it, Ctrl+T: a switch of the rendering, harder to press by chance (the owner, D-112).
+    // On macOS also the keys every Mac application has, first, as its menu bar shows them: ⌘O, ⌘M
+    // and ⌃⌘F (Qt::META is Control there) (the owner, D-136).
 #ifdef Q_OS_MACOS
     constexpr bool mac = true;
 #else
@@ -56,7 +56,7 @@ const QList<ViewerWindow::CommandInfo> &ViewerWindow::commands()
 #endif
     const auto either = [](bool first, const K &a, const K &b) { return first ? QList<K>{a, b} : QList<K>{b, a}; };
     static const QList<CommandInfo> table = {
-        {C::Open, {K(Qt::Key_O)}, false},
+        {C::Open, mac ? QList<K>{K(Qt::CTRL | Qt::Key_O), K(Qt::Key_O)} : QList<K>{K(Qt::Key_O)}, false},
         {C::OpenRecent, {}, false}, // the context menu's submenu, as a menu of its own (the toolbar's button, D-125)
         {C::ClearRecent, {}, false},
         {C::ShowInFolder, {K(Qt::CTRL | Qt::SHIFT | Qt::Key_E)}, false},
@@ -84,8 +84,10 @@ const QList<ViewerWindow::CommandInfo> &ViewerWindow::commands()
         // Toolbar tab's buttons not chosen and of the Shortcuts tab (the owner, D-124).
         {C::ActualSize, {K(Qt::Key_1), K(Qt::CTRL | Qt::Key_1)}, false},
         {C::LockZoom, {K(Qt::Key_Z)}, false},
-        {C::FullScreen, {K(Qt::Key_F), K(Qt::Key_F11)}, false},
-        {C::Minimize, {K(Qt::Key_M)}, false}, // keyboard only, in no menu (D-78)
+        {C::FullScreen, mac ? QList<K>{K(Qt::CTRL | Qt::META | Qt::Key_F), K(Qt::Key_F), K(Qt::Key_F11)}
+                            : QList<K>{K(Qt::Key_F), K(Qt::Key_F11)}, false},
+        // In macOS's Window menu; elsewhere keyboard only, in no menu (D-78).
+        {C::Minimize, mac ? QList<K>{K(Qt::CTRL | Qt::Key_M), K(Qt::Key_M)} : QList<K>{K(Qt::Key_M)}, false},
         {C::Info, {K(Qt::Key_P)}, false},
         {C::InfoBar, {K(Qt::Key_I)}, false},
         {C::GridLines, {}, false}, // their choices as a menu: the toolbar's button, the View menu's (D-135)
@@ -111,6 +113,7 @@ const QList<ViewerWindow::CommandInfo> &ViewerWindow::commands()
         {C::NextFrame, {K(Qt::CTRL | Qt::Key_Right)}, true},
         {C::Slideshow, {K(Qt::Key_S)}, false},
         {C::About, {K(Qt::Key_V)}, false},
+        {C::CheckForUpdates, {}, false}, // the button in About; on macOS also the application menu's item
         {C::AboutQt, {}, false},
     };
     return table;
@@ -193,6 +196,7 @@ QString ViewerWindow::commandText(Command command) const
     case Command::NextFrame: return tr("Next Frame");
     case Command::Slideshow: return tr("Slideshow");
     case Command::About: return tr("About ImageViewer");
+    case Command::CheckForUpdates: return tr("Check for Updates"); // the About button's words
     case Command::AboutQt: return tr("About Qt");
     }
     return {};
@@ -280,8 +284,10 @@ bool ViewerWindow::isCommandChecked(Command command, bool *checkable) const
 void ViewerWindow::run(Command command)
 {
     // One way in for every command, however it is given (D-85): the same checks, the same work.
-    if (isCommandEnabled(command))
-        execute(command);
+    if (!isCommandEnabled(command))
+        return;
+    qCDebug(lcCommands).noquote() << "command" << commandKey(command); // the macOS test counts them (D-136)
+    execute(command);
 }
 
 void ViewerWindow::execute(Command command)
@@ -343,6 +349,7 @@ void ViewerWindow::execute(Command command)
     case Command::NextFrame: stepFrame(+1); break;
     case Command::Slideshow: toggleSlideshow(); break;
     case Command::About: showAbout(); break;
+    case Command::CheckForUpdates: openReleasesPage(); break;
     case Command::AboutQt: QMessageBox::aboutQt(nullptr, tr("About Qt")); break;
     }
 }
@@ -362,7 +369,7 @@ QList<QKeySequence> ViewerWindow::shortcutsFor(Command command) const
     return it != table.cend() ? it->shortcuts : QList<QKeySequence>();
 }
 
-bool ViewerWindow::executeShortcut(QKeyEvent *e)
+const ViewerWindow::CommandInfo *ViewerWindow::commandForKey(const QKeyEvent *e) const
 {
     // Every combination this press stands for on the current keyboard layout, as Qt's own
     // shortcuts see it (on AZERTY the "1" key types "&" and gives 1 with Shift).
@@ -372,238 +379,26 @@ bool ViewerWindow::executeShortcut(QKeyEvent *e)
     for (const QKeyCombination candidate : std::as_const(candidates)) {
         const QKeyCombination pressed = comparableKey(candidate);
         for (const CommandInfo &info : commands()) {
-            for (const QKeySequence &shortcut : shortcutsFor(info.command)) {
-                if (shortcut.count() != 1 || comparableKey(shortcut[0]) != pressed)
-                    continue;
-                // Holding a toggle must not flip it back and forth, nor a held Delete trash a folder.
-                if (!e->isAutoRepeat() || info.repeats)
-                    run(info.command);
-                return true;
-            }
+            const QList<QKeySequence> shortcuts = shortcutsFor(info.command);
+            const bool match = std::any_of(shortcuts.cbegin(), shortcuts.cend(), [pressed](const QKeySequence &shortcut) {
+                return shortcut.count() == 1 && comparableKey(shortcut[0]) == pressed;
+            });
+            if (match)
+                return &info;
         }
     }
-    return false;
+    return nullptr;
 }
 
-QAction *ViewerWindow::addCommand(QMenu *menu, Command command)
+bool ViewerWindow::executeShortcut(QKeyEvent *e)
 {
-    QString text = commandText(command);
-#ifdef Q_OS_MACOS
-    // A space after every label: keep it (the owner, D-97). Qt's macOS style draws a one-key shortcut
-    // (V, B) in a field as wide as the font's widest glyph, ending at the menu's edge, while the menu
-    // keeps for its shortcuts only the widest one's own width; in a menu of one-key shortcuts the
-    // longest label then runs into its key ("About ImageViewerV"). Every label, since which one is
-    // the longest depends on the language; in code, not in the translations.
-    text += QLatin1Char(' ');
-#endif
-    QAction *action = menu->addAction(text);
-    if (const QList<QKeySequence> shortcuts = shortcutsFor(command); !shortcuts.isEmpty()) {
-        action->setShortcuts(shortcuts);
-        action->setShortcutVisibleInContextMenu(true);
-    }
-    bool checkable = false;
-    const bool checked = isCommandChecked(command, &checkable);
-    action->setCheckable(checkable);
-    action->setChecked(checked);
-    action->setEnabled(isCommandEnabled(command));
-    connect(action, &QAction::triggered, this, [this, command] { m_menuChoice = [this, command] { run(command); }; });
-    return action;
-}
-
-#ifdef Q_OS_MACOS
-namespace {
-
-// Qt names the application menu's About and Settings items itself, in English ("About %1",
-// "Preferences..."), through QCoreApplication::translate() in the contexts "QMenuBar" and
-// "MAC_APPLICATION_MENU" (qcocoamenuitem.mm): this translator answers with our own translations of
-// those two commands, the context menu's, in the language shown (the owner, D-96). Installed after
-// the application's catalogs, so asked before them.
-class ApplicationMenuTranslator : public QTranslator
-{
-public:
-    QString about;    // "About %1": the application's name, which Qt puts in, as %1
-    QString settings; // "Settings…"
-
-    bool isEmpty() const override { return false; }
-    QString translate(const char *context, const char *source, const char *, int) const override
-    {
-        if (qstrcmp(context, "MAC_APPLICATION_MENU") != 0 && qstrcmp(context, "QMenuBar") != 0)
-            return {};
-        if (qstrcmp(source, "About %1") == 0)
-            return about;
-        if (qstrcmp(source, "Preferences...") == 0)
-            return settings;
-        return {};
-    }
-};
-
-} // namespace
-#endif
-
-void ViewerWindow::installApplicationMenu()
-{
-#ifdef Q_OS_MACOS
-    // About ImageViewer and Settings… (⌘,) in the application menu, where Mac users look for them,
-    // each with a separator after it, the menu's own (the owner, D-96): the application's menu bar
-    // (no parent: every window's), whose one menu Qt moves the actions out of by their roles, and
-    // hides once empty. Nothing else changes: the menu bar is no window, so closing the viewer's
-    // window still quits. Through run(), once the menu is gone (D-85).
-    m_menuBar = std::make_unique<QMenuBar>();
-    QMenu *menu = m_menuBar->addMenu(QString());
-    m_aboutAction = menu->addAction(QString());
-    m_aboutAction->setMenuRole(QAction::AboutRole);
-    connect(m_aboutAction, &QAction::triggered, this, [this] { run(Command::About); }, Qt::QueuedConnection);
-    m_settingsAction = menu->addAction(QString());
-    m_settingsAction->setMenuRole(QAction::PreferencesRole);
-    connect(m_settingsAction, &QAction::triggered, this, [this] { run(Command::Settings); }, Qt::QueuedConnection);
-    m_menuTranslator = std::make_unique<ApplicationMenuTranslator>();
-    translateApplicationMenu();
-#endif
-}
-
-void ViewerWindow::translateApplicationMenu()
-{
-#ifdef Q_OS_MACOS
-    if (!m_menuTranslator)
-        return;
-    auto *translator = static_cast<ApplicationMenuTranslator *>(m_menuTranslator.get());
-    translator->about = commandText(Command::About).replace(QStringLiteral("ImageViewer"), QStringLiteral("%1"));
-    translator->settings = commandText(Command::Settings);
-    QCoreApplication::removeTranslator(translator);
-    QCoreApplication::installTranslator(translator); // after applyLanguage()'s catalogs: asked first
-    // A new text makes Qt name the items again, through the translator.
-    m_aboutAction->setText(commandText(Command::About));
-    m_settingsAction->setText(commandText(Command::Settings));
-#endif
-}
-
-void ViewerWindow::showContextMenu(const QPoint &globalPos)
-{
-    // Grouped like the menus of desktop applications (decision D-30): frequent file actions
-    // at the top level, view, image and colour controls in submenus, application last.
-    QMenu menu;
-    addCommand(&menu, Command::Open);
-    fillRecentMenu(menu.addMenu(commandText(Command::OpenRecent)));
-    addCommand(&menu, Command::ShowInFolder);
-    // The applications are looked up when the submenu opens (a scan of the system's registry).
-    QMenu *openWithMenu = menu.addMenu(commandText(Command::OpenWith));
-    openWithMenu->setEnabled(isCommandEnabled(Command::OpenWith));
-    connect(openWithMenu, &QMenu::aboutToShow, this, [this, openWithMenu] {
-        if (openWithMenu->isEmpty())
-            fillOpenWithMenu(openWithMenu);
-    });
-    menu.addSeparator();
-    addCommand(&menu, Command::CopyImage);
-    addCommand(&menu, Command::CopyPath);
-    menu.addSeparator();
-    addCommand(&menu, Command::Rename);
-    addCommand(&menu, Command::MoveToTrash);
-    addCommand(&menu, Command::DeletePermanently);
-    addCommand(&menu, Command::UndoTrash);
-    menu.addSeparator();
-
-    QMenu *view = menu.addMenu(tr("View"));
-    addCommand(view, Command::ZoomIn);
-    addCommand(view, Command::ZoomOut);
-    addCommand(view, Command::LockZoom);
-    addCommand(view, Command::Magnifier); // a closer look, with the zoom's commands (D-125)
-    view->addSeparator();
-    addCommand(view, Command::Fit);
-    addCommand(view, Command::FitWidth);
-    addCommand(view, Command::FitHeight);
-    addCommand(view, Command::Fill);
-    addCommand(view, Command::ActualSize);
-    view->addSeparator();
-    addCommand(view, Command::FullScreen);
-    addCommand(view, Command::Info);
-    addCommand(view, Command::InfoBar);
-    fillGridLinesMenu(view->addMenu(commandText(Command::GridLines)), true);
-    addCommand(view, Command::Checkerboard);
-    addCommand(view, Command::Gallery);
-    addCommand(view, Command::Toolbar);
-    view->addSeparator();
-    addCommand(view, Command::Slideshow);
-
-    QMenu *image = menu.addMenu(tr("Image"));
-    addCommand(image, Command::RotateCounterclockwise); // left, then right, as on the toolbar
-    addCommand(image, Command::RotateClockwise);
-    image->addSeparator();
-    addCommand(image, Command::FlipHorizontal);
-    addCommand(image, Command::FlipVertical);
-
-    //: "&&" is shown as a single "&".
-    QMenu *color = menu.addMenu(tr("Color && HDR"));
-    addCommand(color, Command::ExposureUp);
-    addCommand(color, Command::ExposureDown);
-    addCommand(color, Command::ExposureReset);
-    color->addSeparator();
-    addCommand(color, Command::ToneMap);
-    addCommand(color, Command::ClipWarning);
-    color->addSeparator();
-    addCommand(color, Command::ColorPicker); // a tool of colour (D-115)
-
-    QMenu *go = menu.addMenu(tr("Jump to"));
-    addCommand(go, Command::First);
-    addCommand(go, Command::Last);
-    go->addSeparator();
-    addCommand(go, Command::Previous);
-    addCommand(go, Command::Next);
-    go->addSeparator();
-    addCommand(go, Command::PlayPause);
-    addCommand(go, Command::PreviousFrame);
-    addCommand(go, Command::NextFrame);
-
-    menu.addSeparator();
-    addCommand(&menu, Command::Settings);
-    QMenu *help = menu.addMenu(tr("Help"));
-    addCommand(help, Command::About);
-    addCommand(help, Command::AboutQt);
-    menu.addSeparator();
-    addCommand(&menu, Command::Quit);
-
-    makeTransient(menu, this);
-    cancelPress(); // the menu takes the release of a left press held meanwhile
-    m_menuChoice = nullptr;
-    menu.exec(globalPos);
-    // What was chosen runs once the menu is gone, from the event loop, as a key's command does
-    // (D-85): run from inside the menu's own events, a dialog lost the focus on macOS.
-    if (std::function<void()> choice = std::exchange(m_menuChoice, nullptr))
-        QMetaObject::invokeMethod(this, std::move(choice), Qt::QueuedConnection);
-}
-
-void ViewerWindow::fillRecentMenu(QMenu *menu)
-{
-    // The one list of both menus, the context menu's submenu and the toolbar's (D-125), read when
-    // either opens: with the files other instances opened meanwhile.
-    m_recent = loadRecentFiles();
-    menu->setToolTipsVisible(true);
-    // Not checked for existence here (a network path can take seconds): openFile() reports
-    // a missing file and drops it from the list.
-    for (const QString &file : std::as_const(m_recent)) {
-        QString label = displayFileName(QFileInfo(file).fileName());
-        label.replace(QLatin1Char('&'), QStringLiteral("&&")); // not a mnemonic
-        QAction *action = menu->addAction(label);
-        // A file name is never markup: Qt would render "<font size=7>…" in a plain tooltip.
-        action->setToolTip(QStringLiteral("<p style='white-space:pre'>%1</p>")
-                               .arg(displayFileName(QDir::toNativeSeparators(file)).toHtmlEscaped()));
-        connect(action, &QAction::triggered, this, [this, file] { m_menuChoice = [this, file] { openFile(file); }; });
-    }
-    if (!menu->isEmpty())
-        menu->addSeparator();
-    addCommand(menu, Command::ClearRecent);
-}
-
-void ViewerWindow::showRecentMenu(const QPoint &globalPos)
-{
-    // The context menu's Open Recent as a menu of its own: the toolbar's button, or its command's key.
-    QMenu menu;
-    fillRecentMenu(&menu);
-    makeTransient(menu, this);
-    cancelPress();
-    m_menuChoice = nullptr;
-    menu.exec(globalPos);
-    if (std::function<void()> choice = std::exchange(m_menuChoice, nullptr))
-        QMetaObject::invokeMethod(this, std::move(choice), Qt::QueuedConnection);
+    const CommandInfo *info = commandForKey(e);
+    if (!info)
+        return false;
+    // Holding a toggle must not flip it back and forth, nor a held Delete trash a folder.
+    if (!e->isAutoRepeat() || info->repeats)
+        run(info->command);
+    return true;
 }
 
 void ViewerWindow::showOpenDialog()
@@ -665,40 +460,6 @@ void ViewerWindow::setGridLines(GridLines lines, bool notice)
         //: A notice after L, Shift+L or Ctrl+L. %1 is the choice, e.g. "Thirds" or "None".
         showNotice(tr("Grid lines: %1").arg(gridLinesName(lines)));
     requestUpdate();
-}
-
-void ViewerWindow::fillGridLinesMenu(QMenu *menu, bool withCommands)
-{
-    // The Settings' choices, the one shown ticked (the owner, D-135); in the View menu also the keys'
-    // commands, there with their keys.
-    auto *choices = new QActionGroup(menu);
-    for (int choice = int(GridLines::None); choice <= int(GridLines::ThirtySeconds); ++choice) {
-        const auto lines = GridLines(choice);
-        QAction *action = menu->addAction(gridLinesName(lines));
-        action->setCheckable(true);
-        action->setChecked(lines == m_settings.gridLines);
-        choices->addAction(action);
-        connect(action, &QAction::triggered, this, [this, lines] { m_menuChoice = [this, lines] { setGridLines(lines, false); }; });
-    }
-    if (!withCommands)
-        return;
-    menu->addSeparator();
-    addCommand(menu, Command::ShowGridLines);
-    addCommand(menu, Command::MoreGridLines);
-    addCommand(menu, Command::FewerGridLines);
-}
-
-void ViewerWindow::showGridLinesMenu(const QPoint &globalPos)
-{
-    // The choices as a menu of their own: the toolbar's button.
-    QMenu menu;
-    fillGridLinesMenu(&menu, false);
-    makeTransient(menu, this);
-    cancelPress();
-    m_menuChoice = nullptr;
-    menu.exec(globalPos);
-    if (std::function<void()> choice = std::exchange(m_menuChoice, nullptr))
-        QMetaObject::invokeMethod(this, std::move(choice), Qt::QueuedConnection);
 }
 
 void ViewerWindow::toggleCheckerboard()

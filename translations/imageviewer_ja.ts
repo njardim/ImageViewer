@@ -311,8 +311,12 @@
         <translation>なし</translation>
     </message>
     <message>
-        <source>Appearance</source>
-        <translation>外観</translation>
+        <source>Title bar</source>
+        <translation>タイトルバー</translation>
+    </message>
+    <message>
+        <source>Title bar text:</source>
+        <translation>タイトルバーのテキスト：</translation>
     </message>
     <message>
         <source>Toolbar</source>
@@ -392,10 +396,6 @@
     <message>
         <source>Background opacity:</source>
         <translation>背景の不透明度：</translation>
-    </message>
-    <message>
-        <source>Outline the text</source>
-        <translation>文字を縁取りする</translation>
     </message>
     <message>
         <source> s</source>
@@ -493,10 +493,6 @@
     <message>
         <source>Name, position, dimensions, file size and zoom</source>
         <translation>名前、位置、画像サイズ、ファイルサイズ、ズーム</translation>
-    </message>
-    <message>
-        <source>Title bar:</source>
-        <translation>タイトルバー：</translation>
     </message>
     <message>
         <source>Magnifier zoom:</source>
@@ -663,7 +659,7 @@
     </message>
     <message>
         <source>Application interface</source>
-        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
+        <extracomment>The Settings group of the window&apos;s own options: its size, its position, the grid lines over the image.</extracomment>
         <translation>アプリケーションのインターフェイス</translation>
     </message>
     <message>
@@ -1627,6 +1623,42 @@
     <message>
         <source>Help</source>
         <translation>ヘルプ</translation>
+    </message>
+    <message>
+        <source>File</source>
+        <comment>macOS menu bar</comment>
+        <extracomment>The title of macOS&apos;s standard File menu: as macOS names it in your language (German: Ablage).</extracomment>
+        <translation>ファイル</translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <comment>macOS menu bar</comment>
+        <extracomment>The title of macOS&apos;s standard Edit menu: as macOS names it in your language (German: Bearbeiten).</extracomment>
+        <translation>編集</translation>
+    </message>
+    <message>
+        <source>View</source>
+        <comment>macOS menu bar</comment>
+        <extracomment>The title of macOS&apos;s standard View menu: as macOS names it in your language (German: Darstellung).</extracomment>
+        <translation>表示</translation>
+    </message>
+    <message>
+        <source>Window</source>
+        <comment>macOS menu bar</comment>
+        <extracomment>The title of macOS&apos;s standard Window menu: as macOS names it in your language (German: Fenster).</extracomment>
+        <translation>ウインドウ</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <comment>macOS menu bar</comment>
+        <extracomment>The title of macOS&apos;s standard Help menu: as macOS names it in your language (German: Hilfe).</extracomment>
+        <translation>ヘルプ</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <comment>macOS menu bar</comment>
+        <extracomment>The macOS menu bar&apos;s Edit menu, its first item while nothing can be undone; once a file has been moved to the trash it reads &quot;Undo Move to Trash&quot;. As macOS names Undo in your language.</extracomment>
+        <translation>取り消す</translation>
     </message>
     <message>
         <source>Images (%1);;All files (*)</source>

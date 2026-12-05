@@ -6,7 +6,7 @@
 vcpkg_from_git(
     OUT_SOURCE_PATH SOURCE_PATH
     URL https://github.com/AcademySoftwareFoundation/openexr
-    REF 86687e5f34e3a164820c5e280259550e3ca87c92 # v3.5.4
+    REF 486e238dd28ba6fed22528005b05f9f15bef0cc0 # v3.5.5
     FETCH_REF "v${VERSION}"
     HEAD_REF main
 )

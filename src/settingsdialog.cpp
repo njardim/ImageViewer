@@ -148,11 +148,12 @@ void SettingsDialog::buildUi()
     tabs->addTab(general, tr("General"));
 
     // Window, in four groups (the owner, D-114, D-116, D-124, D-125): the application's interface (the
-    // window's size, place and title bar); the colours; the zoom; the overlay layers, what is drawn over
-    // the image: their opacity and their hiding, the one place for every element.
+    // window's size and place, the grid lines); the colours; the zoom; the overlay layers, what is drawn
+    // over the image: their opacity and their hiding, the one place for every element. The title bar's
+    // text is with the information it shows, in Information (the owner, D-137).
     auto *window = new QWidget;
     auto *windowLayout = new QVBoxLayout(window);
-    //: The Settings group of the window's own options: its size, its position, its title bar.
+    //: The Settings group of the window's own options: its size, its position, the grid lines over the image.
     auto *frameBox = new QGroupBox(tr("Application interface"));
     auto *frameForm = new QFormLayout(frameBox);
     m_rememberGeometry = new QCheckBox(tr("Remember the window size and position"));
@@ -161,19 +162,24 @@ void SettingsDialog::buildUi()
     m_windowFit->addItem(tr("Keep its size"), int(WindowFit::Never));
     m_windowFit->addItem(tr("Fit it to the first image"), int(WindowFit::FirstImage));
     m_windowFit->addItem(tr("Fit it to every image"), int(WindowFit::EveryImage));
-    frameForm->addRow(tr("Window size:"), m_windowFit);
     m_windowFitPercent = sizeBox(Settings::kMinWindowFitPercent, Settings::kMaxWindowFitPercent,
                                  //: Unit after a percentage of the screen's size; keep the leading space if your language separates it.
                                  tr(" % of the screen"));
-    frameForm->addRow(tr("At most:"), m_windowFitPercent);
+    // Beside the window's size, the most a fitted window may take of the screen, which waits while the
+    // window keeps its size (the owner, D-139: one row, the dialog shorter, as the grid lines' of D-135).
+    auto *windowFitLabel = new QLabel(tr("Window size:"));
+    windowFitLabel->setBuddy(m_windowFit);
+    auto *atMostLabel = new QLabel(tr("At most:"));
+    atMostLabel->setBuddy(m_windowFitPercent);
+    auto *windowFitRow = new QHBoxLayout;
+    windowFitRow->addWidget(m_windowFit);
+    windowFitRow->addSpacing(12);
+    windowFitRow->addWidget(atMostLabel);
+    windowFitRow->addWidget(m_windowFitPercent);
+    windowFitRow->addStretch();
+    frameForm->addRow(windowFitLabel, windowFitRow);
     connect(m_windowFit, &QComboBox::currentIndexChanged, this,
             [this] { m_windowFitPercent->setEnabled(WindowFit(m_windowFit->currentData().toInt()) != WindowFit::Never); });
-    m_titleMode = new QComboBox;
-    m_titleMode->addItem(tr("The file name"), int(TitleMode::Name));
-    m_titleMode->addItem(tr("Name, position and dimensions"), int(TitleMode::Details));
-    m_titleMode->addItem(tr("Name, position, dimensions, file size and zoom"), int(TitleMode::Everything));
-    m_titleMode->addItem(tr("The same as the information bar"), int(TitleMode::InfoBar));
-    frameForm->addRow(tr("Title bar:"), m_titleMode);
     // The grid lines over the image, the group's last row (the owner, D-132): how many parts, and beside
     // them the lines' size, which waits while there are none (the owner, D-135: one row, the dialog
     // shorter).
@@ -268,12 +274,14 @@ void SettingsDialog::buildUi()
     windowLayout->addStretch();
     tabs->addTab(window, tr("Window"));
 
-    // Information (D-34): the detailed panel and the compact information bar at the top, a group each.
+    // Information (D-34): the detailed panel and the compact information bar at the top, a group each,
+    // each ending with its hiding while the pointer is still (the owner, D-139), then the title bar's
+    // text (D-137).
     auto *information = new QWidget;
     auto *informationLayout = new QVBoxLayout(information);
     auto *panelBox = new QGroupBox(tr("Information panel"));
     auto *panelForm = new QFormLayout(panelBox);
-    m_showInfo = new QCheckBox; // its text names the command's shortcut (updateShortcutLabels)
+    m_showInfo = new QCheckBox; // its text names the command's shortcut (refreshShortcutTexts)
     panelForm->addRow(m_showInfo);
     m_histogram = new QComboBox; // at the top of the panel (D-115)
     //: The information panel's histogram: the red, green and blue channels.
@@ -283,10 +291,12 @@ void SettingsDialog::buildUi()
     //: The information panel's histogram: not shown.
     m_histogram->addItem(tr("None", "histogram"), int(HistogramMode::Off));
     panelForm->addRow(tr("Histogram:"), m_histogram);
+    m_panelAutoHide = new QCheckBox(tr("Auto-hide the information panel"));
+    panelForm->addRow(m_panelAutoHide);
     informationLayout->addWidget(panelBox);
     auto *infoBarBox = new QGroupBox(tr("Information bar"));
     auto *infoBarForm = new QFormLayout(infoBarBox);
-    m_showInfoBar = new QCheckBox; // its text names the command's shortcut (updateShortcutLabels)
+    m_showInfoBar = new QCheckBox; // its text names the command's shortcut (refreshShortcutTexts)
     infoBarForm->addRow(m_showInfoBar);
     // One choice for a window and full screen; never is the box above, and I (the owner, D-113).
     m_infoBarVisibility = new QComboBox;
@@ -310,17 +320,30 @@ void SettingsDialog::buildUi()
     fieldsRow->addWidget(m_infoBarFields, 1);
     fieldsRow->addLayout(moveButtons);
     infoBarForm->addRow(tr("Fields:"), fieldsRow);
-    informationLayout->addWidget(infoBarBox);
-    // One look for both panels (D-49).
-    auto *styleBox = new QGroupBox(tr("Appearance"));
-    auto *styleForm = new QFormLayout(styleBox);
-    m_overlayOutline = new QCheckBox(tr("Outline the text"));
-    styleForm->addRow(m_overlayOutline);
-    m_panelAutoHide = new QCheckBox(tr("Auto-hide the information panel"));
-    styleForm->addRow(m_panelAutoHide);
     m_infoBarAutoHide = new QCheckBox(tr("Auto-hide the information bar"));
-    styleForm->addRow(m_infoBarAutoHide);
-    informationLayout->addWidget(styleBox);
+    infoBarForm->addRow(m_infoBarAutoHide);
+    informationLayout->addWidget(infoBarBox);
+    // What the title bar says (D-51, D-58), after the information bar, whose fields it can show (the
+    // owner, D-137).
+    auto *titleBox = new QGroupBox(tr("Title bar"));
+    auto *titleForm = new QFormLayout(titleBox);
+    m_titleMode = new QComboBox;
+    m_titleMode->addItem(tr("The file name"), int(TitleMode::Name));
+    m_titleMode->addItem(tr("Name, position and dimensions"), int(TitleMode::Details));
+    m_titleMode->addItem(tr("Name, position, dimensions, file size and zoom"), int(TitleMode::Everything));
+    m_titleMode->addItem(tr("The same as the information bar"), int(TitleMode::InfoBar));
+    titleForm->addRow(tr("Title bar text:"), m_titleMode);
+    informationLayout->addWidget(titleBox);
+    // Dormant, not deleted (the owner, D-139): the "Appearance" group and its one option, the text's
+    // outline over HDR highlights (D-58), commented out until the owner wants them back; the drawing of
+    // the outline stays in overlays.cpp, and the setting stays at its default, off (Settings::load()). To
+    // bring them back, undo the comments marked D-139 here, in setValues() and settings(), in the
+    // dialog's members (settings.h) and in Settings::load() and save().
+    // auto *styleBox = new QGroupBox(tr("Appearance"));
+    // auto *styleForm = new QFormLayout(styleBox);
+    // m_overlayOutline = new QCheckBox(tr("Outline the text"));
+    // styleForm->addRow(m_overlayOutline);
+    // informationLayout->addWidget(styleBox);
     informationLayout->addStretch();
     tabs->addTab(information, tr("Information"));
 
@@ -371,6 +394,12 @@ void SettingsDialog::buildUi()
     connect(m_folderFilter, &QComboBox::currentIndexChanged, m_filterExtensions, [this] {
         m_filterExtensions->setEnabled(FolderFilter(m_folderFilter->currentData().toInt()) == FolderFilter::Extensions);
     });
+    // Chosen by the user, "Specify extensions" gives its field the focus at once, the caret blinking in
+    // it (the owner, D-137); not when the dialog shows the stored choice. Once the list has closed.
+    connect(m_folderFilter, &QComboBox::activated, m_filterExtensions, [this] {
+        if (FolderFilter(m_folderFilter->currentData().toInt()) == FolderFilter::Extensions)
+            m_filterExtensions->setFocus(Qt::OtherFocusReason);
+    }, Qt::QueuedConnection);
     auto *filterRow = new QHBoxLayout;
     filterRow->addWidget(m_folderFilter);
     filterRow->addWidget(m_filterExtensions, 1);
@@ -622,7 +651,7 @@ void SettingsDialog::setValues(const Settings &settings)
     fitInfoBarFields();
     m_backgroundOpacity->setValue(settings.backgroundOpacity);
     m_textOpacity->setValue(settings.textOpacity);
-    m_overlayOutline->setChecked(settings.overlayOutline);
+    // m_overlayOutline->setChecked(settings.overlayOutline); // dormant (D-139)
     m_pointerAutoHide->setChecked(settings.pointerAutoHide);
     m_loop->setChecked(settings.loop);
     m_sideZones->setChecked(settings.sideZones);
@@ -757,7 +786,7 @@ Settings SettingsDialog::settings() const
     }
     s.backgroundOpacity = m_backgroundOpacity->value();
     s.textOpacity = m_textOpacity->value();
-    s.overlayOutline = m_overlayOutline->isChecked();
+    // s.overlayOutline = m_overlayOutline->isChecked(); // dormant (D-139)
     s.loop = m_loop->isChecked();
     s.sideZones = m_sideZones->isChecked();
     s.sideZoneWidth = m_sideZoneWidth->value();

@@ -13,10 +13,12 @@ In the idle round, first the menu bar (D-96, D-136): its menus and every item, i
 menu as it is shown, opened), with none of AppKit's own (Enter Full Screen, Start Dictation,
 Emoji & Symbols, AutoFill, Writing Tools); the application
 menu's Check for Updates, About ImageViewer, a separator, Settings… (our words, not Qt's
-"Preferences..."), a separator; the keys its items show; About and Settings open their windows;
-an item chosen with the mouse gives its command once, and so does a key that an item shows,
-whichever of the window and the menu bar takes it (the viewer's log of its commands). Then the
-window's close button, which must quit the viewer as before.
+"Preferences..."), a separator, and no Services (D-139); the keys its items show; About and
+Settings open their windows; an item chosen with the mouse gives its command once, and so does a
+key that an item shows, whichever of the window and the menu bar takes it (the viewer's log of its
+commands); Edit's first item reads Undo, then Undo Move to Trash once the image is moved to the
+trash, and Undo again once that is undone through it (D-139). Then the window's close button,
+which must quit the viewer as before.
 
 Meant for CI machines: macOS keeps preferences in cfprefsd, which no environment variable
 redirects, so the viewer runs with the user's own preferences and saves its session there.
@@ -57,10 +59,10 @@ def osascript(script):
 
 # The menu bar on macOS (D-136): its menus, and each one's items in order ("missing value": a separator).
 MENUS = ["Apple", "ImageViewer", "File", "Edit", "View", "Image", "Color & HDR", "Jump to", "Window", "Help"]
-ITEMS = {  # the context menu's groups, in its order and its words (D-137)
+ITEMS = {  # the context menu's groups, in its order and its words (D-137), but Edit's (D-139)
     "File": ["Open…", "Open Recent", "Show in Finder", "Open With", "missing value", "Rename…", "Move to Trash…",
              "Delete Permanently…"],
-    "Edit": ["Copy Image", "Copy File Path", "missing value", "Undo Move to Trash"],
+    "Edit": ["Undo", "missing value", "Copy Image", "Copy File Path"],  # "Undo" with nothing to undo
     "View": ["Magnifier", "Zoom In", "Zoom Out", "Lock Zoom", "missing value", "Fit to Window", "Fit to Width",
              "Fit to Height", "Fill Window", "Actual Size (100 %)", "missing value", "Gallery", "Toolbar",
              "Information Panel", "Information Bar", "Grid Lines", "Checkerboard Background", "missing value",
@@ -71,7 +73,7 @@ ITEMS = {  # the context menu's groups, in its order and its words (D-137)
     "Jump to": ["First Image", "Last Image", "missing value", "Previous Image", "Next Image", "missing value", "Pause",
                 "Previous Frame", "Next Frame"],
     "Window": ["Minimize", "Full Screen"],
-    "Help": ["About Qt", "About ImageViewer"],
+    "Help": ["About ImageViewer", "About Qt"],
 }
 # Keys the items show: the character and the modifiers as the accessibility API gives them
 # (0: ⌘; 4: ⌃⌘; 8: no ⌘).
@@ -117,6 +119,8 @@ def check_menu_bar(pid, log_path):
     expected = ["Check for Updates", "About ImageViewer", "missing value", "Settings…", "missing value"]
     if items[:5] != expected:
         problems.append(f"the application menu begins {items[:5]!r}, not {expected!r}")
+    if "Services" in items or any(a == b == "missing value" for a, b in zip(items, items[1:])):
+        problems.append(f"the application menu has Services, or two separators together: {items!r}")
     for menu, expected in ITEMS.items():
         ok, names = osascript(process + f'name of every menu item of menu 1 of menu bar item "{menu}" of menu bar 1\nend tell')
         items = names.split(", ") if ok else [names]
@@ -169,6 +173,47 @@ def check_menu_bar(pid, log_path):
         if failure := once(log_path, command, action):
             return f"{label}: {failure}"
         print(f"menu bar: {label} gives {command} once")
+
+    # Edit's first item (the owner, D-139): "Undo" while there is nothing to undo, "Undo Move to Trash"
+    # once the image is in the trash (File > Move to Trash, its confirmation, when it asks, accepted
+    # with Return, its default button), and "Undo" again once the item itself has undone it.
+    edit = 'menu 1 of menu bar item "Edit" of menu bar 1'
+
+    def first_edit_item():
+        ok, name = osascript(process + f'set frontmost to true\nclick menu bar item "Edit" of menu bar 1\ndelay 0.5\n'
+                                       f'set shown to name of menu item 1 of {edit}\nkey code 53\nreturn shown\nend tell')
+        return name if ok else f"unreadable: {name}"
+
+    def windows():
+        ok, count = osascript(process + "count of windows\nend tell")
+        return int(count) if ok and count.isdigit() else 0
+
+    ok, output = osascript(process + 'set frontmost to true\nclick (first menu item of menu 1 of menu bar item "File" '
+                                     'of menu bar 1 whose name starts with "Move to Trash")\nend tell')
+    if not ok:
+        return f"File > Move to Trash could not be chosen: {output}"
+    for _ in range(40):
+        time.sleep(0.25)
+        if not os.path.exists(image):
+            break
+        if windows() > 1:  # the confirmation (Return alone, without it, would be Rename's key)
+            osascript(process + "set frontmost to true\nkey code 36\nend tell")
+            for _ in range(20):
+                time.sleep(0.25)
+                if not os.path.exists(image):
+                    break
+            break
+    if os.path.exists(image):
+        return "File > Move to Trash did not move the image to the trash"
+    if (name := first_edit_item()) != "Undo Move to Trash":
+        return f"with the image in the trash, Edit's first item reads {name!r}, not 'Undo Move to Trash'"
+    if failure := once(log_path, "UndoTrash", click(f'menu item "Undo Move to Trash" of {edit}')):
+        return f"Edit > Undo Move to Trash: {failure}"
+    if not os.path.exists(image):
+        return "Edit > Undo Move to Trash did not bring the image back"
+    if (name := first_edit_item()) != "Undo":
+        return f"once undone, Edit's first item reads {name!r}, not 'Undo'"
+    print("menu bar: Edit's first item reads Undo, Undo Move to Trash with the image in the trash, Undo once undone")
 
     for menu_path, item, title in ((app_menu, "About ImageViewer", "About ImageViewer"), (app_menu, "Settings…", "Settings"),
                                    ('menu 1 of menu bar item "Help" of menu bar 1', "About ImageViewer", "About ImageViewer")):

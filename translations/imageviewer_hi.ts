@@ -319,10 +319,6 @@
         <translation>टाइटल बार का टेक्स्ट:</translation>
     </message>
     <message>
-        <source>Appearance</source>
-        <translation>रूप</translation>
-    </message>
-    <message>
         <source>Toolbar</source>
         <translation>टूलबार</translation>
     </message>
@@ -400,10 +396,6 @@
     <message>
         <source>Background opacity:</source>
         <translation>पृष्ठभूमि की अपारदर्शिता:</translation>
-    </message>
-    <message>
-        <source>Outline the text</source>
-        <translation>टेक्स्ट की रूपरेखा बनाएँ</translation>
     </message>
     <message>
         <source> s</source>
@@ -1661,6 +1653,12 @@
         <comment>macOS menu bar</comment>
         <extracomment>The title of macOS&apos;s standard Help menu: as macOS names it in your language (German: Hilfe).</extracomment>
         <translation>सहायता</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <comment>macOS menu bar</comment>
+        <extracomment>The macOS menu bar&apos;s Edit menu, its first item while nothing can be undone; once a file has been moved to the trash it reads &quot;Undo Move to Trash&quot;. As macOS names Undo in your language.</extracomment>
+        <translation>पूर्ववत करें</translation>
     </message>
     <message>
         <source>Images (%1);;All files (*)</source>

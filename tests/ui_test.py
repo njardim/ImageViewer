@@ -578,8 +578,9 @@ try:
                 fail("Ctrl+, did not open the Settings dialog")
             xdotool("windowfocus", "--sync", dialog)
             # It opens on Shortcuts, where it closed before the restart (D-84): four tabs on, past About
-            # (D-130), General and Window, Information; past the panel's box and its histogram, the information bar's.
-            xdotool("key", "ctrl+Tab", "ctrl+Tab", "ctrl+Tab", "ctrl+Tab", "Tab", "Tab", "Tab", "space")
+            # (D-130), General and Window, Information; past the panel's box, its histogram and its auto-hide
+            # (D-139), the information bar's.
+            xdotool("key", "ctrl+Tab", "ctrl+Tab", "ctrl+Tab", "ctrl+Tab", "Tab", "Tab", "Tab", "Tab", "space")
             info = dict(line.split("=", 1) for line in xdotool("getwindowgeometry", "--shell", dialog).stdout.split())
             xdotool("mousemove", "--sync", str(int(info["X"]) + int(info["WIDTH"]) - 50),
                     str(int(info["Y"]) + int(info["HEIGHT"]) - 24))

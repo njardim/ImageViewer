@@ -315,10 +315,6 @@
         <translation>Geen</translation>
     </message>
     <message>
-        <source>Appearance</source>
-        <translation>Uiterlijk</translation>
-    </message>
-    <message>
         <source>Toolbar</source>
         <translation>Werkbalk</translation>
     </message>
@@ -798,10 +794,6 @@
     <message>
         <source>Background opacity:</source>
         <translation>Dekking achtergrond:</translation>
-    </message>
-    <message>
-        <source>Outline the text</source>
-        <translation>De tekst omlijnen</translation>
     </message>
     <message>
         <source> s</source>
@@ -1567,6 +1559,12 @@
         <comment>macOS menu bar</comment>
         <extracomment>The title of macOS&apos;s standard Help menu: as macOS names it in your language (German: Hilfe).</extracomment>
         <translation>Help</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <comment>macOS menu bar</comment>
+        <extracomment>The macOS menu bar&apos;s Edit menu, its first item while nothing can be undone; once a file has been moved to the trash it reads &quot;Undo Move to Trash&quot;. As macOS names Undo in your language.</extracomment>
+        <translation>Ongedaan maken</translation>
     </message>
     <message>
         <source>Jump to</source>

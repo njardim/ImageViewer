@@ -315,10 +315,6 @@
         <translation>Nincs</translation>
     </message>
     <message>
-        <source>Appearance</source>
-        <translation>Megjelenés</translation>
-    </message>
-    <message>
         <source>Toolbar</source>
         <translation>Eszköztár</translation>
     </message>
@@ -798,10 +794,6 @@
     <message>
         <source>Background opacity:</source>
         <translation>Háttér átlátszatlansága:</translation>
-    </message>
-    <message>
-        <source>Outline the text</source>
-        <translation>Szöveg körvonalazása</translation>
     </message>
     <message>
         <source> s</source>
@@ -1567,6 +1559,12 @@
         <comment>macOS menu bar</comment>
         <extracomment>The title of macOS&apos;s standard Help menu: as macOS names it in your language (German: Hilfe).</extracomment>
         <translation>Súgó</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <comment>macOS menu bar</comment>
+        <extracomment>The macOS menu bar&apos;s Edit menu, its first item while nothing can be undone; once a file has been moved to the trash it reads &quot;Undo Move to Trash&quot;. As macOS names Undo in your language.</extracomment>
+        <translation>Visszavonás</translation>
     </message>
     <message>
         <source>Jump to</source>

@@ -315,10 +315,6 @@
         <translation>Κανένα</translation>
     </message>
     <message>
-        <source>Appearance</source>
-        <translation>Εμφάνιση</translation>
-    </message>
-    <message>
         <source>Toolbar</source>
         <translation>Γραμμή εργαλείων</translation>
     </message>
@@ -798,10 +794,6 @@
     <message>
         <source>Background opacity:</source>
         <translation>Αδιαφάνεια φόντου:</translation>
-    </message>
-    <message>
-        <source>Outline the text</source>
-        <translation>Περίγραμμα στο κείμενο</translation>
     </message>
     <message>
         <source> s</source>
@@ -1567,6 +1559,12 @@
         <comment>macOS menu bar</comment>
         <extracomment>The title of macOS&apos;s standard Help menu: as macOS names it in your language (German: Hilfe).</extracomment>
         <translation>Βοήθεια</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <comment>macOS menu bar</comment>
+        <extracomment>The macOS menu bar&apos;s Edit menu, its first item while nothing can be undone; once a file has been moved to the trash it reads &quot;Undo Move to Trash&quot;. As macOS names Undo in your language.</extracomment>
+        <translation>Αναίρεση</translation>
     </message>
     <message>
         <source>Jump to</source>

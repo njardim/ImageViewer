@@ -319,10 +319,6 @@
         <translation>Văn bản thanh tiêu đề:</translation>
     </message>
     <message>
-        <source>Appearance</source>
-        <translation>Hình thức</translation>
-    </message>
-    <message>
         <source>Toolbar</source>
         <translation>Thanh công cụ</translation>
     </message>
@@ -400,10 +396,6 @@
     <message>
         <source>Background opacity:</source>
         <translation>Độ mờ đục của nền:</translation>
-    </message>
-    <message>
-        <source>Outline the text</source>
-        <translation>Tạo viền cho văn bản</translation>
     </message>
     <message>
         <source> s</source>
@@ -1661,6 +1653,12 @@
         <comment>macOS menu bar</comment>
         <extracomment>The title of macOS&apos;s standard Help menu: as macOS names it in your language (German: Hilfe).</extracomment>
         <translation>Trợ giúp</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <comment>macOS menu bar</comment>
+        <extracomment>The macOS menu bar&apos;s Edit menu, its first item while nothing can be undone; once a file has been moved to the trash it reads &quot;Undo Move to Trash&quot;. As macOS names Undo in your language.</extracomment>
+        <translation>Hoàn tác</translation>
     </message>
     <message>
         <source>Images (%1);;All files (*)</source>

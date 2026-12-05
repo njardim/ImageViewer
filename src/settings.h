@@ -110,7 +110,8 @@ struct Settings {
     bool infoBarAutoHide = false;    // the information bar hides while the pointer is still
     bool panelAutoHide = false;      // the information panel likewise (its notices stay)
     QList<InfoBarField> infoBarFields = defaultInfoBarFields(); // shown, in this order
-    bool overlayOutline = false;       // dark outline around the text, for HDR highlights (D-58)
+    bool overlayOutline = false;       // dark outline around the text, for HDR highlights (D-58); dormant
+                                       // (D-139): no option shows it, nothing loads or saves it
     // Navigation
     bool loop = true;          // wrap from the last image to the first and back: keys, mouse, slideshow, gallery
     bool sideZones = true;     // click the left/right edge of the window for previous/next
@@ -406,7 +407,7 @@ private:
     QListWidget *m_infoBarFields = nullptr;
     QSpinBox *m_backgroundOpacity = nullptr;
     QSpinBox *m_textOpacity = nullptr;
-    QCheckBox *m_overlayOutline = nullptr;
+    // QCheckBox *m_overlayOutline = nullptr; // dormant (D-139)
     QCheckBox *m_pointerAutoHide = nullptr;
     QCheckBox *m_loop = nullptr;
     QCheckBox *m_sideZones = nullptr;

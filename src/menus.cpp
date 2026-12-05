@@ -58,6 +58,33 @@ public:
         return {};
     }
 };
+
+// AppKit adds items of its own to a menu it takes for the Edit menu, once the application has launched
+// and again when it likes: AutoFill (macOS 14), Writing Tools (macOS 15, with Apple Intelligence),
+// whatever a later macOS adds. No default leaves AutoFill out, as prepareMenuBar()'s do for the others.
+// The owner's Edit menu has none of them (D-136): Writing Tools is asked not to come, and every item
+// Qt did not make (Qt's are of its class QCocoaNSMenuItem, separators included) is removed. Nothing is
+// removed if a Qt of the future names its class otherwise (quit_test.py on CI tells).
+void removeAppKitItems(QMenu *menu)
+{
+    const auto native = reinterpret_cast<id>(menu->toNSMenu());
+    const Class qtItem = objc_lookUpClass("QCocoaNSMenuItem");
+    if (!native || !qtItem)
+        return;
+    const auto responds = reinterpret_cast<BOOL (*)(id, SEL, SEL)>(objc_msgSend);
+    const auto setFlag = reinterpret_cast<void (*)(id, SEL, BOOL)>(objc_msgSend);
+    const SEL writingTools = sel_registerName("setAutomaticallyInsertsWritingToolsItems:"); // macOS 15
+    if (responds(native, sel_registerName("respondsToSelector:"), writingTools))
+        setFlag(native, writingTools, NO);
+    const auto count = reinterpret_cast<long (*)(id, SEL)>(objc_msgSend);
+    const auto itemAt = reinterpret_cast<id (*)(id, SEL, long)>(objc_msgSend);
+    const auto isKindOf = reinterpret_cast<BOOL (*)(id, SEL, Class)>(objc_msgSend);
+    const auto removeAt = reinterpret_cast<void (*)(id, SEL, long)>(objc_msgSend);
+    for (long i = count(native, sel_registerName("numberOfItems")) - 1; i >= 0; --i) {
+        if (!isKindOf(itemAt(native, sel_registerName("itemAtIndex:"), i), sel_registerName("isKindOfClass:"), qtItem))
+            removeAt(native, sel_registerName("removeItemAtIndex:"), i);
+    }
+}
 #endif
 
 } // namespace
@@ -378,6 +405,13 @@ void ViewerWindow::installMenuBar()
 
     for (QMenu *menu : {bar.file, bar.edit, bar.view, bar.image, bar.color, bar.window, bar.help})
         connect(menu, &QMenu::aboutToShow, this, &ViewerWindow::updateMenuBar);
+    // AppKit's items out of the Edit menu: before it opens, and after AppKit may have added them, at the
+    // launch and when Qt sets the menu bar again for a window (queued: after Qt).
+    const auto editMenuAsOurs = [this] { removeAppKitItems(m_menuBar.edit); };
+    removeAppKitItems(bar.edit);
+    connect(bar.edit, &QMenu::aboutToShow, this, editMenuAsOurs);
+    connect(qGuiApp, &QGuiApplication::applicationStateChanged, this, editMenuAsOurs, Qt::QueuedConnection);
+    connect(qGuiApp, &QGuiApplication::focusWindowChanged, this, editMenuAsOurs, Qt::QueuedConnection);
     // What an item chose runs once its menu is gone, as with the context menu (D-85): the system calls
     // the item once its menu has closed, and the queue lets the item's own handler choose first. A key
     // the menu bar took while a menu of ours was open does nothing, as before it had one.

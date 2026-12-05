@@ -9,8 +9,9 @@ crash report for it. Two rounds: right after the image appears (a preload is usu
 decoding) and after the application has gone idle. A failing round is run again under lldb,
 which prints every thread's backtrace at the crash. A viewer still running after a quit
 that was sent fails too; only a machine that refuses every route skips the test.
-In the idle round, first the menu bar (D-96, D-136): its menus and every item, in order, with
-none of AppKit's own (Enter Full Screen, Start Dictation, Emoji & Symbols); the application
+In the idle round, first the menu bar (D-96, D-136): its menus and every item, in order (the Edit
+menu as it is shown, opened), with none of AppKit's own (Enter Full Screen, Start Dictation,
+Emoji & Symbols, AutoFill, Writing Tools); the application
 menu's About ImageViewer, Check for Updates, a separator, Settings… (our words, not Qt's
 "Preferences..."), a separator; the keys its items show; About and Settings open their windows;
 an item chosen with the mouse gives its command once, and so does a key that an item shows,
@@ -117,6 +118,15 @@ def check_menu_bar(pid, log_path):
     for menu, expected in ITEMS.items():
         ok, names = osascript(process + f'name of every menu item of menu 1 of menu bar item "{menu}" of menu bar 1\nend tell')
         items = names.split(", ") if ok else [names]
+        if menu == "Edit":
+            # As it is shown: AppKit adds items of its own (AutoFill, Writing Tools), which the viewer
+            # removes before the menu opens; closed, the menu may hold them for a moment.
+            if items != expected:
+                print(f"menu bar: Edit, closed: {items!r}")
+            ok, names = osascript(process + 'set frontmost to true\nclick menu bar item "Edit" of menu bar 1\ndelay 0.5\n'
+                                            'set shown to name of every menu item of menu 1 of menu bar item "Edit" of menu bar 1\n'
+                                            'key code 53\nreturn shown\nend tell')
+            items = names.split(", ") if ok else [names]
         if menu == "Help":  # the system's search field, when it shows, is an item without a name
             items = [item for item in items if item != "missing value"]
         if menu == "File":  # without the confirmation of Settings, Move to Trash has no "…"

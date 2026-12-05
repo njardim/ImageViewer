@@ -982,7 +982,7 @@ Nuno's adjustments after 0.4 (D-58):
 - [x] The menu bar on macOS: File, Edit, View (Jump to inside), Image, Color & HDR, Window and Help; Check for Updates in the application menu; ⌘O, ⌘M and ⌃⌘F; none of AppKit's own items; a key acts once (D-136) `[test: Linux suites; macOS: quit_test.py on CI, run 47457990907; the owner's Mac pending]`
 - [x] The owner's round on the menus and the Settings: Check for Updates before About; the menu bar in the context menu's words and order (Edit, Jump to after Color & HDR, Help); the Magnifier, the Gallery and the Toolbar first in their groups; "Title bar" on the Information tab; the caret in the extensions field at once (D-137 (2)–(6)) `[test: ui_test.py; quit_test.py on CI's Mac]`
 - [x] "Set as Default Image Viewer" recorded for the installers (Phase 4, D-137 (1))
-- [ ] The review before 1.3's pull request (D-35, §11; D-137 (7)): one macOS bug (Finder's file during the welcome screen), the vertex shader's uniform block, five comments; tests and CI
+- [x] The review before 1.3's pull request (D-35, §11; D-137 (7)): one macOS bug (Finder's file during the welcome screen), the vertex shader's uniform block, five comments `[test: built against Qt 6.12.1 without warnings; unit_tests, smoke.sh, fuzz_smoke.py (1140 files), render_test, screen_test, ui_test, ui_views_test and animation_test on Vulkan and OpenGL; check_translations --require-complete; under AddressSanitizer and UBSan the unit tests, smoke.sh, fuzz_smoke.py, ui_test and ui_views_test without one report; the audit with every check, status 0; CI green on the 3 systems at 7385114, packages verified]`
 - [ ] 1.3's pull request; the owner merges it and publishes `v1.3`
 
 ### Release 1.4 (planned, D-133)

@@ -1,4 +1,4 @@
-// ViewerWindow, part 9: the pointer's tools (D-08: split from input.cpp when it reached its
+// ViewerWindow, part 7: the pointer's tools (D-08: split from input.cpp when it reached its
 // threshold, D-126). The color picker's work with the pointer (D-115): the pixel under it, a click
 // that picks (input.cpp gives it the press), its panel, the file's own value read again and the copies
 // of its values; and the magnifier's (D-125 to D-127): on and off, its lens under the pointer, its

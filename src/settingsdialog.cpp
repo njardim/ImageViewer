@@ -269,7 +269,7 @@ void SettingsDialog::buildUi()
     auto *informationLayout = new QVBoxLayout(information);
     auto *panelBox = new QGroupBox(tr("Information panel"));
     auto *panelForm = new QFormLayout(panelBox);
-    m_showInfo = new QCheckBox; // its text names the command's shortcut (updateShortcutLabels)
+    m_showInfo = new QCheckBox; // its text names the command's shortcut (refreshShortcutTexts)
     panelForm->addRow(m_showInfo);
     m_histogram = new QComboBox; // at the top of the panel (D-115)
     //: The information panel's histogram: the red, green and blue channels.
@@ -282,7 +282,7 @@ void SettingsDialog::buildUi()
     informationLayout->addWidget(panelBox);
     auto *infoBarBox = new QGroupBox(tr("Information bar"));
     auto *infoBarForm = new QFormLayout(infoBarBox);
-    m_showInfoBar = new QCheckBox; // its text names the command's shortcut (updateShortcutLabels)
+    m_showInfoBar = new QCheckBox; // its text names the command's shortcut (refreshShortcutTexts)
     infoBarForm->addRow(m_showInfoBar);
     // One choice for a window and full screen; never is the box above, and I (the owner, D-113).
     m_infoBarVisibility = new QComboBox;

@@ -31,6 +31,7 @@
 #include <cstdio>
 #include <limits>
 #include <memory>
+#include <utility>
 
 #if defined(Q_OS_WIN)
 #define NOMINMAX
@@ -53,16 +54,29 @@ namespace {
 constexpr int kWelcomeSide = 512; // the welcome screen's logo, logical pixels (the owner, D-113)
 constexpr int kWelcomeMs = 2000;   // ...and how long it shows
 
-// macOS delivers files opened from Finder as QFileOpenEvent, not argv.
+// macOS delivers files opened from Finder as QFileOpenEvent, not argv. Until the window is shown
+// (after the welcome screen's 2 s, D-113) the file waits, and then wins over the last image that
+// would be reopened: Finder's file arrives as soon as the event loop runs.
 class FileOpenFilter : public QObject {
 public:
     explicit FileOpenFilter(ViewerWindow *window) : m_window(window) {}
+
+    // The window is shown: from now on a file opens at once. The file that waited, if any.
+    QString takeWaiting()
+    {
+        m_shown = true;
+        return std::exchange(m_waiting, QString());
+    }
 
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override
     {
         if (event->type() == QEvent::FileOpen) {
-            m_window->openFile(static_cast<QFileOpenEvent *>(event)->file());
+            const QString file = static_cast<QFileOpenEvent *>(event)->file();
+            if (m_shown)
+                m_window->openFile(file);
+            else
+                m_waiting = file;
             return true;
         }
         return QObject::eventFilter(watched, event);
@@ -70,6 +84,8 @@ protected:
 
 private:
     ViewerWindow *m_window;
+    QString m_waiting;
+    bool m_shown = false;
 };
 
 // `imageviewer --info <file>`: decode headlessly and report what the colour
@@ -608,9 +624,11 @@ int main(int argc, char *argv[])
     FileOpenFilter fileOpenFilter(&window);
     app->installEventFilter(&fileOpenFilter);
     const SessionState session = SessionState::load();
-    const auto start = [&window, &session, &files, &settings] {
+    const auto start = [&window, &fileOpenFilter, &session, &files, &settings] {
         window.showRestored(session);
-        if (!files.isEmpty())
+        if (const QString opened = fileOpenFilter.takeWaiting(); !opened.isEmpty())
+            window.openFile(opened);
+        else if (!files.isEmpty())
             window.openFile(files.first());
         else if (settings.reopenLastImage && !session.lastFile.isEmpty() && QFileInfo::exists(session.lastFile))
             window.openFile(session.lastFile);

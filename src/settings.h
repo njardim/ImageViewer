@@ -137,7 +137,7 @@ struct Settings {
     bool toolbarAutoHide = false;     // it hides while the pointer is still; the user opts in
     QStringList toolbarButtons = defaultToolbarButtons(); // command keys (D-52), kToolbarSeparator between groups
     // Color & HDR
-    bool toneMap = true;       // BT.2390 tone mapping (a toggle, T)
+    bool toneMap = true;       // BT.2390 tone mapping (a toggle, Ctrl+T)
     bool clipWarning = false;  // clipped or tone-mapped pixels shown in magenta (a toggle, C)
     Renderer::OutputPreference output = Renderer::OutputPreference::Automatic;
     // Shortcuts (D-52): the user's own, per command key; a command not listed has its defaults.

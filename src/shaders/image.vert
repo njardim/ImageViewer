@@ -5,7 +5,8 @@ layout(location = 1) in vec2 texcoord;
 
 layout(location = 0) out vec2 v_texcoord;
 
-// Must match image.frag and Renderer::Uniforms.
+// Must match image.frag and Renderer::Uniforms, member for member: one block in both stages (an
+// OpenGL program links the two stages' blocks of one name only when they are declared alike).
 layout(std140, binding = 0) uniform Params {
     mat4 clipCorrection; // pixels -> clip space, includes QRhi::clipSpaceCorrMatrix()
     vec4 adjust;         // x: exposure multiplier, y: output scale, z: output peak, w: unused
@@ -26,6 +27,10 @@ layout(std140, binding = 0) uniform Params {
     vec4 currentRect;
     vec4 pickedRect;
     vec4 pickedColour;
+    vec4 lens;           // the magnifier: see image.frag
+    vec4 lensRing;
+    vec4 lensTexture;
+    vec4 grid;           // the grid lines: see image.frag
 };
 
 out gl_PerVertex { vec4 gl_Position; };

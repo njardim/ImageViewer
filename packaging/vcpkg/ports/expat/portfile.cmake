@@ -4,8 +4,8 @@
 vcpkg_from_git(
     OUT_SOURCE_PATH SOURCE_PATH
     URL https://github.com/libexpat/libexpat
-    REF a70841d9ffa64ddde29ab824ed6305035ebe4c47 # R_2_10_0
-    FETCH_REF R_2_10_0
+    REF bbdb35e85b68284cb20ad8876c56e9b80175babb # R_2_11_0
+    FETCH_REF R_2_11_0
     HEAD_REF master
 )
 

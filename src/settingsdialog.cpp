@@ -148,11 +148,12 @@ void SettingsDialog::buildUi()
     tabs->addTab(general, tr("General"));
 
     // Window, in four groups (the owner, D-114, D-116, D-124, D-125): the application's interface (the
-    // window's size, place and title bar); the colours; the zoom; the overlay layers, what is drawn over
-    // the image: their opacity and their hiding, the one place for every element.
+    // window's size and place, the grid lines); the colours; the zoom; the overlay layers, what is drawn
+    // over the image: their opacity and their hiding, the one place for every element. The title bar's
+    // text is with the information it shows, in Information (the owner, D-137).
     auto *window = new QWidget;
     auto *windowLayout = new QVBoxLayout(window);
-    //: The Settings group of the window's own options: its size, its position, its title bar.
+    //: The Settings group of the window's own options: its size, its position, the grid lines over the image.
     auto *frameBox = new QGroupBox(tr("Application interface"));
     auto *frameForm = new QFormLayout(frameBox);
     m_rememberGeometry = new QCheckBox(tr("Remember the window size and position"));
@@ -168,12 +169,6 @@ void SettingsDialog::buildUi()
     frameForm->addRow(tr("At most:"), m_windowFitPercent);
     connect(m_windowFit, &QComboBox::currentIndexChanged, this,
             [this] { m_windowFitPercent->setEnabled(WindowFit(m_windowFit->currentData().toInt()) != WindowFit::Never); });
-    m_titleMode = new QComboBox;
-    m_titleMode->addItem(tr("The file name"), int(TitleMode::Name));
-    m_titleMode->addItem(tr("Name, position and dimensions"), int(TitleMode::Details));
-    m_titleMode->addItem(tr("Name, position, dimensions, file size and zoom"), int(TitleMode::Everything));
-    m_titleMode->addItem(tr("The same as the information bar"), int(TitleMode::InfoBar));
-    frameForm->addRow(tr("Title bar:"), m_titleMode);
     // The grid lines over the image, the group's last row (the owner, D-132): how many parts, and beside
     // them the lines' size, which waits while there are none (the owner, D-135: one row, the dialog
     // shorter).
@@ -268,7 +263,8 @@ void SettingsDialog::buildUi()
     windowLayout->addStretch();
     tabs->addTab(window, tr("Window"));
 
-    // Information (D-34): the detailed panel and the compact information bar at the top, a group each.
+    // Information (D-34): the detailed panel and the compact information bar at the top, a group each,
+    // then the title bar's text (D-137) and the panels' one look.
     auto *information = new QWidget;
     auto *informationLayout = new QVBoxLayout(information);
     auto *panelBox = new QGroupBox(tr("Information panel"));
@@ -311,6 +307,17 @@ void SettingsDialog::buildUi()
     fieldsRow->addLayout(moveButtons);
     infoBarForm->addRow(tr("Fields:"), fieldsRow);
     informationLayout->addWidget(infoBarBox);
+    // What the title bar says (D-51, D-58), after the information bar, whose fields it can show (the
+    // owner, D-137).
+    auto *titleBox = new QGroupBox(tr("Title bar"));
+    auto *titleForm = new QFormLayout(titleBox);
+    m_titleMode = new QComboBox;
+    m_titleMode->addItem(tr("The file name"), int(TitleMode::Name));
+    m_titleMode->addItem(tr("Name, position and dimensions"), int(TitleMode::Details));
+    m_titleMode->addItem(tr("Name, position, dimensions, file size and zoom"), int(TitleMode::Everything));
+    m_titleMode->addItem(tr("The same as the information bar"), int(TitleMode::InfoBar));
+    titleForm->addRow(tr("Title bar text:"), m_titleMode);
+    informationLayout->addWidget(titleBox);
     // One look for both panels (D-49).
     auto *styleBox = new QGroupBox(tr("Appearance"));
     auto *styleForm = new QFormLayout(styleBox);
@@ -371,6 +378,12 @@ void SettingsDialog::buildUi()
     connect(m_folderFilter, &QComboBox::currentIndexChanged, m_filterExtensions, [this] {
         m_filterExtensions->setEnabled(FolderFilter(m_folderFilter->currentData().toInt()) == FolderFilter::Extensions);
     });
+    // Chosen by the user, "Specify extensions" gives its field the focus at once, the caret blinking in
+    // it (the owner, D-137); not when the dialog shows the stored choice. Once the list has closed.
+    connect(m_folderFilter, &QComboBox::activated, m_filterExtensions, [this] {
+        if (FolderFilter(m_folderFilter->currentData().toInt()) == FolderFilter::Extensions)
+            m_filterExtensions->setFocus(Qt::OtherFocusReason);
+    }, Qt::QueuedConnection);
     auto *filterRow = new QHBoxLayout;
     filterRow->addWidget(m_folderFilter);
     filterRow->addWidget(m_filterExtensions, 1);

@@ -363,7 +363,7 @@
     </message>
     <message>
         <source>Application interface</source>
-        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
+        <extracomment>The Settings group of the window&apos;s own options: its size, its position, the grid lines over the image.</extracomment>
         <translation>Uygulama arayüzü</translation>
     </message>
     <message>
@@ -442,10 +442,6 @@
     <message>
         <source>Name, position, dimensions, file size and zoom</source>
         <translation>Ad, konum, boyutlar, dosya boyutu ve yakınlaştırma</translation>
-    </message>
-    <message>
-        <source>Title bar:</source>
-        <translation>Başlık çubuğu:</translation>
     </message>
     <message>
         <source>Text and icon opacity:</source>
@@ -653,6 +649,14 @@
     <message>
         <source>Display the bar:</source>
         <translation>Çubuğu göster:</translation>
+    </message>
+    <message>
+        <source>Title bar</source>
+        <translation>Başlık çubuğu</translation>
+    </message>
+    <message>
+        <source>Title bar text:</source>
+        <translation>Başlık çubuğu metni:</translation>
     </message>
     <message>
         <source>Auto-hide the information panel</source>
@@ -1563,24 +1567,6 @@
         <comment>macOS menu bar</comment>
         <extracomment>The title of macOS&apos;s standard Help menu: as macOS names it in your language (German: Hilfe).</extracomment>
         <translation>Yardım</translation>
-    </message>
-    <message>
-        <source>Undo</source>
-        <comment>macOS menu bar</comment>
-        <extracomment>macOS menu bar, Edit menu: undoes the last move to the trash (the context menu&apos;s &quot;Undo Move to Trash&quot;).</extracomment>
-        <translation>Geri al</translation>
-    </message>
-    <message>
-        <source>Copy</source>
-        <comment>macOS menu bar</comment>
-        <extracomment>macOS menu bar, Edit menu: copies the image (the context menu&apos;s &quot;Copy Image&quot;).</extracomment>
-        <translation>Kopyala</translation>
-    </message>
-    <message>
-        <source>Copy Path</source>
-        <comment>macOS menu bar</comment>
-        <extracomment>macOS menu bar, Edit menu: copies the file&apos;s path (the context menu&apos;s &quot;Copy File Path&quot;).</extracomment>
-        <translation>Yolu kopyala</translation>
     </message>
     <message>
         <source>Jump to</source>

@@ -85,6 +85,31 @@ void removeAppKitItems(QMenu *menu)
             removeAt(native, sel_registerName("removeItemAtIndex:"), i);
     }
 }
+
+// Qt keeps two places at the top of the application menu (qcocoamenuloader.mm): About's, which it names
+// itself ("About %1"), then About Qt's, which shows its item's own name. Check for Updates takes the
+// second and, once Qt has put it there, is moved before About (the owner, D-137): Qt holds the two
+// items, never their places.
+void putFirstInApplicationMenu(const QString &title)
+{
+    const auto send = reinterpret_cast<id (*)(id, SEL)>(objc_msgSend);
+    const auto count = reinterpret_cast<long (*)(id, SEL)>(objc_msgSend);
+    const auto itemAt = reinterpret_cast<id (*)(id, SEL, long)>(objc_msgSend);
+    const id application = send(reinterpret_cast<id>(objc_lookUpClass("NSApplication")), sel_registerName("sharedApplication"));
+    const id menuBar = application ? send(application, sel_registerName("mainMenu")) : nullptr;
+    if (title.isEmpty() || !menuBar || count(menuBar, sel_registerName("numberOfItems")) < 1)
+        return;
+    const id menu = send(itemAt(menuBar, sel_registerName("itemAtIndex:"), 0), sel_registerName("submenu"));
+    if (!menu || count(menu, sel_registerName("numberOfItems")) < 2)
+        return;
+    const id item = itemAt(menu, sel_registerName("itemAtIndex:"), 1);
+    if (QString::fromCFString(reinterpret_cast<CFStringRef>(send(item, sel_registerName("title")))) != title)
+        return; // not there yet, or moved already
+    send(item, sel_registerName("retain")); // the menu lets it go in between
+    reinterpret_cast<void (*)(id, SEL, long)>(objc_msgSend)(menu, sel_registerName("removeItemAtIndex:"), 1);
+    reinterpret_cast<void (*)(id, SEL, id, long)>(objc_msgSend)(menu, sel_registerName("insertItem:atIndex:"), item, 0);
+    send(item, sel_registerName("release"));
+}
 #endif
 
 } // namespace
@@ -92,7 +117,7 @@ void removeAppKitItems(QMenu *menu)
 QAction *ViewerWindow::addCommand(QMenu *menu, Command command)
 {
     const bool menuBar = inMenuBar(menu, m_menuBar.bar.get());
-    QString text = menuBar ? menuBarText(command) : commandText(command);
+    QString text = commandText(command); // the context menu's words in the menu bar too (the owner, D-137)
 #ifdef Q_OS_MACOS
     // A space after every label of the menus Qt draws: keep it (the owner, D-97). Qt's macOS style
     // draws a one-key shortcut (V, B) in a field as wide as the font's widest glyph, ending at the
@@ -142,10 +167,12 @@ void ViewerWindow::popUpMenu(QMenu &menu, const QPoint &globalPos)
 
 void ViewerWindow::fillViewMenu(QMenu *view, bool menuBar)
 {
+    // The magnifier, a closer look, heads the zoom's commands (D-125); the gallery and the toolbar head
+    // what is shown (the owner, D-137).
+    addCommand(view, Command::Magnifier);
     addCommand(view, Command::ZoomIn);
     addCommand(view, Command::ZoomOut);
     addCommand(view, Command::LockZoom);
-    addCommand(view, Command::Magnifier); // a closer look, with the zoom's commands (D-125)
     view->addSeparator();
     addCommand(view, Command::Fit);
     addCommand(view, Command::FitWidth);
@@ -153,6 +180,8 @@ void ViewerWindow::fillViewMenu(QMenu *view, bool menuBar)
     addCommand(view, Command::Fill);
     addCommand(view, Command::ActualSize);
     view->addSeparator();
+    addCommand(view, Command::Gallery);
+    addCommand(view, Command::Toolbar);
     if (!menuBar) // the menu bar's is in its Window menu (the owner, D-136)
         addCommand(view, Command::FullScreen);
     addCommand(view, Command::Info);
@@ -161,14 +190,8 @@ void ViewerWindow::fillViewMenu(QMenu *view, bool menuBar)
     grid->menuAction()->setProperty("command", int(Command::GridLines)); // its title follows the language
     fillGridLinesMenu(grid, true);
     addCommand(view, Command::Checkerboard);
-    addCommand(view, Command::Gallery);
-    addCommand(view, Command::Toolbar);
     view->addSeparator();
     addCommand(view, Command::Slideshow);
-    if (menuBar) { // in the menu bar, Jump to is part of View (the owner, D-136)
-        m_menuBar.jump = view->addMenu(tr("Jump to"));
-        fillJumpMenu(m_menuBar.jump);
-    }
 }
 
 void ViewerWindow::fillImageMenu(QMenu *image)
@@ -237,8 +260,8 @@ void ViewerWindow::showContextMenu(const QPoint &globalPos)
     menu.addSeparator();
     addCommand(&menu, Command::Settings);
     QMenu *help = menu.addMenu(tr("Help"));
+    addCommand(help, Command::AboutQt); // the owner's order (D-137), as in the menu bar's Help
     addCommand(help, Command::About);
-    addCommand(help, Command::AboutQt);
     menu.addSeparator();
     addCommand(&menu, Command::Quit);
     popUpMenu(menu, globalPos);
@@ -341,8 +364,9 @@ void ViewerWindow::installMenuBar()
     bar.bar = std::make_unique<QMenuBar>();
 
     // The application menu's items, by their roles, out of a menu Qt then hides as empty: About
-    // ImageViewer, then Check for Updates, in the place Qt keeps after About for About Qt, which shows
-    // an item's own name, then Settings… (⌘,), each group with the menu's own separator (D-96, D-136).
+    // ImageViewer, and Check for Updates in the place Qt keeps after About for About Qt, which shows an
+    // item's own name, then moved before About (the owner, D-137; putFirstInApplicationMenu()), then
+    // Settings… (⌘,), each group with the menu's own separator (D-96, D-136).
     QMenu *application = bar.bar->addMenu(QString());
     const auto applicationItem = [this, application](QAction::MenuRole role, Command command) {
         auto *action = new QAction(application);
@@ -355,6 +379,7 @@ void ViewerWindow::installMenuBar()
     bar.updates = applicationItem(QAction::AboutQtRole, Command::CheckForUpdates);
     bar.settings = applicationItem(QAction::PreferencesRole, Command::Settings);
 
+    // The menus as the context menu's groups, in its order and its words (the owner, D-137).
     bar.file = bar.bar->addMenu(QString());
     addCommand(bar.file, Command::Open);
     bar.recent = bar.file->addMenu(commandText(Command::OpenRecent));
@@ -364,6 +389,7 @@ void ViewerWindow::installMenuBar()
         m_menuBar.recent->clear();
         fillRecentMenu(m_menuBar.recent);
     });
+    addCommand(bar.file, Command::ShowInFolder);
     bar.openWith = bar.file->addMenu(commandText(Command::OpenWith));
     bar.openWith->menuAction()->setProperty("command", int(Command::OpenWith));
     addCommand(bar.openWith, Command::OpenWithOther); // the applications come when it opens
@@ -375,18 +401,17 @@ void ViewerWindow::installMenuBar()
         else
             addCommand(m_menuBar.openWith, Command::OpenWithOther);
     });
-    addCommand(bar.file, Command::ShowInFolder);
     bar.file->addSeparator();
     addCommand(bar.file, Command::Rename);
     addCommand(bar.file, Command::MoveToTrash);
     addCommand(bar.file, Command::DeletePermanently);
 
-    // Undo, Copy and Copy Path: the Edit menu's usual names (the owner, D-136).
+    // The context menu's copies, then its undo, which ends its group of file actions.
     bar.edit = bar.bar->addMenu(QString());
-    addCommand(bar.edit, Command::UndoTrash);
-    bar.edit->addSeparator();
     addCommand(bar.edit, Command::CopyImage);
     addCommand(bar.edit, Command::CopyPath);
+    bar.edit->addSeparator();
+    addCommand(bar.edit, Command::UndoTrash);
 
     bar.view = bar.bar->addMenu(QString());
     fillViewMenu(bar.view, true);
@@ -394,24 +419,29 @@ void ViewerWindow::installMenuBar()
     fillImageMenu(bar.image);
     bar.color = bar.bar->addMenu(QString());
     fillColorMenu(bar.color);
+    bar.jump = bar.bar->addMenu(QString());
+    fillJumpMenu(bar.jump);
 
     bar.window = bar.bar->addMenu(QString());
     addCommand(bar.window, Command::Minimize);
     addCommand(bar.window, Command::FullScreen);
 
     bar.help = bar.bar->addMenu(QString());
-    addCommand(bar.help, Command::About);
     addCommand(bar.help, Command::AboutQt);
+    addCommand(bar.help, Command::About);
 
-    for (QMenu *menu : {bar.file, bar.edit, bar.view, bar.image, bar.color, bar.window, bar.help})
+    for (QMenu *menu : {bar.file, bar.edit, bar.view, bar.image, bar.color, bar.jump, bar.window, bar.help})
         connect(menu, &QMenu::aboutToShow, this, &ViewerWindow::updateMenuBar);
-    // AppKit's items out of the Edit menu: before it opens, and after AppKit may have added them, at the
-    // launch and when Qt sets the menu bar again for a window (queued: after Qt).
-    const auto editMenuAsOurs = [this] { removeAppKitItems(m_menuBar.edit); };
-    removeAppKitItems(bar.edit);
-    connect(bar.edit, &QMenu::aboutToShow, this, editMenuAsOurs);
-    connect(qGuiApp, &QGuiApplication::applicationStateChanged, this, editMenuAsOurs, Qt::QueuedConnection);
-    connect(qGuiApp, &QGuiApplication::focusWindowChanged, this, editMenuAsOurs, Qt::QueuedConnection);
+    // AppKit's items out of the Edit menu, and Check for Updates before About: before the Edit menu opens,
+    // and after AppKit or Qt may have changed them, at the launch and when Qt sets the menu bar again for a
+    // window (queued: after Qt).
+    const auto menusAsOurs = [this] {
+        removeAppKitItems(m_menuBar.edit);
+        putFirstInApplicationMenu(m_menuBar.updates->text());
+    };
+    connect(bar.edit, &QMenu::aboutToShow, this, menusAsOurs);
+    connect(qGuiApp, &QGuiApplication::applicationStateChanged, this, menusAsOurs, Qt::QueuedConnection);
+    connect(qGuiApp, &QGuiApplication::focusWindowChanged, this, menusAsOurs, Qt::QueuedConnection);
     // What an item chose runs once its menu is gone, as with the context menu (D-85): the system calls
     // the item once its menu has closed, and the queue lets the item's own handler choose first. A key
     // the menu bar took while a menu of ours was open does nothing, as before it had one.
@@ -422,6 +452,7 @@ void ViewerWindow::installMenuBar()
     }, Qt::QueuedConnection);
     bar.translator = std::make_unique<ApplicationMenuTranslator>();
     translateMenuBar();
+    menusAsOurs();
 #endif
 }
 
@@ -475,7 +506,7 @@ void ViewerWindow::updateMenuBar()
                 update(submenu);
             } else if (command.isValid()) {
                 const auto c = Command(command.toInt());
-                action->setText(menuBarText(c));
+                action->setText(commandText(c));
                 action->setShortcut(shortcutsFor(c).value(0));
                 bool checkable = false;
                 const bool checked = isCommandChecked(c, &checkable);
@@ -491,20 +522,5 @@ void ViewerWindow::updateMenuBar()
     for (QAction *action : m_menuBar.bar->actions()) {
         if (QMenu *menu = action->menu())
             update(menu);
-    }
-}
-
-QString ViewerWindow::menuBarText(Command command) const
-{
-    // The Edit menu's usual names (the owner, D-136), shorter than the context menu's, which has no
-    // Edit menu to say what is undone and copied.
-    switch (command) {
-    //: macOS menu bar, Edit menu: undoes the last move to the trash (the context menu's "Undo Move to Trash").
-    case Command::UndoTrash: return tr("Undo", "macOS menu bar");
-    //: macOS menu bar, Edit menu: copies the image (the context menu's "Copy Image").
-    case Command::CopyImage: return tr("Copy", "macOS menu bar");
-    //: macOS menu bar, Edit menu: copies the file's path (the context menu's "Copy File Path").
-    case Command::CopyPath: return tr("Copy Path", "macOS menu bar");
-    default: return commandText(command);
     }
 }

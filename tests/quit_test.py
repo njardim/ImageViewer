@@ -12,7 +12,7 @@ that was sent fails too; only a machine that refuses every route skips the test.
 In the idle round, first the menu bar (D-96, D-136): its menus and every item, in order (the Edit
 menu as it is shown, opened), with none of AppKit's own (Enter Full Screen, Start Dictation,
 Emoji & Symbols, AutoFill, Writing Tools); the application
-menu's About ImageViewer, Check for Updates, a separator, Settings… (our words, not Qt's
+menu's Check for Updates, About ImageViewer, a separator, Settings… (our words, not Qt's
 "Preferences..."), a separator; the keys its items show; About and Settings open their windows;
 an item chosen with the mouse gives its command once, and so does a key that an item shows,
 whichever of the window and the menu bar takes it (the viewer's log of its commands). Then the
@@ -56,25 +56,27 @@ def osascript(script):
 
 
 # The menu bar on macOS (D-136): its menus, and each one's items in order ("missing value": a separator).
-MENUS = ["Apple", "ImageViewer", "File", "Edit", "View", "Image", "Color & HDR", "Window", "Help"]
-ITEMS = {
-    "File": ["Open…", "Open Recent", "Open With", "Show in Finder", "missing value", "Rename…", "Move to Trash…",
+MENUS = ["Apple", "ImageViewer", "File", "Edit", "View", "Image", "Color & HDR", "Jump to", "Window", "Help"]
+ITEMS = {  # the context menu's groups, in its order and its words (D-137)
+    "File": ["Open…", "Open Recent", "Show in Finder", "Open With", "missing value", "Rename…", "Move to Trash…",
              "Delete Permanently…"],
-    "Edit": ["Undo", "missing value", "Copy", "Copy Path"],
-    "View": ["Zoom In", "Zoom Out", "Lock Zoom", "Magnifier", "missing value", "Fit to Window", "Fit to Width",
-             "Fit to Height", "Fill Window", "Actual Size (100 %)", "missing value", "Information Panel",
-             "Information Bar", "Grid Lines", "Checkerboard Background", "Gallery", "Toolbar", "missing value",
-             "Slideshow", "Jump to"],
+    "Edit": ["Copy Image", "Copy File Path", "missing value", "Undo Move to Trash"],
+    "View": ["Magnifier", "Zoom In", "Zoom Out", "Lock Zoom", "missing value", "Fit to Window", "Fit to Width",
+             "Fit to Height", "Fill Window", "Actual Size (100 %)", "missing value", "Gallery", "Toolbar",
+             "Information Panel", "Information Bar", "Grid Lines", "Checkerboard Background", "missing value",
+             "Slideshow"],
     "Image": ["Rotate Left", "Rotate Right", "missing value", "Flip Horizontally", "Flip Vertically"],
     "Color & HDR": ["Increase Exposure (+½ EV)", "Decrease Exposure (−½ EV)", "Reset Exposure", "missing value",
                     "Tone Mapping (BT.2390)", "Highlight Altered Pixels", "missing value", "Color Picker"],
+    "Jump to": ["First Image", "Last Image", "missing value", "Previous Image", "Next Image", "missing value", "Pause",
+                "Previous Frame", "Next Frame"],
     "Window": ["Minimize", "Full Screen"],
-    "Help": ["About ImageViewer", "About Qt"],
+    "Help": ["About Qt", "About ImageViewer"],
 }
 # Keys the items show: the character and the modifiers as the accessibility API gives them
 # (0: ⌘; 4: ⌃⌘; 8: no ⌘).
 KEYS = [("File", "Open…", "O", 0), ("View", "Gallery", "G", 8), ("Window", "Full Screen", "F", 4),
-        ("Window", "Minimize", "M", 0), ("Edit", "Copy", "C", 0)]
+        ("Window", "Minimize", "M", 0), ("Edit", "Copy Image", "C", 0)]
 
 
 def command_count(log_path, command):
@@ -112,7 +114,7 @@ def check_menu_bar(pid, log_path):
         problems.append(f"the menu bar shows {menus!r}, not {MENUS!r}")
     ok, names = osascript(process + f"name of every menu item of {app_menu}\nend tell")
     items = names.split(", ") if ok else []
-    expected = ["About ImageViewer", "Check for Updates", "missing value", "Settings…", "missing value"]
+    expected = ["Check for Updates", "About ImageViewer", "missing value", "Settings…", "missing value"]
     if items[:5] != expected:
         problems.append(f"the application menu begins {items[:5]!r}, not {expected!r}")
     for menu, expected in ITEMS.items():
@@ -163,7 +165,7 @@ def check_menu_bar(pid, log_path):
             ("View > Gallery again", "Gallery", click(f'menu item "Gallery" of {view}')),
             ("View > Grid Lines > More Grid Lines", "MoreGridLines", click(f'menu item "More Grid Lines" of {grid}')),
             ("View > Grid Lines > Fewer Grid Lines", "FewerGridLines", click(f'menu item "Fewer Grid Lines" of {grid}')),
-            ("Edit > Copy Path", "CopyPath", click('menu item "Copy Path" of menu 1 of menu bar item "Edit" of menu bar 1'))):
+            ("Edit > Copy File Path", "CopyPath", click('menu item "Copy File Path" of menu 1 of menu bar item "Edit" of menu bar 1'))):
         if failure := once(log_path, command, action):
             return f"{label}: {failure}"
         print(f"menu bar: {label} gives {command} once")

@@ -388,7 +388,6 @@ private:
     void installMenuBar();   // macOS: the menu bar, with About and Settings in the application menu
     void translateMenuBar(); // ... in the language shown
     void updateMenuBar();    // ... its keys, ticks and greyed items as they are now
-    QString menuBarText(Command command) const; // the Edit menu's shorter names, else commandText()
     void toggleCheckerboard();
     void toggleLockZoom();
     void showSettings();

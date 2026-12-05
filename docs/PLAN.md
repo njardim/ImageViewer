@@ -1039,6 +1039,7 @@ Nuno's adjustments after 0.4 (D-58):
   - Windows: ProgID, `OpenWithProgids`, Capabilities, `ms-settings:defaultapps`;
   - macOS: UTIs and `LSHandlerRank` Alternate;
   - Linux: `.desktop`, MIME, AppStream.
+- [ ] "Set as Default Image Viewer…" (the owner, 2026-12-05, D-137): a command, on macOS in the application menu right after Settings…, once the installers declare the associations above, which each system needs before it lets an application be the default. Windows: no application can make itself the default since Windows 8; it opens Settings → Default apps at its own page (`ms-settings:defaultapps?registeredAppUser=…`), where the user chooses, type by type for any application but a browser `[doc: learn.microsoft.com, default apps platform; File Types and File Associations]`. macOS: `NSWorkspace setDefaultApplicationAtURL:toOpenContentType:` for the types the bundle declares, which macOS 26.4 confirms with the user one type at a time `[doc: scriptingosx.com, 2026-03]`, so a few common types offered rather than every one. Linux: `xdg-mime default` for the `.desktop` file's MIME types.
 - [ ] Single instance; display, profile and HDR change events (F5)
 - [ ] Installers: Inno Setup; DMG with codesign and notarization; AppImage and Flatpak. Signing conditional on CI secrets.
 - [ ] End-to-end tests of the associations on all 3 systems

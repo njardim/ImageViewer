@@ -311,6 +311,14 @@
         <translation>ఏదీ కాదు</translation>
     </message>
     <message>
+        <source>Title bar</source>
+        <translation>టైటిల్ బార్</translation>
+    </message>
+    <message>
+        <source>Title bar text:</source>
+        <translation>టైటిల్ బార్ వచనం:</translation>
+    </message>
+    <message>
         <source>Appearance</source>
         <translation>రూపం</translation>
     </message>
@@ -495,10 +503,6 @@
         <translation>పేరు, స్థానం, కొలతలు, ఫైల్ పరిమాణం మరియు జూమ్</translation>
     </message>
     <message>
-        <source>Title bar:</source>
-        <translation>టైటిల్ బార్:</translation>
-    </message>
-    <message>
         <source>Magnifier zoom:</source>
         <extracomment>The magnifier&apos;s own zoom, 2:1 to 32:1; say &quot;zoom&quot; as your language does in &quot;Zoom of a new image:&quot;.</extracomment>
         <translation>భూతద్దం జూమ్:</translation>
@@ -663,7 +667,7 @@
     </message>
     <message>
         <source>Application interface</source>
-        <extracomment>The Settings group of the window&apos;s own options: its size, its position, its title bar.</extracomment>
+        <extracomment>The Settings group of the window&apos;s own options: its size, its position, the grid lines over the image.</extracomment>
         <translation>అనువర్తన ఇంటర్‌ఫేస్</translation>
     </message>
     <message>
@@ -1657,24 +1661,6 @@
         <comment>macOS menu bar</comment>
         <extracomment>The title of macOS&apos;s standard Help menu: as macOS names it in your language (German: Hilfe).</extracomment>
         <translation>సహాయం</translation>
-    </message>
-    <message>
-        <source>Undo</source>
-        <comment>macOS menu bar</comment>
-        <extracomment>macOS menu bar, Edit menu: undoes the last move to the trash (the context menu&apos;s &quot;Undo Move to Trash&quot;).</extracomment>
-        <translation>రద్దు చేయి</translation>
-    </message>
-    <message>
-        <source>Copy</source>
-        <comment>macOS menu bar</comment>
-        <extracomment>macOS menu bar, Edit menu: copies the image (the context menu&apos;s &quot;Copy Image&quot;).</extracomment>
-        <translation>కాపీ చేయి</translation>
-    </message>
-    <message>
-        <source>Copy Path</source>
-        <comment>macOS menu bar</comment>
-        <extracomment>macOS menu bar, Edit menu: copies the file&apos;s path (the context menu&apos;s &quot;Copy File Path&quot;).</extracomment>
-        <translation>పాత్‌ను కాపీ చేయి</translation>
     </message>
     <message>
         <source>Images (%1);;All files (*)</source>

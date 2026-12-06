@@ -265,8 +265,13 @@ int renderHarness(const QString &path, const RenderOptions &opt, QVulkanInstance
 // and B of one size drawn 1:1 offscreen in a mode (side by side: a target twice as wide), without the
 // divider, and every pixel compared with the CPU's: A's or B's output stage, each at its own scale with the
 // EETF shared, or ΔE_ITP's band colour (Comparison) drawn as the interface's colours. Where ΔE_ITP lies
-// within 1 % of a band's edge, either band's colour passes: the GPU computes in single precision, and PQ's
-// exponent (78.84) turns its pow()'s error into up to about 0.5 % of a small ΔE_ITP.
+// within kBandEdgeMargin of a band's edge, either band's colour passes: the GPU computes in single precision,
+// and PQ's exponent (78.84) multiplies its log2()'s error: about 0.005 of ΔE_ITP on Mesa's lavapipe, and
+// at least 0.045 on Metal, whose shaders Qt compiles with fast math (`MTLCompileOptions`' default), near
+// 6000 cd/m². Every other pixel must show its own band.
+namespace {
+constexpr double kBandEdgeMargin = 0.25; // ΔE_ITP: a quarter of BT.2124's threshold of perception (1)
+}
 int compareHarness(const QString &pathA, const RenderOptions &opt, QVulkanInstance *vulkan)
 {
     QTextStream out(stdout);
@@ -362,7 +367,7 @@ int compareHarness(const QString &pathA, const RenderOptions &opt, QVulkanInstan
                 differing += same ? 0 : 1;
                 QList<int> bands = {same ? 0 : std::max(1, Comparison::band(deltaE))};
                 for (const double edge : Comparison::kBandEdges)
-                    if (!same && std::abs(deltaE - edge) <= 1e-2 * edge) {
+                    if (!same && std::abs(deltaE - edge) <= std::max(kBandEdgeMargin, 1e-2 * edge)) {
                         bands = {Comparison::band(edge * (1.0 - 2e-2)), Comparison::band(edge * (1.0 + 2e-2))};
                         ++edges;
                     }

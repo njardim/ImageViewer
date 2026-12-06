@@ -1245,11 +1245,13 @@ private Q_SLOTS:
     // digit, at either end, follows A; any other pair stays (D-140 (1)).
     void bFollowsAByItsName()
     {
+        // A path as the system makes it absolute: "/b" is "D:/b" on Windows.
+        const auto at = [](const char *path) { return QFileInfo(QString::fromLatin1(path)).absoluteFilePath(); };
         QCOMPARE(Comparison::learn("/a/foo.png", "/b/foo.jpg").follows, true);
         const Comparison::Pairing upscaled = Comparison::learn("/a/foo.png", "/b/foo_4x.png");
         QVERIFY(upscaled.follows);
         QCOMPARE(upscaled.addSuffix, QStringLiteral("_4x"));
-        QCOMPARE(upscaled.folder, QStringLiteral("/b"));
+        QCOMPARE(upscaled.folder, at("/b"));
         QCOMPARE(Comparison::learn("/a/foo.png", "/b/4x-foo.png").addPrefix, QStringLiteral("4x-"));
         QCOMPARE(Comparison::learn("/a/foo@2x.png", "/b/foo.png").dropSuffix, QStringLiteral("@2x"));
         QCOMPARE(Comparison::learn("/a/x4 foo.png", "/b/foo.png").dropPrefix, QStringLiteral("x4 "));
@@ -1262,24 +1264,24 @@ private Q_SLOTS:
         QVERIFY(c.counterpart("/a/foo.png", {"foo.png"}).isEmpty()); // nothing chosen
         c.choose("/a/foo.png", "/b/foo_4x.png");
         const QStringList names = {"bar_4x.jpg", "bar_4x.png", "baz.png", "QUX_4X.png", "qux_4x.webp"};
-        QCOMPARE(c.counterpart("/a/bar.png", names), QStringLiteral("/b/bar_4x.png")); // B's extension first
-        QCOMPARE(c.counterpart("/a/bar.tif", {"bar_4x.jpg"}), QStringLiteral("/b/bar_4x.jpg"));
+        QCOMPARE(c.counterpart("/a/bar.png", names), at("/b/bar_4x.png")); // B's extension first
+        QCOMPARE(c.counterpart("/a/bar.tif", {"bar_4x.jpg"}), at("/b/bar_4x.jpg"));
         QVERIFY(c.counterpart("/a/baz.png", names).isEmpty()); // "no B"
-        QCOMPARE(c.counterpart("/a/qux.png", names), QStringLiteral("/b/qux_4x.webp")); // the case as written first
-        QCOMPARE(c.counterpart("/a/QUX.png", {"qux_4x.png"}), QStringLiteral("/b/qux_4x.png")); // then any case
+        QCOMPARE(c.counterpart("/a/qux.png", names), at("/b/qux_4x.webp")); // the case as written first
+        QCOMPARE(c.counterpart("/a/QUX.png", {"qux_4x.png"}), at("/b/qux_4x.png")); // then any case
 
         c.choose("/a/foo@2x.png", "/b/foo.png"); // A carries the affix
-        QCOMPARE(c.counterpart("/a/bar@2x.png", {"bar.png"}), QStringLiteral("/b/bar.png"));
+        QCOMPARE(c.counterpart("/a/bar@2x.png", {"bar.png"}), at("/b/bar.png"));
         QVERIFY(c.counterpart("/a/bar.png", {"bar.png"}).isEmpty()); // not a name of the batch
 
         c.choose("/a/foo.jpg", "/a/foo.png"); // the same folder, the same name in another format
-        QCOMPARE(c.counterpart("/a/bar.jpg", {"bar.jpg", "bar.png"}), QStringLiteral("/a/bar.png"));
-        QCOMPARE(c.counterpart("/a/bar.png", {"bar.jpg", "bar.png"}), QStringLiteral("/a/bar.jpg")); // never A itself
+        QCOMPARE(c.counterpart("/a/bar.jpg", {"bar.jpg", "bar.png"}), at("/a/bar.png"));
+        QCOMPARE(c.counterpart("/a/bar.png", {"bar.jpg", "bar.png"}), at("/a/bar.jpg")); // never A itself
         QVERIFY(c.counterpart("/a/solo.png", {"solo.png"}).isEmpty());
 
         c.choose("/a/photo1.png", "/r/reference.png"); // a reference stays
-        QCOMPARE(c.counterpart("/a/photo7.png", {}), QStringLiteral("/r/reference.png"));
-        QCOMPARE(c.chosen(), QStringLiteral("/r/reference.png"));
+        QCOMPARE(c.counterpart("/a/photo7.png", {}), at("/r/reference.png"));
+        QCOMPARE(c.chosen(), at("/r/reference.png"));
     }
 
     // B lands in A's rectangle by its extent, its aspect kept, centred; the comparison's 100 % is one

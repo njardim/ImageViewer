@@ -23,6 +23,7 @@
 #include <QMenu>
 #include <QPainter>
 #include <QStandardPaths>
+#include <QtConcurrent/QtConcurrentRun>
 
 #include <algorithm>
 #include <cmath>
@@ -179,8 +180,7 @@ void ViewerWindow::setComparisonOn(bool on)
         // B's pixels go; its path stays for the session (D-140). An A held for its B shows now.
         clearSecond();
         m_dividerDrag = false;
-        m_secondFolder.clear();
-        m_secondNames.clear();
+        forgetSecondFolder();
         if (std::optional<WaitingImage> held = std::exchange(m_firstWaiting, std::nullopt);
             held && held->image.path == currentPath())
             showImage(std::move(held->image), held->limit);
@@ -206,17 +206,19 @@ void ViewerWindow::setComparisonMode(Comparison::Mode mode)
         setComparisonOn(true); // a mode chosen shows it
 }
 
-void ViewerWindow::loadComparisonImage(bool second)
+void ViewerWindow::loadComparisonImage(bool second, const QString &forA)
 {
     // Ctrl+B with an image open; Ctrl+A at any time, as Open, then B's dialog when none is chosen. Either
-    // turns the comparison on (D-140).
-    if (second && m_image.path.isEmpty())
+    // turns the comparison on (D-140). B's names are learnt against A: the image open, or the one just
+    // chosen with Ctrl+A (forA), which may not be decoded yet.
+    const QString a = forA.isEmpty() ? m_image.path : forA;
+    if (second && a.isEmpty())
         return;
     QString start;
     if (second && !m_comparison.chosen().isEmpty())
         start = m_comparison.pairing().folder; // where the last B was
-    else if (!m_image.path.isEmpty())
-        start = QFileInfo(m_image.path).absolutePath();
+    else if (!a.isEmpty())
+        start = QFileInfo(a).absolutePath();
     else
         start = m_lastDirectory;
     const QString path = chooseImageFile(second ? tr("Load Image B") : tr("Load Image A"), start);
@@ -225,16 +227,15 @@ void ViewerWindow::loadComparisonImage(bool second)
     if (!second) {
         openFile(path); // its folder, as Open; B follows it by name
         if (m_comparison.chosen().isEmpty())
-            QMetaObject::invokeMethod(this, [this] { loadComparisonImage(true); }, Qt::QueuedConnection);
+            QMetaObject::invokeMethod(this, [this, path] { loadComparisonImage(true, path); }, Qt::QueuedConnection);
         else
             setComparisonOn(true);
         return;
     }
-    const QString a = m_image.path;
     m_comparison.choose(a, path);
     qCInfo(lcComparison).noquote() << "B chosen:" << QFileInfo(path).fileName()
                                    << (m_comparison.pairing().follows ? "follows A" : "stays");
-    m_secondFolder.clear(); // listed again: the folder may be another
+    forgetSecondFolder(); // listed again: the folder may be another
     clearSecond();
     if (!m_comparison.on())
         setComparisonOn(true);
@@ -249,27 +250,49 @@ QString ViewerWindow::secondPathFor(const QString &aPath) const
 {
     if (aPath.isEmpty() || m_comparison.chosen().isEmpty())
         return {};
-    const Comparison::Pairing &pairing = m_comparison.pairing();
-    if (!pairing.follows)
+    if (!m_comparison.pairing().follows)
         return m_comparison.chosen(); // a reference: the same B for every A
-    // B's folder's supported files, listed when it is another folder, and again (at most once a second)
-    // when a name is missing: a batch may still be being written.
-    const auto list = [this, &pairing] {
-        QStringList patterns;
-        for (const QString &suffix : supportedSuffixes())
-            patterns << QStringLiteral("*.") + suffix;
-        m_secondNames = QDir(pairing.folder).entryList(patterns, QDir::Files | QDir::Readable, QDir::Name);
-        m_secondFolder = pairing.folder;
+    // By B's folder's names as last listed (listSecondFolder()); none while it is being listed.
+    return secondListed() ? m_comparison.counterpart(aPath, m_secondNames) : QString();
+}
+
+bool ViewerWindow::secondListed() const
+{
+    return !m_comparison.pairing().follows || m_secondFolder == m_comparison.pairing().folder;
+}
+
+void ViewerWindow::listSecondFolder()
+{
+    // Off the interface's thread, as the folder's own listing (a network share answers in milliseconds);
+    // scheduleComparison() holds the screen meanwhile.
+    if (m_secondListing)
+        return;
+    m_secondListing = true;
+    const QString folder = m_comparison.pairing().folder;
+    QStringList patterns;
+    for (const QString &suffix : supportedSuffixes())
+        patterns << QStringLiteral("*.") + suffix;
+    const quint64 generation = ++m_secondListingGeneration;
+    QtConcurrent::run([folder, patterns] {
+        return QDir(folder).entryList(patterns, QDir::Files | QDir::Readable, QDir::Name);
+    }).then(this, [this, folder, generation](QStringList names) {
+        if (generation != m_secondListingGeneration) // turned off, or another B chosen, meanwhile
+            return;
+        m_secondListing = false;
+        m_secondNames = std::move(names);
+        m_secondFolder = folder;
         m_secondListed.start();
-    };
-    if (m_secondFolder != pairing.folder)
-        list();
-    QString b = m_comparison.counterpart(aPath, m_secondNames);
-    if (b.isEmpty() && m_secondListed.hasExpired(kRelistMs)) {
-        list();
-        b = m_comparison.counterpart(aPath, m_secondNames);
-    }
-    return b;
+        updateOverlay(); // the labels
+        scheduleWork();
+    });
+}
+
+void ViewerWindow::forgetSecondFolder()
+{
+    ++m_secondListingGeneration; // a listing under way is dropped when it arrives
+    m_secondListing = false;
+    m_secondFolder.clear();
+    m_secondNames.clear();
 }
 
 QStringList ViewerWindow::comparedNeighbourhood() const
@@ -311,7 +334,19 @@ bool ViewerWindow::scheduleComparison()
     const QString a = currentPath();
     if (a.isEmpty())
         return false;
+    // B's folder listed first, and again (at most once a second) when A's name is missing there: a
+    // batch may still be being written. The screen keeps its pair meanwhile.
+    if (!secondListed()
+        || (m_comparison.pairing().follows && secondPathFor(a).isEmpty() && m_secondListed.hasExpired(kRelistMs))) {
+        listSecondFolder();
+        return true;
+    }
     const QString b = secondPathFor(a);
+    // What waits for a pair no longer wanted goes (the user moved on).
+    if (m_firstWaiting && m_firstWaiting->image.path != a)
+        m_firstWaiting.reset();
+    if (m_secondWaiting && m_secondWaiting->path != b)
+        m_secondWaiting.reset();
     if (!secondReady(b)) {
         // B first: the image on screen stays until the new A and its B are both ready. A decode of
         // another file (a neighbour, an image left) is stopped where it can be; A's own runs on.
@@ -348,8 +383,8 @@ bool ViewerWindow::holdForSecond(Image &image, int limit)
     // SVG) and an error show at once.
     if (!m_comparison.on() || image.path == m_image.path || !image.isValid())
         return false;
-    if (secondReady(secondPathFor(image.path)))
-        return false;
+    if (secondListed() && secondReady(secondPathFor(image.path)))
+        return false; // (B's folder still being listed: A waits for it)
     m_firstWaiting = WaitingImage{std::move(image), limit};
     qCInfo(lcComparison).noquote() << "A waits for its B:" << QFileInfo(m_firstWaiting->image.path).fileName();
     return true;
@@ -357,8 +392,8 @@ bool ViewerWindow::holdForSecond(Image &image, int limit)
 
 void ViewerWindow::showSecond()
 {
-    if (!m_comparison.on() || m_image.path.isEmpty())
-        return;
+    if (!m_comparison.on() || m_image.path.isEmpty() || !secondListed())
+        return; // (B's folder being listed: scheduleComparison() shows B once it is)
     const QString b = secondPathFor(m_image.path);
     if (b.isEmpty()) { // no counterpart: A with the sign "no B"
         if (!m_second.path.isEmpty() || m_secondWaiting)
@@ -534,12 +569,14 @@ void ViewerWindow::updateComparisonLabels()
     if (comparing) {
         const QString a = QStringLiteral("A") + dot + displayFileName(QFileInfo(m_image.path).fileName());
         const QString bPath = secondPathFor(m_image.path);
-        QString b = QStringLiteral("B") + dot;
-        if (bPath.isEmpty())
+        QString b = QStringLiteral("B");
+        if (!secondListed())
+            ; // its folder still being listed
+        else if (bPath.isEmpty())
             //: The A/B comparison's label when the image open (A) has no image B of its name.
-            b += tr("no image with this name");
+            b += dot + tr("no image with this name");
         else
-            b += displayFileName(QFileInfo(bPath).fileName());
+            b += dot + displayFileName(QFileInfo(bPath).fileName());
         if (m_second.path == bPath && !bPath.isEmpty() && !m_second.error.isEmpty())
             b += dot + m_second.error;
         const bool swapped = m_comparison.swapped();

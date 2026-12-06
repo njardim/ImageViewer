@@ -26,7 +26,7 @@ image's own pixels (D-102: split from tests/ui_test.py, whose harness tests/ui_d
   8. the A/B comparison (D-140; a build without it skips this): B chosen with A, following A by name,
      100 % on B's pixels, the wipe's divider dragged, Shift+A, the toggle, side by side from the toolbar
      button's menu, the difference's band colour and legend, the picker on B, the arrows with pairs and an
-     A without B, A off, Ctrl+A.
+     A without B, A off, Ctrl+A (with B chosen, and with none: B learnt against the A chosen).
 3 and 4 need the SVG renderer (scripts/build-svg.sh): a build without it skips them, CI fails.
 The application runs with its own HOME, XDG_CONFIG_HOME and XDG_DATA_HOME (trash), so the
 user's settings and trash are never touched.
@@ -831,6 +831,32 @@ try:
                 wait_until("Ctrl+A loads A and turns the comparison on, B following it",
                            lambda: log_text()[mark:].count("comparison on") >= 1
                            and log_text()[mark:].rfind("B shown: a1_up.png") > log_text()[mark:].rfind("comparison off"))
+                focus_viewer()
+                xdotool("key", "q")
+                app.wait(15)
+
+                # Ctrl+A with no image open and no B chosen: B's dialog follows A's, though A is still being
+                # decoded, and B's names are learnt against the A chosen (D-140 (5)).
+                before = len(log_text())
+                app = launch([], log)
+                wait_until("the window with no image", lambda: bool(viewer()) and "backend" in log_text()[before:])
+                focus_viewer()
+                xdotool("key", "ctrl+a")
+                dialog = find_dialog("Load Image A")
+                if not dialog:
+                    fail("Ctrl+A did not open A's dialog")
+                xdotool("windowfocus", "--sync", dialog)
+                xdotool("type", "--delay", "20", os.path.join(a_dir, "a1.png"))
+                xdotool("key", "Return")
+                dialog = find_dialog("Load Image B")
+                if not dialog:
+                    fail("Ctrl+A with no B chosen did not open B's dialog")
+                xdotool("windowfocus", "--sync", dialog)
+                xdotool("type", "--delay", "20", os.path.join(b_dir, "a1_up.png"))
+                xdotool("key", "Return")
+                wait_until("Ctrl+A, then B: B's names learnt against the A chosen, so B follows it",
+                           lambda: "B chosen: a1_up.png follows A" in log_text()[before:]
+                           and "B shown: a1_up.png 320x240" in log_text()[before:])
                 focus_viewer()
                 xdotool("key", "q")
                 app.wait(15)

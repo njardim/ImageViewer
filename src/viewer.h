@@ -621,8 +621,11 @@ private:
     void showComparisonMenu(const QPoint &globalPos);
     void setComparisonOn(bool on);
     void setComparisonMode(Comparison::Mode mode);
-    void loadComparisonImage(bool second); // Ctrl+A (A, as Open) and Ctrl+B (B)
+    void loadComparisonImage(bool second, const QString &forA = QString()); // Ctrl+A (A, as Open) and Ctrl+B (B)
     QString secondPathFor(const QString &aPath) const; // B for A: its counterpart or the fixed B; empty: none
+    bool secondListed() const;                // B's folder's names are known (or B stays)
+    void listSecondFolder();                  // ...listed off the interface's thread
+    void forgetSecondFolder();
     QStringList comparedNeighbourhood() const; // A, its B, then each neighbour and its B
     bool secondReady(const QString &bPath);   // on screen, decoded and waiting, or in the cache
     bool scheduleComparison();                // scheduleWork(): B first, then the pair together
@@ -658,9 +661,11 @@ private:
         int limit = 0;
     };
     std::optional<WaitingImage> m_firstWaiting; // A decoded, waiting for its B
-    mutable QString m_secondFolder;       // B's folder, listed for the pairs by name...
-    mutable QStringList m_secondNames;    // ...its supported files' names...
-    mutable QElapsedTimer m_secondListed; // ...and when
+    QString m_secondFolder;       // B's folder, listed for the pairs by name...
+    QStringList m_secondNames;    // ...its supported files' names...
+    QElapsedTimer m_secondListed; // ...and when
+    bool m_secondListing = false; // ...being listed
+    quint64 m_secondListingGeneration = 0;
     bool m_dividerDrag = false;
     bool m_panelSecond = false;    // the pointer is over B: the information panel describes it
     QSize m_comparisonLabelsSize;  // the labels' texture, device pixels; empty: none

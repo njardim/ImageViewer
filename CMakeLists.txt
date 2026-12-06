@@ -85,7 +85,7 @@ if(IMAGEVIEWER_COMPARISON)
 endif()
 
 qt_add_executable(imageviewer
-    src/main.cpp
+    src/main.cpp src/harness.h src/harness.cpp
     src/viewer.h src/viewer.cpp src/navigation.cpp src/overlays.cpp src/commands.cpp src/menus.cpp src/files.cpp src/playback.cpp src/input.cpp src/pointertools.cpp src/toolbars.cpp src/windowstates.cpp
     src/gallery.h src/gallery.cpp src/slideshow.h src/slideshow.cpp src/detail.h src/detail.cpp
     src/toolbar.h src/toolbar.cpp src/glyphs.h src/glyphs.cpp

@@ -11,7 +11,7 @@ which prints every thread's backtrace at the crash. A viewer still running after
 that was sent fails too; only a machine that refuses every route skips the test.
 In the idle round, first the menu bar (D-96, D-136): its menus and every item, in order (the Edit
 menu as it is shown, opened), with none of AppKit's own (Enter Full Screen, Start Dictation,
-Emoji & Symbols, AutoFill, Writing Tools); the application
+Emoji & Symbols, AutoFill, Writing Tools), View's A/B Comparison where the build has it (D-140); the application
 menu's Check for Updates, About ImageViewer, a separator, Settings… (our words, not Qt's
 "Preferences..."), a separator, and no Services (D-139); the keys its items show; About and
 Settings open their windows; an item chosen with the mouse gives its command once, and so does a
@@ -75,6 +75,9 @@ ITEMS = {  # the context menu's groups, in its order and its words (D-137), but 
     "Window": ["Minimize", "Full Screen"],
     "Help": ["About ImageViewer", "About Qt"],
 }
+# The A/B comparison's submenu after the magnifier (D-140), where this build has it (IMAGEVIEWER_COMPARISON).
+if "--compare" in subprocess.run([exe, "--help"], capture_output=True, text=True, timeout=60).stdout:
+    ITEMS["View"].insert(1, "A/B Comparison")
 # Keys the items show: the character and the modifiers as the accessibility API gives them
 # (0: ⌘; 4: ⌃⌘; 8: no ⌘).
 KEYS = [("File", "Open…", "O", 0), ("View", "Gallery", "G", 8), ("Window", "Full Screen", "F", 4),

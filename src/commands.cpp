@@ -103,6 +103,19 @@ const QList<ViewerWindow::CommandInfo> &ViewerWindow::commands()
         {C::FlipVertical, {K(Qt::SHIFT | Qt::Key_H)}, false},
         {C::ColorPicker, {K(Qt::Key_K)}, false}, // a free key (D-115)
         {C::Magnifier, {K(Qt::Key_Y)}, false},   // a free key (the owner, D-125)
+#ifdef IMAGEVIEWER_COMPARISON
+        // A/B comparison (D-140): A on and off, Ctrl+A and Ctrl+B load A and B, Shift+A swaps them (the owner,
+        // D-138); its menu and its modes, without keys.
+        {C::Comparison, {}, false},
+        {C::Compare, {K(Qt::Key_A)}, false},
+        {C::CompareWipe, {}, false},
+        {C::CompareToggle, {}, false},
+        {C::CompareSideBySide, {}, false},
+        {C::CompareDifference, {}, false},
+        {C::LoadComparisonA, {K(Qt::CTRL | Qt::Key_A)}, false},
+        {C::LoadComparisonB, {K(Qt::CTRL | Qt::Key_B)}, false},
+        {C::SwapComparison, {K(Qt::SHIFT | Qt::Key_A)}, false},
+#endif
         {C::ExposureUp, {K(Qt::Key_E)}, true},
         {C::ExposureDown, {K(Qt::SHIFT | Qt::Key_E)}, true},
         {C::ExposureReset, {K(Qt::CTRL | Qt::Key_E)}, false},
@@ -183,6 +196,17 @@ QString ViewerWindow::commandText(Command command) const
     case Command::ColorPicker: return tr("Color Picker");
     //: The round lens that enlarges the image's pixels under the pointer.
     case Command::Magnifier: return tr("Magnifier");
+#ifdef IMAGEVIEWER_COMPARISON
+    case Command::Comparison:
+    case Command::Compare:
+    case Command::CompareWipe:
+    case Command::CompareToggle:
+    case Command::CompareSideBySide:
+    case Command::CompareDifference:
+    case Command::LoadComparisonA:
+    case Command::LoadComparisonB:
+    case Command::SwapComparison: return comparisonCommandText(command); // A/B comparison (D-140)
+#endif
     //: EV: exposure value, photographic stops; ½ EV is half a stop.
     case Command::ExposureUp: return tr("Increase Exposure (+½ EV)");
     //: EV: exposure value, photographic stops; ½ EV is half a stop.
@@ -249,7 +273,12 @@ bool ViewerWindow::isCommandEnabled(Command command) const
     case Command::Magnifier: return m_magnifier.on() || hasImage; // likewise the magnifier
     case Command::MoreGridLines: return m_settings.gridLines != GridLines::ThirtySeconds;
     case Command::FewerGridLines: return m_settings.gridLines != GridLines::None;
-    default: return true;
+    default:
+#ifdef IMAGEVIEWER_COMPARISON
+        if (isComparisonCommand(command)) // A/B comparison (D-140)
+            return isComparisonCommandEnabled(command);
+#endif
+        return true;
     }
 }
 
@@ -277,7 +306,14 @@ bool ViewerWindow::isCommandChecked(Command command, bool *checkable) const
     case Command::Magnifier: return m_magnifier.on();
     case Command::PlayPause: return m_slideshow.running() ? m_slideshow.paused() : m_animationPaused;
     case Command::Slideshow: return m_slideshow.running();
-    default: *checkable = false; return false;
+    default:
+#ifdef IMAGEVIEWER_COMPARISON
+        if (isComparisonCommand(command) && command != Command::LoadComparisonA && command != Command::LoadComparisonB
+            && command != Command::SwapComparison) // A/B comparison (D-140): on, and its mode
+            return isComparisonCommandChecked(command);
+#endif
+        *checkable = false;
+        return false;
     }
 }
 
@@ -292,7 +328,7 @@ void ViewerWindow::run(Command command)
 
 void ViewerWindow::execute(Command command)
 {
-    const QPointF centre = QPointF(deviceSize().width(), deviceSize().height()) / 2.0;
+    const QPointF centre = viewCentre();
     switch (command) {
     case Command::Open: showOpenDialog(); break;
     case Command::OpenRecent: showRecentMenu(QCursor::pos()); break;
@@ -339,6 +375,17 @@ void ViewerWindow::execute(Command command)
     case Command::FlipVertical: flipVertical(); break;
     case Command::ColorPicker: togglePicker(); break;
     case Command::Magnifier: toggleMagnifier(); break;
+#ifdef IMAGEVIEWER_COMPARISON
+    case Command::Comparison:
+    case Command::Compare:
+    case Command::CompareWipe:
+    case Command::CompareToggle:
+    case Command::CompareSideBySide:
+    case Command::CompareDifference:
+    case Command::LoadComparisonA:
+    case Command::LoadComparisonB:
+    case Command::SwapComparison: executeComparison(command); break; // A/B comparison (D-140)
+#endif
     case Command::ExposureUp: adjustExposure(0.5f); break;
     case Command::ExposureDown: adjustExposure(-0.5f); break;
     case Command::ExposureReset: resetExposure(); break;
@@ -403,19 +450,27 @@ bool ViewerWindow::executeShortcut(QKeyEvent *e)
 
 void ViewerWindow::showOpenDialog()
 {
+    const QString path = chooseImageFile(tr("Open Image"),
+                                         !m_image.path.isEmpty() ? QFileInfo(m_image.path).absolutePath() : m_lastDirectory);
+    if (!path.isEmpty())
+        openFile(path);
+}
+
+QString ViewerWindow::chooseImageFile(const QString &title, QString start)
+{
     QStringList patterns;
     for (const QString &suffix : supportedSuffixes())
         patterns << QStringLiteral("*.") + suffix;
     //: File dialog filters: keep "%1", ";;" and "(*)" exactly.
     const QString filter = tr("Images (%1);;All files (*)").arg(patterns.join(QLatin1Char(' ')));
-    QString start = !m_image.path.isEmpty() ? QFileInfo(m_image.path).absolutePath() : m_lastDirectory;
     if (start.isEmpty() || !QFileInfo(start).isDir())
         start = QStandardPaths::writableLocation(QStandardPaths::PicturesLocation);
-    QFileDialog dialog(nullptr, tr("Open Image"), start, filter);
+    QFileDialog dialog(nullptr, title, start, filter);
     dialog.setFileMode(QFileDialog::ExistingFile);
     makeTransient(dialog, this);
     if (dialog.exec() == QDialog::Accepted && !dialog.selectedFiles().isEmpty())
-        openFile(dialog.selectedFiles().constFirst());
+        return dialog.selectedFiles().constFirst();
+    return {};
 }
 
 void ViewerWindow::toggleInfoBar()

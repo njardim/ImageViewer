@@ -1,5 +1,6 @@
 // The main window: a QWindow presented through QRhi so it can use an HDR
-// swapchain (decision D-09). ViewerWindow is implemented in eleven files:
+// swapchain (decision D-09). ViewerWindow is implemented in eleven files, and a twelfth with the A/B
+// comparison (D-140):
 //   viewer.cpp      display and view state;
 //   windowstates.cpp the window's states: the session's place, full screen (the image gliding), minimized;
 //   navigation.cpp  the folder, loading, preloading (D-33) and watching for changes;
@@ -12,14 +13,20 @@
 //   files.cpp       file operations: show, copy, rename, trash and undo, delete (D-41);
 //   playback.cpp    animation playback and the slideshow (E6, E11, D-41);
 //   input.cpp       the keyboard, the mouse and the wheel, the side zones and the pointer;
-//   pointertools.cpp the pointer's tools: the color picker (D-115) and the magnifier (D-125).
+//   pointertools.cpp the pointer's tools: the color picker (D-115) and the magnifier (D-125);
+//   comparing.cpp   the A/B comparison (D-138, D-140), a module built only with the CMake option
+//                   IMAGEVIEWER_COMPARISON: every point where it meets the rest is marked "A/B comparison".
 // Its parts with state of their own are classes (D-102): Gallery (gallery.h), Slideshow
 // (slideshow.h, the slideshow's clock), VectorDetails (detail.h, the zoom's detail of an SVG),
-// Toolbar and AutoHide (toolbar.h), ColorPicker (colorpicker.h) and Magnifier (magnifier.h).
+// Toolbar and AutoHide (toolbar.h), ColorPicker (colorpicker.h), Magnifier (magnifier.h) and
+// Comparison (compare.h).
 #pragma once
 
 #include "cache.h"
 #include "colorpicker.h"
+#ifdef IMAGEVIEWER_COMPARISON
+#include "compare.h" // A/B comparison (D-140)
+#endif
 #include "detail.h"
 #include "gallery.h"
 #include "histogram.h"
@@ -68,6 +75,14 @@ inline constexpr QSize kMinWindowSize(320, 240);
 QString fileSizeText(qint64 bytes, const QLocale &locale);
 // Between the information bar's facts, the title's and a gallery tooltip's.
 inline const QString kFieldSeparator = QStringLiteral("   ·   ");
+// The panels' painting, shared by overlays.cpp and comparing.cpp: a transparent canvas of `logical`
+// pixels at the screen's ratio; text in the panels' look (D-49), with its optional outline; a text
+// isolated from the layout's direction.
+class QPainter;
+QImage overlayCanvas(const QSizeF &logical, qreal dpr);
+void drawPanelText(QPainter &painter, const QRectF &rect, int flags, const QString &text, const QColor &colour,
+                   bool outline);
+QString isolated(const QString &text);
 
 // One step of Zoom In or Zoom Out, and of a wheel notch.
 inline constexpr double kZoomStep = 1.25;
@@ -108,6 +123,10 @@ public:
         FullScreen, Minimize, Info, InfoBar, GridLines, ShowGridLines, MoreGridLines, FewerGridLines, Checkerboard,
         Gallery, Toolbar,
         RotateClockwise, RotateCounterclockwise, FlipHorizontal, FlipVertical, ColorPicker, Magnifier,
+#ifdef IMAGEVIEWER_COMPARISON // A/B comparison (D-140): its menu, A on and off, its modes, loading A and B, the swap
+        Comparison, Compare, CompareWipe, CompareToggle, CompareSideBySide, CompareDifference, LoadComparisonA,
+        LoadComparisonB, SwapComparison,
+#endif
         ExposureUp, ExposureDown, ExposureReset, ToneMap, ClipWarning,
         PlayPause, PreviousFrame, NextFrame, Slideshow,
         About, CheckForUpdates, AboutQt,
@@ -149,12 +168,17 @@ private:
     void saveSession() const;
 
     QSizeF deviceSize() const;
+    // Where the image is laid out, device pixels: the window, or its half while two images are compared
+    // side by side (D-140); fitting and panning follow it.
+    QSizeF viewSize() const;
+    QPointF viewCentre() const;
     QSizeF displayedImageSize() const; // after view rotation
     double fitZoom(FitMode mode, QSizeF view = {}) const; // in `view` (default: the window's device size)
     double currentZoom() const; // of the texture: device pixels per texel
     double sourceScale() const; // the file's pixels per texel: above 1 for a texture drawn smaller
     double naturalZoom() const; // the texture's zoom at 100 %: an SVG's own pixels one per device pixel (D-94)
-    double shownZoom() const;   // of the file's own pixels (the information bar's per cent)
+    double shownZoom() const;   // of the file's own pixels
+    double percentZoom() const; // the per cent shown: 100 % one pixel of the larger image compared per device pixel (D-140)
     QRectF imageRect() const;
     void zoomAt(double factor, const QPointF &devicePos);
     void chooseFit(FitMode mode); // a command: the mode stays for the next images (D-65)
@@ -223,6 +247,7 @@ private:
     void step(int delta);
     bool hasNeighbour(int delta) const; // false at either end when navigation does not loop
     QStringList neighbourhood() const;  // current image, then the neighbours, direction of travel first
+    QStringList retained() const;       // what the preload cache keeps (D-33): the neighbourhood, or the comparison's
     bool needsDisplay(const QString &path, int limit) const; // not what the window shows now
     void scheduleWork();                // show from the cache, else decode; then preload
     void startDecode(const QString &path, int limit, qint64 maxPixels, bool redraw = false);
@@ -349,6 +374,7 @@ private:
     void chooseHistogramMode(int row);
     void updateNavigationButtons();
     void showNotice(const QString &text); // brief message, in a panel over the information panel
+    const Image &panelImage() const; // the image the information panel describes: the one under the pointer (D-140)
 
     // commands.cpp
     struct CommandInfo {
@@ -367,6 +393,7 @@ private:
     const CommandInfo *commandForKey(const QKeyEvent *e) const; // the command a key press gives, if any
     bool executeShortcut(QKeyEvent *e); // true when a command took the key
     void showOpenDialog();
+    QString chooseImageFile(const QString &title, QString start); // the Open dialog's; empty: cancelled
     void toggleInfoBar();
     // The grid lines (D-132, D-134, D-135): L on and off, Shift+L more parts and Ctrl+L fewer, each with a
     // notice; and their choices as a menu, the toolbar's button's and the View menu's.
@@ -580,4 +607,63 @@ private:
     QFutureWatcher<std::shared_ptr<const FileSamples>> m_samplesWatcher;
     bool m_samplesBusy = false;    // as m_decodeBusy
     QString m_samplesPath;         // the file being read
+
+#ifdef IMAGEVIEWER_COMPARISON
+    // comparing.cpp: the A/B comparison (m_comparison, D-138, D-140). B beside the image shown (A): chosen
+    // with Ctrl+B, following A by name, decoded through A's path and the preload cache, shown only together
+    // with its A; its commands and menu, the divider and the labels.
+    static bool isComparisonCommand(Command command);
+    QString comparisonCommandText(Command command) const;
+    bool isComparisonCommandEnabled(Command command) const;
+    bool isComparisonCommandChecked(Command command) const;
+    void executeComparison(Command command);
+    void fillComparisonMenu(QMenu *menu); // the View menu's Compare and the toolbar button's
+    void showComparisonMenu(const QPoint &globalPos);
+    void setComparisonOn(bool on);
+    void setComparisonMode(Comparison::Mode mode);
+    void loadComparisonImage(bool second); // Ctrl+A (A, as Open) and Ctrl+B (B)
+    QString secondPathFor(const QString &aPath) const; // B for A: its counterpart or the fixed B; empty: none
+    QStringList comparedNeighbourhood() const; // A, its B, then each neighbour and its B
+    bool secondReady(const QString &bPath);   // on screen, decoded and waiting, or in the cache
+    bool scheduleComparison();                // scheduleWork(): B first, then the pair together
+    void secondDecoded(const Image &image, int limit); // decodeFinished()
+    bool holdForSecond(Image &image, int limit);       // showImage(): a new A waits for its B
+    void showSecond();                        // B as wanted for the A on screen
+    void clearSecond();
+    void checkSecondUpload();                 // render(): B refused by the GPU shows as B's error
+    bool secondShown() const;                 // B drawn beside the A on screen
+    double comparisonUnit() const;            // A's zoom at 100 %: the larger image one pixel per device pixel
+    QSizeF orientedSecondSize() const;        // B's texture as the view turns it
+    Comparison::Layout comparisonLayout(const QRectF &aRect) const; // device pixels, A at `aRect`
+    void placeComparison(Renderer::Frame *frame) const;
+    void fillSecondStage(Renderer::Frame *frame) const; // B's peaks, for the output stage the panel describes
+    void updateComparisonLabels();
+    QRectF comparisonLabelsRect() const;      // device pixels; empty: none
+    bool overDivider(const QPointF &position) const; // logical pixels: on the wipe's divider or its handle
+    bool pressDivider(const QPointF &position);
+    bool dragDivider(const QPointF &position);
+    bool releaseDivider();
+    bool secondUnder(const QPointF &position) const; // logical pixels: B is drawn there
+    QPointF comparisonViewPoint(const QPointF &devicePos) const; // side by side: a point of B's half in A's
+    bool pickCompared(const QPointF &position); // the color picker's click on B (true: handled)
+    void followPointerImage();                  // the information panel follows the image under the pointer
+
+    Comparison m_comparison;
+    Image m_second;             // B on screen (its pixels on the GPU; kept while the color picker reads them)
+    int m_secondLimit = 0;      // ...the texture limit it was decoded at
+    bool m_secondStale = false; // ...to be uploaded again (a lost device)
+    std::optional<Image> m_secondWaiting; // B decoded, waiting for its A
+    struct WaitingImage {
+        Image image;
+        int limit = 0;
+    };
+    std::optional<WaitingImage> m_firstWaiting; // A decoded, waiting for its B
+    mutable QString m_secondFolder;       // B's folder, listed for the pairs by name...
+    mutable QStringList m_secondNames;    // ...its supported files' names...
+    mutable QElapsedTimer m_secondListed; // ...and when
+    bool m_dividerDrag = false;
+    bool m_panelSecond = false;    // the pointer is over B: the information panel describes it
+    QSize m_comparisonLabelsSize;  // the labels' texture, device pixels; empty: none
+    QString m_comparisonLabelsKey; // what it shows
+#endif
 };

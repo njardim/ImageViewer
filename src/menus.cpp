@@ -202,6 +202,11 @@ void ViewerWindow::fillViewMenu(QMenu *view, bool menuBar)
     // The magnifier, a closer look, heads the zoom's commands (D-125); Full Screen heads what is shown in
     // the context menu (the owner, D-139), then the gallery and the toolbar (the owner, D-137).
     addCommand(view, Command::Magnifier);
+#ifdef IMAGEVIEWER_COMPARISON
+    QMenu *compare = view->addMenu(commandText(Command::Comparison)); // A/B comparison (D-140), as Grid Lines
+    compare->menuAction()->setProperty("command", int(Command::Comparison));
+    fillComparisonMenu(compare);
+#endif
     addCommand(view, Command::ZoomIn);
     addCommand(view, Command::ZoomOut);
     addCommand(view, Command::LockZoom);

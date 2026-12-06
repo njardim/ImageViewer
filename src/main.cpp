@@ -173,6 +173,11 @@ struct RenderOptions {
     bool toneMap = true;
     float tolerance = 1e-3f; // largest accepted GPU-vs-reference error
     QString pfm;             // optional dump of the GPU result
+#ifdef IMAGEVIEWER_COMPARISON
+    QString compare;         // A/B comparison (D-140): B's file; empty: the image alone
+    QString compareMode;     // wipe | toggle | side | difference
+    bool compareSwap = false;
+#endif
 };
 
 // Little-endian float RGB, rows bottom to top (Portable Float Map).
@@ -409,6 +414,171 @@ int renderHarness(const QString &path, const RenderOptions &opt, QVulkanInstance
     return 0;
 }
 
+#ifdef IMAGEVIEWER_COMPARISON
+// `imageviewer --render <A> --compare <B> --compare-mode <mode>`: the A/B comparison's harness (D-140). A
+// and B of one size drawn 1:1 offscreen in a mode (side by side: a target twice as wide), without the
+// divider, and every pixel compared with the CPU's: A's or B's output stage, each at its own scale with the
+// EETF shared, or ΔE_ITP's band colour (Comparison) drawn as the interface's colours. Where ΔE_ITP lies
+// within 1 % of a band's edge, either band's colour passes: the GPU computes in single precision, and PQ's
+// exponent (78.84) turns its pow()'s error into up to about 0.5 % of a small ΔE_ITP.
+int compareHarness(const QString &pathA, const RenderOptions &opt, QVulkanInstance *vulkan)
+{
+    QTextStream out(stdout);
+    const Image a = decodeImage(pathA, 0), b = decodeImage(opt.compare, 0);
+    for (const Image *image : {&a, &b})
+        if (!image->isValid()) {
+            out << "error: " << image->error << Qt::endl;
+            return 1;
+        }
+    if (a.width != b.width || a.height != b.height) {
+        out << "error: A and B must be of one size" << Qt::endl;
+        return 2;
+    }
+    Renderer::Output output;
+    if (!harnessOutput(opt, &output)) {
+        out << "error: unknown output " << opt.output << Qt::endl;
+        return 2;
+    }
+    Comparison comparison;
+    comparison.setOn(true);
+    const QString mode = opt.compareMode.toLower();
+    if (mode == QLatin1String("wipe") || mode.isEmpty())
+        comparison.setMode(Comparison::Mode::Wipe);
+    else if (mode == QLatin1String("toggle"))
+        comparison.setMode(Comparison::Mode::Toggle);
+    else if (mode == QLatin1String("side"))
+        comparison.setMode(Comparison::Mode::SideBySide);
+    else if (mode == QLatin1String("difference"))
+        comparison.setMode(Comparison::Mode::Difference);
+    else {
+        out << "error: unknown comparison mode " << opt.compareMode << Qt::endl;
+        return 2;
+    }
+    if (opt.compareSwap)
+        comparison.swap();
+    const QSize imageSize(a.width, a.height);
+    const bool side = comparison.mode() == Comparison::Mode::SideBySide;
+    const QSize size(side ? 2 * a.width : a.width, a.height);
+    const QRectF aRect(comparison.viewOrigin(QSizeF(size)), QSizeF(imageSize));
+    const Comparison::Layout layout = comparison.layout(aRect, QSizeF(imageSize), QSizeF(size));
+
+    Renderer::Frame frame;
+    frame.imageRect = layout.a;
+    frame.nearest = true;
+    frame.background[0] = frame.background[1] = frame.background[2] = 0.0f;
+    frame.exposure = std::exp2(opt.exposureEv);
+    frame.toneMap = opt.toneMap;
+    frame.contentPeak = a.maxComponent;
+    frame.contentLuminancePeak = a.maxLuminance;
+    frame.absoluteLuminance = a.colour.isAbsolute();
+    frame.second = true;
+    frame.secondRect = layout.b;
+    frame.firstClip = layout.clipA;
+    frame.secondClip = layout.clipB;
+    frame.difference = layout.difference;
+    frame.secondNearest = true;
+    frame.secondContentPeak = b.maxComponent;
+    frame.secondContentLuminancePeak = b.maxLuminance;
+    frame.secondAbsoluteLuminance = b.colour.isAbsolute();
+    const color::OutputStage stageA = Renderer::stageFor(output, frame), stageB = Renderer::stageFor(output, frame, true);
+
+    Renderer renderer(nullptr);
+    renderer.setVulkanInstance(vulkan);
+    QString error;
+    if (!renderer.initialize(&error)) {
+        out << "error: " << error << Qt::endl;
+        return 4;
+    }
+    renderer.setImage(a.pixels, imageSize);
+    renderer.setSecondImage(b.pixels, imageSize);
+    std::vector<float> gpu;
+    if (!renderer.renderToBuffer(frame, output, size, &gpu, &error)) {
+        out << "error: " << error << Qt::endl;
+        return 4;
+    }
+
+    double worst = 0.0;
+    std::size_t worstAt = 0, edges = 0, shownA = 0, shownB = 0, differing = 0;
+    for (int y = 0; y < size.height(); ++y) {
+        for (int x = 0; x < size.width(); ++x) {
+            const QPointF p(x + 0.5, y + 0.5);
+            const std::size_t at = (std::size_t(y) * std::size_t(size.width()) + std::size_t(x)) * 4;
+            std::vector<std::array<float, 4>> accepted;
+            if (layout.difference) {
+                const std::size_t t = (std::size_t(y) * std::size_t(a.width) + std::size_t(x)) * 4;
+                float ca[3], cb[3];
+                for (int c = 0; c < 3; ++c) {
+                    ca[c] = float((*a.pixels)[t + c]);
+                    cb[c] = float((*b.pixels)[t + c]);
+                }
+                const bool same = ca[0] == cb[0] && ca[1] == cb[1] && ca[2] == cb[2];
+                const double deltaE = same ? 0.0 : Comparison::deltaEItp(ca, cb);
+                differing += same ? 0 : 1;
+                QList<int> bands = {same ? 0 : std::max(1, Comparison::band(deltaE))};
+                for (const double edge : Comparison::kBandEdges)
+                    if (!same && std::abs(deltaE - edge) <= 1e-2 * edge) {
+                        bands = {Comparison::band(edge * (1.0 - 2e-2)), Comparison::band(edge * (1.0 + 2e-2))};
+                        ++edges;
+                    }
+                for (const int band : bands) {
+                    const std::array<float, 3> colour = Comparison::bandColour(band);
+                    std::array<float, 4> e = {0.0f, 0.0f, 0.0f, 1.0f};
+                    for (int c = 0; c < 3; ++c)
+                        e[c] = color::srgbToLinear(colour[c]) * float(stageA.scale); // the interface's colours
+                    color::encodeOutput(stageA.encoding, e.data());
+                    accepted.push_back(e);
+                }
+            } else {
+                const char which = Comparison::imageAt(layout, p);
+                const Image &image = which == 'B' ? b : a;
+                const QRectF &rect = which == 'B' ? layout.b : layout.a;
+                (which == 'B' ? shownB : shownA) += 1;
+                const std::size_t t = (std::size_t(y) * std::size_t(a.width) + std::size_t(x - int(rect.left()))) * 4;
+                std::array<float, 4> e;
+                for (int c = 0; c < 4; ++c)
+                    e[c] = float((*image.pixels)[t + c]);
+                color::applyOutputStage(which == 'B' ? stageB : stageA, e.data());
+                accepted.push_back(e);
+            }
+            double best = std::numeric_limits<double>::infinity();
+            for (const std::array<float, 4> &e : accepted) {
+                double pixelWorst = 0.0;
+                for (int c = 0; c < 3; ++c) {
+                    const double d = std::isfinite(gpu[at + c]) && std::isfinite(e[c])
+                                         ? std::abs(double(gpu[at + c]) - e[c]) / std::max(1.0, std::abs(double(e[c])))
+                                         : std::numeric_limits<double>::infinity();
+                    pixelWorst = std::max(pixelWorst, d);
+                }
+                best = std::min(best, pixelWorst);
+            }
+            if (!(best <= worst)) {
+                worst = best;
+                worstAt = at;
+            }
+        }
+    }
+    const std::size_t px = worstAt / 4;
+    out << "file:      " << pathA << " | " << opt.compare << '\n'
+        << "backend:   " << renderer.backendName() << " (" << renderer.deviceName() << ")\n"
+        << "output:    " << output.description << '\n'
+        << "mode:      " << mode << (opt.compareSwap ? " (swapped)" : "") << ", A " << shownA << " px, B " << shownB
+        << " px, differing " << differing << " px, at a band's edge " << edges << '\n'
+        << "stages:    A scale " << stageA.scale << ", B scale " << stageB.scale << ", peak " << stageA.peak
+        << ", source peak " << stageA.sourcePeak << '\n'
+        << "max error: " << worst << " at (" << px % std::size_t(size.width()) << ',' << px / std::size_t(size.width())
+        << ")" << Qt::endl;
+    if (!opt.pfm.isEmpty() && !writePfm(opt.pfm, gpu, size.width(), size.height())) {
+        out << "error: cannot write " << opt.pfm << Qt::endl;
+        return 5;
+    }
+    if (worst > opt.tolerance) {
+        out << "FAIL: GPU output differs from the reference by more than " << opt.tolerance << Qt::endl;
+        return 3;
+    }
+    return 0;
+}
+#endif
+
 // Qt's plugins from this Qt's own plugin directory and the application's only, never from a
 // directory in QT_PLUGIN_PATH (D-68): Qt asks a plugin library before OiioImagePlugin, a static
 // one [code: qtbase v6.12.0 qfactoryloader.cpp, metaData()], so one of Qt's other image plugins
@@ -554,6 +724,16 @@ int main(int argc, char *argv[])
         QStringLiteral("Measure the information panels' contrast offscreen for --output, --white, --peak; exit."));
     parser.addOptions({renderOption, outputOption, whiteOption, peakOption, exposureOption, noToneMapOption,
                        toleranceOption, pfmOption, panelCheckOption});
+#ifdef IMAGEVIEWER_COMPARISON
+    // A/B comparison (D-140): its harness.
+    const QCommandLineOption compareOption(QStringLiteral("compare"), QStringLiteral("--render: B, compared with the file."),
+                                           QStringLiteral("file"));
+    const QCommandLineOption compareModeOption(QStringLiteral("compare-mode"),
+                                               QStringLiteral("--compare mode: wipe, toggle, side or difference."),
+                                               QStringLiteral("mode"));
+    const QCommandLineOption compareSwapOption(QStringLiteral("compare-swap"), QStringLiteral("--compare: A and B swapped."));
+    parser.addOptions({compareOption, compareModeOption, compareSwapOption});
+#endif
     parser.addPositionalArgument(QStringLiteral("file"), QStringLiteral("Image or folder to open."));
     parser.process(*app);
     const QStringList files = parser.positionalArguments();
@@ -612,6 +792,13 @@ int main(int argc, char *argv[])
             return 2;
         opt.toneMap = !parser.isSet(noToneMapOption);
         opt.pfm = parser.value(pfmOption);
+#ifdef IMAGEVIEWER_COMPARISON
+        opt.compare = parser.value(compareOption); // A/B comparison (D-140)
+        opt.compareMode = parser.value(compareModeOption);
+        opt.compareSwap = parser.isSet(compareSwapOption);
+        if (!panels && !opt.compare.isEmpty())
+            return compareHarness(files.first(), opt, vulkan);
+#endif
         return panels ? panelCheck(opt, vulkan) : renderHarness(files.first(), opt, vulkan);
     }
 

@@ -142,6 +142,10 @@ std::optional<QPoint> ViewerWindow::texelAt(const QPointF &position) const
 
 void ViewerWindow::pickAt(const QPointF &position)
 {
+#ifdef IMAGEVIEWER_COMPARISON
+    if (pickCompared(position)) // A/B comparison (D-140): B under the pointer, or neither
+        return;
+#endif
     const std::optional<QPoint> texel = texelAt(position);
     const PixelBuffer pixels = m_framePixels ? m_framePixels : m_image.pixels; // the frame on screen
     const std::size_t count = std::size_t(m_image.width) * std::size_t(m_image.height);
@@ -307,8 +311,11 @@ bool ViewerWindow::overInterface(const QPointF &position) const
 bool ViewerWindow::magnifierShows() const
 {
     // Over the image and nothing drawn over it: the lens takes the pointer's place there alone.
-    return m_magnifier.on() && m_pointerIn && m_image.width > 0 && imageRect().contains(m_pointer * devicePixelRatio())
-           && !overInterface(m_pointer);
+    bool overImage = imageRect().contains(m_pointer * devicePixelRatio());
+#ifdef IMAGEVIEWER_COMPARISON
+    overImage = overImage || secondUnder(m_pointer); // A/B comparison (D-140): B's too
+#endif
+    return m_magnifier.on() && m_pointerIn && m_image.width > 0 && overImage && !overInterface(m_pointer);
 }
 
 void ViewerWindow::placeMagnifier(Renderer::Frame *frame) const

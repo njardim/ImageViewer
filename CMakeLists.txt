@@ -75,6 +75,15 @@ find_path(WEBP_INCLUDE_DIR webp/demux.h)
 find_library(WEBP_LIBRARY NAMES webp libwebp)
 find_library(WEBP_DEMUX_LIBRARY NAMES webpdemux libwebpdemux)
 
+# The A/B comparison (D-138, D-140), a module that can be switched off: OFF builds the application without
+# it, as before it existed (its commands, keys, menus, toolbar button and code). Every point where it meets
+# the rest is marked "A/B comparison (D-140)" and compiled only with it; CI builds it OFF as well.
+option(IMAGEVIEWER_COMPARISON "Build the A/B comparison module (D-140)" ON)
+set(IMAGEVIEWER_COMPARISON_SOURCES)
+if(IMAGEVIEWER_COMPARISON)
+    set(IMAGEVIEWER_COMPARISON_SOURCES src/compare.h src/compare.cpp)
+endif()
+
 qt_add_executable(imageviewer
     src/main.cpp
     src/viewer.h src/viewer.cpp src/navigation.cpp src/overlays.cpp src/commands.cpp src/menus.cpp src/files.cpp src/playback.cpp src/input.cpp src/pointertools.cpp src/toolbars.cpp src/windowstates.cpp
@@ -92,7 +101,12 @@ qt_add_executable(imageviewer
     src/color.h src/color.cpp
     src/folder.h src/folder.cpp
     src/openwith.h src/openwith.cpp
+    ${IMAGEVIEWER_COMPARISON_SOURCES}
 )
+if(IMAGEVIEWER_COMPARISON)
+    target_sources(imageviewer PRIVATE src/comparing.cpp)
+    target_compile_definitions(imageviewer PRIVATE IMAGEVIEWER_COMPARISON)
+endif()
 
 # The application's icon (D-66, D-78): packaging/icons, made by scripts/make_icons.py. The PNG is
 # compiled in (:/imageviewer.png: the windows' icon on Windows and Linux, the About dialog); Windows
@@ -312,7 +326,11 @@ if(IMAGEVIEWER_UNIT_TESTS)
         src/toolbar.h src/toolbar.cpp src/glyphs.h src/glyphs.cpp
         src/colorpicker.h src/colorpicker.cpp src/histogram.h src/histogram.cpp src/color.h src/color.cpp
         src/magnifier.h src/magnifier.cpp
+        ${IMAGEVIEWER_COMPARISON_SOURCES}
     )
+    if(IMAGEVIEWER_COMPARISON)
+        target_compile_definitions(imageviewer_tests PRIVATE IMAGEVIEWER_COMPARISON)
+    endif()
     set_target_properties(imageviewer_tests PROPERTIES MACOSX_BUNDLE OFF WIN32_EXECUTABLE OFF)
     target_include_directories(imageviewer_tests PRIVATE src)
     target_compile_definitions(imageviewer_tests PRIVATE QT_NO_KEYWORDS)

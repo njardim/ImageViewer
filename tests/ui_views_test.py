@@ -22,7 +22,11 @@ image's own pixels (D-102: split from tests/ui_test.py, whose harness tests/ui_d
      panel's histogram and its choice from the panel (D-116);
   7. the magnifier (D-125 to D-127): Y turns it on and the picker off, its lens shows the pixels at 2:1 to
      32:1 through the wheel, its ring, Ctrl and the wheel its radius, never the view's zoom, both
-     saved for the next launch, K and Esc leave it.
+     saved for the next launch, K and Esc leave it;
+  8. the A/B comparison (D-140; a build without it skips this): B chosen with A, following A by name,
+     100 % on B's pixels, the wipe's divider dragged, Shift+A, the toggle, side by side from the toolbar
+     button's menu, the difference's band colour and legend, the picker on B, the arrows with pairs and an
+     A without B, A off, Ctrl+A.
 3 and 4 need the SVG renderer (scripts/build-svg.sh): a build without it skips them, CI fails.
 The application runs with its own HOME, XDG_CONFIG_HOME and XDG_DATA_HOME (trash), so the
 user's settings and trash are never touched.
@@ -34,6 +38,7 @@ env:   UI_TEST_DIR  where to keep the files, the log and the last screenshot (de
 import os
 import re
 import shutil
+import subprocess
 import sys
 import threading
 import time
@@ -43,7 +48,7 @@ from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ui_driver import (  # noqa: E402  the harness (D-102); it reads the command line
-    edit_settings, fail, find_dialog, focus_viewer, grab, launch, log_path, log_text, open_xfixes, rhi, server, shot_path,
+    edit_settings, exe, fail, find_dialog, focus_viewer, grab, launch, log_path, log_text, open_xfixes, rhi, server, shot_path,
     stored, svg_renderer, viewer, wait_until, window_geometry, work, xdotool,
 )
 import xvfb  # noqa: E402
@@ -669,6 +674,166 @@ try:
                        lambda: "magnifier on 8 50" in log_text()[before:])
             xdotool("key", "q")
             app.wait(15)
+
+            # 8. The A/B comparison (D-138, D-140), where this build has it (IMAGEVIEWER_COMPARISON): A
+            # with no B opens B's dialog; B, upscaled 2x beside A's folder, follows A by name ("_up") and
+            # 100 % becomes B's pixels (A 320 px wide); the wipe's divider at the middle with its handle,
+            # dragged; Shift+A swaps the sides; the toggle shows one image, the other swapped; side by
+            # side from the toolbar button's menu, each in its half; the difference in ΔE_ITP's band; the
+            # color picker reads B; Right shows the next pair, and an A with no B alone with the label; A
+            # turns it off; Ctrl+A loads A and B follows it again.
+            if "--compare" not in subprocess.run([exe, "--help"], capture_output=True, text=True,
+                                                 env=dict(os.environ, QT_QPA_PLATFORM="offscreen"), timeout=60).stdout:
+                print("skip 8: no A/B comparison in this build (IMAGEVIEWER_COMPARISON off)")
+            else:
+                compare_dir = os.path.join(work, "compare")
+                a_dir, b_dir = os.path.join(compare_dir, "a"), os.path.join(compare_dir, "b")
+                os.makedirs(a_dir)
+                os.makedirs(b_dir)
+                colours = {"a1": (200, 40, 40), "a2": (40, 160, 40), "a3": (40, 40, 200),
+                           "a1_up": (200, 40, 90), "a2_up": (90, 160, 40)}
+                for name, colour in colours.items():
+                    size = (240, 320) if name.endswith("_up") else (120, 160)
+                    Image.fromarray(np.full(size + (3,), colour, np.uint8)).save(
+                        os.path.join(b_dir if name.endswith("_up") else a_dir, f"{name}.png"))
+                edit_settings(("toolbar", "show", "true"), ("toolbar", "buttons", "Comparison"),
+                              ("window", "showInfoBar", "false"), ("gallery", "show", "false"),
+                              ("shortcuts", "CompareWipe", "Alt+1"), ("shortcuts", "CompareToggle", "Alt+2"),
+                              ("shortcuts", "CompareDifference", "Alt+4"))
+                before = len(log_text())
+                app = launch([os.path.join(a_dir, "a1.png")], log)
+                wait_until("a1.png shown", lambda: "decoded for display: a1.png" in log_text()[before:])
+                focus_viewer()
+                x, y, w, h = window_geometry()
+                cx, cy = x + w // 2, y + h // 2
+
+                def colour_at(*points):
+                    shot = grab()
+                    return None if shot is None else [tuple(int(v) for v in shot[py, px, :3]) for px, py in points]
+
+                def shows(*expected):
+                    """Each (x, y, colour name or None for neither image) as on screen, within 2 levels."""
+                    got = colour_at(*[(px, py) for px, py, _ in expected])
+                    if got is None:
+                        return False
+                    for (_, _, name), c in zip(expected, got):
+                        close = {k: max(abs(a - b) for a, b in zip(c, v)) <= 2 for k, v in colours.items()}
+                        if (name is None and any(close.values())) or (name is not None and not close[name]):
+                            return False
+                    return True
+                wait_until("A alone at 100 %: 160 px wide", lambda: shows((cx + 70, cy, "a1"), (cx + 90, cy, None)))
+                xdotool("key", "a")
+                dialog = find_dialog("Load Image B")
+                if not dialog:
+                    fail("A with no B chosen did not open B's dialog")
+                xdotool("windowfocus", "--sync", dialog)
+                xdotool("type", "--delay", "20", os.path.join(b_dir, "a1_up.png"))
+                xdotool("key", "Return")
+                wait_until("B chosen, following A by name",
+                           lambda: "B chosen: a1_up.png follows A" in log_text()[before:]
+                           and "B shown: a1_up.png 320x240" in log_text()[before:])
+                focus_viewer()
+                wait_until("the wipe: A left of the divider, B right of it, both 320 px wide (100 % on B's pixels)",
+                           lambda: shows((cx - 60, cy, "a1"), (cx - 150, cy, "a1"), (cx + 60, cy, "a1_up"),
+                                         (cx + 150, cy, "a1_up"), (cx + 170, cy, None), (cx - 170, cy, None)))
+                wait_until("the labels name A and B", lambda: "labels: A · a1.png | B · a1_up.png" in log_text()[before:])
+                handle = colour_at((cx, cy))
+                if handle is None or min(handle[0]) < 200:
+                    fail(f"no divider's handle in the panels' grey at the window's middle: {handle}")
+                xdotool("mousemove", "--sync", str(cx), str(cy))
+                xdotool("mousedown", "1")
+                for step in range(1, 11):
+                    xdotool("mousemove", "--sync", str(cx + 10 * step), str(cy))
+                xdotool("mouseup", "1")
+                wait_until("the divider dragged 100 px to the right: A up to it",
+                           lambda: re.search(r"divider 0\.5[0-9]", log_text()[before:]) is not None
+                           and shows((cx + 60, cy, "a1"), (cx + 130, cy, "a1_up")))
+                mark = len(log_text())
+                xdotool("mousemove", "--sync", str(cx - 200), str(cy - 150))  # off the divider
+                xdotool("key", "shift+a")
+                wait_until("Shift+A swaps the sides: B left of the divider",
+                           lambda: "swapped true" in log_text()[mark:] and shows((cx + 60, cy, "a1_up"), (cx + 130, cy, "a1")))
+                xdotool("key", "shift+a")
+                xdotool("key", "alt+2")
+                wait_until("the toggle shows A alone", lambda: "mode toggle" in log_text()[mark:]
+                           and shows((cx - 60, cy, "a1"), (cx + 60, cy, "a1"), (cx + 150, cy, "a1")))
+                xdotool("key", "shift+a")
+                wait_until("...and B alone, swapped", lambda: shows((cx - 60, cy, "a1_up"), (cx + 150, cy, "a1_up")))
+                xdotool("key", "shift+a")
+                # The toolbar's one button (Comparison) in the middle of its bar: its menu, Side by Side fourth.
+                xdotool("mousemove", "--sync", str(cx), str(y + 16 + 26))
+                xdotool("click", "1")
+                time.sleep(1.0)
+                for key in ("Down", "Down", "Down", "Down", "Return"):
+                    xdotool("key", key)
+                wait_until("Side by Side from the toolbar button's menu: A in the left half, B in the right",
+                           lambda: "mode side by side" in log_text()[mark:]
+                           and shows((x + w // 4, cy, "a1"), (x + 3 * w // 4, cy, "a1_up"), (cx - 2, cy + 130, None)))
+                focus_viewer()
+                xdotool("key", "alt+4")
+
+                def delta_e_itp(a, b):
+                    def itp(rgb):
+                        lin = [v / 255 / 12.92 if v / 255 <= 0.04045 else ((v / 255 + 0.055) / 1.055) ** 2.4 for v in rgb]
+                        m = [[0.6274039, 0.3292830, 0.0433131], [0.0690973, 0.9195404, 0.0113623],
+                             [0.0163914, 0.0880133, 0.8955953]]
+                        r, g, bl = (max(sum(m[i][j] * lin[j] for j in range(3)), 0.0) * 203.0 for i in range(3))
+
+                        def pq(nits):
+                            m1, m2 = 2610 / 16384, 2523 / 4096 * 128
+                            c1, c2, c3 = 3424 / 4096, 2413 / 4096 * 32, 2392 / 4096 * 32
+                            yy = min(max(nits / 10000, 0.0), 1.0) ** m1
+                            return ((c1 + c2 * yy) / (1 + c3 * yy)) ** m2
+                        lp = pq((1688 * r + 2146 * g + 262 * bl) / 4096)
+                        mp = pq((683 * r + 2951 * g + 462 * bl) / 4096)
+                        sp = pq((99 * r + 309 * g + 3688 * bl) / 4096)
+                        return (0.5 * lp + 0.5 * mp, 0.5 * (6610 * lp - 13613 * mp + 7003 * sp) / 4096,
+                                (17933 * lp - 17390 * mp - 543 * sp) / 4096)
+                    return 720 * sum((p - q) ** 2 for p, q in zip(itp(a), itp(b))) ** 0.5
+                bands = [(58, 58, 58), (48, 96, 192), (31, 158, 137), (110, 206, 88), (253, 231, 37), (232, 56, 46)]
+                delta = delta_e_itp(colours["a1"], colours["a1_up"])
+                band = bands[sum(delta >= edge for edge in (1, 2, 4, 8, 16))]
+
+                def difference_shown():
+                    got = colour_at((cx, cy), (cx + 140, cy))
+                    return got is not None and all(max(abs(a - b) for a, b in zip(c, band)) <= 2 for c in got)
+                wait_until(f"the difference: ΔE_ITP {delta:.1f}, its band's colour {band}, and the legend",
+                           lambda: "mode difference" in log_text()[mark:] and difference_shown()
+                           and "| legend" in log_text()[mark:])
+                xdotool("key", "alt+1")
+                wait_until("back to the wipe, the divider where it was left", lambda: shows((cx - 60, cy, "a1"), (cx + 140, cy, "a1_up")))
+                xdotool("key", "k")
+                xdotool("mousemove", "--sync", str(cx + 140), str(cy + 20))
+                xdotool("click", "1")
+                wait_until("the color picker reads B", lambda: "picked B a1_up.png" in log_text()[mark:])
+                xdotool("key", "k")
+                xdotool("mousemove", "--sync", str(cx - 200), str(cy - 150))
+                xdotool("key", "Right")
+                wait_until("Right: the next A with its own B",
+                           lambda: "B shown: a2_up.png 320x240" in log_text()[mark:]
+                           and shows((cx - 60, cy, "a2"), (cx + 140, cy, "a2_up")))
+                xdotool("key", "Right")
+                wait_until("an A with no B: A alone, 100 % its own pixels, and the label says so",
+                           lambda: "labels: A · a3.png | B · no image with this name" in log_text()[mark:]
+                           and shows((cx - 60, cy, "a3"), (cx + 60, cy, "a3"), (cx + 90, cy, None)))
+                xdotool("key", "Left")
+                wait_until("Left: the pair again", lambda: shows((cx - 60, cy, "a2"), (cx + 140, cy, "a2_up")))
+                xdotool("key", "a")
+                wait_until("A turns it off: A alone, 160 px wide",
+                           lambda: "comparison off" in log_text()[mark:] and shows((cx + 60, cy, "a2"), (cx + 90, cy, None)))
+                xdotool("key", "ctrl+a")
+                dialog = find_dialog("Load Image A")
+                if not dialog:
+                    fail("Ctrl+A did not open A's dialog")
+                xdotool("windowfocus", "--sync", dialog)
+                xdotool("type", "--delay", "20", os.path.join(a_dir, "a1.png"))
+                xdotool("key", "Return")
+                wait_until("Ctrl+A loads A and turns the comparison on, B following it",
+                           lambda: log_text()[mark:].count("comparison on") >= 1
+                           and log_text()[mark:].rfind("B shown: a1_up.png") > log_text()[mark:].rfind("comparison off"))
+                focus_viewer()
+                xdotool("key", "q")
+                app.wait(15)
 
             # 3 and 4 need the SVG renderer (scripts/build-svg.sh): a build without it skips them,
             # CI ($CI set) fails instead.

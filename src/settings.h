@@ -203,7 +203,11 @@ struct Settings {
                 QStringLiteral("First"), QStringLiteral("Previous"), QStringLiteral("Slideshow"), QStringLiteral("Next"),
                 QStringLiteral("Last"), separator, QStringLiteral("RotateCounterclockwise"),
                 QStringLiteral("RotateClockwise"), QStringLiteral("FlipHorizontal"), QStringLiteral("FlipVertical"),
-                QStringLiteral("ColorPicker"), QStringLiteral("Magnifier"), separator, QStringLiteral("GridLines"),
+                QStringLiteral("ColorPicker"), QStringLiteral("Magnifier"),
+#ifdef IMAGEVIEWER_COMPARISON
+                QStringLiteral("Comparison"), // A/B comparison (D-140): on at first, after the magnifier
+#endif
+                separator, QStringLiteral("GridLines"),
                 QStringLiteral("Checkerboard"),
                 QStringLiteral("Gallery"), QStringLiteral("FullScreen"), separator, QStringLiteral("Settings"),
                 QStringLiteral("Quit")};

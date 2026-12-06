@@ -1,0 +1,102 @@
+// The A/B comparison (O3; D-138, D-140): the image open (A) beside another (B), zoom and pan shared, in
+// one of four modes. A module of its own: the CMake option IMAGEVIEWER_COMPARISON builds it or leaves it
+// out (D-140 (3)); the window's glue is comparing.cpp, and the renderer only offers a second image
+// (Renderer::Frame::Second). This class holds the comparison's state (on, the mode, the side swapped, the
+// wipe's divider), how B follows A by name, the geometry that places B in A's view, and the difference's
+// measure (ΔE_ITP, ITU-R BT.2124) with its colour bands: the CPU reference of image.frag's. Tested alone
+// by tests/unit_tests.cpp (D-102).
+#pragma once
+
+#include <QPointF>
+#include <QRectF>
+#include <QSizeF>
+#include <QString>
+#include <QStringList>
+
+#include <array>
+
+class Comparison {
+public:
+    // In the order of their value (D-138): a divider dragged across the view, A at its left; A and B in
+    // the same place, one at a time; the same region in each half of the window; a map of ΔE_ITP.
+    enum class Mode { Wipe, Toggle, SideBySide, Difference };
+    static constexpr std::array<Mode, 4> kModes = {Mode::Wipe, Mode::Toggle, Mode::SideBySide, Mode::Difference};
+
+    bool on() const { return m_on; }
+    void setOn(bool on) { m_on = on; }
+    Mode mode() const { return m_mode; }
+    void setMode(Mode mode) { m_mode = mode; }
+    // Shift+A: in the toggle mode B shows instead of A; in the others A and B change sides. The
+    // difference is the same either way.
+    bool swapped() const { return m_swapped; }
+    void swap() { m_swapped = !m_swapped; }
+    // The wipe's divider across the window, 0 to 1 of its width (the middle at first): it stays where it
+    // was left, in proportion, as the window changes size.
+    double divider() const { return m_divider; }
+    void setDivider(double fraction);
+
+    // How B's file follows A's: B's base name is `addPrefix` + A's base name without `dropPrefix` and
+    // `dropSuffix` + `addSuffix`, in B's folder, with any supported extension; or B stays (`follows`
+    // false), a reference. Learnt from the pair the user chose (learn()).
+    struct Pairing {
+        QString folder; // B's, absolute
+        QString dropPrefix, dropSuffix, addPrefix, addSuffix;
+        QString extension; // B's own, preferred when several files have the name
+        bool follows = false;
+        bool operator==(const Pairing &) const = default;
+    };
+    // B chosen for A: the same base name, or one with an affix the other lacks at its start or its end,
+    // set off by a character that is neither a letter nor a digit ("foo" and "foo_4x", "foo@2x",
+    // "4x-foo"), follows A; any other pair stays (D-140 (1)): "photo1" and "photo2" are two photos.
+    static Pairing learn(const QString &aPath, const QString &bPath);
+    void choose(const QString &aPath, const QString &bPath); // the user's B: learns the pairing
+    QString chosen() const { return m_chosen; }              // empty: none chosen
+    const Pairing &pairing() const { return m_pairing; }
+    // B for A: the chosen B when it stays; else the file of `names` (B's folder's file names) with the
+    // pairing's name, B's own extension first, then in their order, the name's case first as written,
+    // never A itself; empty: none ("no B").
+    QString counterpart(const QString &aPath, const QStringList &names) const;
+
+    // Where B lands in A's rectangle on screen: by extent, its own aspect kept, centred (D-138).
+    static QRectF placeInside(const QRectF &rect, const QSizeF &size);
+    // The zoom of the comparison's 100 % over A's own: one pixel of the image with more pixels per
+    // device pixel (D-138), A's pixels enlarged as above 100 % when B has more. `a` and `b`: each image's
+    // own pixels at its 100 %, as the view turns them.
+    static double unitFactor(const QSizeF &a, const QSizeF &b);
+
+    // Where A and B show this frame, device pixels; `aRect` is A's rectangle as the window lays it out in
+    // the view (half the window in side by side, at the window's left), `window` the window's size.
+    struct Layout {
+        QRectF a, b;         // where each image lands
+        QRectF clipA, clipB; // where each shows; empty: nowhere
+        bool difference = false; // ΔE_ITP where both land
+        double dividerX = -1.0;  // the wipe's divider; < 0: none
+        double border = -1.0;    // side by side: where the halves meet; < 0: none
+    };
+    Layout layout(const QRectF &aRect, const QSizeF &bSize, const QSizeF &window) const;
+    // The view the image is laid out in: half the window in side by side, the window otherwise.
+    QSizeF viewSize(const QSizeF &window) const;
+    // Where A's view starts in the window: its right half when A shows there.
+    QPointF viewOrigin(const QSizeF &window) const;
+    // Which image shows at `p` (device pixels): 'A', 'B', or 0 for none.
+    static char imageAt(const Layout &layout, const QPointF &p);
+
+    // ΔE_ITP (ITU-R BT.2124) between two colours in linear scRGB working units, premultiplied (1.0: SDR
+    // white, 203 cd/m², BT.2408): the difference the files hold, before exposure and the output stage.
+    static double deltaEItp(const float a[3], const float b[3]);
+    // Its bands, as the map shows them (D-140): exactly 0; below 1, beneath the threshold of perception;
+    // 1, 2, 4, 8 and 16 or more. kBandEdges are the bands' lower ends from the third.
+    static constexpr std::array<double, 5> kBandEdges = {1.0, 2.0, 4.0, 8.0, 16.0};
+    static constexpr int kBands = 7;
+    static int band(double deltaE);
+    // A band's colour, sRGB-encoded 0 to 1, drawn as the interface's colours (at SDR white).
+    static std::array<float, 3> bandColour(int band);
+
+private:
+    bool m_on = false;
+    Mode m_mode = Mode::Wipe;
+    bool m_swapped = false;
+    double m_divider = 0.5;
+    QString m_chosen;
+    Pairing m_pairing;
+};

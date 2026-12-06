@@ -1,0 +1,243 @@
+// The A/B comparison (D-138, D-140): see compare.h.
+#include "compare.h"
+
+#include <QDir>
+#include <QFileInfo>
+
+#include <algorithm>
+#include <cmath>
+
+namespace {
+
+// An affix is set off from the name by a character that is neither a letter nor a digit: "_4x", "@2x",
+// "-upscaled", " (1)", ".final" at the name's end; "4x_" at its start.
+bool affixAtEnd(const QString &affix)
+{
+    return !affix.isEmpty() && !affix.front().isLetterOrNumber();
+}
+
+bool affixAtStart(const QString &affix)
+{
+    return !affix.isEmpty() && !affix.back().isLetterOrNumber();
+}
+
+// PQ (SMPTE ST 2084) of a luminance in cd/m², as image.frag's pqEncode().
+double pq(double nits)
+{
+    constexpr double m1 = 2610.0 / 16384.0, m2 = 2523.0 / 4096.0 * 128.0;
+    constexpr double c1 = 3424.0 / 4096.0, c2 = 2413.0 / 4096.0 * 32.0, c3 = 2392.0 / 4096.0 * 32.0;
+    const double y = std::pow(std::clamp(nits / 10000.0, 0.0, 1.0), m1);
+    return std::pow((c1 + c2 * y) / (1.0 + c3 * y), m2);
+}
+
+// ICtCp (ITU-R BT.2100) of a linear scRGB colour in working units: I, then T and P as ITU-R BT.2124
+// scales them (T = Ct / 2).
+std::array<double, 3> itp(const float rgb[3])
+{
+    constexpr double kNitsPerUnit = 203.0; // SDR white, ITU-R BT.2408 (color::kSdrReferenceWhiteNits)
+    // BT.709 to BT.2020 (ITU-R BT.2087), as image.frag's BT709_TO_BT2020; outside BT.2020, none.
+    const double r = 0.6274039 * rgb[0] + 0.3292830 * rgb[1] + 0.0433131 * rgb[2];
+    const double g = 0.0690973 * rgb[0] + 0.9195404 * rgb[1] + 0.0113623 * rgb[2];
+    const double b = 0.0163914 * rgb[0] + 0.0880133 * rgb[1] + 0.8955953 * rgb[2];
+    const double R = std::max(r, 0.0) * kNitsPerUnit, G = std::max(g, 0.0) * kNitsPerUnit,
+                 B = std::max(b, 0.0) * kNitsPerUnit;
+    const double l = pq((1688.0 * R + 2146.0 * G + 262.0 * B) / 4096.0);
+    const double m = pq((683.0 * R + 2951.0 * G + 462.0 * B) / 4096.0);
+    const double s = pq((99.0 * R + 309.0 * G + 3688.0 * B) / 4096.0);
+    const double i = 0.5 * l + 0.5 * m;
+    const double ct = (6610.0 * l - 13613.0 * m + 7003.0 * s) / 4096.0;
+    const double cp = (17933.0 * l - 17390.0 * m - 543.0 * s) / 4096.0;
+    return {i, 0.5 * ct, cp};
+}
+
+} // namespace
+
+void Comparison::setDivider(double fraction)
+{
+    m_divider = std::isfinite(fraction) ? std::clamp(fraction, 0.0, 1.0) : 0.5;
+}
+
+Comparison::Pairing Comparison::learn(const QString &aPath, const QString &bPath)
+{
+    const QFileInfo a(aPath), b(bPath);
+    Pairing p;
+    p.folder = b.absolutePath();
+    p.extension = b.suffix();
+    const QString aBase = a.completeBaseName(), bBase = b.completeBaseName();
+    if (aBase.isEmpty() || bBase.isEmpty())
+        return p;
+    if (aBase == bBase) {
+        p.follows = true;
+    } else if (bBase.startsWith(aBase) && affixAtEnd(bBase.mid(aBase.size()))) {
+        p.addSuffix = bBase.mid(aBase.size());
+        p.follows = true;
+    } else if (bBase.endsWith(aBase) && affixAtStart(bBase.left(bBase.size() - aBase.size()))) {
+        p.addPrefix = bBase.left(bBase.size() - aBase.size());
+        p.follows = true;
+    } else if (aBase.startsWith(bBase) && affixAtEnd(aBase.mid(bBase.size()))) {
+        p.dropSuffix = aBase.mid(bBase.size());
+        p.follows = true;
+    } else if (aBase.endsWith(bBase) && affixAtStart(aBase.left(aBase.size() - bBase.size()))) {
+        p.dropPrefix = aBase.left(aBase.size() - bBase.size());
+        p.follows = true;
+    }
+    return p;
+}
+
+void Comparison::choose(const QString &aPath, const QString &bPath)
+{
+    m_chosen = QFileInfo(bPath).absoluteFilePath();
+    m_pairing = learn(aPath, bPath);
+}
+
+QString Comparison::counterpart(const QString &aPath, const QStringList &names) const
+{
+    if (m_chosen.isEmpty())
+        return {};
+    if (!m_pairing.follows)
+        return m_chosen;
+    const QFileInfo a(aPath);
+    QString core = a.completeBaseName();
+    if (!core.startsWith(m_pairing.dropPrefix) || !core.endsWith(m_pairing.dropSuffix)
+        || core.size() <= m_pairing.dropPrefix.size() + m_pairing.dropSuffix.size())
+        return {}; // not a name of the batch
+    core = core.mid(m_pairing.dropPrefix.size(), core.size() - m_pairing.dropPrefix.size() - m_pairing.dropSuffix.size());
+    const QString wanted = m_pairing.addPrefix + core + m_pairing.addSuffix;
+    const QString self = a.absoluteFilePath();
+    const QDir folder(m_pairing.folder);
+    // The name's case as written, then any case (a case-sensitive file system may hold "Foo.PNG"); in
+    // each, B's own extension first.
+    for (const Qt::CaseSensitivity cs : {Qt::CaseSensitive, Qt::CaseInsensitive}) {
+        QString found;
+        for (const QString &name : names) {
+            const QFileInfo candidate(name);
+            if (candidate.completeBaseName().compare(wanted, cs) != 0)
+                continue;
+            const QString path = folder.absoluteFilePath(name);
+            if (path == self)
+                continue; // never A against itself
+            if (candidate.suffix().compare(m_pairing.extension, Qt::CaseInsensitive) == 0)
+                return path;
+            if (found.isEmpty())
+                found = path;
+        }
+        if (!found.isEmpty())
+            return found;
+    }
+    return {};
+}
+
+QRectF Comparison::placeInside(const QRectF &rect, const QSizeF &size)
+{
+    if (rect.isEmpty() || size.isEmpty())
+        return {};
+    const double scale = std::min(rect.width() / size.width(), rect.height() / size.height());
+    const QSizeF placed = size * scale;
+    return QRectF(rect.center() - QPointF(placed.width(), placed.height()) / 2.0, placed);
+}
+
+double Comparison::unitFactor(const QSizeF &a, const QSizeF &b)
+{
+    if (a.isEmpty() || b.isEmpty())
+        return 1.0;
+    // A at 1 device pixel per pixel: B's device pixels per pixel of its own, by extent.
+    const QRectF placed = placeInside(QRectF(QPointF(), a), b);
+    const double bScale = placed.width() / b.width();
+    return bScale > 0.0 && std::isfinite(bScale) ? std::max(1.0, 1.0 / bScale) : 1.0;
+}
+
+QSizeF Comparison::viewSize(const QSizeF &window) const
+{
+    if (!m_on || m_mode != Mode::SideBySide)
+        return window;
+    return QSizeF(std::floor(window.width() / 2.0), window.height());
+}
+
+QPointF Comparison::viewOrigin(const QSizeF &window) const
+{
+    if (!m_on || m_mode != Mode::SideBySide || !m_swapped)
+        return {};
+    return QPointF(window.width() - std::floor(window.width() / 2.0), 0.0);
+}
+
+Comparison::Layout Comparison::layout(const QRectF &aRect, const QSizeF &bSize, const QSizeF &window) const
+{
+    Layout l;
+    l.a = aRect;
+    const QRectF whole(QPointF(), window);
+    switch (m_mode) {
+    case Mode::Wipe: {
+        l.b = placeInside(aRect, bSize);
+        const double x = std::round(m_divider * window.width());
+        const QRectF left(0.0, 0.0, x, window.height()), right(x, 0.0, window.width() - x, window.height());
+        l.clipA = m_swapped ? right : left;
+        l.clipB = m_swapped ? left : right;
+        l.dividerX = x;
+        break;
+    }
+    case Mode::Toggle:
+        l.b = placeInside(aRect, bSize);
+        (m_swapped ? l.clipB : l.clipA) = whole;
+        break;
+    case Mode::SideBySide: {
+        // A is laid out in its half (viewOrigin()); B in the other, at the same place within it.
+        const double half = std::floor(window.width() / 2.0), right = window.width() - half;
+        const QRectF leftHalf(0.0, 0.0, half, window.height()), rightHalf(right, 0.0, half, window.height());
+        l.b = placeInside(aRect, bSize).translated(m_swapped ? -right : right, 0.0);
+        l.clipA = m_swapped ? rightHalf : leftHalf;
+        l.clipB = m_swapped ? leftHalf : rightHalf;
+        l.border = window.width() / 2.0;
+        break;
+    }
+    case Mode::Difference:
+        l.b = placeInside(aRect, bSize);
+        l.clipA = whole;
+        l.difference = true;
+        break;
+    }
+    return l;
+}
+
+char Comparison::imageAt(const Layout &layout, const QPointF &p)
+{
+    const auto inside = [&p](const QRectF &r) {
+        return r.width() > 0 && p.x() >= r.left() && p.x() < r.right() && p.y() >= r.top() && p.y() < r.bottom();
+    };
+    if (inside(layout.clipB) && inside(layout.b))
+        return 'B';
+    if (inside(layout.clipA) && inside(layout.a))
+        return 'A';
+    return 0;
+}
+
+double Comparison::deltaEItp(const float a[3], const float b[3])
+{
+    const std::array<double, 3> x = itp(a), y = itp(b);
+    const double di = x[0] - y[0], dt = x[1] - y[1], dp = x[2] - y[2];
+    return 720.0 * std::sqrt(di * di + dt * dt + dp * dp);
+}
+
+int Comparison::band(double deltaE)
+{
+    if (!(deltaE >= 0.0))
+        return kBands - 1; // not a number: shown as the largest
+    if (deltaE == 0.0)
+        return 0;
+    int band = 1;
+    for (const double edge : kBandEdges) {
+        if (deltaE < edge)
+            break;
+        ++band;
+    }
+    return band;
+}
+
+std::array<float, 3> Comparison::bandColour(int band)
+{
+    // Black where the files hold the same colour; a dark grey below the threshold of perception; then
+    // blue, teal, green, yellow and red (image.frag's kBandColours).
+    static constexpr std::array<std::array<int, 3>, kBands> kColours = {{
+        {0, 0, 0}, {58, 58, 58}, {48, 96, 192}, {31, 158, 137}, {110, 206, 88}, {253, 231, 37}, {232, 56, 46}}};
+    const std::array<int, 3> &c = kColours[std::size_t(std::clamp(band, 0, kBands - 1))];
+    return {float(c[0]) / 255.0f, float(c[1]) / 255.0f, float(c[2]) / 255.0f};
+}

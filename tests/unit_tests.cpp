@@ -6,6 +6,9 @@
 // window draws an SVG again when the window outgrows it (D-106). Run by CI on the three systems; no
 // argument needed (the offscreen platform unless QT_QPA_PLATFORM says otherwise).
 #include "colorpicker.h"
+#ifdef IMAGEVIEWER_COMPARISON
+#include "compare.h"
+#endif
 #include "decoders.h"
 #include "detail.h"
 #include "gallery.h"
@@ -1231,6 +1234,162 @@ private Q_SLOTS:
     }
 };
 
+#ifdef IMAGEVIEWER_COMPARISON
+// The A/B comparison (D-138, D-140), a module of its own: how B follows A by name, where B lands in A's
+// view in each mode, and the difference's measure and bands (image.frag's reference).
+class ComparisonTest : public QObject {
+    Q_OBJECT
+
+private Q_SLOTS:
+    // The same base name, or one with an affix set off by a character that is neither a letter nor a
+    // digit, at either end, follows A; any other pair stays (D-140 (1)).
+    void bFollowsAByItsName()
+    {
+        QCOMPARE(Comparison::learn("/a/foo.png", "/b/foo.jpg").follows, true);
+        const Comparison::Pairing upscaled = Comparison::learn("/a/foo.png", "/b/foo_4x.png");
+        QVERIFY(upscaled.follows);
+        QCOMPARE(upscaled.addSuffix, QStringLiteral("_4x"));
+        QCOMPARE(upscaled.folder, QStringLiteral("/b"));
+        QCOMPARE(Comparison::learn("/a/foo.png", "/b/4x-foo.png").addPrefix, QStringLiteral("4x-"));
+        QCOMPARE(Comparison::learn("/a/foo@2x.png", "/b/foo.png").dropSuffix, QStringLiteral("@2x"));
+        QCOMPARE(Comparison::learn("/a/x4 foo.png", "/b/foo.png").dropPrefix, QStringLiteral("x4 "));
+        QVERIFY(!Comparison::learn("/a/photo1.png", "/b/photo2.png").follows); // two photos
+        QVERIFY(!Comparison::learn("/a/photo.png", "/b/photo2.png").follows);  // "2" is no affix
+        QVERIFY(!Comparison::learn("/a/foo_2x.png", "/b/foo_4x.png").follows);
+        QVERIFY(!Comparison::learn("/a/cat.png", "/b/dog.png").follows);
+
+        Comparison c;
+        QVERIFY(c.counterpart("/a/foo.png", {"foo.png"}).isEmpty()); // nothing chosen
+        c.choose("/a/foo.png", "/b/foo_4x.png");
+        const QStringList names = {"bar_4x.jpg", "bar_4x.png", "baz.png", "QUX_4X.png", "qux_4x.webp"};
+        QCOMPARE(c.counterpart("/a/bar.png", names), QStringLiteral("/b/bar_4x.png")); // B's extension first
+        QCOMPARE(c.counterpart("/a/bar.tif", {"bar_4x.jpg"}), QStringLiteral("/b/bar_4x.jpg"));
+        QVERIFY(c.counterpart("/a/baz.png", names).isEmpty()); // "no B"
+        QCOMPARE(c.counterpart("/a/qux.png", names), QStringLiteral("/b/qux_4x.webp")); // the case as written first
+        QCOMPARE(c.counterpart("/a/QUX.png", {"qux_4x.png"}), QStringLiteral("/b/qux_4x.png")); // then any case
+
+        c.choose("/a/foo@2x.png", "/b/foo.png"); // A carries the affix
+        QCOMPARE(c.counterpart("/a/bar@2x.png", {"bar.png"}), QStringLiteral("/b/bar.png"));
+        QVERIFY(c.counterpart("/a/bar.png", {"bar.png"}).isEmpty()); // not a name of the batch
+
+        c.choose("/a/foo.jpg", "/a/foo.png"); // the same folder, the same name in another format
+        QCOMPARE(c.counterpart("/a/bar.jpg", {"bar.jpg", "bar.png"}), QStringLiteral("/a/bar.png"));
+        QCOMPARE(c.counterpart("/a/bar.png", {"bar.jpg", "bar.png"}), QStringLiteral("/a/bar.jpg")); // never A itself
+        QVERIFY(c.counterpart("/a/solo.png", {"solo.png"}).isEmpty());
+
+        c.choose("/a/photo1.png", "/r/reference.png"); // a reference stays
+        QCOMPARE(c.counterpart("/a/photo7.png", {}), QStringLiteral("/r/reference.png"));
+        QCOMPARE(c.chosen(), QStringLiteral("/r/reference.png"));
+    }
+
+    // B lands in A's rectangle by its extent, its aspect kept, centred; the comparison's 100 % is one
+    // pixel of the image with more pixels per device pixel (D-138).
+    void bLandsInAsRectangle()
+    {
+        QCOMPARE(Comparison::placeInside(QRectF(10, 20, 400, 300), QSizeF(800, 600)), QRectF(10, 20, 400, 300));
+        QCOMPARE(Comparison::placeInside(QRectF(0, 0, 400, 300), QSizeF(100, 100)), QRectF(50, 0, 300, 300));
+        QCOMPARE(Comparison::placeInside(QRectF(0, 0, 400, 300), QSizeF(800, 200)), QRectF(0, 100, 400, 100));
+        QVERIFY(Comparison::placeInside(QRectF(0, 0, 400, 300), QSizeF()).isEmpty());
+        QCOMPARE(Comparison::unitFactor(QSizeF(1000, 500), QSizeF(1000, 500)), 1.0); // equal sizes: pixel for pixel
+        QCOMPARE(Comparison::unitFactor(QSizeF(1000, 500), QSizeF(4000, 2000)), 4.0); // an upscaling by 4
+        QCOMPARE(Comparison::unitFactor(QSizeF(1000, 500), QSizeF(500, 250)), 1.0);   // B smaller: A's own
+        QCOMPARE(Comparison::unitFactor(QSizeF(1000, 500), QSizeF(1000, 1000)), 2.0); // B taller: by its height
+        QCOMPARE(Comparison::unitFactor(QSizeF(), QSizeF(10, 10)), 1.0);
+    }
+
+    // Each mode's places for A and B: the wipe cuts the window at the divider, A at its left until
+    // Shift+A; the toggle shows one; side by side lays A out in one half and B in the other at the
+    // same place; the difference covers A's rectangle.
+    void eachModeHasItsPlaces()
+    {
+        const QSizeF window(1000, 600);
+        Comparison c;
+        c.setOn(true);
+        QCOMPARE(c.viewSize(window), window);
+        const QRectF a(100, 50, 800, 500);
+        Comparison::Layout l = c.layout(a, QSizeF(1600, 1000), window);
+        QCOMPARE(l.b, a);
+        QCOMPARE(l.dividerX, 500.0);
+        QCOMPARE(l.clipA, QRectF(0, 0, 500, 600));
+        QCOMPARE(l.clipB, QRectF(500, 0, 500, 600));
+        QCOMPARE(Comparison::imageAt(l, QPointF(499.5, 300)), 'A');
+        QCOMPARE(Comparison::imageAt(l, QPointF(500.5, 300)), 'B');
+        QCOMPARE(Comparison::imageAt(l, QPointF(50, 300)), char(0)); // beside the image
+        c.setDivider(0.25);
+        c.swap();
+        l = c.layout(a, QSizeF(1600, 1000), window);
+        QCOMPARE(l.dividerX, 250.0);
+        QCOMPARE(l.clipB, QRectF(0, 0, 250, 600));
+        QCOMPARE(Comparison::imageAt(l, QPointF(200, 300)), 'B');
+        c.setDivider(7.0);
+        QCOMPARE(c.divider(), 1.0);
+        c.setDivider(std::numeric_limits<double>::quiet_NaN());
+        QCOMPARE(c.divider(), 0.5);
+
+        c.setMode(Comparison::Mode::Toggle);
+        l = c.layout(a, QSizeF(1600, 1000), window);
+        QVERIFY(l.clipA.isEmpty());
+        QCOMPARE(Comparison::imageAt(l, QPointF(500, 300)), 'B'); // swapped: B shows
+        c.swap();
+        QCOMPARE(Comparison::imageAt(c.layout(a, QSizeF(1600, 1000), window), QPointF(500, 300)), 'A');
+
+        c.setMode(Comparison::Mode::SideBySide);
+        QCOMPARE(c.viewSize(QSizeF(1001, 600)), QSizeF(500, 600));
+        QCOMPARE(c.viewOrigin(window), QPointF());
+        const QRectF half(50, 100, 400, 400); // A in the left half
+        l = c.layout(half, QSizeF(800, 800), window);
+        QCOMPARE(l.b, QRectF(550, 100, 400, 400));
+        QCOMPARE(l.clipA, QRectF(0, 0, 500, 600));
+        QCOMPARE(l.clipB, QRectF(500, 0, 500, 600));
+        QCOMPARE(l.border, 500.0);
+        c.swap(); // A in the right half, laid out there by the window (viewOrigin())
+        QCOMPARE(c.viewOrigin(QSizeF(1001, 600)), QPointF(501, 0));
+        l = c.layout(half.translated(500, 0), QSizeF(800, 800), window);
+        QCOMPARE(l.b, half);
+        QCOMPARE(Comparison::imageAt(l, QPointF(100, 300)), 'B');
+        QCOMPARE(Comparison::imageAt(l, QPointF(600, 300)), 'A');
+
+        c.setMode(Comparison::Mode::Difference);
+        QCOMPARE(c.viewSize(window), window);
+        l = c.layout(a, QSizeF(800, 500), window);
+        QVERIFY(l.difference);
+        QCOMPARE(Comparison::imageAt(l, QPointF(500, 300)), 'A');
+        c.setOn(false);
+        c.setMode(Comparison::Mode::SideBySide);
+        QCOMPARE(c.viewSize(window), window); // off: the window's
+    }
+
+    // ΔE_ITP (ITU-R BT.2124) on the content, 1.0 = 203 cd/m²: 0 for the same colour, symmetric, about
+    // 0.76 for 1 % less SDR white; values from an independent numpy computation of BT.2100's ICtCp.
+    // Its bands: exactly 0, below 1, then 1, 2, 4, 8 and 16 or more.
+    void theDifferenceIsDeltaEItp()
+    {
+        const float white[3] = {1, 1, 1}, black[3] = {0, 0, 0}, dimmer[3] = {0.99f, 0.99f, 0.99f};
+        QCOMPARE(Comparison::deltaEItp(white, white), 0.0);
+        QVERIFY(qAbs(Comparison::deltaEItp(white, black) - 418.09546806171) < 1e-3);
+        QVERIFY(qAbs(Comparison::deltaEItp(white, dimmer) - 0.756165156548434) < 1e-4);
+        QCOMPARE(Comparison::deltaEItp(white, dimmer), Comparison::deltaEItp(dimmer, white));
+        const float a[3] = {0.5f, 0.2f, 0.1f}, b[3] = {0.5f, 0.21f, 0.1f};
+        QVERIFY(qAbs(Comparison::deltaEItp(a, b) - 3.2899624226653637) < 1e-3);
+        const float hdr[3] = {4, 4, 4}, hdr2[3] = {3.8f, 4, 4};
+        QVERIFY(qAbs(Comparison::deltaEItp(hdr, hdr2) - 2.638736561979395) < 1e-3);
+        const float outside[3] = {-0.1f, 1, 1}, clipped[3] = {0, 1, 1}; // negative scRGB inside BT.2020
+        QVERIFY(Comparison::deltaEItp(outside, clipped) > 0.0);
+
+        QCOMPARE(Comparison::band(0.0), 0);
+        QCOMPARE(Comparison::band(0.3), 1);
+        QCOMPARE(Comparison::band(1.0), 2);
+        QCOMPARE(Comparison::band(3.9), 3);
+        QCOMPARE(Comparison::band(4.0), 4);
+        QCOMPARE(Comparison::band(15.9), 5);
+        QCOMPARE(Comparison::band(400.0), 6);
+        QCOMPARE(Comparison::band(std::numeric_limits<double>::quiet_NaN()), 6);
+        QCOMPARE(Comparison::bandColour(0), (std::array<float, 3>{0, 0, 0}));
+        QCOMPARE(Comparison::bandColour(99), Comparison::bandColour(6));
+    }
+};
+#endif
+
 int main(int argc, char **argv)
 {
     if (!qEnvironmentVariableIsSet("QT_QPA_PLATFORM"))
@@ -1267,6 +1426,12 @@ int main(int argc, char **argv)
         MagnifierTest test;
         status |= QTest::qExec(&test, argc, argv);
     }
+#ifdef IMAGEVIEWER_COMPARISON
+    {
+        ComparisonTest test;
+        status |= QTest::qExec(&test, argc, argv);
+    }
+#endif
     return status;
 }
 

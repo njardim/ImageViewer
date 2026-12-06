@@ -42,7 +42,88 @@ struct Uniforms {
     // The grid lines (D-132): x its parts across the image (0: none), y a line's width and z a dash's
     // length, device pixels.
     float grid[4];
+    // A second image (the A/B comparison, D-140), see image.frag.
+    float compare[4];        // x: 0 none, 1 the images, 2 their difference; y: its scale; z: nearest; w: the loupe's
+    float secondRect[4];     // device pixels; width 0: none
+    float secondUvMap[4];    // as uvMap
+    float secondUvMapY[4];   // xy as uvMapY; zw: its checkerboard's cells across its texture
+    float firstClip[4];      // where the image shows, device pixels
+    float secondClip[4];     // where the second shows
+    float secondSize[4];     // xy: its texture's size; zw: the image's
+    float firstToSecond[4];  // its texture coordinates from the image's: xy + u * zw ...
+    float firstToSecondY[4]; // ... + v * xy; z: 1 = one grid
+    float divider[4];        // x: its centre (< 0: none), y: its width, z: the handle's radius, w: its centre's y
+    float dividerLook[4];    // x: its grey (sRGB-encoded), y: its opacity, z: the dark line's width
 };
+
+void putRect(const QRectF &r, float *out)
+{
+    const float v[4] = {float(r.left()), float(r.top()), float(r.width()), float(r.height())};
+    std::copy(v, v + 4, out);
+}
+
+// A second image (the A/B comparison, D-140): its place and its texture coordinates as a function of the
+// screen position (turned and mirrored as the image, whose quad's vertices, x, y, u, v, are `topLeft`,
+// `topRight` and `bottomLeft`), its own scale, where each image shows, the map from the image's texture
+// coordinates to the second's (the difference) and the divider.
+void setSecond(Uniforms *u, const Renderer::Frame &frame, const Renderer::Output &output, QSize firstSize,
+               QSize secondSize, const float topLeft[4], const float topRight[4], const float bottomLeft[4])
+{
+    const QRectF a = frame.imageRect, b = frame.secondRect;
+    u->compare[0] = frame.difference ? 2.0f : 1.0f;
+    u->compare[1] = Renderer::stageFor(output, frame, true).scale;
+    u->compare[2] = frame.secondNearest ? 1.0f : 0.0f;
+    u->compare[3] = frame.loupeOnSecond ? 1.0f : 0.0f;
+    // Both maps start from the same corner's coordinates; along x and y they change over each image's size.
+    const double tu = topLeft[2], tv = topLeft[3];
+    const double xu = topRight[2] - tu, xv = topRight[3] - tv, yu = bottomLeft[2] - tu, yv = bottomLeft[3] - tv;
+    const double mxu = xu / a.width(), mxv = xv / a.width(), myu = yu / a.height(), myv = yv / a.height();
+    if (!b.isEmpty()) {
+        putRect(b, u->secondRect);
+        const double nxu = xu / b.width(), nxv = xv / b.width(), nyu = yu / b.height(), nyv = yv / b.height();
+        const float map[4] = {float(tu), float(tv), float(nxu), float(nxv)};
+        std::copy(map, map + 4, u->secondUvMap);
+        u->secondUvMapY[0] = float(nyu);
+        u->secondUvMapY[1] = float(nyv);
+        // The second's coordinates at the image's (u, v): the screen position there, p = a's corner +
+        // M^-1 ((u, v) - t), then the second's map, t + N (p - b's corner): c + F (u, v), F = N M^-1.
+        const double det = mxu * myv - myu * mxv;
+        if (det != 0.0) {
+            const double f00 = (nxu * myv - nyu * mxv) / det, f01 = (nyu * mxu - nxu * myu) / det;
+            const double f10 = (nxv * myv - nyv * mxv) / det, f11 = (nyv * mxu - nxv * myu) / det;
+            const double ox = a.left() - b.left(), oy = a.top() - b.top();
+            const double cu = tu + nxu * ox + nyu * oy - (f00 * tu + f01 * tv);
+            const double cv = tv + nxv * ox + nyv * oy - (f10 * tu + f11 * tv);
+            const float map[4] = {float(cu), float(cv), float(f00), float(f10)};
+            std::copy(map, map + 4, u->firstToSecond);
+            u->firstToSecondY[0] = float(f01);
+            u->firstToSecondY[1] = float(f11);
+        }
+        const auto same = [](double x, double y) { return std::abs(x - y) < 1e-3; };
+        u->firstToSecondY[2] = firstSize == secondSize && same(a.left(), b.left()) && same(a.top(), b.top())
+                                       && same(a.width(), b.width()) && same(a.height(), b.height())
+                                   ? 1.0f
+                                   : 0.0f;
+    }
+    if (frame.secondCheckerCells[0] > 0.0f && frame.secondCheckerCells[1] > 0.0f) {
+        u->secondUvMapY[2] = frame.secondCheckerCells[0];
+        u->secondUvMapY[3] = frame.secondCheckerCells[1];
+    }
+    putRect(frame.firstClip.isEmpty() ? QRectF() : frame.firstClip, u->firstClip);
+    putRect(frame.secondClip.isEmpty() ? QRectF() : frame.secondClip, u->secondClip);
+    const float sizes[4] = {float(secondSize.width()), float(secondSize.height()), float(firstSize.width()),
+                            float(firstSize.height())};
+    std::copy(sizes, sizes + 4, u->secondSize);
+    u->divider[0] = -1.0f;
+    if (frame.dividerX >= 0.0) {
+        const float divider[4] = {float(frame.dividerX), std::max(1.0f, frame.dividerWidth), std::max(0.0f, frame.dividerHandle),
+                                  frame.dividerHandleY};
+        std::copy(divider, divider + 4, u->divider);
+    }
+    u->dividerLook[0] = frame.dividerGrey;
+    u->dividerLook[1] = frame.dividerOpacity;
+    u->dividerLook[2] = std::max(0.0f, frame.dividerLine);
+}
 
 // Mirrors color::applyOutputStage(); the PQ terms of the EETF are precomputed here.
 void setStage(Uniforms *u, const color::OutputStage &s)
@@ -109,8 +190,9 @@ bool Renderer::renderToBuffer(const Frame &frame, const Output &output, QSize si
     m_rhi->endOffscreenFrame(); // waits for the GPU; the readback is complete afterwards
     m_pendingPixels = {};
     m_pendingDetail = {};
+    m_pendingSecond = {};
     m_uploadInFlight = false;
-    if (takeImageUploadFailure()) {
+    if (takeImageUploadFailure() || takeSecondImageUploadFailure()) {
         *error = QStringLiteral("the image does not fit in one GPU texture");
         return false;
     }
@@ -176,7 +258,7 @@ void Renderer::recordFrame(QRhiCommandBuffer *cb, QRhiRenderTarget *target, QRhi
         dst[2] = uvs[src][0];
         dst[3] = uvs[src][1];
     };
-    float vertices[4 * kQuads][4] = {}; // the magnifier's quad stays zero when there is no lens
+    float vertices[4 * kQuads][4] = {}; // the magnifier's and the comparison's quads stay zero when not drawn
     vertex(vertices[0], 0); // TL
     vertex(vertices[1], 3); // BL
     vertex(vertices[2], 1); // TR
@@ -205,9 +287,18 @@ void Renderer::recordFrame(QRhiCommandBuffer *cb, QRhiRenderTarget *target, QRhi
                                   {float(o.right()), float(o.bottom()), tag, 0}};
         std::memcpy(vertices[4 * (1 + OverlayLayerCount)], quad, sizeof quad);
     }
+    // Two images compared (D-140): a quad over the whole target, the last in the buffer, draws them in place
+    // of the image quad; its coordinates carry -2 - OverlayLayerCount.
+    const bool second = frame.second && m_secondTexture && m_hasImage && m_imageTexture && !r.isEmpty();
+    if (second) {
+        const float w = float(outputSize.width()), h = float(outputSize.height());
+        const float tag = -2.0f - float(OverlayLayerCount);
+        const float quad[4][4] = {{0, 0, tag, 0}, {0, h, tag, 0}, {w, 0, tag, 0}, {w, h, tag, 0}};
+        std::memcpy(vertices[4 * (2 + OverlayLayerCount)], quad, sizeof quad);
+    }
     updates->updateDynamicBuffer(m_vertices, 0, sizeof vertices, vertices);
 
-    // Twelve layers, the picker, the magnifier, the grid lines (D-115 to D-117, D-125, D-132).
+    // Twelve layers, the picker, the magnifier, the grid lines (D-115 to D-117, D-125, D-132), a second image (D-140).
     static_assert(sizeof(Uniforms) == kUniformBytes, "uniform block must match the shaders");
     Uniforms u{};
     std::memcpy(u.clipCorrection, projection.constData(), sizeof u.clipCorrection);
@@ -260,7 +351,8 @@ void Renderer::recordFrame(QRhiCommandBuffer *cb, QRhiRenderTarget *target, QRhi
         rectOf(frame.pickedRect, u.pickedRect);
         std::copy(frame.pickedColour, frame.pickedColour + 4, u.pickedColour);
         if (m_hasImage && m_boundImage == m_imageTexture && m_imageTexture && !r.isEmpty()) {
-            const QSize size = m_imageTexture->pixelSize();
+            // The second image's texels while the loupe reads it, turned and mirrored as the image (D-140).
+            const QSize size = (second && frame.loupeOnSecond ? m_secondTexture : m_imageTexture)->pixelSize();
             const float w = float(size.width()), h = float(size.height());
             u.loupeStep[0] = (vertices[2][2] - vertices[0][2]) / w; // top right minus top left
             u.loupeStep[1] = (vertices[2][3] - vertices[0][3]) / h;
@@ -297,6 +389,9 @@ void Renderer::recordFrame(QRhiCommandBuffer *cb, QRhiRenderTarget *target, QRhi
         u.grid[1] = std::max(1.0f, frame.gridLine);
         u.grid[2] = std::max(1.0f, frame.gridDash);
     }
+    if (second)
+        setSecond(&u, frame, output, m_imageTexture->pixelSize(), m_secondTexture->pixelSize(), vertices[0], vertices[2],
+                  vertices[1]);
     updates->updateDynamicBuffer(m_imageUniforms, 0, sizeof u, &u);
 
     cb->beginPass(target, QColor::fromRgbF(clearColour[0], clearColour[1], clearColour[2], clearColour[3]),
@@ -305,7 +400,7 @@ void Renderer::recordFrame(QRhiCommandBuffer *cb, QRhiRenderTarget *target, QRhi
     cb->setViewport({0, 0, float(outputSize.width()), float(outputSize.height())});
     cb->setShaderResources(frame.nearest ? m_imageBindingsNearest : m_imageBindingsLinear); // every quad's
     if (m_hasImage && !r.isEmpty()) {
-        const QRhiCommandBuffer::VertexInput input(m_vertices, 0);
+        const QRhiCommandBuffer::VertexInput input(m_vertices, second ? quint32((2 + OverlayLayerCount) * kQuadBytes) : 0);
         cb->setVertexInput(0, 1, &input);
         cb->draw(4);
     }

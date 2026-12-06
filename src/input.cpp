@@ -111,6 +111,10 @@ void ViewerWindow::mousePressEvent(QMouseEvent *e)
         setHistogramMenuOpen(true);
         return;
     }
+#ifdef IMAGEVIEWER_COMPARISON
+    if (pressDivider(e->position())) // A/B comparison (D-140): the wipe's divider, dragged
+        return;
+#endif
     m_pressZone = zoneAt(e->position());
     m_pressMoved = false;
     m_dragOrigin = e->position();
@@ -168,8 +172,18 @@ void ViewerWindow::mouseMoveEvent(QMouseEvent *e)
         setPointerAtTop(e->position().y() >= 0 && e->position().y() < topActivationHeight());
         // A thumbnail's tooltip once the pointer rests on it (D-116): updateGallery() follows the hover.
         m_gallery.setHover(galleryShown() && !overBar ? m_gallery.slotAt(e->position()) : -1);
+#ifdef IMAGEVIEWER_COMPARISON
+        if (m_comparison.on()) { // A/B comparison (D-140): the divider's pointer; the panel follows A or B
+            updateCursor();
+            followPointerImage();
+        }
+#endif
         return;
     }
+#ifdef IMAGEVIEWER_COMPARISON
+    if (dragDivider(e->position())) // A/B comparison (D-140)
+        return;
+#endif
     if (m_pressZone != Zone::None && !m_pressMoved) {
         // A press on a side zone is a click until it moves beyond the platform's drag distance.
         if ((e->position() - m_dragOrigin).manhattanLength() < QGuiApplication::styleHints()->startDragDistance())
@@ -218,6 +232,10 @@ void ViewerWindow::mouseReleaseEvent(QMouseEvent *e)
             toolbarButtonClicked(pressed);
         return;
     }
+#ifdef IMAGEVIEWER_COMPARISON
+    if (releaseDivider()) // A/B comparison (D-140)
+        return;
+#endif
     m_dragging = false;
     m_grabbing = false;
     if (std::exchange(m_pickPress, false))
@@ -243,6 +261,9 @@ void ViewerWindow::cancelPress()
     if (std::exchange(m_pressZone, Zone::None) != Zone::None)
         updateNavigationButtons();
     m_toolbarMenuPress = -1;
+#ifdef IMAGEVIEWER_COMPARISON
+    releaseDivider(); // A/B comparison (D-140)
+#endif
     if (m_slideshowBar.setPressed(-1))
         updateSlideshowToolbar();
     if (m_mainToolbar.setPressed(-1))
@@ -267,6 +288,12 @@ void ViewerWindow::mouseDoubleClickEvent(QMouseEvent *e)
         mousePressEvent(e); // while picking, the second click of a pair picks again
         return;
     }
+#ifdef IMAGEVIEWER_COMPARISON
+    if (overDivider(e->position())) { // A/B comparison (D-140): quick presses on the divider drag it
+        mousePressEvent(e);
+        return;
+    }
+#endif
     // The first click may have reached the end of a folder that does not loop: the second
     // click of the pair is still a click on the side, never a request for full screen.
     if (inSideStrip(e->position()))
@@ -368,10 +395,17 @@ void ViewerWindow::updateCursor()
                           || m_mainToolbar.menuHover() != -1 || m_picker.hover() != -1 || m_histogramChoiceHover
                           || m_histogramMenuHover != -1;
     // While picking, a cross over the image, its centre the pixel a click picks.
-    const bool picking = m_pickerOn && m_pointerIn && texelAt(m_pointer).has_value() && !overPicker(m_pointer)
+    bool overImage = m_pointerIn && texelAt(m_pointer).has_value();
+    bool divider = false;
+#ifdef IMAGEVIEWER_COMPARISON
+    overImage = overImage || (m_pointerIn && secondUnder(m_pointer)); // A/B comparison (D-140): B too
+    divider = m_dividerDrag || (m_pointerIn && overDivider(m_pointer));
+#endif
+    const bool picking = m_pickerOn && overImage && !overPicker(m_pointer)
                          && !(galleryShown() && m_gallery.contains(m_pointer));
     const Qt::CursorShape shape = m_pointerHidden      ? Qt::BlankCursor
                                   : m_grabbing         ? Qt::ClosedHandCursor
+                                  : divider            ? Qt::SplitHCursor
                                   : onButton           ? Qt::PointingHandCursor
                                   : picking            ? Qt::CrossCursor
                                   : magnifierShows()   ? Qt::BlankCursor // the lens is the pointer (D-125)

@@ -364,7 +364,7 @@ void ViewerWindow::resizeEvent(QResizeEvent *)
         m_normalGeometry = geometry();
     // A fitting zoom follows the window: the image point at the centre stays there (a long page
     // read in Fit to Width keeps its place), then the pan is kept within the image.
-    const QSizeF view = deviceSize();
+    const QSizeF view = viewSize();
     if (m_fit && !m_laidOutIn.isEmpty() && view != m_laidOutIn) {
         const double before = fitZoom(*m_fit, m_laidOutIn);
         if (before > 0.0)
@@ -391,6 +391,25 @@ QSizeF ViewerWindow::deviceSize() const
     return surface.isEmpty() ? QSizeF(size()) * devicePixelRatio() : QSizeF(surface);
 }
 
+QSizeF ViewerWindow::viewSize() const
+{
+#ifdef IMAGEVIEWER_COMPARISON
+    return m_comparison.viewSize(deviceSize()); // A/B comparison (D-140): side by side, half the window
+#else
+    return deviceSize();
+#endif
+}
+
+QPointF ViewerWindow::viewCentre() const
+{
+    const QSizeF view = viewSize();
+    QPointF centre(view.width() / 2.0, view.height() / 2.0);
+#ifdef IMAGEVIEWER_COMPARISON
+    centre += m_comparison.viewOrigin(deviceSize()); // A/B comparison (D-140): A's half
+#endif
+    return centre;
+}
+
 QSizeF ViewerWindow::displayedImageSize() const
 {
     const QSizeF s(m_image.width, m_image.height);
@@ -400,7 +419,7 @@ QSizeF ViewerWindow::displayedImageSize() const
 double ViewerWindow::fitZoom(FitMode mode, QSizeF view) const
 {
     if (view.isEmpty())
-        view = deviceSize();
+        view = viewSize();
     const QSizeF image = displayedImageSize();
     if (image.isEmpty() || view.isEmpty())
         return 1.0;
@@ -438,7 +457,12 @@ double ViewerWindow::naturalZoom() const
 {
     // An SVG's detail draws the document at any zoom (D-93). An image reduced for the GPU has no more
     // pixels than its texture's: enlarged, they would only pass for the image's own at 100 %.
-    return m_image.vector ? sourceScale() : 1.0;
+    const double natural = m_image.vector ? sourceScale() : 1.0;
+#ifdef IMAGEVIEWER_COMPARISON
+    return natural * comparisonUnit(); // A/B comparison (D-140): 100 % is the larger image's pixels
+#else
+    return natural;
+#endif
 }
 
 double ViewerWindow::shownZoom() const
@@ -446,10 +470,19 @@ double ViewerWindow::shownZoom() const
     return currentZoom() / sourceScale(); // exactly 1 at an SVG's 100 %
 }
 
+double ViewerWindow::percentZoom() const
+{
+#ifdef IMAGEVIEWER_COMPARISON
+    return shownZoom() / comparisonUnit(); // A/B comparison (D-140)
+#else
+    return shownZoom();
+#endif
+}
+
 QRectF ViewerWindow::imageRect() const
 {
     const QSizeF size = displayedImageSize() * currentZoom();
-    const QPointF centre = QPointF(deviceSize().width(), deviceSize().height()) / 2.0 + m_pan;
+    const QPointF centre = viewCentre() + m_pan;
     QRectF r(centre - QPointF(size.width(), size.height()) / 2.0, size);
     // Whole-pixel origin: at 100 % every texel lands exactly on one device pixel. An SVG's is the
     // corner its document starts at, wherever the view turns and mirrors it (after mirroring, the
@@ -466,15 +499,20 @@ QRectF ViewerWindow::imageRect() const
     return r;
 }
 
-void ViewerWindow::zoomAt(double factor, const QPointF &devicePos)
+void ViewerWindow::zoomAt(double factor, const QPointF &position)
 {
     const double from = currentZoom(), natural = naturalZoom();
     const double to = std::clamp(from * factor, kMinZoom * natural, kMaxZoom * natural);
     if (to == from || m_image.width == 0)
         return;
-    const QPointF centre = QPointF(deviceSize().width(), deviceSize().height()) / 2.0 + m_pan;
+#ifdef IMAGEVIEWER_COMPARISON
+    const QPointF devicePos = comparisonViewPoint(position); // A/B comparison (D-140): B's half zooms as A's
+#else
+    const QPointF &devicePos = position;
+#endif
+    const QPointF centre = viewCentre() + m_pan;
     const QPointF newCentre = devicePos - (devicePos - centre) * (to / from);
-    m_pan = newCentre - QPointF(deviceSize().width(), deviceSize().height()) / 2.0;
+    m_pan = newCentre - viewCentre();
     // Kept over 100 %, so that a locked zoom (Z) shows an SVG drawn at another size at the same per cent.
     const double relative = to / natural;
     m_zoom = std::abs(relative - 1.0) < 1e-3 ? 1.0 : relative; // snap to exact 100 %
@@ -523,13 +561,13 @@ void ViewerWindow::resetPan()
 
 bool ViewerWindow::canPan() const
 {
-    const QSizeF image = displayedImageSize() * currentZoom(), view = deviceSize();
+    const QSizeF image = displayedImageSize() * currentZoom(), view = viewSize();
     return image.width() > view.width() + 0.5 || image.height() > view.height() + 0.5;
 }
 
 void ViewerWindow::clampPan()
 {
-    const QSizeF image = displayedImageSize() * currentZoom(), view = deviceSize();
+    const QSizeF image = displayedImageSize() * currentZoom(), view = viewSize();
     auto clampAxis = [](double pan, double content, double viewport) {
         if (content <= viewport)
             return 0.0;
@@ -602,10 +640,16 @@ void ViewerWindow::render()
         }
     }
     placeOverlays(&frame);
+#ifdef IMAGEVIEWER_COMPARISON
+    placeComparison(&frame); // A/B comparison (D-140): B, the clips, the divider
+#endif
     if (m_renderer.render(frame) == Renderer::RenderResult::DeviceLost) {
         recoverFromDeviceLoss();
         return;
     }
+#ifdef IMAGEVIEWER_COMPARISON
+    checkSecondUpload(); // A/B comparison (D-140)
+#endif
     if (m_renderer.takeImageUploadFailure() && m_image.width > 0) {
         // The GPU refused this texture: decode the same file again, at the device limit if
         // it exceeded it (first image, decoded before the renderer existed), else at half size.
@@ -660,6 +704,10 @@ void ViewerWindow::recoverFromDeviceLoss()
         m_pickerTexture = 0;
         m_histogramMenuOpen = false; // its texture is gone with the others
         m_toolbarMenuTexture = 0;
+#ifdef IMAGEVIEWER_COMPARISON
+        m_comparisonLabelsKey.clear(); // A/B comparison (D-140): its labels' texture and B's are gone too
+        m_secondStale = true;
+#endif
         updateOverlay();
         updateNavigationButtons();
         m_imageStale = true; // uploaded again from the cache, or decoded again

@@ -78,6 +78,17 @@ std::optional<Glyph> ViewerWindow::glyphFor(Command command)
     case Command::FlipVertical: return Glyph::FlipVertical;
     case Command::ColorPicker: return Glyph::ColorPicker;
     case Command::Magnifier: return Glyph::Magnifier;
+#ifdef IMAGEVIEWER_COMPARISON
+    case Command::Comparison: return Glyph::Compare; // A/B comparison (D-140): its menu
+    case Command::Compare: // ... in it
+    case Command::CompareWipe:
+    case Command::CompareToggle:
+    case Command::CompareSideBySide:
+    case Command::CompareDifference:
+    case Command::LoadComparisonA:
+    case Command::LoadComparisonB:
+    case Command::SwapComparison: break;
+#endif
     case Command::ExposureUp: return Glyph::ExposureUp;
     case Command::ExposureDown: return Glyph::ExposureDown;
     case Command::ExposureReset: return Glyph::ExposureReset;
@@ -410,7 +421,11 @@ void ViewerWindow::toolbarButtonClicked(int id)
     closeToolbarMenu();
     if (id == kSlideshowPause) {
         run(Command::PlayPause);
-    } else if ((Command(id) == Command::OpenWith || Command(id) == Command::OpenRecent || Command(id) == Command::GridLines)
+    } else if ((Command(id) == Command::OpenWith || Command(id) == Command::OpenRecent || Command(id) == Command::GridLines
+#ifdef IMAGEVIEWER_COMPARISON
+                || Command(id) == Command::Comparison // A/B comparison (D-140)
+#endif
+                )
                && mainToolbarRect().isValid()) {
         if (isCommandEnabled(Command(id))) { // its menu under the toolbar, below its button (or "…")
             const QRectF bar = mainToolbarRect();
@@ -422,6 +437,10 @@ void ViewerWindow::toolbarButtonClicked(int id)
                 showOpenWithMenu(at);
             else if (Command(id) == Command::GridLines)
                 showGridLinesMenu(at); // the grid lines' choices (the owner, D-135)
+#ifdef IMAGEVIEWER_COMPARISON
+            else if (Command(id) == Command::Comparison)
+                showComparisonMenu(at); // A/B comparison (D-140): its modes
+#endif
             else
                 showRecentMenu(at);
         }

@@ -1770,5 +1770,60 @@
         <extracomment>A notice: a color picker&apos;s value was copied, e.g. &quot;Copied: #F79134&quot;.</extracomment>
         <translation>Kopeeritud: %1</translation>
     </message>
+    <message>
+        <source>A/B Comparison</source>
+        <extracomment>The A/B comparison&apos;s menu and toolbar button: the image open (A) beside another (B).</extracomment>
+        <translation>A/B-võrdlus</translation>
+    </message>
+    <message>
+        <source>Show Comparison</source>
+        <extracomment>Turns the A/B comparison on and off.</extracomment>
+        <translation>Näita võrdlust</translation>
+    </message>
+    <message>
+        <source>Wipe</source>
+        <extracomment>The A/B comparison&apos;s mode: a divider dragged across the image, A on one side, B on the other.</extracomment>
+        <translation>Eraldaja</translation>
+    </message>
+    <message>
+        <source>Toggle</source>
+        <extracomment>The A/B comparison&apos;s mode: A and B in the same place, one at a time.</extracomment>
+        <translation>Vaheldumisi</translation>
+    </message>
+    <message>
+        <source>Side by Side</source>
+        <extracomment>The A/B comparison&apos;s mode: A and B each in one half of the window.</extracomment>
+        <translation>Kõrvuti</translation>
+    </message>
+    <message>
+        <source>Difference</source>
+        <extracomment>The A/B comparison&apos;s mode: a map of the colour difference between A and B.</extracomment>
+        <translation>Erinevus</translation>
+    </message>
+    <message>
+        <source>Load Image A…</source>
+        <translation>Laadi pilt A…</translation>
+    </message>
+    <message>
+        <source>Load Image B…</source>
+        <translation>Laadi pilt B…</translation>
+    </message>
+    <message>
+        <source>Swap A and B</source>
+        <translation>Vaheta A ja B</translation>
+    </message>
+    <message>
+        <source>Load Image B</source>
+        <translation>Laadi pilt B</translation>
+    </message>
+    <message>
+        <source>Load Image A</source>
+        <translation>Laadi pilt A</translation>
+    </message>
+    <message>
+        <source>no image with this name</source>
+        <extracomment>The A/B comparison&apos;s label when the image open (A) has no image B of its name.</extracomment>
+        <translation>selle nimega pilti pole</translation>
+    </message>
 </context>
 </TS>

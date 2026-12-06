@@ -1770,5 +1770,60 @@
         <extracomment>A notice: a color picker&apos;s value was copied, e.g. &quot;Copied: #F79134&quot;.</extracomment>
         <translation>Nokopēts: %1</translation>
     </message>
+    <message>
+        <source>A/B Comparison</source>
+        <extracomment>The A/B comparison&apos;s menu and toolbar button: the image open (A) beside another (B).</extracomment>
+        <translation>A/B salīdzinājums</translation>
+    </message>
+    <message>
+        <source>Show Comparison</source>
+        <extracomment>Turns the A/B comparison on and off.</extracomment>
+        <translation>Rādīt salīdzinājumu</translation>
+    </message>
+    <message>
+        <source>Wipe</source>
+        <extracomment>The A/B comparison&apos;s mode: a divider dragged across the image, A on one side, B on the other.</extracomment>
+        <translation>Atdalītājs</translation>
+    </message>
+    <message>
+        <source>Toggle</source>
+        <extracomment>The A/B comparison&apos;s mode: A and B in the same place, one at a time.</extracomment>
+        <translation>Pārslēgšana</translation>
+    </message>
+    <message>
+        <source>Side by Side</source>
+        <extracomment>The A/B comparison&apos;s mode: A and B each in one half of the window.</extracomment>
+        <translation>Blakus</translation>
+    </message>
+    <message>
+        <source>Difference</source>
+        <extracomment>The A/B comparison&apos;s mode: a map of the colour difference between A and B.</extracomment>
+        <translation>Atšķirība</translation>
+    </message>
+    <message>
+        <source>Load Image A…</source>
+        <translation>Ielādēt attēlu A…</translation>
+    </message>
+    <message>
+        <source>Load Image B…</source>
+        <translation>Ielādēt attēlu B…</translation>
+    </message>
+    <message>
+        <source>Swap A and B</source>
+        <translation>Samainīt A un B</translation>
+    </message>
+    <message>
+        <source>Load Image B</source>
+        <translation>Ielādēt attēlu B</translation>
+    </message>
+    <message>
+        <source>Load Image A</source>
+        <translation>Ielādēt attēlu A</translation>
+    </message>
+    <message>
+        <source>no image with this name</source>
+        <extracomment>The A/B comparison&apos;s label when the image open (A) has no image B of its name.</extracomment>
+        <translation>nav attēla ar šo nosaukumu</translation>
+    </message>
 </context>
 </TS>

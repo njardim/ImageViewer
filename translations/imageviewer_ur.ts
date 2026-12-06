@@ -1770,5 +1770,60 @@
         <extracomment>A notice: a color picker&apos;s value was copied, e.g. &quot;Copied: #F79134&quot;.</extracomment>
         <translation>کاپی ہو گیا: %1</translation>
     </message>
+    <message>
+        <source>A/B Comparison</source>
+        <extracomment>The A/B comparison&apos;s menu and toolbar button: the image open (A) beside another (B).</extracomment>
+        <translation>A/B موازنہ</translation>
+    </message>
+    <message>
+        <source>Show Comparison</source>
+        <extracomment>Turns the A/B comparison on and off.</extracomment>
+        <translation>موازنہ دکھائیں</translation>
+    </message>
+    <message>
+        <source>Wipe</source>
+        <extracomment>The A/B comparison&apos;s mode: a divider dragged across the image, A on one side, B on the other.</extracomment>
+        <translation>فاصل</translation>
+    </message>
+    <message>
+        <source>Toggle</source>
+        <extracomment>The A/B comparison&apos;s mode: A and B in the same place, one at a time.</extracomment>
+        <translation>باری باری</translation>
+    </message>
+    <message>
+        <source>Side by Side</source>
+        <extracomment>The A/B comparison&apos;s mode: A and B each in one half of the window.</extracomment>
+        <translation>ساتھ ساتھ</translation>
+    </message>
+    <message>
+        <source>Difference</source>
+        <extracomment>The A/B comparison&apos;s mode: a map of the colour difference between A and B.</extracomment>
+        <translation>فرق</translation>
+    </message>
+    <message>
+        <source>Load Image A…</source>
+        <translation>تصویر A لوڈ کریں…</translation>
+    </message>
+    <message>
+        <source>Load Image B…</source>
+        <translation>تصویر B لوڈ کریں…</translation>
+    </message>
+    <message>
+        <source>Swap A and B</source>
+        <translation>A اور B کی جگہ بدلیں</translation>
+    </message>
+    <message>
+        <source>Load Image B</source>
+        <translation>تصویر B لوڈ کریں</translation>
+    </message>
+    <message>
+        <source>Load Image A</source>
+        <translation>تصویر A لوڈ کریں</translation>
+    </message>
+    <message>
+        <source>no image with this name</source>
+        <extracomment>The A/B comparison&apos;s label when the image open (A) has no image B of its name.</extracomment>
+        <translation>اس نام کی کوئی تصویر نہیں</translation>
+    </message>
 </context>
 </TS>

@@ -1770,5 +1770,60 @@
         <extracomment>A notice: a color picker&apos;s value was copied, e.g. &quot;Copied: #F79134&quot;.</extracomment>
         <translation>కాపీ చేయబడింది: %1</translation>
     </message>
+    <message>
+        <source>A/B Comparison</source>
+        <extracomment>The A/B comparison&apos;s menu and toolbar button: the image open (A) beside another (B).</extracomment>
+        <translation>A/B పోలిక</translation>
+    </message>
+    <message>
+        <source>Show Comparison</source>
+        <extracomment>Turns the A/B comparison on and off.</extracomment>
+        <translation>పోలికను చూపు</translation>
+    </message>
+    <message>
+        <source>Wipe</source>
+        <extracomment>The A/B comparison&apos;s mode: a divider dragged across the image, A on one side, B on the other.</extracomment>
+        <translation>విభాజకం</translation>
+    </message>
+    <message>
+        <source>Toggle</source>
+        <extracomment>The A/B comparison&apos;s mode: A and B in the same place, one at a time.</extracomment>
+        <translation>మార్చి మార్చి</translation>
+    </message>
+    <message>
+        <source>Side by Side</source>
+        <extracomment>The A/B comparison&apos;s mode: A and B each in one half of the window.</extracomment>
+        <translation>పక్కపక్కనే</translation>
+    </message>
+    <message>
+        <source>Difference</source>
+        <extracomment>The A/B comparison&apos;s mode: a map of the colour difference between A and B.</extracomment>
+        <translation>తేడా</translation>
+    </message>
+    <message>
+        <source>Load Image A…</source>
+        <translation>చిత్రం A లోడ్ చేయి…</translation>
+    </message>
+    <message>
+        <source>Load Image B…</source>
+        <translation>చిత్రం B లోడ్ చేయి…</translation>
+    </message>
+    <message>
+        <source>Swap A and B</source>
+        <translation>A మరియు B ని పరస్పరం మార్చు</translation>
+    </message>
+    <message>
+        <source>Load Image B</source>
+        <translation>చిత్రం B లోడ్ చేయి</translation>
+    </message>
+    <message>
+        <source>Load Image A</source>
+        <translation>చిత్రం A లోడ్ చేయి</translation>
+    </message>
+    <message>
+        <source>no image with this name</source>
+        <extracomment>The A/B comparison&apos;s label when the image open (A) has no image B of its name.</extracomment>
+        <translation>ఈ పేరుతో చిత్రం లేదు</translation>
+    </message>
 </context>
 </TS>

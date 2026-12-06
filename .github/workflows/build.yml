@@ -214,6 +214,22 @@ jobs:
           tests="build/$PRESET/imageviewer_tests"; [ "$RUNNER_OS" = Windows ] && tests="$tests.exe"
           QT_QPA_PLATFORM=offscreen "$tests"
 
+      # The A/B comparison is a module that can be switched off (D-140 (3)): the same sources without it
+      # (IMAGEVIEWER_COMPARISON off) must build and pass the unit tests, and below the smoke test. The
+      # libraries are the ones vcpkg installed for the build above.
+      - name: Build without the A/B comparison, and its unit tests (Linux)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          cmake --preset "$PRESET" -B "build/$PRESET-off" -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR" \
+            -DIMAGEVIEWER_REQUIRE_ALL_DECODERS=ON -DIMAGEVIEWER_COMPARISON=OFF \
+            -DVCPKG_INSTALLED_DIR="$PWD/build/$PRESET/vcpkg_installed" -DVCPKG_MANIFEST_INSTALL=OFF
+          cmake --build "build/$PRESET-off"
+          QT_QPA_PLATFORM=offscreen "build/$PRESET-off/imageviewer_tests"
+          if "build/$PRESET-off/ImageViewer" --help | grep -q -- --compare; then
+            echo "::error::the build without the A/B comparison still offers --compare"; exit 1
+          fi
+
       # Qt reads only the formats the registry gives it (D-67, D-68): ICNS, ICO (.cur) and WBMP through
       # these plugins, XPM and XBM built in; SVG is resvg's (D-90). Its other image plugins decode with
       # Qt's own copies of libjpeg, libtiff and libwebp, which the audit does not follow, and an icon
@@ -275,6 +291,11 @@ jobs:
       - name: Smoke test (decode + colour pipeline)
         shell: bash
         run: tests/smoke.sh "$EXE"
+
+      - name: Smoke test without the A/B comparison (Linux, D-140 (3))
+        if: runner.os == 'Linux'
+        shell: bash
+        run: tests/smoke.sh "build/$PRESET-off/ImageViewer"
 
       - name: Fuzz smoke test (corrupted test files decode or fail cleanly, D-38)
         shell: bash

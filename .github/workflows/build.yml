@@ -77,7 +77,7 @@ jobs:
         if: runner.os == 'macOS'
         run: brew install nasm pkg-config autoconf autoconf-archive automake libtool
 
-      - uses: lukka/get-cmake@16e8153a8b4918849d92aad131befe67a3705daa # v4.4.5 (CMake + Ninja)
+      - uses: lukka/get-cmake@a1a8216777d3cbbf5602c73b9ddd3e98257ecdc4 # v4.4.5 (CMake + Ninja)
 
       - name: MSVC environment (Windows)
         if: runner.os == 'Windows'

@@ -48,6 +48,7 @@ void ViewerWindow::keyPressEvent(QKeyEvent *e)
 
 void ViewerWindow::mousePressEvent(QMouseEvent *e)
 {
+    m_previousPressOnImage = std::exchange(m_pressOnImage, false);
     // Only a bar on screen takes the press: a hidden one comes back with it (pointerActive).
     const bool inMenu = toolbarMenuRect().contains(e->position() * devicePixelRatio());
     const int menuRow = toolbarMenuAt(e->position());
@@ -116,6 +117,7 @@ void ViewerWindow::mousePressEvent(QMouseEvent *e)
         return;
 #endif
     m_pressZone = zoneAt(e->position());
+    m_pressOnImage = m_pressZone == Zone::None;
     m_pressMoved = false;
     m_dragOrigin = e->position();
     m_panOrigin = m_pan;
@@ -284,34 +286,18 @@ void ViewerWindow::cancelPress()
 
 void ViewerWindow::mouseDoubleClickEvent(QMouseEvent *e)
 {
-    if (e->button() != Qt::LeftButton || (galleryShown() && m_gallery.contains(e->position())))
+    // Qt gives a QWindow the second click's press before its double click (QGuiApplication::processMouseEvent()),
+    // so each click has done its work already: a double click goes full screen only where both presses fell on
+    // the image, which no control, panel or side took (a row of the "…" panel, run and gone, leaves the second
+    // click on the image: two clicks, never full screen); never while a click picks, nor on a side's strip,
+    // where the first click may have reached the end of a folder that does not loop.
+    if (e->button() != Qt::LeftButton || !m_pressOnImage || !m_previousPressOnImage || m_pickerOn
+        || inSideStrip(e->position()))
         return;
-    if (slideshowBarAt(e->position()) != -1 || mainToolbarAt(e->position()) != -1
-        || toolbarMenuRect().contains(e->position() * devicePixelRatio())) {
-        mousePressEvent(e); // quick clicks on its buttons are clicks, never full screen
-        return;
-    }
-    if (zoneAt(e->position()) != Zone::None || overPicker(e->position()) || m_histogramMenuOpen
-        || overHistogramChoice(e->position())) {
-        mousePressEvent(e); // quick clicks on a side keep navigating; on the picker's values, copying
-        return;
-    }
-    if (m_pickerOn) {
-        mousePressEvent(e); // while picking, the second click of a pair picks again
-        return;
-    }
 #ifdef IMAGEVIEWER_COMPARISON
-    if (overDivider(e->position())) { // A/B comparison (D-140): quick presses on the divider drag it
-        mousePressEvent(e);
-        return;
-    }
-    if (flipsOnClick(e->position())) // ...toggling, the second click flips A and B again, never full screen (D-143)
+    if (flipsOnClick(e->position())) // A/B comparison (D-143): toggling, each click flips A and B
         return;
 #endif
-    // The first click may have reached the end of a folder that does not loop: the second
-    // click of the pair is still a click on the side, never a request for full screen.
-    if (inSideStrip(e->position()))
-        return;
     run(Command::FullScreen);
 }
 

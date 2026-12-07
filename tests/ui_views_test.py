@@ -15,7 +15,8 @@ image's own pixels (D-102: split from tests/ui_test.py, whose harness tests/ui_d
      they are read;
   5. the toolbar (D-87, D-112): T shows it, the information bar below it, a click on a button runs its
      command, Open Recent's menu under its button (D-125), the slideshow's buttons on it and the slideshow's own toolbar only without them, the
-     "…" panel of a narrow window, Settings and Quit on the bar beside it (D-115);
+     "…" panel of a narrow window, Settings and Quit on the bar beside it (D-115); a double click on
+     a row of the panel is never full screen, one on the image is;
   6. the color picker (D-115): K turns it on, the pointer a cross over the image (D-116), its
      swatch shows the pixel under the pointer as the image shows it, the checks outside the image, a click picks, the file's own value is read
      again, a click on a value copies it, Esc leaves it; a drag in a closed hand; the information
@@ -422,6 +423,26 @@ try:
             print("ok   Settings and Quit stay on a narrow window's bar; Settings opens Settings")
             xdotool("key", "Escape")
             wait_until("Settings closes", lambda: not xdotool("search", "--onlyvisible", "--name", "^Settings$").stdout.split())
+            # A double click on a row of the "…" panel is the row's click, then a click where the panel was:
+            # never full screen (the review of 2026-12-07: it went full screen); one on the image is full
+            # screen, and F leaves it.
+            focus_viewer()
+            mark = len(log_text())
+            xdotool("mousemove", "--sync", str(bar_left + 468), str(y + 16 + 26))  # "…"
+            xdotool("click", "1")
+            time.sleep(1)  # the panel drawn
+            xdotool("mousemove", "--sync", str(bar_left + 468), str(y + 16 + 52 + 6 + 6 + 3 * 32 + 16))  # its fourth row
+            xdotool("click", "--repeat", "2", "--delay", "80", "1")
+            wait_until("a double click on the panel's fourth row runs the checkerboard's command once",
+                       lambda: stored(r"(?m)^checkerboard=false$"))
+            time.sleep(1)
+            if "command FullScreen" in log_text()[mark:]:
+                fail("a double click on a row of the \"…\" panel went full screen")
+            xdotool("mousemove", "--sync", str(x + w // 2), str(y + h // 2))
+            xdotool("click", "--repeat", "2", "--delay", "80", "1")
+            wait_until("a double click on the image: full screen", lambda: "command FullScreen" in log_text()[mark:])
+            xdotool("key", "f")
+            wait_until("F leaves it", lambda: log_text()[mark:].count("command FullScreen") == 2)
             # The size the next sections start from, which the session keeps (rememberGeometry).
             xdotool("windowsize", "--sync", xdotool("search", "--onlyvisible", "--name", "ImageViewer$").stdout.split()[0],
                     "1280", "800")

@@ -603,6 +603,8 @@ private:
     QSize m_pickerTextureSize;     // ...and its size
     int m_pickerPress = -1;        // a value pressed, copied when released on it
     bool m_pickPress = false;      // a press on the image that picks when released without a drag
+    bool m_pressOnImage = false;   // the last press fell on the image: no control, panel or side took it
+    bool m_previousPressOnImage = false; // ...and the one before: a double click needs both (mouseDoubleClickEvent())
     QString m_pickPath;            // the file of the pixel picked
     double m_pickerOffset = 0;     // logical pixels from the information layer's bottom to the panel's
 

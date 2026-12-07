@@ -44,7 +44,9 @@ struct CmykJpeg {
     bool inverted = false;
 };
 
-int readCmykJpeg(const unsigned char *data, std::size_t size, qint64 maxPixels, CmykJpeg *out, char *message, bool *overLimit)
+// `decoded` and `error` only through checkDimensions(), whose objects are gone before libjpeg is called again.
+int readCmykJpeg(const unsigned char *data, std::size_t size, qint64 maxPixels, CmykJpeg *out, char *message, Decoded *decoded,
+                 QString *error)
 {
     jpeg_decompress_struct info;
     JpegFailure failure;
@@ -70,20 +72,10 @@ int readCmykJpeg(const unsigned char *data, std::size_t size, qint64 maxPixels, 
         return 0;
     }
     const qint64 width = info.image_width, height = info.image_height;
-    // The limits every back end applies (checkDimensions(), done by the caller with the real values):
-    // here only what must hold before libjpeg allocates anything.
-    if (width <= 0 || height <= 0 || width > kMaxPixels || height > kMaxPixels || width * height > kMaxPixels
-        || (maxPixels > 0 && width * height > maxPixels)) {
-        *overLimit = maxPixels > 0 && width > 0 && height > 0 && width <= kMaxPixels && height <= kMaxPixels
-                     && width * height <= kMaxPixels;
-        std::snprintf(message, JMSG_LENGTH_MAX, "invalid dimensions");
-        jpeg_destroy_decompress(&info);
-        return 0;
-    }
-    // Within this machine's memory (fitsInMemory()'s rule): the ink, its conversion and libjpeg's own
-    // buffers (a progressive file keeps every coefficient), before anything that size is allocated.
-    if (const qint64 budget = decodeMemoryBudget(); budget > 0 && width * height * (4 + 8 + kConversionBytesPerPixel) > budget) {
-        std::snprintf(message, JMSG_LENGTH_MAX, "larger than the memory available");
+    // The limits every back end applies, and this decode's memory reserved among the others' (D-111),
+    // before libjpeg allocates anything that size: the ink, libjpeg's own buffers (a progressive file
+    // keeps every coefficient) and the conversion.
+    if (!checkDimensions(width, height, 4, 4 + 8, maxPixels, decoded, error)) {
         jpeg_destroy_decompress(&info);
         return 0;
     }
@@ -205,19 +197,16 @@ bool decodeCmykJpeg(const QByteArray &bytes, qint64 maxPixels, Decoded *out, QSt
 {
     CmykJpeg jpeg;
     char message[JMSG_LENGTH_MAX] = {};
-    bool overLimit = false;
+    QString limits; // checkDimensions()'s reason
     const bool read = readCmykJpeg(reinterpret_cast<const unsigned char *>(bytes.constData()), std::size_t(bytes.size()),
-                                   maxPixels, &jpeg, message, &overLimit) != 0;
+                                   maxPixels, &jpeg, message, out, &limits) != 0;
     std::unique_ptr<unsigned char[]> pixels(jpeg.pixels);
     const std::unique_ptr<unsigned char[]> exif(jpeg.exif);
     const std::unique_ptr<JOCTET, void (*)(void *)> icc(jpeg.icc, std::free);
     if (!read) {
-        out->overLimit = overLimit;
-        *error = libraryError("libjpeg-turbo:", message, "jpeg");
+        *error = !limits.isEmpty() ? limits : libraryError("libjpeg-turbo:", message, "jpeg");
         return false;
     }
-    if (!checkDimensions(jpeg.width, jpeg.height, 4, 4, maxPixels, out, error))
-        return false;
     const QByteArray profile = icc ? QByteArray(reinterpret_cast<const char *>(icc.get()), qsizetype(jpeg.iccBytes)) : QByteArray();
     out->width = jpeg.width;
     out->height = jpeg.height;

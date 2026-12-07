@@ -24,7 +24,8 @@ image's own pixels (D-102: split from tests/ui_test.py, whose harness tests/ui_d
      32:1 through the wheel, its ring, Ctrl and the wheel its radius, never the view's zoom, both
      saved for the next launch, K and Esc leave it;
   8. the A/B comparison (D-140; a build without it skips this): B chosen with A, following A by name,
-     100 % on B's pixels, the wipe's divider dragged, Shift+A, the toggle, the toolbar button's tooltip
+     100 % on B's pixels, the wipe's divider dragged, Shift+A, the toggle (its label's key, a click and a
+     double click flipping A and B, D-143), the toolbar button's tooltip
      with its key and side by side from its menu, the difference's band colour and legend, the mode shown
      chosen again turning it off, the picker on B, the arrows with pairs and an A without B, B's folder
      and file watched on disk, A off, Ctrl+A (with B chosen, and with none: B learnt against the A
@@ -761,11 +762,30 @@ try:
                            lambda: "swapped true" in log_text()[mark:] and shows((cx + 60, cy, "a1_up"), (cx + 130, cy, "a1")))
                 xdotool("key", "shift+a")
                 xdotool("key", "alt+2")
-                wait_until("the toggle shows A alone", lambda: "mode toggle" in log_text()[mark:]
+                wait_until("the toggle shows A alone, its label naming the key that shows B (D-143)",
+                           lambda: "mode toggle" in log_text()[mark:] and "labels: A · a1.png · Shift+A: B |" in log_text()[mark:]
                            and shows((cx - 60, cy, "a1"), (cx + 60, cy, "a1"), (cx + 150, cy, "a1")))
+                mark = len(log_text())
                 xdotool("key", "shift+a")
-                wait_until("...and B alone, swapped", lambda: shows((cx - 60, cy, "a1_up"), (cx + 150, cy, "a1_up")))
-                xdotool("key", "shift+a")
+                wait_until("...and B alone, swapped, its label naming the key that shows A",
+                           lambda: "labels: B · a1_up.png · Shift+A: A |" in log_text()[mark:]
+                           and shows((cx - 60, cy, "a1_up"), (cx + 150, cy, "a1_up")))
+                # A click on the image flips them as Shift+A; a double click flips twice, never full screen.
+                mark = len(log_text())
+                xdotool("mousemove", "--sync", str(cx + 60), str(cy))
+                xdotool("click", "1")
+                wait_until("a click on the image shows A again, through its command (D-143)",
+                           lambda: "command SwapComparison" in log_text()[mark:] and "swapped false" in log_text()[mark:]
+                           and shows((cx - 60, cy, "a1"), (cx + 150, cy, "a1")))
+                mark = len(log_text())
+                xdotool("click", "--repeat", "2", "--delay", "60", "1")
+                wait_until("a double click flips twice: B, then A again",
+                           lambda: log_text()[mark:].count("command SwapComparison") == 2
+                           and re.search(r"swapped true[\s\S]*swapped false", log_text()[mark:]) is not None
+                           and shows((cx - 60, cy, "a1"), (cx + 150, cy, "a1")))
+                if "command FullScreen" in log_text()[mark:]:
+                    fail("a double click while toggling went full screen")
+                xdotool("mousemove", "--sync", str(cx - 200), str(cy - 150))  # off the image again
                 # The toolbar's one button (Comparison) in the middle of its bar: its tooltip with A's key
                 # (D-142), then its menu, Side by Side third.
                 tip_mark = len(log_text())

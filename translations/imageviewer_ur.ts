@@ -1786,9 +1786,9 @@
         <translation>فاصل</translation>
     </message>
     <message>
-        <source>Toggle</source>
-        <extracomment>The A/B comparison&apos;s mode: A and B in the same place, one at a time.</extracomment>
-        <translation>باری باری</translation>
+        <source>Toggle A/B</source>
+        <extracomment>The A/B comparison&apos;s mode: A and B in the same place, one at a time, a click or a key showing the other.</extracomment>
+        <translation>A/B باری باری</translation>
     </message>
     <message>
         <source>Side by Side</source>
@@ -1824,6 +1824,11 @@
         <source>no image with this name</source>
         <extracomment>The A/B comparison&apos;s label when the image open (A) has no image B of its name.</extracomment>
         <translation>اس نام کی کوئی تصویر نہیں</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <extracomment>The A/B comparison&apos;s label while toggling: %1 is a key, %2 the image it shows (A or B), as in &quot;Shift+A: B&quot;.</extracomment>
+        <translation>%1: %2</translation>
     </message>
 </context>
 </TS>

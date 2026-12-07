@@ -147,7 +147,8 @@ void ViewerWindow::updateComparisonLabels()
     const QLocale locale;
     const QString dot = QStringLiteral(" · ");
     // "A · name" and "B · name" at the window's top corners, where each shows (A at the left unless
-    // swapped); toggling, the one on screen alone; the difference's legend under the left one.
+    // swapped); toggling, the one on screen alone, with the key that shows the other ("A · name ·
+    // Shift+A: B", the owner, D-143); the difference's legend under the left one.
     QString left, right;
     const bool comparing = m_comparison.on() && !m_image.path.isEmpty();
     if (comparing) {
@@ -167,6 +168,9 @@ void ViewerWindow::updateComparisonLabels()
         const bool swapped = m_comparison.swapped();
         if (m_comparison.mode() == Comparison::Mode::Toggle) {
             left = swapped ? b : a;
+            if (const QString key = shortcutText(Command::SwapComparison); !key.isEmpty())
+                //: The A/B comparison's label while toggling: %1 is a key, %2 the image it shows (A or B), as in "Shift+A: B".
+                left += dot + tr("%1: %2").arg(key, swapped ? QStringLiteral("A") : QStringLiteral("B"));
         } else {
             left = swapped && m_comparison.mode() != Comparison::Mode::Difference ? b : a;
             right = swapped && m_comparison.mode() != Comparison::Mode::Difference ? a : b;
@@ -307,6 +311,14 @@ bool ViewerWindow::releaseDivider()
     qCInfo(lcComparison) << "divider" << m_comparison.divider();
     updateCursor();
     return true;
+}
+
+bool ViewerWindow::flipsOnClick(const QPointF &position) const
+{
+    // Toggling, a click on the image shows the other, as Shift+A, and a drag still pans (the owner, D-143);
+    // A's place, whichever shows (B inside it), so a missing B can be flipped back. Never while picking.
+    return m_comparison.on() && m_comparison.mode() == Comparison::Mode::Toggle && !m_image.path.isEmpty()
+           && !m_pickerOn && imageRect().contains(position * devicePixelRatio());
 }
 
 bool ViewerWindow::secondUnder(const QPointF &position) const

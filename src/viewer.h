@@ -661,6 +661,7 @@ private:
     bool pressDivider(const QPointF &position);
     bool dragDivider(const QPointF &position);
     bool releaseDivider();
+    bool flipsOnClick(const QPointF &position) const; // toggling: a click on the image flips A and B (D-143)
     bool secondUnder(const QPointF &position) const; // logical pixels: B is drawn there
     QPointF comparisonViewPoint(const QPointF &devicePos) const; // side by side: a point of B's half in A's
     bool pickCompared(const QPointF &position); // the color picker's click on B (true: handled)
@@ -696,6 +697,7 @@ private:
     QTimer m_secondTimer;               // as m_folderTimer
     int m_secondDirection = 1;          // the arrows' last way through B's folder: preloaded first
     bool m_dividerDrag = false;
+    bool m_flipPress = false;      // a press that flips A and B when released without a drag (D-143)
     bool m_panelSecond = false;    // the pointer is over B: the information panel describes it
     QSize m_comparisonLabelsSize;  // the labels' texture, device pixels; empty: none
     QString m_comparisonLabelsKey; // what it shows

@@ -121,6 +121,9 @@ void ViewerWindow::mousePressEvent(QMouseEvent *e)
     m_panOrigin = m_pan;
     m_dragging = canPan();
     m_pickPress = m_pickerOn; // a click picks; a drag still pans
+#ifdef IMAGEVIEWER_COMPARISON
+    m_flipPress = m_pressZone == Zone::None && flipsOnClick(e->position()); // A/B comparison (D-143): likewise
+#endif
     if (m_pressZone != Zone::None)
         updateNavigationButtons(); // pressed look
 }
@@ -193,6 +196,10 @@ void ViewerWindow::mouseMoveEvent(QMouseEvent *e)
     }
     if (m_pickPress && (e->position() - m_dragOrigin).manhattanLength() >= QGuiApplication::styleHints()->startDragDistance())
         m_pickPress = false; // a drag pans, and picks nothing
+#ifdef IMAGEVIEWER_COMPARISON
+    if (m_flipPress && (e->position() - m_dragOrigin).manhattanLength() >= QGuiApplication::styleHints()->startDragDistance())
+        m_flipPress = false; // A/B comparison (D-143): ...and flips nothing
+#endif
     if (!m_dragging)
         return;
     if (!m_grabbing && (e->position() - m_dragOrigin).manhattanLength() >= QGuiApplication::styleHints()->startDragDistance()) {
@@ -240,6 +247,10 @@ void ViewerWindow::mouseReleaseEvent(QMouseEvent *e)
     m_grabbing = false;
     if (std::exchange(m_pickPress, false))
         pickAt(e->position());
+#ifdef IMAGEVIEWER_COMPARISON
+    if (std::exchange(m_flipPress, false)) // A/B comparison (D-143): the toggle's click
+        run(Command::SwapComparison);
+#endif
     const Zone pressed = std::exchange(m_pressZone, Zone::None);
     const Zone released = zoneAt(e->position());
     if (pressed != Zone::None && !m_pressMoved && released == pressed)
@@ -263,6 +274,7 @@ void ViewerWindow::cancelPress()
     m_toolbarMenuPress = -1;
 #ifdef IMAGEVIEWER_COMPARISON
     releaseDivider(); // A/B comparison (D-140)
+    m_flipPress = false;
 #endif
     if (m_slideshowBar.setPressed(-1))
         updateSlideshowToolbar();
@@ -293,6 +305,8 @@ void ViewerWindow::mouseDoubleClickEvent(QMouseEvent *e)
         mousePressEvent(e);
         return;
     }
+    if (flipsOnClick(e->position())) // ...toggling, the second click flips A and B again, never full screen (D-143)
+        return;
 #endif
     // The first click may have reached the end of a folder that does not loop: the second
     // click of the pair is still a click on the side, never a request for full screen.

@@ -72,8 +72,8 @@ QString ViewerWindow::comparisonCommandText(Command command) const
     case Command::Compare: return tr("Show Comparison");
     //: The A/B comparison's mode: a divider dragged across the image, A on one side, B on the other.
     case Command::CompareWipe: return tr("Wipe");
-    //: The A/B comparison's mode: A and B in the same place, one at a time.
-    case Command::CompareToggle: return tr("Toggle");
+    //: The A/B comparison's mode: A and B in the same place, one at a time, a click or a key showing the other.
+    case Command::CompareToggle: return tr("Toggle A/B");
     //: The A/B comparison's mode: A and B each in one half of the window.
     case Command::CompareSideBySide: return tr("Side by Side");
     //: The A/B comparison's mode: a map of the colour difference between A and B.

@@ -311,7 +311,7 @@ void ViewerWindow::updateOverlay()
                                         locale.toString(color::eetfKneeNits(float(stage.sourcePeak * toNits),
                                                                             float(peakNits)),
                                                         'f', 0));
-                if (image.maxComponent * stage.exposure * stage.scale * toNits > color::kPqPeakNits)
+                if (double(image.maxComponent) * stage.exposure * stage.scale * toNits > color::kPqPeakNits)
                     //: nits: candela per square metre, the unit of luminance.
                     line += dot + tr("clipped above %1 nits").arg(locale.toString(double(color::kPqPeakNits), 'f', 0));
                 rows.append({tr("Highlights"), line});

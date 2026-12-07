@@ -247,11 +247,11 @@ bool ViewerWindow::isCommandEnabled(Command command) const
     case Command::UndoTrash: return !m_trashed.isEmpty();
     case Command::OpenRecent:
     case Command::ClearRecent: return !m_recent.isEmpty();
-    case Command::Previous: return hasNeighbour(-1);
-    case Command::Next: return hasNeighbour(+1);
+    case Command::Previous: return canStep(-1);
+    case Command::Next: return canStep(+1);
     case Command::First:
-    case Command::Last: return m_files.size() > 1;
-    case Command::Slideshow: return m_slideshow.running() || m_files.size() > 1; // a running one can always be stopped
+    case Command::Last: return hasOtherImages();
+    case Command::Slideshow: return m_slideshow.running() || hasOtherImages(); // a running one can always be stopped
     case Command::PlayPause: return m_slideshow.running() || m_animation != nullptr; // the slideshow first
     case Command::PreviousFrame:
     case Command::NextFrame: return m_animation != nullptr;
@@ -348,8 +348,8 @@ void ViewerWindow::execute(Command command)
     case Command::Quit: close(); break;
     case Command::Previous: step(-1); break;
     case Command::Next: step(+1); break;
-    case Command::First: goTo(0, 1); break;
-    case Command::Last: goTo(int(m_files.size()) - 1, -1); break;
+    case Command::First: goToEnd(false); break;
+    case Command::Last: goToEnd(true); break;
     case Command::ZoomIn: zoomAt(kZoomStep, centre); break;
     case Command::ZoomOut: zoomAt(1.0 / kZoomStep, centre); break;
     case Command::Fit: chooseFit(FitMode::Window); break;
@@ -414,6 +414,12 @@ QList<QKeySequence> ViewerWindow::shortcutsFor(Command command) const
     const auto &table = commands();
     const auto it = std::find_if(table.cbegin(), table.cend(), [command](const CommandInfo &i) { return i.command == command; });
     return it != table.cend() ? it->shortcuts : QList<QKeySequence>();
+}
+
+QString ViewerWindow::shortcutText(Command command) const
+{
+    const QList<QKeySequence> keys = shortcutsFor(command);
+    return keys.isEmpty() ? QString() : keys.first().toString(QKeySequence::NativeText);
 }
 
 const ViewerWindow::CommandInfo *ViewerWindow::commandForKey(const QKeyEvent *e) const

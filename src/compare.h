@@ -45,16 +45,25 @@ public:
         bool follows = false;
         bool operator==(const Pairing &) const = default;
     };
-    // B chosen for A: the same base name, or one with an affix the other lacks at its start or its end,
-    // set off by a character that is neither a letter nor a digit ("foo" and "foo_4x", "foo@2x",
-    // "4x-foo"), follows A; any other pair stays (D-140 (1)): "photo1" and "photo2" are two photos.
+    // B chosen for A in another folder: the same base name, or one with an affix the other lacks at its
+    // start or its end, set off by a character that is neither a letter nor a digit ("foo" and "foo_4x",
+    // "foo@2x", "4x-foo"), follows A, a batch; any other pair stays (D-140 (1)), a reference: "photo1"
+    // and "photo2" are two photos, and a B in A's own folder is always one (the owner, D-142).
     static Pairing learn(const QString &aPath, const QString &bPath);
     void choose(const QString &aPath, const QString &bPath); // the user's B: learns the pairing
-    QString chosen() const { return m_chosen; }              // empty: none chosen
+    QString chosen() const { return m_chosen; }              // empty: none chosen; else the B that stays
+    // A reference's B moved by the arrows to another image of its folder, the pairing kept (D-142).
+    void moveTo(const QString &bPath);
+    // The arrows while a reference is compared (D-142): A stays and B moves through its folder's images,
+    // `files` in the window's order, passing over `skip` (A's file, in the same folder). The index of the
+    // image `delta` (+1, -1) from `at`, round the ends with `loop`; from an end when `at` is -1 (B not
+    // listed); -1: none other. endB(): the first or the last of them.
+    static qsizetype stepB(const QStringList &files, qsizetype at, int delta, bool loop, const QString &skip);
+    static qsizetype endB(const QStringList &files, bool last, const QString &skip);
     const Pairing &pairing() const { return m_pairing; }
-    // B for A: the chosen B when it stays; else the file of `names` (B's folder's file names) with the
-    // pairing's name, B's own extension first, then in their order, the name's case first as written,
-    // never A itself; empty: none ("no B").
+    // B for A: the chosen B when it stays; else the file of `names` (B's folder's files, by name or by
+    // path) with the pairing's name, B's own extension first, then in their order, the name's case first
+    // as written, never A itself; empty: none ("no B").
     QString counterpart(const QString &aPath, const QStringList &names) const;
 
     // Where B lands in A's rectangle on screen: by extent, its own aspect kept, centred (D-138).

@@ -277,7 +277,10 @@ void ViewerWindow::slideshowDue()
     conditions.onScreen = onScreen();
     conditions.behindDialog = QGuiApplication::modalWindow() || QApplication::activePopupWidget();
     conditions.awaiting = !m_awaitedPath.isEmpty();
-    conditions.hasNext = hasNeighbour(+1);
+#ifdef IMAGEVIEWER_COMPARISON
+    conditions.awaiting = conditions.awaiting || secondAwaited(); // A/B comparison (D-142): B moved, still decoding
+#endif
+    conditions.hasNext = canStep(+1);
     switch (m_slideshow.next(conditions)) {
     case Slideshow::Action::Step:
         step(+1);

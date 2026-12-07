@@ -144,10 +144,6 @@ Toolbar::Look ViewerWindow::toolbarLook() const
 QList<Toolbar::Button> ViewerWindow::mainToolbarButtons() const
 {
     const QMetaEnum names = QMetaEnum::fromType<Command>();
-    const auto key = [this](Command command) {
-        const QList<QKeySequence> keys = shortcutsFor(command);
-        return keys.isEmpty() ? QString() : keys.first().toString(QKeySequence::NativeText);
-    };
     QList<Toolbar::Button> buttons;
     for (const QString &name : m_settings.toolbarButtons) {
         if (name == Settings::kToolbarSeparator) {
@@ -168,25 +164,30 @@ QList<Toolbar::Button> ViewerWindow::mainToolbarButtons() const
         }
         bool checkable = false;
         const bool checked = isCommandChecked(command, &checkable);
+        // A button that opens a menu, its own command without a key, names the key of what it stands for:
+        // "Grid Lines (L)" (the owner, D-142).
+        QString shortcut = shortcutText(command);
+        if (shortcut.isEmpty() && command == Command::GridLines)
+            shortcut = shortcutText(Command::ShowGridLines);
+#ifdef IMAGEVIEWER_COMPARISON
+        if (shortcut.isEmpty() && command == Command::Comparison) // A/B comparison (D-140): "A/B Comparison (A)"
+            shortcut = shortcutText(Command::Compare);
+#endif
         // Settings and Quit, the last group, stay on the bar when "…" takes others (the owner, D-115).
         buttons.append({int(command), *glyph, buttonName(command), isCommandEnabled(command), checkable && checked,
-                        false, key(command), command == Command::Settings || command == Command::Quit});
+                        false, shortcut, command == Command::Settings || command == Command::Quit});
     }
     return buttons;
 }
 
 QList<Toolbar::Button> ViewerWindow::slideshowBarButtons() const
 {
-    const auto key = [this](Command command) {
-        const QList<QKeySequence> keys = shortcutsFor(command);
-        return keys.isEmpty() ? QString() : keys.first().toString(QKeySequence::NativeText);
-    };
     const bool paused = m_slideshow.paused();
     //: The toolbar's button that ends the running slideshow.
-    return {{int(Command::Slideshow), Glyph::Stop, tr("Stop"), true, false, false, key(Command::Slideshow)},
+    return {{int(Command::Slideshow), Glyph::Stop, tr("Stop"), true, false, false, shortcutText(Command::Slideshow)},
             //: The toolbar's button that resumes the paused slideshow.
             {kSlideshowPause, paused ? Glyph::Play : Glyph::Pause, paused ? tr("Play") : buttonName(Command::PlayPause),
-             true, false, false, key(Command::PlayPause)}};
+             true, false, false, shortcutText(Command::PlayPause)}};
 }
 
 void ViewerWindow::updateMainToolbar()

@@ -65,6 +65,7 @@
 // edges and rounds its corners by kPanelRadius (D-58, D-60), logical pixels.
 inline constexpr double kEdgeMargin = 16.0;
 inline constexpr double kPanelRadius = 8.0;
+inline constexpr int kFolderSettleMs = 300; // changes on disk come in bursts: listed again once they settle
 // How long the pointer rests on a toolbar's button or a gallery's thumbnail before its tooltip
 // shows (D-116): one time for every tooltip of ours (the owner, D-122).
 inline constexpr int kTooltipDelayMs = 500;
@@ -246,6 +247,9 @@ private:
     void goTo(int index, int direction);
     void step(int delta);
     bool hasNeighbour(int delta) const; // false at either end when navigation does not loop
+    bool canStep(int delta) const;      // Previous and Next: A's neighbour, or B's while it stays (D-142)
+    bool hasOtherImages() const;        // First, Last and the slideshow: likewise
+    void goToEnd(bool last);            // First and Last
     QStringList neighbourhood() const;  // current image, then the neighbours, direction of travel first
     QStringList retained() const;       // what the preload cache keeps (D-33): the neighbourhood, or the comparison's
     bool needsDisplay(const QString &path, int limit) const; // not what the window shows now
@@ -385,6 +389,7 @@ private:
     static const QList<CommandInfo> &commands();
     static QString commandKey(Command command);
     QList<QKeySequence> shortcutsFor(Command command) const; // the user's, else the defaults
+    QString shortcutText(Command command) const;             // ...the first, as a tooltip names it; empty: none
     QString commandText(Command command) const;
     bool isCommandEnabled(Command command) const;
     bool isCommandChecked(Command command, bool *checkable) const;
@@ -617,15 +622,25 @@ private:
     bool isComparisonCommandEnabled(Command command) const;
     bool isComparisonCommandChecked(Command command) const;
     void executeComparison(Command command);
-    void fillComparisonMenu(QMenu *menu); // the View menu's Compare and the toolbar button's
+    void fillComparisonMenu(QMenu *menu); // the Image menu's A/B Comparison and the toolbar button's
     void showComparisonMenu(const QPoint &globalPos);
     void setComparisonOn(bool on);
     void setComparisonMode(Comparison::Mode mode);
     void loadComparisonImage(bool second, const QString &forA = QString()); // Ctrl+A (A, as Open) and Ctrl+B (B)
-    QString secondPathFor(const QString &aPath) const; // B for A: its counterpart or the fixed B; empty: none
-    bool secondListed() const;                // B's folder's names are known (or B stays)
-    void listSecondFolder();                  // ...listed off the interface's thread
+    void setUpComparison();                   // the constructor: B's folder and file watched
+    QString secondPathFor(const QString &aPath) const; // B for A: its counterpart or the B chosen; empty: none
+    bool secondKnown() const;                 // B's folder's names are known (or B stays)
+    void listSecondFolder(bool again = false); // ...listed off the interface's thread; `again`: changed on disk
     void forgetSecondFolder();
+    void watchSecond();                       // B's folder and the B shown, watched as A's (D-142)
+    void refreshSecond();                     // ...changed on disk
+    bool comparingReference() const;          // a B that stays: the arrows move it, A stays (D-142)
+    bool secondAwaited() const;               // ...moved, and not on screen yet
+    bool secondHasNeighbour(int delta) const; // ...another image of B's folder that way
+    bool hasOtherSecond() const;              // ...any other
+    void stepSecond(int delta);
+    void endSecond(bool last);                // ...B's folder's first or last image
+    void moveSecond(qsizetype index, int direction);
     QStringList comparedNeighbourhood() const; // A, its B, then each neighbour and its B
     bool secondReady(const QString &bPath);   // on screen, decoded and waiting, or in the cache
     bool scheduleComparison();                // scheduleWork(): B first, then the pair together
@@ -654,18 +669,32 @@ private:
     Comparison m_comparison;
     Image m_second;             // B on screen (its pixels on the GPU; kept while the color picker reads them)
     int m_secondLimit = 0;      // ...the texture limit it was decoded at
-    bool m_secondStale = false; // ...to be uploaded again (a lost device)
+    bool m_secondStale = false; // ...to be uploaded again (a lost device) or decoded again (changed on disk)
     std::optional<Image> m_secondWaiting; // B decoded, waiting for its A
     struct WaitingImage {
         Image image;
         int limit = 0;
     };
     std::optional<WaitingImage> m_firstWaiting; // A decoded, waiting for its B
-    QString m_secondFolder;       // B's folder, listed for the pairs by name...
-    QStringList m_secondNames;    // ...its supported files' names...
-    QElapsedTimer m_secondListed; // ...and when
-    bool m_secondListing = false; // ...being listed
+    struct SecondListing { // what B's folder is listed with (listSecondFolder())
+        QString folder;    // empty: none
+        bool follows = false;
+        FolderSort sort = FolderSort::Name;
+        bool descending = false;
+        QSet<QString> only;
+        bool operator==(const SecondListing &) const = default;
+    };
+    SecondListing wantedSecondListing() const;
+    void applySecondListing(QStringList files); // a listing arrived
+    SecondListing m_secondListed;  // m_secondFiles' listing
+    QStringList m_secondFiles;     // B's folder's images: a batch's to follow by name, a reference's to step through
+    qsizetype m_secondIndex = -1;  // ...the B chosen among them; -1: not listed
+    SecondListing m_secondListing; // being listed
     quint64 m_secondListingGeneration = 0;
+    mutable QHash<QString, QString> m_counterparts; // secondPathFor()'s answers for m_secondFiles
+    QFileSystemWatcher m_secondWatcher; // B's folder and the B shown (D-142)
+    QTimer m_secondTimer;               // as m_folderTimer
+    int m_secondDirection = 1;          // the arrows' last way through B's folder: preloaded first
     bool m_dividerDrag = false;
     bool m_panelSecond = false;    // the pointer is over B: the information panel describes it
     QSize m_comparisonLabelsSize;  // the labels' texture, device pixels; empty: none

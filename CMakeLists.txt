@@ -104,7 +104,7 @@ qt_add_executable(imageviewer
     ${IMAGEVIEWER_COMPARISON_SOURCES}
 )
 if(IMAGEVIEWER_COMPARISON)
-    target_sources(imageviewer PRIVATE src/comparing.cpp)
+    target_sources(imageviewer PRIVATE src/comparing.cpp src/comparingview.cpp)
     target_compile_definitions(imageviewer PRIVATE IMAGEVIEWER_COMPARISON)
 endif()
 

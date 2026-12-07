@@ -24,9 +24,11 @@ image's own pixels (D-102: split from tests/ui_test.py, whose harness tests/ui_d
      32:1 through the wheel, its ring, Ctrl and the wheel its radius, never the view's zoom, both
      saved for the next launch, K and Esc leave it;
   8. the A/B comparison (D-140; a build without it skips this): B chosen with A, following A by name,
-     100 % on B's pixels, the wipe's divider dragged, Shift+A, the toggle, side by side from the toolbar
-     button's menu, the difference's band colour and legend, the picker on B, the arrows with pairs and an
-     A without B, A off, Ctrl+A (with B chosen, and with none: B learnt against the A chosen).
+     100 % on B's pixels, the wipe's divider dragged, Shift+A, the toggle, the toolbar button's tooltip
+     with its key and side by side from its menu, the difference's band colour and legend, the mode shown
+     chosen again turning it off, the picker on B, the arrows with pairs and an A without B, B's folder
+     and file watched on disk, A off, Ctrl+A (with B chosen, and with none: B learnt against the A
+     chosen); a B in A's folder moved by the arrows, Home and End, A staying, replaced when deleted (D-142).
 3 and 4 need the SVG renderer (scripts/build-svg.sh): a build without it skips them, CI fails.
 The application runs with its own HOME, XDG_CONFIG_HOME and XDG_DATA_HOME (trash), so the
 user's settings and trash are never touched.
@@ -675,13 +677,16 @@ try:
             xdotool("key", "q")
             app.wait(15)
 
-            # 8. The A/B comparison (D-138, D-140), where this build has it (IMAGEVIEWER_COMPARISON): A
-            # with no B opens B's dialog; B, upscaled 2x beside A's folder, follows A by name ("_up") and
+            # 8. The A/B comparison (D-138, D-140, D-142), where this build has it (IMAGEVIEWER_COMPARISON):
+            # A with no B opens B's dialog; B, upscaled 2x beside A's folder, follows A by name ("_up") and
             # 100 % becomes B's pixels (A 320 px wide); the wipe's divider at the middle with its handle,
-            # dragged; Shift+A swaps the sides; the toggle shows one image, the other swapped; side by
-            # side from the toolbar button's menu, each in its half; the difference in ΔE_ITP's band; the
-            # color picker reads B; Right shows the next pair, and an A with no B alone with the label; A
-            # turns it off; Ctrl+A loads A and B follows it again.
+            # dragged; Shift+A swaps the sides; the toggle shows one image, the other swapped; the toolbar
+            # button's tooltip names A, its key, and side by side from its menu, each in its half; the
+            # difference in ΔE_ITP's band; the mode shown, chosen again, turns it off; the color picker
+            # reads B; Right shows the next pair, and an A with no B alone with the label, until its B is
+            # written into B's folder; a B rewritten on disk shows its new pixels; A turns it off; Ctrl+A
+            # loads A and B follows it again. Then a B in A's own folder stays: the arrows, Home and End
+            # move B through the folder, A passed over and staying; that B deleted, the next takes its place.
             if "--compare" not in subprocess.run([exe, "--help"], capture_output=True, text=True,
                                                  env=dict(os.environ, QT_QPA_PLATFORM="offscreen"), timeout=60).stdout:
                 print("skip 8: no A/B comparison in this build (IMAGEVIEWER_COMPARISON off)")
@@ -696,6 +701,7 @@ try:
                     size = (240, 320) if name.endswith("_up") else (120, 160)
                     Image.fromarray(np.full(size + (3,), colour, np.uint8)).save(
                         os.path.join(b_dir if name.endswith("_up") else a_dir, f"{name}.png"))
+                colours.update({"a3_up": (90, 40, 200), "a2_new": (220, 200, 40)})  # written while it runs
                 edit_settings(("toolbar", "show", "true"), ("toolbar", "buttons", "Comparison"),
                               ("window", "showInfoBar", "false"), ("gallery", "show", "false"),
                               ("shortcuts", "CompareWipe", "Alt+1"), ("shortcuts", "CompareToggle", "Alt+2"),
@@ -760,11 +766,15 @@ try:
                 xdotool("key", "shift+a")
                 wait_until("...and B alone, swapped", lambda: shows((cx - 60, cy, "a1_up"), (cx + 150, cy, "a1_up")))
                 xdotool("key", "shift+a")
-                # The toolbar's one button (Comparison) in the middle of its bar: its menu, Side by Side fourth.
+                # The toolbar's one button (Comparison) in the middle of its bar: its tooltip with A's key
+                # (D-142), then its menu, Side by Side third.
+                tip_mark = len(log_text())
                 xdotool("mousemove", "--sync", str(cx), str(y + 16 + 26))
+                wait_until("the toolbar button's tooltip names its key: A/B Comparison (A)",
+                           lambda: re.search(r"(?m)tooltip: A/B Comparison \(A\)$", log_text()[tip_mark:]) is not None)
                 xdotool("click", "1")
                 time.sleep(1.0)
-                for key in ("Down", "Down", "Down", "Down", "Return"):
+                for key in ("Down", "Down", "Down", "Return"):
                     xdotool("key", key)
                 wait_until("Side by Side from the toolbar button's menu: A in the left half, B in the right",
                            lambda: "mode side by side" in log_text()[mark:]
@@ -802,6 +812,13 @@ try:
                            and "| legend" in log_text()[mark:])
                 xdotool("key", "alt+1")
                 wait_until("back to the wipe, the divider where it was left", lambda: shows((cx - 60, cy, "a1"), (cx + 140, cy, "a1_up")))
+                off_mark = len(log_text())
+                xdotool("key", "alt+1")
+                wait_until("the wipe chosen again turns the comparison off: A alone (D-142)",
+                           lambda: "comparison off wipe" in log_text()[off_mark:] and shows((cx + 60, cy, "a1"), (cx + 90, cy, None)))
+                xdotool("key", "alt+1")
+                wait_until("...and once more, on in the wipe", lambda: "comparison on wipe" in log_text()[off_mark:]
+                           and shows((cx - 60, cy, "a1"), (cx + 140, cy, "a1_up")))
                 xdotool("key", "k")
                 xdotool("mousemove", "--sync", str(cx + 140), str(cy + 20))
                 xdotool("click", "1")
@@ -816,11 +833,22 @@ try:
                 wait_until("an A with no B: A alone, 100 % its own pixels, and the label says so",
                            lambda: "labels: A · a3.png | B · no image with this name" in log_text()[mark:]
                            and shows((cx - 60, cy, "a3"), (cx + 60, cy, "a3"), (cx + 90, cy, None)))
+                # B's folder is watched as A's (D-142): its B written there shows at once.
+                Image.fromarray(np.full((240, 320, 3), colours["a3_up"], np.uint8)).save(os.path.join(b_dir, "a3_up.png"))
+                wait_until("its B written into B's folder: the pair",
+                           lambda: "B shown: a3_up.png 320x240" in log_text()[mark:]
+                           and shows((cx - 60, cy, "a3"), (cx + 140, cy, "a3_up")))
                 xdotool("key", "Left")
                 wait_until("Left: the pair again", lambda: shows((cx - 60, cy, "a2"), (cx + 140, cy, "a2_up")))
+                # ...and the B shown: rewritten (an editor saved it), its new pixels at once, A kept.
+                rewrite_mark = len(log_text())
+                Image.fromarray(np.full((240, 320, 3), colours["a2_new"], np.uint8)).save(os.path.join(b_dir, "a2_up.png"))
+                wait_until("B rewritten on disk: its new pixels beside A",
+                           lambda: "B changed on disk: a2_up.png" in log_text()[rewrite_mark:]
+                           and shows((cx - 60, cy, "a2"), (cx + 140, cy, "a2_new")))
                 xdotool("key", "a")
                 wait_until("A turns it off: A alone, 160 px wide",
-                           lambda: "comparison off" in log_text()[mark:] and shows((cx + 60, cy, "a2"), (cx + 90, cy, None)))
+                           lambda: "comparison off" in log_text()[rewrite_mark:] and shows((cx + 60, cy, "a2"), (cx + 90, cy, None)))
                 xdotool("key", "ctrl+a")
                 dialog = find_dialog("Load Image A")
                 if not dialog:
@@ -858,6 +886,45 @@ try:
                            lambda: "B chosen: a1_up.png follows A" in log_text()[before:]
                            and "B shown: a1_up.png 320x240" in log_text()[before:])
                 focus_viewer()
+
+                # A B in A's own folder stays, a reference: the arrows move B and A stays (the owner, D-142).
+                # A's folder: a1 (A), a2, a3, all 160 px wide, A left of the divider, B right of it.
+                x, y, w, h = window_geometry()
+                cx, cy = x + w // 2, y + h // 2
+                xdotool("key", "ctrl+b")
+                dialog = find_dialog("Load Image B")
+                if not dialog:
+                    fail("Ctrl+B did not open B's dialog")
+                xdotool("windowfocus", "--sync", dialog)
+                xdotool("type", "--delay", "20", os.path.join(a_dir, "a2.png"))
+                xdotool("key", "Return")
+                wait_until("B in A's folder stays", lambda: "B chosen: a2.png stays" in log_text()[before:]
+                           and "B shown: a2.png 160x120" in log_text()[before:])
+                focus_viewer()
+                wait_until("A a1 left, B a2 right", lambda: shows((cx - 40, cy, "a1"), (cx + 40, cy, "a2")))
+                ref_mark = len(log_text())
+                xdotool("key", "Right")
+                wait_until("Right moves B to a3; A stays",
+                           lambda: "B moved to a3.png" in log_text()[ref_mark:]
+                           and "labels: A · a1.png | B · a3.png" in log_text()[ref_mark:]
+                           and shows((cx - 40, cy, "a1"), (cx + 40, cy, "a3")))
+                ref_mark = len(log_text())
+                xdotool("key", "Home")
+                wait_until("Home: B to the folder's first image but A, a2", lambda: "B moved to a2.png" in log_text()[ref_mark:]
+                           and shows((cx - 40, cy, "a1"), (cx + 40, cy, "a2")))
+                ref_mark = len(log_text())
+                xdotool("key", "End")
+                wait_until("End: B to the last, a3", lambda: "B moved to a3.png" in log_text()[ref_mark:]
+                           and shows((cx - 40, cy, "a1"), (cx + 40, cy, "a3")))
+                ref_mark = len(log_text())
+                xdotool("key", "Left")
+                wait_until("Left: B back to a2", lambda: "B moved to a2.png" in log_text()[ref_mark:]
+                           and shows((cx - 40, cy, "a1"), (cx + 40, cy, "a2")))
+                ref_mark = len(log_text())
+                os.remove(os.path.join(a_dir, "a2.png"))
+                wait_until("B deleted: the next image takes its place, A stays",
+                           lambda: "B gone: a2.png" in log_text()[ref_mark:] and "B moved to a3.png" in log_text()[ref_mark:]
+                           and shows((cx - 40, cy, "a1"), (cx + 40, cy, "a3")))
                 xdotool("key", "q")
                 app.wait(15)
 

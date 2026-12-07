@@ -97,12 +97,48 @@ void ViewerWindow::goTo(int index, int direction)
     startLoading(index);
 }
 
+bool ViewerWindow::canStep(int delta) const
+{
+#ifdef IMAGEVIEWER_COMPARISON
+    if (comparingReference()) // A/B comparison (D-142): the arrows move a B that stays, and A stays
+        return secondHasNeighbour(delta);
+#endif
+    return hasNeighbour(delta);
+}
+
+bool ViewerWindow::hasOtherImages() const
+{
+#ifdef IMAGEVIEWER_COMPARISON
+    if (comparingReference()) // A/B comparison (D-142)
+        return hasOtherSecond();
+#endif
+    return m_files.size() > 1;
+}
+
+void ViewerWindow::goToEnd(bool last)
+{
+#ifdef IMAGEVIEWER_COMPARISON
+    if (comparingReference()) { // A/B comparison (D-142): B's folder's first or last image
+        endSecond(last);
+        return;
+    }
+#endif
+    if (!m_files.isEmpty())
+        goTo(last ? int(m_files.size()) - 1 : 0, last ? -1 : 1);
+}
+
 void ViewerWindow::step(int delta)
 {
     // Every way of stepping (keys, menus, mouse buttons, side zones, slideshow) is offered only
     // where there is a neighbour, as Previous and Next are enabled.
-    if (!hasNeighbour(delta))
+    if (!canStep(delta))
         return;
+#ifdef IMAGEVIEWER_COMPARISON
+    if (comparingReference()) { // A/B comparison (D-142)
+        stepSecond(delta);
+        return;
+    }
+#endif
     const int n = int(m_files.size());
     goTo(((m_index + delta) % n + n) % n, delta > 0 ? 1 : -1);
 }

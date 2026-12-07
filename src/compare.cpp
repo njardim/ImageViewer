@@ -64,7 +64,8 @@ Comparison::Pairing Comparison::learn(const QString &aPath, const QString &bPath
     p.folder = b.absolutePath();
     p.extension = b.suffix();
     const QString aBase = a.completeBaseName(), bBase = b.completeBaseName();
-    if (aBase.isEmpty() || bBase.isEmpty())
+    // In A's own folder B is never a batch's: the arrows move B and A stays (the owner, D-142).
+    if (aBase.isEmpty() || bBase.isEmpty() || p.folder == a.absolutePath())
         return p;
     if (aBase == bBase) {
         p.follows = true;
@@ -88,6 +89,44 @@ void Comparison::choose(const QString &aPath, const QString &bPath)
 {
     m_chosen = QFileInfo(bPath).absoluteFilePath();
     m_pairing = learn(aPath, bPath);
+}
+
+void Comparison::moveTo(const QString &bPath)
+{
+    m_chosen = QFileInfo(bPath).absoluteFilePath();
+}
+
+qsizetype Comparison::stepB(const QStringList &files, qsizetype at, int delta, bool loop, const QString &skip)
+{
+    const qsizetype n = files.size();
+    if (at >= n)
+        at = -1;
+    const int direction = delta > 0 ? 1 : -1;
+    qsizetype i = at >= 0 ? at : (direction > 0 ? -1 : n); // not listed: from the end it steps away from
+    for (qsizetype steps = 0; steps < n; ++steps) {
+        i += direction;
+        if (i < 0 || i >= n) {
+            if (!loop || at < 0)
+                return -1;
+            i = (i + n) % n;
+        }
+        if (i == at)
+            return -1; // round the folder: no other image
+        if (files.at(i) != skip)
+            return i;
+    }
+    return -1;
+}
+
+qsizetype Comparison::endB(const QStringList &files, bool last, const QString &skip)
+{
+    const qsizetype n = files.size();
+    for (qsizetype k = 0; k < n; ++k) {
+        const qsizetype i = last ? n - 1 - k : k;
+        if (files.at(i) != skip)
+            return i;
+    }
+    return -1;
 }
 
 QString Comparison::counterpart(const QString &aPath, const QStringList &names) const

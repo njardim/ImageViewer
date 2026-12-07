@@ -1,45 +1,30 @@
 // ViewerWindow, part 12: the A/B comparison (D-138, D-140), a module of its own. Built only with the
 // CMake option IMAGEVIEWER_COMPARISON; every point where the rest of the window meets it is marked
-// "A/B comparison (D-140)". The image open is A; B is chosen with Ctrl+B and follows A by name
-// (Comparison::counterpart()). B is decoded through A's path (the decode thread, the worker processes,
+// "A/B comparison (D-140)" (or D-142). The image open is A; B is chosen with Ctrl+B. In another folder, a
+// B of a related name follows A by name, a batch (Comparison::counterpart()); any other B stays, a
+// reference, and the arrows move it through its folder while A stays (D-142). B's folder and the B shown
+// are watched on disk as A's. B is decoded through A's path (the decode thread, the worker processes,
 // DecodeMemory) and kept in the preload cache beside A (retained()); the screen changes a pair at a time,
-// once the new A and its B are both ready. Its commands and menu, the wipe's divider, the labels at the
-// window's top corners and the difference's legend, B in the frame (Renderer::Frame::second), and the color
-// picker and the information panel on B.
+// once the new A and its B are both ready. Here its commands and menu, B chosen, listed, watched and moved,
+// and the pair's schedule; on screen, comparingview.cpp.
 #include "viewer.h"
 
-#include "formats.h"
 #include "folder.h"
 
 #include <QActionGroup>
 #include <QCursor>
-#include <QDir>
-#include <QFileDialog>
 #include <QFileInfo>
-#include <QFontMetricsF>
-#include <QGuiApplication>
-#include <QLocale>
 #include <QLoggingCategory>
 #include <QMenu>
-#include <QPainter>
-#include <QStandardPaths>
 #include <QtConcurrent/QtConcurrentRun>
 
 #include <algorithm>
-#include <cmath>
 #include <utility>
 
 // The comparison turned on and off, its mode, B chosen and shown, the divider: the tests read it.
 Q_LOGGING_CATEGORY(lcComparison, "imageviewer.comparison", QtWarningMsg)
 
 namespace {
-constexpr int kRelistMs = 1000;         // B's folder listed again, at most once a second, when a name is missing
-constexpr double kHandleRadius = 14.0;  // the divider's round handle, logical pixels
-constexpr double kDividerReach = 4.0;   // logical pixels around the line and the handle that take a press
-constexpr double kLabelPaddingX = 14.0; // as the information bar's
-constexpr double kLabelPaddingY = 6.0;
-constexpr double kSwatch = 12.0;        // the legend's colour squares, logical pixels
-
 const char *modeName(Comparison::Mode mode)
 {
     switch (mode) {
@@ -116,7 +101,7 @@ bool ViewerWindow::isComparisonCommandChecked(Command command) const
     switch (command) {
     case Command::Comparison: // the toolbar button's disc while it is on
     case Command::Compare: return m_comparison.on();
-    default: return m_comparison.mode() == modeOf(command); // the mode chosen, on or off, as Grid Lines'
+    default: return m_comparison.on() && m_comparison.mode() == modeOf(command); // the mode shown; none while off
     }
 }
 
@@ -145,18 +130,18 @@ void ViewerWindow::executeComparison(Command command)
 
 void ViewerWindow::fillComparisonMenu(QMenu *menu)
 {
-    // On and off; its modes, the one chosen ticked; the swap; loading A and B.
-    addCommand(menu, Command::Compare);
-    menu->addSeparator();
+    // Its modes, the one shown ticked: a mode chosen shows the comparison in it, the ticked one chosen
+    // again turns it off, A turns it on and off (the owner, D-142); loading A and B; the swap last.
     auto *modes = new QActionGroup(menu);
+    modes->setExclusionPolicy(QActionGroup::ExclusionPolicy::ExclusiveOptional);
     for (const Command command : {Command::CompareWipe, Command::CompareToggle, Command::CompareSideBySide,
                                   Command::CompareDifference})
         modes->addAction(addCommand(menu, command));
     menu->addSeparator();
-    addCommand(menu, Command::SwapComparison);
-    menu->addSeparator();
     addCommand(menu, Command::LoadComparisonA);
     addCommand(menu, Command::LoadComparisonB);
+    menu->addSeparator();
+    addCommand(menu, Command::SwapComparison);
 }
 
 void ViewerWindow::showComparisonMenu(const QPoint &globalPos)
@@ -194,16 +179,24 @@ void ViewerWindow::setComparisonOn(bool on)
 
 void ViewerWindow::setComparisonMode(Comparison::Mode mode)
 {
+    // A mode chosen shows the comparison in it; the one shown, chosen again, turns it off, as its tick
+    // in the menu says (the owner, D-142).
+    if (m_comparison.on() && mode == m_comparison.mode()) {
+        setComparisonOn(false);
+        return;
+    }
     if (mode != m_comparison.mode()) {
         m_comparison.setMode(mode);
         qCInfo(lcComparison) << "mode" << modeName(mode);
-        clampPan();
-        updateCursor();
-        updateOverlay();
-        requestUpdate();
     }
-    if (!m_comparison.on())
-        setComparisonOn(true); // a mode chosen shows it
+    if (!m_comparison.on()) {
+        setComparisonOn(true); // lays the window out for it
+        return;
+    }
+    clampPan();
+    updateCursor();
+    updateOverlay();
+    requestUpdate();
 }
 
 void ViewerWindow::loadComparisonImage(bool second, const QString &forA)
@@ -235,8 +228,8 @@ void ViewerWindow::loadComparisonImage(bool second, const QString &forA)
     m_comparison.choose(a, path);
     qCInfo(lcComparison).noquote() << "B chosen:" << QFileInfo(path).fileName()
                                    << (m_comparison.pairing().follows ? "follows A" : "stays");
-    forgetSecondFolder(); // listed again: the folder may be another
     clearSecond();
+    forgetSecondFolder(); // listed again: the folder may be another
     if (!m_comparison.on())
         setComparisonOn(true);
     else {
@@ -246,67 +239,235 @@ void ViewerWindow::loadComparisonImage(bool second, const QString &forA)
     }
 }
 
+void ViewerWindow::setUpComparison()
+{
+    m_secondTimer.setSingleShot(true);
+    m_secondTimer.setInterval(kFolderSettleMs);
+    connect(&m_secondTimer, &QTimer::timeout, this, &ViewerWindow::refreshSecond);
+    connect(&m_secondWatcher, &QFileSystemWatcher::directoryChanged, &m_secondTimer, qOverload<>(&QTimer::start));
+    connect(&m_secondWatcher, &QFileSystemWatcher::fileChanged, &m_secondTimer, qOverload<>(&QTimer::start));
+}
+
 QString ViewerWindow::secondPathFor(const QString &aPath) const
 {
     if (aPath.isEmpty() || m_comparison.chosen().isEmpty())
         return {};
     if (!m_comparison.pairing().follows)
         return m_comparison.chosen(); // a reference: the same B for every A
-    // By B's folder's names as last listed (listSecondFolder()); none while it is being listed.
-    return secondListed() ? m_comparison.counterpart(aPath, m_secondNames) : QString();
+    // By B's folder's names as last listed, none before. Every frame asks (secondShown()): each answer
+    // is kept until the names change.
+    if (!secondKnown())
+        return {};
+    auto it = m_counterparts.constFind(aPath);
+    if (it == m_counterparts.constEnd()) {
+        if (m_counterparts.size() >= 256) // a long walk through A's folder: the neighbours' come back at once
+            m_counterparts.clear();
+        it = m_counterparts.insert(aPath, m_comparison.counterpart(aPath, m_secondFiles));
+    }
+    return *it;
 }
 
-bool ViewerWindow::secondListed() const
+bool ViewerWindow::secondKnown() const
 {
-    return !m_comparison.pairing().follows || m_secondFolder == m_comparison.pairing().folder;
+    return !m_comparison.pairing().follows || m_secondListed.folder == m_comparison.pairing().folder;
 }
 
-void ViewerWindow::listSecondFolder()
+ViewerWindow::SecondListing ViewerWindow::wantedSecondListing() const
 {
-    // Off the interface's thread, as the folder's own listing (a network share answers in milliseconds);
-    // scheduleComparison() holds the screen meanwhile.
-    if (m_secondListing)
+    // A batch's names whatever the window's filter: B follows A by its name. A reference's images as the
+    // window sorts and filters its folder, for the arrows (D-142).
+    SecondListing wanted;
+    wanted.folder = m_comparison.pairing().folder;
+    wanted.follows = m_comparison.pairing().follows;
+    if (!wanted.follows) {
+        wanted.sort = m_settings.sortBy;
+        wanted.descending = m_settings.sortDescending;
+        wanted.only = filterSuffixes(m_settings.folderFilter, m_settings.filterExtensions);
+    }
+    return wanted;
+}
+
+void ViewerWindow::listSecondFolder(bool again)
+{
+    // Off the interface's thread, as A's folder (a network share answers in milliseconds): a batch's
+    // pairs wait for it (scheduleComparison()); a reference shows meanwhile, its arrows on the last listing.
+    // Listed once, again for another order or filter, and `again` when the folder changed on disk.
+    if (m_comparison.chosen().isEmpty())
         return;
-    m_secondListing = true;
-    const QString folder = m_comparison.pairing().folder;
-    QStringList patterns;
-    for (const QString &suffix : supportedSuffixes())
-        patterns << QStringLiteral("*.") + suffix;
+    const SecondListing wanted = wantedSecondListing();
+    if (!again && (m_secondListing.folder.isEmpty() ? m_secondListed == wanted : m_secondListing == wanted))
+        return;
+    m_secondListing = wanted;
     const quint64 generation = ++m_secondListingGeneration;
-    QtConcurrent::run([folder, patterns] {
-        return QDir(folder).entryList(patterns, QDir::Files | QDir::Readable, QDir::Name);
-    }).then(this, [this, folder, generation](QStringList names) {
-        if (generation != m_secondListingGeneration) // turned off, or another B chosen, meanwhile
+    QtConcurrent::run(&listImages, wanted.folder, wanted.sort, wanted.descending, wanted.only, m_comparison.chosen())
+        .then(this, [this, generation](FolderListing listing) {
+            if (generation != m_secondListingGeneration) // turned off, another B, or listed again meanwhile
+                return;
+            applySecondListing(std::move(listing.files));
+        });
+    watchSecond();
+}
+
+void ViewerWindow::applySecondListing(QStringList files)
+{
+    const qsizetype before = m_secondIndex;
+    m_secondListed = std::exchange(m_secondListing, SecondListing());
+    m_secondFiles = std::move(files);
+    m_counterparts.clear();
+    const QString chosen = m_comparison.chosen();
+    m_secondIndex = m_secondFiles.indexOf(chosen);
+    if (m_secondIndex < 0 && QFileInfo::exists(chosen)) {
+        // The name as it was chosen may differ in case from the directory entry (Windows, macOS).
+        const QString name = QFileInfo(chosen).fileName();
+        for (qsizetype i = 0; i < m_secondFiles.size() && m_secondIndex < 0; ++i)
+            if (QFileInfo(m_secondFiles.at(i)).fileName().compare(name, kFileNameCase) == 0)
+                m_secondIndex = i;
+    } else if (m_secondIndex < 0 && comparingReference()) {
+        // The B compared was deleted or moved away: the next image takes its place, or the last, as A's
+        // (applyListing()); with none, B's error says why (D-142).
+        const qsizetype from = std::max<qsizetype>(-1, std::min(before, m_secondFiles.size()) - 1);
+        qsizetype next = Comparison::stepB(m_secondFiles, from, +1, false, currentPath());
+        if (next < 0)
+            next = Comparison::endB(m_secondFiles, true, currentPath());
+        if (next >= 0) {
+            qCInfo(lcComparison).noquote() << "B gone:" << QFileInfo(chosen).fileName();
+            moveSecond(next, +1);
             return;
-        m_secondListing = false;
-        m_secondNames = std::move(names);
-        m_secondFolder = folder;
-        m_secondListed.start();
-        updateOverlay(); // the labels
-        scheduleWork();
-    });
+        }
+        if (m_second.path == chosen) { // decoded again: its error
+            m_cache.remove(chosen);
+            m_secondStale = true;
+        }
+    }
+    updateOverlay(); // the labels; the arrows' buttons and side zones
+    scheduleWork();
 }
 
 void ViewerWindow::forgetSecondFolder()
 {
     ++m_secondListingGeneration; // a listing under way is dropped when it arrives
-    m_secondListing = false;
-    m_secondFolder.clear();
-    m_secondNames.clear();
+    m_secondListing = {};
+    m_secondListed = {};
+    m_secondFiles.clear();
+    m_secondIndex = -1;
+    m_counterparts.clear();
+    m_secondTimer.stop();
+    watchSecond(); // off: nothing; another B: its folder
+}
+
+void ViewerWindow::watchSecond()
+{
+    // B's folder (images added, removed, renamed) and the B shown (rewritten), as A's (D-142).
+    QStringList wanted;
+    if (m_comparison.on() && !m_comparison.chosen().isEmpty()) {
+        wanted << m_comparison.pairing().folder;
+        if (!m_second.path.isEmpty() && QFileInfo::exists(m_second.path))
+            wanted << m_second.path;
+    }
+    const QStringList watched = m_secondWatcher.files() + m_secondWatcher.directories();
+    QStringList gone, added;
+    for (const QString &path : watched)
+        if (!wanted.contains(path))
+            gone << path;
+    for (const QString &path : std::as_const(wanted))
+        if (!watched.contains(path))
+            added << path;
+    if (!gone.isEmpty())
+        m_secondWatcher.removePaths(gone);
+    if (!added.isEmpty())
+        m_secondWatcher.addPaths(added);
+}
+
+void ViewerWindow::refreshSecond()
+{
+    if (!m_comparison.on() || m_comparison.chosen().isEmpty())
+        return;
+    listSecondFolder(true); // a batch's names; a reference's arrows, or its B gone
+    // The B shown rewritten (an editor saved it): decoded again, the A on screen kept (as reloadCurrent()).
+    const QFileInfo info(m_second.path);
+    if (!m_second.path.isEmpty() && info.exists()
+        && (info.size() != m_second.fileSize || info.lastModified() != m_second.modified)) {
+        qCInfo(lcComparison).noquote() << "B changed on disk:" << info.fileName();
+        m_cache.remove(m_second.path);
+        if (m_secondWaiting && m_secondWaiting->path == m_second.path)
+            m_secondWaiting.reset();
+        m_secondStale = true;
+        scheduleWork();
+    }
+    watchSecond(); // replaced by a new file of the same name
+}
+
+bool ViewerWindow::comparingReference() const
+{
+    return m_comparison.on() && !m_comparison.chosen().isEmpty() && !m_comparison.pairing().follows
+           && !currentPath().isEmpty();
+}
+
+bool ViewerWindow::secondAwaited() const
+{
+    // The arrows moved B and it is still being decoded: the slideshow waits for it, as for an A.
+    return comparingReference() && m_second.path != m_comparison.chosen();
+}
+
+bool ViewerWindow::secondHasNeighbour(int delta) const
+{
+    return Comparison::stepB(m_secondFiles, m_secondIndex, delta, m_settings.loop, currentPath()) >= 0;
+}
+
+bool ViewerWindow::hasOtherSecond() const
+{
+    return Comparison::stepB(m_secondFiles, m_secondIndex, +1, true, currentPath()) >= 0;
+}
+
+void ViewerWindow::stepSecond(int delta)
+{
+    if (const qsizetype next = Comparison::stepB(m_secondFiles, m_secondIndex, delta, m_settings.loop, currentPath());
+        next >= 0)
+        moveSecond(next, delta);
+}
+
+void ViewerWindow::endSecond(bool last)
+{
+    if (const qsizetype end = Comparison::endB(m_secondFiles, last, currentPath()); end >= 0 && end != m_secondIndex)
+        moveSecond(end, last ? -1 : +1);
+}
+
+void ViewerWindow::moveSecond(qsizetype index, int direction)
+{
+    // As goTo() for A: B decoded through the cache, the one on screen kept until it arrives (D-142).
+    m_secondDirection = direction > 0 ? 1 : -1;
+    m_secondIndex = index;
+    m_comparison.moveTo(m_secondFiles.at(index));
+    m_slideshow.restart();
+    qCInfo(lcComparison).noquote() << "B moved to" << QFileInfo(m_comparison.chosen()).fileName();
+    scheduleWork();
+    updateOverlay();
 }
 
 QStringList ViewerWindow::comparedNeighbourhood() const
 {
-    // A, its B, then each neighbour and its B (D-140): with preloading off, A and B alone.
-    const QStringList images = m_settings.preload ? neighbourhood() : QStringList{currentPath()};
+    // A, its B, then each neighbour and its B (D-140): with preloading off, A and B alone. A reference's B
+    // is the same for every A and the arrows move it: A, B, then B's neighbours in its folder, first the
+    // way the arrows last went (D-142).
     QStringList paths;
-    for (const QString &a : images) {
-        if (a.isEmpty())
-            continue;
-        if (!paths.contains(a))
-            paths << a;
-        if (const QString b = secondPathFor(a); !b.isEmpty() && !paths.contains(b))
-            paths << b;
+    const auto add = [&paths](const QString &path) {
+        if (!path.isEmpty() && !paths.contains(path))
+            paths << path;
+    };
+    const QString current = currentPath();
+    if (comparingReference()) {
+        add(current);
+        add(m_comparison.chosen());
+        if (m_settings.preload)
+            for (const int delta : {m_secondDirection, -m_secondDirection})
+                if (const qsizetype i = Comparison::stepB(m_secondFiles, m_secondIndex, delta, m_settings.loop, current);
+                    i >= 0)
+                    add(m_secondFiles.at(i));
+        return paths;
+    }
+    for (const QString &a : m_settings.preload ? neighbourhood() : QStringList{current}) {
+        add(a);
+        add(secondPathFor(a));
     }
     return paths;
 }
@@ -334,13 +495,11 @@ bool ViewerWindow::scheduleComparison()
     const QString a = currentPath();
     if (a.isEmpty())
         return false;
-    // B's folder listed first, and again (at most once a second) when A's name is missing there: a
-    // batch may still be being written. The screen keeps its pair meanwhile.
-    if (!secondListed()
-        || (m_comparison.pairing().follows && secondPathFor(a).isEmpty() && m_secondListed.hasExpired(kRelistMs))) {
-        listSecondFolder();
+    // B's folder listed first for a batch's names, the screen keeping its pair meanwhile; again for a
+    // reference's arrows when the window's order or filter changed. Changes on disk: refreshSecond().
+    listSecondFolder();
+    if (!secondKnown())
         return true;
-    }
     const QString b = secondPathFor(a);
     // What waits for a pair no longer wanted goes (the user moved on).
     if (m_firstWaiting && m_firstWaiting->image.path != a)
@@ -383,7 +542,7 @@ bool ViewerWindow::holdForSecond(Image &image, int limit)
     // SVG) and an error show at once.
     if (!m_comparison.on() || image.path == m_image.path || !image.isValid())
         return false;
-    if (secondListed() && secondReady(secondPathFor(image.path)))
+    if (secondKnown() && secondReady(secondPathFor(image.path)))
         return false; // (B's folder still being listed: A waits for it)
     m_firstWaiting = WaitingImage{std::move(image), limit};
     qCInfo(lcComparison).noquote() << "A waits for its B:" << QFileInfo(m_firstWaiting->image.path).fileName();
@@ -392,7 +551,7 @@ bool ViewerWindow::holdForSecond(Image &image, int limit)
 
 void ViewerWindow::showSecond()
 {
-    if (!m_comparison.on() || m_image.path.isEmpty() || !secondListed())
+    if (!m_comparison.on() || m_image.path.isEmpty() || !secondKnown())
         return; // (B's folder being listed: scheduleComparison() shows B once it is)
     const QString b = secondPathFor(m_image.path);
     if (b.isEmpty()) { // no counterpart: A with the sign "no B"
@@ -426,6 +585,16 @@ void ViewerWindow::showSecond()
     qCInfo(lcComparison).noquote() << "B shown:" << QFileInfo(m_second.path).fileName()
                                    << (m_second.error.isEmpty() ? QStringLiteral("%1x%2").arg(m_second.width).arg(m_second.height)
                                                                 : m_second.error);
+    // Watched as A (D-142); changed while it was being decoded, before the watch existed: looked at again.
+    watchSecond();
+    if (const QFileInfo shown(m_second.path);
+        shown.exists() && (shown.size() != m_second.fileSize || shown.lastModified() != m_second.modified))
+        m_secondTimer.start();
+    if (comparingReference()) { // the arrows moved B: as an A arriving (showImage())
+        if (!m_slideshow.waitsForScreen())
+            m_slideshow.restart();
+        setHoverZone(zoneAt(mapFromGlobal(QCursor::pos(screen()))));
+    }
     clampPan(); // 100 % may have changed with it (comparisonUnit())
     updateOverlay();
     requestUpdate();
@@ -438,376 +607,4 @@ void ViewerWindow::clearSecond()
     m_secondLimit = 0;
     m_secondStale = false;
     m_secondWaiting.reset();
-}
-
-bool ViewerWindow::secondShown() const
-{
-    return m_comparison.on() && m_image.width > 0 && m_second.width > 0 && m_second.error.isEmpty()
-           && m_second.path == secondPathFor(m_image.path);
-}
-
-void ViewerWindow::checkSecondUpload()
-{
-    if (!m_renderer.takeSecondImageUploadFailure() || m_second.width <= 0)
-        return;
-    // Rare: B is decoded once the renderer exists, within its texture limit (D-140).
-    m_second.error = tr("The GPU did not accept the image.");
-    m_second.pixels.reset();
-    m_renderer.clearSecondImage();
-    qCInfo(lcComparison) << "B refused by the GPU";
-    updateOverlay();
-    requestUpdate();
-}
-
-double ViewerWindow::comparisonUnit() const
-{
-    // Never through naturalZoom(), which this scales.
-    if (!m_comparison.on() || m_image.width <= 0 || m_second.width <= 0 || !m_second.error.isEmpty())
-        return 1.0;
-    const QSizeF a = displayedImageSize() * (m_image.vector ? sourceScale() : 1.0);
-    QSizeF b(m_second.width, m_second.height);
-    if (m_quarterTurns % 2)
-        b.transpose();
-    if (m_second.vector && m_second.documentScale > 0.0)
-        b /= m_second.documentScale; // an SVG's own size, as A's
-    return Comparison::unitFactor(a, b);
-}
-
-QSizeF ViewerWindow::orientedSecondSize() const
-{
-    const QSizeF b(m_second.width, m_second.height);
-    return (m_quarterTurns % 2) ? b.transposed() : b;
-}
-
-Comparison::Layout ViewerWindow::comparisonLayout(const QRectF &aRect) const
-{
-    Comparison::Layout layout = m_comparison.layout(aRect, orientedSecondSize(), deviceSize());
-    // Whole device pixels, as A's: equal sizes land texel on texel.
-    layout.b.moveTopLeft(QPointF(std::round(layout.b.left()), std::round(layout.b.top())));
-    return layout;
-}
-
-void ViewerWindow::placeComparison(Renderer::Frame *frame) const
-{
-    if (m_comparison.on())
-        frame->overlayRects[Renderer::ComparisonLayer] = comparisonLabelsRect();
-    if (!secondShown() || frame->imageRect.isEmpty())
-        return;
-    const Comparison::Layout layout = comparisonLayout(frame->imageRect);
-    const double dpr = devicePixelRatio();
-    frame->second = true;
-    frame->secondRect = layout.b;
-    frame->firstClip = layout.clipA;
-    frame->secondClip = layout.clipB;
-    frame->difference = layout.difference;
-    // B's own zoom: without interpolation from 200 %, or at exactly 100 % (D-P09); never an SVG's.
-    const double bScale = layout.b.width() / orientedSecondSize().width();
-    frame->secondNearest = !m_second.vector && (bScale >= 2.0 || std::abs(bScale - 1.0) < 1e-6);
-    frame->secondContentPeak = m_second.maxComponent;
-    frame->secondContentLuminancePeak = m_second.maxLuminance;
-    frame->secondAbsoluteLuminance = m_second.colour.isAbsolute();
-    if (m_settings.checkerboard && m_second.hasAlpha) { // cells of 8 logical pixels, as A's
-        const double cell = 8.0 * dpr;
-        frame->secondCheckerCells[0] = float(m_second.width * bScale / cell);
-        frame->secondCheckerCells[1] = float(m_second.height * bScale / cell);
-    }
-    // The wipe's divider with its handle at the window's middle; side by side, a line where the halves meet.
-    const double divider = layout.dividerX >= 0.0 ? layout.dividerX : layout.border;
-    if (divider >= 0.0) {
-        frame->dividerX = divider;
-        frame->dividerWidth = float(std::round(2.0 * dpr));
-        frame->dividerGrey = float(Settings::kPanelValueGrey) / 255.0f; // the panels' text grey (D-49)
-        frame->dividerOpacity = float(m_settings.textOpacity) / 100.0f;
-        frame->dividerLine = float(std::max(1.0, std::round(dpr)));
-        frame->dividerHandle = layout.dividerX >= 0.0 ? float(std::round(kHandleRadius * dpr)) : 0.0f;
-        frame->dividerHandleY = float(std::round(deviceSize().height() / 2.0));
-    }
-    // The color picker's loupe reads B under the pointer (D-140).
-    if (m_pickerOn && m_pointerIn && Comparison::imageAt(layout, m_pointer * dpr) == 'B') {
-        Renderer::Frame b = *frame;
-        b.imageRect = layout.b;
-        const QPointF uv = Renderer::textureCoordinates(b, m_pointer * dpr);
-        frame->loupeOnSecond = true;
-        frame->loupeTexel = QPoint(int(std::floor(uv.x() * m_second.width)), int(std::floor(uv.y() * m_second.height)));
-    }
-}
-
-void ViewerWindow::fillSecondStage(Renderer::Frame *frame) const
-{
-    // What the output stage needs of B: the brighter of the two sets the EETF's source (D-140).
-    if (!secondShown())
-        return;
-    frame->second = true;
-    frame->secondContentPeak = m_second.maxComponent;
-    frame->secondContentLuminancePeak = m_second.maxLuminance;
-    frame->secondAbsoluteLuminance = m_second.colour.isAbsolute();
-}
-
-QRectF ViewerWindow::comparisonLabelsRect() const
-{
-    if (!m_comparison.on() || m_comparisonLabelsSize.isEmpty())
-        return {};
-    // Across the window's top, below the toolbar; below the information bar where it is shown over them.
-    const double dpr = devicePixelRatio();
-    const double margin = kEdgeMargin * dpr;
-    double top = std::round((kEdgeMargin + mainToolbarReserve()) * dpr);
-    if (const QRectF bar = infoBarRect(); !bar.isEmpty())
-        top = std::max(top, bar.bottom() + margin);
-    return QRectF(QPointF(std::round(margin), top), QSizeF(m_comparisonLabelsSize));
-}
-
-void ViewerWindow::updateComparisonLabels()
-{
-    if (!m_rendererReady)
-        return;
-    const QLocale locale;
-    const QString dot = QStringLiteral(" · ");
-    // "A · name" and "B · name" at the window's top corners, where each shows (A at the left unless
-    // swapped); toggling, the one on screen alone; the difference's legend under the left one.
-    QString left, right;
-    const bool comparing = m_comparison.on() && !m_image.path.isEmpty();
-    if (comparing) {
-        const QString a = QStringLiteral("A") + dot + displayFileName(QFileInfo(m_image.path).fileName());
-        const QString bPath = secondPathFor(m_image.path);
-        QString b = QStringLiteral("B");
-        if (!secondListed())
-            ; // its folder still being listed
-        else if (bPath.isEmpty())
-            //: The A/B comparison's label when the image open (A) has no image B of its name.
-            b += dot + tr("no image with this name");
-        else
-            b += dot + displayFileName(QFileInfo(bPath).fileName());
-        if (m_second.path == bPath && !bPath.isEmpty() && !m_second.error.isEmpty())
-            b += dot + m_second.error;
-        const bool swapped = m_comparison.swapped();
-        if (m_comparison.mode() == Comparison::Mode::Toggle) {
-            left = swapped ? b : a;
-        } else {
-            left = swapped && m_comparison.mode() != Comparison::Mode::Difference ? b : a;
-            right = swapped && m_comparison.mode() != Comparison::Mode::Difference ? a : b;
-        }
-    }
-    const bool legend = comparing && m_comparison.mode() == Comparison::Mode::Difference;
-    const qreal dpr = devicePixelRatio();
-    const QFont font = QGuiApplication::font();
-    const QString key = left.isEmpty() ? QString()
-                                       : QStringList{left, right, legend ? QStringLiteral("legend") : QString()}.join(QChar(0x1f))
-                                             + QStringLiteral("|%1|%2|%3|%4|%5|%6|%7")
-                                                   .arg(m_settings.backgroundOpacity)
-                                                   .arg(m_settings.textOpacity)
-                                                   .arg(m_settings.overlayOutline)
-                                                   .arg(width())
-                                                   .arg(dpr)
-                                                   .arg(int(QGuiApplication::layoutDirection()))
-                                                   .arg(font.key());
-    if (key == m_comparisonLabelsKey)
-        return;
-    m_comparisonLabelsKey = key;
-    if (!key.isEmpty())
-        qCInfo(lcComparison).noquote() << "labels:" << left << "|" << right << (legend ? "| legend" : "");
-    if (key.isEmpty()) {
-        m_comparisonLabelsSize = {};
-        m_renderer.setOverlay(Renderer::ComparisonLayer, QImage());
-        requestUpdate();
-        return;
-    }
-
-    const QFontMetricsF metrics(font);
-    const double rowHeight = std::ceil(metrics.height() + 2 * kLabelPaddingY);
-    const double span = std::max(120.0, width() - 2.0 * kEdgeMargin); // the layer: the window's width
-    const double room = std::max(60.0, (span - kEdgeMargin) / (right.isEmpty() ? 1.0 : 2.0) - 2 * kLabelPaddingX);
-    const auto fitted = [&](const QString &text) { return isolated(metrics.elidedText(text, Qt::ElideMiddle, room)); };
-    left = fitted(left);
-    if (!right.isEmpty())
-        right = fitted(right);
-
-    // The legend: "ΔE_ITP" (ITU-R BT.2124's name, D-59) and each band's colour with its lower end.
-    QStringList captions = {locale.toString(0), QStringLiteral("< ") + locale.toString(1)};
-    for (std::size_t i = 0; i < Comparison::kBandEdges.size(); ++i)
-        captions << locale.toString(Comparison::kBandEdges[i], 'f', 0)
-                        + (i + 1 == Comparison::kBandEdges.size() ? QStringLiteral("+") : QString());
-    const QString title = QStringLiteral("ΔE") + QChar(0x2009) + QStringLiteral("ITP");
-    double legendWidth = 0.0;
-    if (legend) {
-        legendWidth = 2 * kLabelPaddingX + metrics.horizontalAdvance(title);
-        for (const QString &caption : std::as_const(captions))
-            legendWidth += kEdgeMargin / 2.0 + kSwatch + 4.0 + metrics.horizontalAdvance(caption);
-        legendWidth = std::ceil(legendWidth);
-    }
-    const double height = rowHeight + (legend ? kEdgeMargin / 2.0 + rowHeight : 0.0);
-
-    QImage image = overlayCanvas(QSizeF(span, height), dpr);
-    QPainter painter(&image);
-    painter.setRenderHint(QPainter::Antialiasing);
-    painter.setFont(font);
-    const QColor ink = m_settings.panelText(Settings::kPanelValueGrey);
-    const auto panel = [&](const QRectF &rect) {
-        painter.setPen(Qt::NoPen);
-        painter.setBrush(m_settings.panelBackground());
-        painter.drawRoundedRect(rect, kPanelRadius, kPanelRadius);
-    };
-    const auto label = [&](const QString &text, bool atRight) {
-        const double w = std::ceil(metrics.horizontalAdvance(text) + 2 * kLabelPaddingX);
-        const QRectF rect(atRight ? span - w : 0.0, 0.0, w, rowHeight);
-        panel(rect);
-        drawPanelText(painter, rect.adjusted(kLabelPaddingX, kLabelPaddingY, -kLabelPaddingX, -kLabelPaddingY),
-                      Qt::AlignCenter, text, ink, m_settings.overlayOutline);
-    };
-    label(left, false);
-    if (!right.isEmpty())
-        label(right, true);
-    if (legend) {
-        const QRectF rect(0.0, rowHeight + kEdgeMargin / 2.0, std::min(legendWidth, span), rowHeight);
-        panel(rect);
-        double x = rect.left() + kLabelPaddingX;
-        const QRectF line(x, rect.top() + kLabelPaddingY, rect.width(), metrics.height());
-        drawPanelText(painter, QRectF(x, line.top(), metrics.horizontalAdvance(title) + 1.0, line.height()),
-                      Qt::AlignLeft | Qt::AlignVCenter, title, ink, m_settings.overlayOutline);
-        x += metrics.horizontalAdvance(title);
-        for (int band = 0; band < Comparison::kBands; ++band) {
-            x += kEdgeMargin / 2.0;
-            const std::array<float, 3> c = Comparison::bandColour(band);
-            painter.setPen(QPen(QColor(0, 0, 0, 160), 1.0));
-            painter.setBrush(QColor::fromRgbF(c[0], c[1], c[2]));
-            painter.drawRect(QRectF(x, line.center().y() - kSwatch / 2.0, kSwatch, kSwatch));
-            x += kSwatch + 4.0;
-            const QString &caption = captions.at(band);
-            drawPanelText(painter, QRectF(x, line.top(), metrics.horizontalAdvance(caption) + 1.0, line.height()),
-                          Qt::AlignLeft | Qt::AlignVCenter, caption, ink, m_settings.overlayOutline);
-            x += metrics.horizontalAdvance(caption);
-        }
-    }
-    painter.end();
-    m_comparisonLabelsSize = image.size();
-    m_renderer.setOverlay(Renderer::ComparisonLayer, image);
-    requestUpdate();
-}
-
-bool ViewerWindow::overDivider(const QPointF &position) const
-{
-    if (!secondShown() || m_comparison.mode() != Comparison::Mode::Wipe || !m_pointerIn)
-        return false;
-    const double dpr = devicePixelRatio();
-    const double x = std::round(m_comparison.divider() * deviceSize().width()) / dpr;
-    const QPointF handle(x, std::round(deviceSize().height() / 2.0) / dpr);
-    const QPointF d = position - handle;
-    return std::abs(position.x() - x) <= kDividerReach
-           || std::hypot(d.x(), d.y()) <= kHandleRadius + kDividerReach;
-}
-
-bool ViewerWindow::pressDivider(const QPointF &position)
-{
-    if (!overDivider(position))
-        return false;
-    m_dividerDrag = true;
-    updateCursor();
-    return true;
-}
-
-bool ViewerWindow::dragDivider(const QPointF &position)
-{
-    if (!m_dividerDrag)
-        return false;
-    const double width = deviceSize().width();
-    if (width > 0.0)
-        m_comparison.setDivider(position.x() * devicePixelRatio() / width);
-    requestUpdate();
-    return true;
-}
-
-bool ViewerWindow::releaseDivider()
-{
-    if (!std::exchange(m_dividerDrag, false))
-        return false;
-    qCInfo(lcComparison) << "divider" << m_comparison.divider();
-    updateCursor();
-    return true;
-}
-
-bool ViewerWindow::secondUnder(const QPointF &position) const
-{
-    return secondShown() && Comparison::imageAt(comparisonLayout(imageRect()), position * devicePixelRatio()) == 'B';
-}
-
-QPointF ViewerWindow::comparisonViewPoint(const QPointF &devicePos) const
-{
-    // Side by side, a point of B's half stands for the same point of A's: the wheel zooms both about it.
-    if (!m_comparison.on() || m_comparison.mode() != Comparison::Mode::SideBySide)
-        return devicePos;
-    const Comparison::Layout layout = m_comparison.layout(QRectF(), QSizeF(), deviceSize());
-    if (!layout.clipB.contains(devicePos))
-        return devicePos;
-    return devicePos + QPointF(layout.clipA.left() - layout.clipB.left(), 0.0);
-}
-
-bool ViewerWindow::pickCompared(const QPointF &position)
-{
-    // While comparing, a click picks the image shown under it: B, or nothing where neither shows; A
-    // through pickAt() as before.
-    if (!secondShown())
-        return false;
-    const Comparison::Layout layout = comparisonLayout(imageRect());
-    const char under = Comparison::imageAt(layout, position * devicePixelRatio());
-    if (under == 'A')
-        return false;
-    if (under != 'B')
-        return true;
-    // B's pixels: the window keeps them while the picker is on, else the cache's copy.
-    if (!m_second.pixels) {
-        const std::optional<Image> kept = m_cache.find(m_second.path, m_secondLimit);
-        if (!kept || !kept->pixels || kept->width != m_second.width || kept->height != m_second.height)
-            return true; // left the cache: nothing to read until B is decoded again
-        m_second.pixels = kept->pixels;
-    }
-    Renderer::Frame frame;
-    frame.imageRect = layout.b;
-    frame.quarterTurns = m_quarterTurns;
-    frame.mirrored = m_mirrored;
-    const QPointF uv = Renderer::textureCoordinates(frame, position * devicePixelRatio());
-    if (!(uv.x() >= 0.0 && uv.y() >= 0.0 && uv.x() < 1.0 && uv.y() < 1.0))
-        return true;
-    const QPoint texel(std::min(int(uv.x() * m_second.width), m_second.width - 1),
-                       std::min(int(uv.y() * m_second.height), m_second.height - 1));
-    const std::size_t count = std::size_t(m_second.width) * std::size_t(m_second.height);
-    if (m_second.pixels->size() < count * 4)
-        return true;
-    const qfloat16 *p =
-        m_second.pixels->data() + (std::size_t(texel.y()) * std::size_t(m_second.width) + std::size_t(texel.x())) * 4;
-    ColorPicker::Sample sample;
-    sample.alpha = float(p[3]);
-    for (int c = 0; c < 3; ++c)
-        sample.rgb[c] = sample.alpha > 0.0f ? float(p[c]) / sample.alpha : 0.0f;
-    const double scale = m_second.vector && m_second.documentScale > 0.0 ? 1.0 / m_second.documentScale : 0.0;
-    sample.position = ColorPicker::filePixel(texel, QSize(m_second.width, m_second.height),
-                                             QSize(m_second.sourceWidth, m_second.sourceHeight), scale);
-    // As pickerSource(), for B: its first frame is the one shown (D-140 (2e)).
-    ColorPicker::Source source;
-    source.colour = m_second.colour;
-    source.cmyk = m_second.sourceCmyk;
-    source.gray = m_second.sourceGray;
-    source.isFloat = m_second.sourceFloat;
-    source.bits = m_second.sourceBits;
-    source.hasAlpha = m_second.hasAlpha;
-    source.hdr = m_second.colour.isHdr() || m_second.maxComponent > 1.0f;
-    source.firstFrame = true;
-    m_picker.pick(sample, source, QLocale());
-    m_pickPath = m_second.path;
-    QStringList values;
-    for (const ColorPicker::Row &row : m_picker.rows())
-        values << row.label + QLatin1Char('=') + row.copy;
-    qCInfo(lcComparison).noquote() << "picked B" << QFileInfo(m_second.path).fileName() << values.join(QStringLiteral("; "));
-    fillFileValue();
-    updateOverlay();
-    return true;
-}
-
-void ViewerWindow::followPointerImage()
-{
-    // The information panel describes the image under the pointer (D-140): drawn again when it changes.
-    const bool second = m_pointerIn && secondUnder(m_pointer);
-    if (second == m_panelSecond)
-        return;
-    m_panelSecond = second;
-    if (m_settings.showInfo)
-        updateOverlay();
 }

@@ -190,11 +190,11 @@ struct Settings {
     static constexpr int kMaxAutoHideMs = 10000;
 
     // The toolbar's buttons as the owner designed them (2026-11-18, 2026-11-24, 2026-11-29, 2026-11-30,
-    // 2026-12-02): open, then open recent and open with, both off at first; first, previous, the
-    // slideshow, next, last; the rotations, the flips, the color picker and the magnifier; the grid
-    // lines, off at first, the checkerboard, the gallery, full screen; settings and quit, the last
-    // group. A button of this layout that is not on the bar keeps its place in the Settings' Toolbar
-    // tab (D-127, D-134).
+    // 2026-12-02, 2026-12-07): open, then open recent and open with, both off at first; first, previous,
+    // the slideshow, next, last; the rotations, the flips, the A/B comparison, the color picker and the
+    // magnifier; the grid lines, the checkerboard, off at first, the gallery, full screen; settings and
+    // quit, the last group. A button of this layout that is not on the bar keeps its place in the
+    // Settings' Toolbar tab (D-127, D-134, D-142).
     static constexpr QLatin1StringView kToolbarSeparator{"Separator"};
     static QStringList toolbarLayout() // in the header, as defaultInfoBarFields()
     {
@@ -203,21 +203,19 @@ struct Settings {
                 QStringLiteral("First"), QStringLiteral("Previous"), QStringLiteral("Slideshow"), QStringLiteral("Next"),
                 QStringLiteral("Last"), separator, QStringLiteral("RotateCounterclockwise"),
                 QStringLiteral("RotateClockwise"), QStringLiteral("FlipHorizontal"), QStringLiteral("FlipVertical"),
-                QStringLiteral("ColorPicker"), QStringLiteral("Magnifier"),
 #ifdef IMAGEVIEWER_COMPARISON
-                QStringLiteral("Comparison"), // A/B comparison (D-140): on at first, after the magnifier
+                QStringLiteral("Comparison"), // A/B comparison (D-140): on at first, after the flips (the owner, D-142)
 #endif
-                separator, QStringLiteral("GridLines"),
-                QStringLiteral("Checkerboard"),
-                QStringLiteral("Gallery"), QStringLiteral("FullScreen"), separator, QStringLiteral("Settings"),
-                QStringLiteral("Quit")};
+                QStringLiteral("ColorPicker"), QStringLiteral("Magnifier"), separator, QStringLiteral("GridLines"),
+                QStringLiteral("Checkerboard"), QStringLiteral("Gallery"), QStringLiteral("FullScreen"), separator,
+                QStringLiteral("Settings"), QStringLiteral("Quit")};
     }
     static QStringList defaultToolbarButtons() // the layout's buttons on the bar at first
     {
         QStringList buttons = toolbarLayout();
         buttons.removeAll(QStringLiteral("OpenRecent")); // off at first (the owner, D-127)
         buttons.removeAll(QStringLiteral("OpenWith"));
-        buttons.removeAll(QStringLiteral("GridLines")); // off at first (the owner, D-134)
+        buttons.removeAll(QStringLiteral("Checkerboard")); // off at first, the grid lines on (the owner, D-142)
         return buttons;
     }
     // The last group, in its order: always at the end, after a separator of its own, and on the bar

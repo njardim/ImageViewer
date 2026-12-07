@@ -358,8 +358,8 @@ ViewerWindow::Zone ViewerWindow::zoneAt(const QPointF &position) const
     if (m_pickerOn || m_magnifier.on() || !inSideStrip(position)) // while picking, a click picks (D-115); so with the lens
         return Zone::None;
     if (position.x() < sideZoneWidth())
-        return hasNeighbour(-1) ? Zone::Previous : Zone::None;
-    return hasNeighbour(+1) ? Zone::Next : Zone::None;
+        return canStep(-1) ? Zone::Previous : Zone::None;
+    return canStep(+1) ? Zone::Next : Zone::None;
 }
 
 void ViewerWindow::setHoverZone(Zone zone)

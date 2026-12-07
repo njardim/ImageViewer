@@ -1274,14 +1274,54 @@ private Q_SLOTS:
         QCOMPARE(c.counterpart("/a/bar@2x.png", {"bar.png"}), at("/b/bar.png"));
         QVERIFY(c.counterpart("/a/bar.png", {"bar.png"}).isEmpty()); // not a name of the batch
 
-        c.choose("/a/foo.jpg", "/a/foo.png"); // the same folder, the same name in another format
-        QCOMPARE(c.counterpart("/a/bar.jpg", {"bar.jpg", "bar.png"}), at("/a/bar.png"));
-        QCOMPARE(c.counterpart("/a/bar.png", {"bar.jpg", "bar.png"}), at("/a/bar.jpg")); // never A itself
-        QVERIFY(c.counterpart("/a/solo.png", {"solo.png"}).isEmpty());
+        c.choose("/a/foo.png", "/b/foo_4x.png"); // B's folder's files by path, as the window lists them
+        QCOMPARE(c.counterpart("/a/bar.png", {at("/b/bar_4x.jpg"), at("/b/bar_4x.png")}), at("/b/bar_4x.png"));
+        c.choose("/a/foo.png", "/a/foo.jpg"); // A's own folder: never A itself (a batch's is another folder)
+        QVERIFY(c.counterpart("/a/foo.png", {"foo.png"}) == at("/a/foo.jpg"));
+
+        // In A's own folder B stays, even of A's name or an affix of it: the arrows move it (the owner, D-142).
+        QVERIFY(!Comparison::learn("/a/foo.jpg", "/a/foo.png").follows);
+        QVERIFY(!Comparison::learn("/a/foo.png", "/a/foo_4x.png").follows);
+        c.choose("/a/foo.jpg", "/a/foo.png");
+        QCOMPARE(c.counterpart("/a/bar.jpg", {"bar.jpg", "bar.png"}), at("/a/foo.png"));
 
         c.choose("/a/photo1.png", "/r/reference.png"); // a reference stays
         QCOMPARE(c.counterpart("/a/photo7.png", {}), at("/r/reference.png"));
         QCOMPARE(c.chosen(), at("/r/reference.png"));
+    }
+
+    // A reference's B moved by the arrows through its folder's images, A's file passed over, round the
+    // ends only when navigation loops; First and Last likewise (D-142).
+    void bStepsThroughItsFolder()
+    {
+        const QString a = QStringLiteral("/r/A.png");
+        const QStringList files = {"/r/1.png", "/r/2.png", a, "/r/3.png"};
+        const auto step = [&](const QStringList &list, qsizetype at, int delta, bool loop) {
+            return int(Comparison::stepB(list, at, delta, loop, a));
+        };
+        QCOMPARE(step(files, 0, +1, false), 1);
+        QCOMPARE(step(files, 1, +1, false), 3); // A passed over
+        QCOMPARE(step(files, 3, +1, false), -1); // the last, not looping
+        QCOMPARE(step(files, 3, +1, true), 0);
+        QCOMPARE(step(files, 0, -1, false), -1);
+        QCOMPARE(step(files, 0, -1, true), 3);
+        QCOMPARE(step(files, 3, -1, false), 1);
+        QCOMPARE(step(files, -1, +1, false), 0); // B not listed: from the first...
+        QCOMPARE(step(files, -1, -1, true), 3);  // ...or the last
+        QCOMPARE(step(files, 9, +1, false), 0);  // an index past the list: as not listed
+        QCOMPARE(step({"/r/1.png", a}, 0, +1, true), -1); // no other image
+        QCOMPARE(step({}, -1, +1, true), -1);
+        QCOMPARE(int(Comparison::endB(files, false, a)), 0);
+        QCOMPARE(int(Comparison::endB(files, true, a)), 3);
+        QCOMPARE(int(Comparison::endB({"/r/1.png", a}, true, a)), 0);
+        QCOMPARE(int(Comparison::endB({a}, true, a)), -1);
+
+        Comparison c;
+        c.choose(a, "/r/1.png");
+        c.moveTo("/r/2.png");
+        QCOMPARE(c.chosen(), QFileInfo(QStringLiteral("/r/2.png")).absoluteFilePath());
+        QVERIFY(!c.pairing().follows); // the pairing kept
+        QCOMPARE(c.counterpart("/r/3.png", {}), c.chosen());
     }
 
     // B lands in A's rectangle by its extent, its aspect kept, centred; the comparison's 100 % is one

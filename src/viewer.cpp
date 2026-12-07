@@ -35,7 +35,6 @@ constexpr int kDefaultMaxTexture = 16384;
 constexpr double kMinZoom = 0.01;
 constexpr double kMaxZoom = 64.0;
 constexpr float kMaxExposureEv = 16.0f;
-constexpr int kFolderSettleMs = 300; // changes on disk come in bursts
 } // namespace
 
 ViewerWindow::ViewerWindow(QVulkanInstance *vulkan)
@@ -131,6 +130,9 @@ ViewerWindow::ViewerWindow(QVulkanInstance *vulkan)
     connect(&m_folderTimer, &QTimer::timeout, this, &ViewerWindow::refreshFolder);
     connect(&m_folderWatcher, &QFileSystemWatcher::directoryChanged, &m_folderTimer, qOverload<>(&QTimer::start));
     connect(&m_folderWatcher, &QFileSystemWatcher::fileChanged, &m_folderTimer, qOverload<>(&QTimer::start));
+#ifdef IMAGEVIEWER_COMPARISON
+    setUpComparison(); // A/B comparison (D-142): B's folder and file watched as A's
+#endif
     connect(this, &QWindow::visibilityChanged, this, [this](QWindow::Visibility visibility) {
         qCDebug(lcView) << "visibility" << visibility; // tests: full screen without a window manager
         updateOverlay(); // full screen or not: the title and what is drawn over the image laid out again

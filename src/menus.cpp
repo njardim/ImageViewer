@@ -202,11 +202,6 @@ void ViewerWindow::fillViewMenu(QMenu *view, bool menuBar)
     // The magnifier, a closer look, heads the zoom's commands (D-125); Full Screen heads what is shown in
     // the context menu (the owner, D-139), then the gallery and the toolbar (the owner, D-137).
     addCommand(view, Command::Magnifier);
-#ifdef IMAGEVIEWER_COMPARISON
-    QMenu *compare = view->addMenu(commandText(Command::Comparison)); // A/B comparison (D-140), as Grid Lines
-    compare->menuAction()->setProperty("command", int(Command::Comparison));
-    fillComparisonMenu(compare);
-#endif
     addCommand(view, Command::ZoomIn);
     addCommand(view, Command::ZoomOut);
     addCommand(view, Command::LockZoom);
@@ -233,6 +228,13 @@ void ViewerWindow::fillViewMenu(QMenu *view, bool menuBar)
 
 void ViewerWindow::fillImageMenu(QMenu *image)
 {
+#ifdef IMAGEVIEWER_COMPARISON
+    // A/B comparison (D-140): its menu first, as Grid Lines' in the View menu (the owner, D-142).
+    QMenu *compare = image->addMenu(commandText(Command::Comparison));
+    compare->menuAction()->setProperty("command", int(Command::Comparison)); // its title follows the language
+    fillComparisonMenu(compare);
+    image->addSeparator();
+#endif
     addCommand(image, Command::RotateCounterclockwise); // left, then right, as on the toolbar
     addCommand(image, Command::RotateClockwise);
     image->addSeparator();
@@ -336,8 +338,9 @@ void ViewerWindow::showRecentMenu(const QPoint &globalPos)
 
 void ViewerWindow::fillGridLinesMenu(QMenu *menu, bool withCommands)
 {
-    // The Settings' choices, the one shown ticked (the owner, D-135); in the View menu also the keys'
-    // commands, there with their keys.
+    // The Settings' choices, the one shown ticked, None set apart (the owner, D-135, D-142): a choice shows
+    // its lines at once, so Show Grid Lines is its key's alone (L). In the View menu also More and Fewer,
+    // there with their keys.
     auto *choices = new QActionGroup(menu);
     for (int choice = int(GridLines::None); choice <= int(GridLines::ThirtySeconds); ++choice) {
         const auto lines = GridLines(choice);
@@ -347,11 +350,12 @@ void ViewerWindow::fillGridLinesMenu(QMenu *menu, bool withCommands)
         action->setProperty("gridLines", choice); // the menu bar's tick is brought up to date by it
         choices->addAction(action);
         connect(action, &QAction::triggered, this, [this, lines] { m_menuChoice = [this, lines] { setGridLines(lines, false); }; });
+        if (lines == GridLines::None)
+            menu->addSeparator();
     }
     if (!withCommands)
         return;
     menu->addSeparator();
-    addCommand(menu, Command::ShowGridLines);
     addCommand(menu, Command::MoreGridLines);
     addCommand(menu, Command::FewerGridLines);
 }

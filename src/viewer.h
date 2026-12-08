@@ -668,6 +668,7 @@ private:
     bool secondUnder(const QPointF &position) const; // logical pixels: B is drawn there
     QPointF comparisonViewPoint(const QPointF &devicePos) const; // side by side: a point of B's half in A's
     bool pickCompared(const QPointF &position); // the color picker's click on B (true: handled)
+    void keepSecondPixels();                    // the picker on: B's pixels kept, as A's
     void followPointerImage();                  // the information panel follows the image under the pointer
 
     Comparison m_comparison;

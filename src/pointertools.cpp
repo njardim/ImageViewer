@@ -44,9 +44,15 @@ void ViewerWindow::togglePicker()
                 scheduleWork();
             }
         }
+#ifdef IMAGEVIEWER_COMPARISON
+        keepSecondPixels(); // A/B comparison (D-140): B's, for a click on B
+#endif
     } else {
         m_picker.setHover(-1);
         m_image.pixels.reset(); // the cache, or the GPU alone, keeps them
+#ifdef IMAGEVIEWER_COMPARISON
+        m_second.pixels.reset(); // A/B comparison (D-140): B's as well
+#endif
         m_fileSamples.reset();
         pointerActive();
     }

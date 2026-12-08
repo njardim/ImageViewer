@@ -349,13 +349,8 @@ bool ViewerWindow::pickCompared(const QPointF &position)
         return false;
     if (under != 'B')
         return true;
-    // B's pixels: the window keeps them while the picker is on, else the cache's copy.
-    if (!m_second.pixels) {
-        const std::optional<Image> kept = m_cache.find(m_second.path, m_secondLimit);
-        if (!kept || !kept->pixels || kept->width != m_second.width || kept->height != m_second.height)
-            return true; // left the cache: nothing to read until B is decoded again
-        m_second.pixels = kept->pixels;
-    }
+    if (!m_second.pixels)
+        return true; // being decoded again for the picker (keepSecondPixels())
     Renderer::Frame frame;
     frame.imageRect = layout.b;
     frame.quarterTurns = m_quarterTurns;
@@ -396,6 +391,21 @@ bool ViewerWindow::pickCompared(const QPointF &position)
     fillFileValue();
     updateOverlay();
     return true;
+}
+
+void ViewerWindow::keepSecondPixels()
+{
+    // As A's (togglePicker()): the window keeps B's pixels while the picker is on (showSecond()), the
+    // cache's copy, or B decoded again when the cache holds none (A and B over its budget).
+    if (m_second.width <= 0 || !m_second.error.isEmpty() || m_second.pixels)
+        return;
+    const std::optional<Image> kept = m_cache.find(m_second.path, m_secondLimit);
+    if (kept && kept->pixels && kept->width == m_second.width && kept->height == m_second.height) {
+        m_second.pixels = kept->pixels;
+    } else {
+        m_secondStale = true;
+        scheduleWork();
+    }
 }
 
 void ViewerWindow::followPointerImage()

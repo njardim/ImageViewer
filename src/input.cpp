@@ -398,7 +398,8 @@ void ViewerWindow::updateCursor()
     bool overImage = m_pointerIn && texelAt(m_pointer).has_value();
     bool divider = false;
 #ifdef IMAGEVIEWER_COMPARISON
-    overImage = overImage || (m_pointerIn && secondUnder(m_pointer)); // A/B comparison (D-140): B too
+    if (const int compared = comparedImageAt(m_pointer); m_pointerIn && compared >= 0) // A/B comparison (D-140)
+        overImage = compared != 0; // A or B as the view shows them, never an image hidden there
     divider = m_dividerDrag || (m_pointerIn && overDivider(m_pointer));
 #endif
     const bool picking = m_pickerOn && overImage && !overPicker(m_pointer)

@@ -327,9 +327,13 @@ bool ViewerWindow::flipsOnClick(const QPointF &position) const
            && !m_pickerOn && imageRect().contains(position * devicePixelRatio());
 }
 
-bool ViewerWindow::secondUnder(const QPointF &position) const
+int ViewerWindow::comparedImageAt(const QPointF &position, bool side) const
 {
-    return secondShown() && Comparison::imageAt(comparisonLayout(imageRect()), position * devicePixelRatio()) == 'B';
+    if (!secondShown())
+        return -1; // A alone, as without the comparison
+    const Comparison::Layout layout = comparisonLayout(imageRect());
+    const QPointF p = position * devicePixelRatio();
+    return side ? Comparison::sideAt(layout, p) : Comparison::imageAt(layout, p);
 }
 
 QPointF ViewerWindow::comparisonViewPoint(const QPointF &devicePos) const
@@ -416,8 +420,9 @@ void ViewerWindow::keepSecondPixels()
 
 void ViewerWindow::followPointerImage()
 {
-    // The information panel describes the image under the pointer (D-140): drawn again when it changes.
-    const bool second = m_pointerIn && secondUnder(m_pointer);
+    // The information panel describes the image under the pointer (D-140), the image on its side beside
+    // it (toggling, the one shown): drawn again when it changes.
+    const bool second = m_pointerIn && comparedImageAt(m_pointer, true) == 'B';
     if (second == m_panelSecond)
         return;
     m_panelSecond = second;

@@ -973,8 +973,8 @@ try:
 
                 # An A alone in its folder, B a reference in another (a1, a3): the side zones and the
                 # slideshow move B through its folder as the arrows do (D-142). A 240 px wide, B 160 px
-                # inside it: the magnifier centred on the bar beside B shows the background, as the view
-                # does there, never A, hidden there; so does the color picker's loupe.
+                # inside it: on the bar beside B the view shows the background, never A, hidden there, and
+                # neither the magnifier (as beyond A alone) nor the color picker's loupe shows A there.
                 solo_dir = os.path.join(compare_dir, "solo")
                 os.makedirs(solo_dir)
                 Image.fromarray(np.full((120, 240, 3), colours["a2_new"], np.uint8)).save(os.path.join(solo_dir, "photo.png"))
@@ -1010,7 +1010,7 @@ try:
                            lambda: shows((cx - 100, cy + 10, "a2_new"), (cx + 40, cy + 10, "a3"), (cx + 100, cy + 10, None)))
                 xdotool("mousemove", "--sync", str(cx + 100), str(cy))
                 xdotool("key", "y")
-                wait_until("the magnifier on the bar beside B: the background, not A",
+                wait_until("the magnifier over the bar beside B: none, the background, not A",
                            lambda: "magnifier on" in log_text()[ref_mark:] and shows((cx + 110, cy + 10, None)))
                 # Toggling with B shown, A hidden: the color picker's loupe on the bar reads nothing, so no
                 # pixel of A's colour is anywhere on the screen.

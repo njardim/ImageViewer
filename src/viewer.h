@@ -665,7 +665,9 @@ private:
     bool dragDivider(const QPointF &position);
     bool releaseDivider();
     bool flipsOnClick(const QPointF &position) const; // toggling: a click on the image flips A and B (D-143)
-    bool secondUnder(const QPointF &position) const; // logical pixels: B is drawn there
+    // While two images are compared, the one the view shows at `position` (logical pixels), 'A' or 'B', or
+    // 0 for neither (the background, or an image hidden there); with `side`, whose side it is on. -1: none compared.
+    int comparedImageAt(const QPointF &position, bool side = false) const;
     QPointF comparisonViewPoint(const QPointF &devicePos) const; // side by side: a point of B's half in A's
     bool pickCompared(const QPointF &position); // the color picker's click on B (true: handled)
     void keepSecondPixels();                    // the picker on: B's pixels kept, as A's

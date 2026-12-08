@@ -319,7 +319,8 @@ bool ViewerWindow::magnifierShows() const
     // Over the image and nothing drawn over it: the lens takes the pointer's place there alone.
     bool overImage = imageRect().contains(m_pointer * devicePixelRatio());
 #ifdef IMAGEVIEWER_COMPARISON
-    overImage = overImage || secondUnder(m_pointer); // A/B comparison (D-140): B's too
+    if (const int compared = comparedImageAt(m_pointer); compared >= 0) // A/B comparison (D-140)
+        overImage = compared != 0; // A or B as the view shows them, never an image hidden there
 #endif
     return m_magnifier.on() && m_pointerIn && m_image.width > 0 && overImage && !overInterface(m_pointer);
 }

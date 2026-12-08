@@ -25,7 +25,7 @@
 Q_LOGGING_CATEGORY(lcComparison, "imageviewer.comparison", QtWarningMsg)
 
 namespace {
-constexpr int kToggleHintMs = 2000;    // the toggle's hint on screen (the owner, D-145)...
+constexpr int kToggleHintMs = 5000;    // the toggle's hint on screen, 5 s (the owner, D-145)...
 constexpr int kToggleHintRestMs = 500; // ...then while the pointer is on it, looked at again this often
 
 const char *modeName(Comparison::Mode mode)

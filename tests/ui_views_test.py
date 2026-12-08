@@ -838,22 +838,22 @@ try:
                 wait_until("toggled to B, then the wipe: A left of the divider, B right of it, as before the toggle",
                            lambda: "mode wipe" in log_text()[mark:] and "labels: A · a1.png | B · a1_up.png" in log_text()[mark:]
                            and shows((cx + 60, cy, "a1"), (cx + 130, cy, "a1_up")))
-                # The hint goes by itself after 2 s, the pointer elsewhere; on it, it stays; a click on its
+                # The hint goes by itself after 5 s, the pointer elsewhere; on it, it stays; a click on its
                 # "Don't show again" ticks it, saved at once, and flips nothing; the next toggle shows none.
                 mark = len(log_text())
                 started = time.monotonic()
                 xdotool("key", "alt+2")
                 wait_until("the hint when the toggle starts again", lambda: "toggle hint shown" in log_text()[mark:])
                 wait_until("...gone by itself, the pointer elsewhere", lambda: "toggle hint hidden" in log_text()[mark:])
-                if time.monotonic() - started < 1.5 or "toggle shows" in log_text()[mark:]:
-                    fail(f"the toggle's hint went after {time.monotonic() - started:.1f} s, not its 2 s, or A and B flipped")
+                if time.monotonic() - started < 4.5 or "toggle shows" in log_text()[mark:]:
+                    fail(f"the toggle's hint went after {time.monotonic() - started:.1f} s, not its 5 s, or A and B flipped")
                 xdotool("key", "alt+1")
                 mark = len(log_text())
                 xdotool("key", "alt+2")
                 wait_until("the hint again", lambda: hint_check(mark) is not None)
                 hx, hy, hw, hh = hint_check(mark)
                 xdotool("mousemove", "--sync", str(hx), str(hy))
-                time.sleep(3.0)
+                time.sleep(6.5)  # past its 5 s
                 if "toggle hint hidden" in log_text()[mark:]:
                     fail("the toggle's hint went with the pointer on it")
                 xdotool("click", "1")

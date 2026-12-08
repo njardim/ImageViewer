@@ -44,9 +44,15 @@ void ViewerWindow::togglePicker()
                 scheduleWork();
             }
         }
+#ifdef IMAGEVIEWER_COMPARISON
+        keepSecondPixels(); // A/B comparison (D-140): B's, for a click on B
+#endif
     } else {
         m_picker.setHover(-1);
         m_image.pixels.reset(); // the cache, or the GPU alone, keeps them
+#ifdef IMAGEVIEWER_COMPARISON
+        m_second.pixels.reset(); // A/B comparison (D-140): B's as well
+#endif
         m_fileSamples.reset();
         pointerActive();
     }
@@ -142,6 +148,10 @@ std::optional<QPoint> ViewerWindow::texelAt(const QPointF &position) const
 
 void ViewerWindow::pickAt(const QPointF &position)
 {
+#ifdef IMAGEVIEWER_COMPARISON
+    if (pickCompared(position)) // A/B comparison (D-140): B under the pointer, or neither
+        return;
+#endif
     const std::optional<QPoint> texel = texelAt(position);
     const PixelBuffer pixels = m_framePixels ? m_framePixels : m_image.pixels; // the frame on screen
     const std::size_t count = std::size_t(m_image.width) * std::size_t(m_image.height);
@@ -307,8 +317,12 @@ bool ViewerWindow::overInterface(const QPointF &position) const
 bool ViewerWindow::magnifierShows() const
 {
     // Over the image and nothing drawn over it: the lens takes the pointer's place there alone.
-    return m_magnifier.on() && m_pointerIn && m_image.width > 0 && imageRect().contains(m_pointer * devicePixelRatio())
-           && !overInterface(m_pointer);
+    bool overImage = imageRect().contains(m_pointer * devicePixelRatio());
+#ifdef IMAGEVIEWER_COMPARISON
+    if (const int compared = comparedImageAt(m_pointer); compared >= 0) // A/B comparison (D-140)
+        overImage = compared != 0; // A or B as the view shows them, never an image hidden there
+#endif
+    return m_magnifier.on() && m_pointerIn && m_image.width > 0 && overImage && !overInterface(m_pointer);
 }
 
 void ViewerWindow::placeMagnifier(Renderer::Frame *frame) const

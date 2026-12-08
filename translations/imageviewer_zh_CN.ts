@@ -265,6 +265,11 @@
         <translation>启动时重新打开上次查看的图像</translation>
     </message>
     <message>
+        <source>Show how to switch between A and B when Toggle A/B starts</source>
+        <extracomment>&quot;Toggle A/B&quot; is the A/B comparison&apos;s mode, named as in its menu.</extracomment>
+        <translation>启动 A/B 切换时显示如何在 A 和 B 之间切换</translation>
+    </message>
+    <message>
         <source>General</source>
         <translation>常规</translation>
     </message>
@@ -1769,6 +1774,76 @@
         <source>Copied: %1</source>
         <extracomment>A notice: a color picker&apos;s value was copied, e.g. &quot;Copied: #F79134&quot;.</extracomment>
         <translation>已复制：%1</translation>
+    </message>
+    <message>
+        <source>A/B Comparison</source>
+        <extracomment>The A/B comparison&apos;s menu and toolbar button: the image open (A) beside another (B).</extracomment>
+        <translation>A/B 对比</translation>
+    </message>
+    <message>
+        <source>Show Comparison</source>
+        <extracomment>Turns the A/B comparison on and off.</extracomment>
+        <translation>显示对比</translation>
+    </message>
+    <message>
+        <source>Wipe</source>
+        <extracomment>The A/B comparison&apos;s mode: a divider dragged across the image, A on one side, B on the other.</extracomment>
+        <translation>分隔线</translation>
+    </message>
+    <message>
+        <source>Toggle A/B</source>
+        <extracomment>The A/B comparison&apos;s mode: A and B in the same place, one at a time, a click or a key showing the other.</extracomment>
+        <translation>A/B 切换</translation>
+    </message>
+    <message>
+        <source>Side by Side</source>
+        <extracomment>The A/B comparison&apos;s mode: A and B each in one half of the window.</extracomment>
+        <translation>并排</translation>
+    </message>
+    <message>
+        <source>Difference</source>
+        <extracomment>The A/B comparison&apos;s mode: a map of the colour difference between A and B.</extracomment>
+        <translation>差异</translation>
+    </message>
+    <message>
+        <source>Load Image A…</source>
+        <translation>载入图像 A…</translation>
+    </message>
+    <message>
+        <source>Load Image B…</source>
+        <translation>载入图像 B…</translation>
+    </message>
+    <message>
+        <source>Swap A and B</source>
+        <translation>交换 A 和 B</translation>
+    </message>
+    <message>
+        <source>Load Image B</source>
+        <translation>载入图像 B</translation>
+    </message>
+    <message>
+        <source>Load Image A</source>
+        <translation>载入图像 A</translation>
+    </message>
+    <message>
+        <source>no image with this name</source>
+        <extracomment>The A/B comparison&apos;s label when the image open (A) has no image B of its name.</extracomment>
+        <translation>没有此名称的图像</translation>
+    </message>
+    <message>
+        <source>Mouse click to toggle between images A and B.</source>
+        <extracomment>The A/B comparison&apos;s hint when Toggle A/B starts, the command having no key.</extracomment>
+        <translation>单击鼠标即可在图像 A 和 B 之间切换。</translation>
+    </message>
+    <message>
+        <source>Mouse click or %1 to toggle between images A and B.</source>
+        <extracomment>The A/B comparison&apos;s hint when Toggle A/B starts. %1 is a key, as in &quot;Shift+A&quot;.</extracomment>
+        <translation>单击鼠标或按 %1 即可在图像 A 和 B 之间切换。</translation>
+    </message>
+    <message>
+        <source>Don&apos;t show again</source>
+        <extracomment>Under the A/B comparison&apos;s hint: ticked, the hint is not shown again (Settings → General turns it on again).</extracomment>
+        <translation>不再显示</translation>
     </message>
 </context>
 </TS>

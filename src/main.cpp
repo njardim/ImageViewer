@@ -1,6 +1,7 @@
 #include "appearance.h"
 #include "decoders.h"
 #include "formats.h"
+#include "harness.h"
 #include "image.h"
 #include "openwith.h"
 #include "settings.h"
@@ -165,249 +166,6 @@ int printInfo(const QString &path, int thumbnail)
     return 0;
 }
 
-struct RenderOptions {
-    QString output = QStringLiteral("sdr"); // sdr | edr | scrgb | pq
-    float white = 0.0f;                     // nits; 0 = default for the output
-    float peak = 0.0f;                      // nits (scrgb, pq) or headroom (edr); 0 = default
-    float exposureEv = 0.0f;
-    bool toneMap = true;
-    float tolerance = 1e-3f; // largest accepted GPU-vs-reference error
-    QString pfm;             // optional dump of the GPU result
-};
-
-// Little-endian float RGB, rows bottom to top (Portable Float Map).
-bool writePfm(const QString &path, const std::vector<float> &rgba, int width, int height)
-{
-    QFile file(path);
-    if (!file.open(QIODevice::WriteOnly))
-        return false;
-    file.write(QStringLiteral("PF\n%1 %2\n-1.0\n").arg(width).arg(height).toLatin1());
-    std::vector<float> row(std::size_t(width) * 3);
-    for (int y = height - 1; y >= 0; --y) {
-        for (int x = 0; x < width; ++x)
-            for (int c = 0; c < 3; ++c)
-                row[std::size_t(x) * 3 + c] = rgba[(std::size_t(y) * width + x) * 4 + c];
-        file.write(reinterpret_cast<const char *>(row.data()), qint64(row.size() * sizeof(float)));
-    }
-    return true;
-}
-
-// The output the harness renders for (--output, --white, --peak).
-bool harnessOutput(const RenderOptions &opt, Renderer::Output *output)
-{
-    if (opt.output == QLatin1String("sdr"))
-        *output = Renderer::sdrOutput();
-    else if (opt.output == QLatin1String("edr"))
-        *output = Renderer::edrOutput(opt.peak > 0 ? opt.peak : 4.0f);
-    else if (opt.output == QLatin1String("scrgb"))
-        *output = Renderer::scRgbOutput(opt.white > 0 ? opt.white : 80.0f, opt.peak > 0 ? opt.peak : 1000.0f);
-    else if (opt.output == QLatin1String("pq"))
-        *output = Renderer::pqOutput(opt.white > 0 ? opt.white : color::kSdrReferenceWhiteNits,
-                                     opt.peak > 0 ? opt.peak : 1000.0f);
-    else
-        return false;
-    return true;
-}
-
-// `imageviewer --panel-check`: the legibility of the information panels (D-49). Draws the
-// panels' default style over a uniform image, at SDR white and at the output's peak, through
-// the real shader and blending, reads the target back and measures, as luminance relative to
-// SDR white, the panel's background and its label, value and outline pixels.
-int panelCheck(const RenderOptions &opt, QVulkanInstance *vulkan)
-{
-    QTextStream out(stdout);
-    Renderer::Output output;
-    if (!harnessOutput(opt, &output)) {
-        out << "error: unknown output " << opt.output << Qt::endl;
-        return 2;
-    }
-    Renderer renderer(nullptr);
-    renderer.setVulkanInstance(vulkan);
-    QString error;
-    if (!renderer.initialize(&error)) {
-        out << "error: " << error << Qt::endl;
-        return 4;
-    }
-
-    // 16-pixel cells: the background alone, then a label, a value and an outline pixel on it, a
-    // glyph edge (a value half covering the background) and a value at half opacity on nothing.
-    constexpr int cell = 16, cells = 6;
-    const QSize size(cell * cells, cell);
-    const Settings style; // the defaults
-    QImage overlay(size, QImage::Format_RGBA8888_Premultiplied);
-    overlay.fill(Qt::transparent);
-    {
-        QPainter painter(&overlay);
-        painter.fillRect(QRect(0, 0, 5 * cell, cell), style.panelBackground());
-        painter.fillRect(QRect(cell, 0, cell, cell), style.panelText(Settings::kPanelLabelGrey));
-        painter.fillRect(QRect(2 * cell, 0, cell, cell), style.panelText(Settings::kPanelValueGrey));
-        painter.fillRect(QRect(3 * cell, 0, cell, cell), QColor(0, 0, 0, style.panelText(0).alpha()));
-        painter.setOpacity(0.5);
-        painter.fillRect(QRect(4 * cell, 0, 2 * cell, cell), style.panelText(Settings::kPanelValueGrey));
-    }
-    renderer.setOverlay(Renderer::InfoLayer, overlay);
-
-    Renderer::Frame frame;
-    frame.imageRect = QRectF(QPointF(0, 0), QSizeF(size));
-    frame.nearest = true;
-    frame.overlayRects[Renderer::InfoLayer] = QRectF(QPointF(0, 0), QSizeF(size));
-    const color::OutputStage stage = Renderer::stageFor(output, frame);
-    const auto relativeLuminance = [&](const float *rgba) {
-        if (output.mode == Renderer::OutputMode::Sdr)
-            return double(color::luminance(color::srgbToLinear(rgba[0]), color::srgbToLinear(rgba[1]),
-                                           color::srgbToLinear(rgba[2])));
-        if (output.mode == Renderer::OutputMode::Pq) // BT.2020 primaries, nits
-            return (0.2627 * color::pqToNits(rgba[0]) + 0.6780 * color::pqToNits(rgba[1])
-                    + 0.0593 * color::pqToNits(rgba[2])) / stage.scale;
-        return double(color::luminance(rgba[0], rgba[1], rgba[2])) / stage.scale;
-    };
-    // What SDR shows (D-49): the premultiplied sRGB-encoded UI pixel over the encoded content,
-    // with the sRGB curve extended above SDR white; relative luminance, 1 = SDR white.
-    const auto sdrLike = [&](int c, float level) {
-        const uchar *texel = overlay.constScanLine(cell / 2) + std::size_t(c * cell + cell / 2) * 4;
-        const float under = color::linearToSrgb(level), keep = 1.0f - texel[3] / 255.0f;
-        float rgb[3];
-        for (int i = 0; i < 3; ++i)
-            rgb[i] = color::srgbToLinear(texel[i] / 255.0f + under * keep);
-        return double(color::luminance(rgb[0], rgb[1], rgb[2]));
-    };
-    const auto contrast = [](double a, double b) { return (std::max(a, b) + 0.05) / (std::min(a, b) + 0.05); };
-
-    out << "output:    " << output.description << '\n';
-    int failures = 0;
-    // Over SDR white the labels must read against the panel itself (WCAG AA, 4.5:1); over the
-    // brightest content the output can show, against their outline (off by default, D-58: over HDR
-    // highlights the labels then need it; its option is dormant, D-139). Every cell must come out
-    // as SDR would show it.
-    for (const float level : {1.0f, stage.peak / stage.scale}) {
-        auto pixels = std::make_shared<std::vector<qfloat16>>(std::size_t(size.width()) * size.height() * 4);
-        for (std::size_t i = 0; i < pixels->size(); i += 4) {
-            (*pixels)[i] = (*pixels)[i + 1] = (*pixels)[i + 2] = qfloat16(level);
-            (*pixels)[i + 3] = qfloat16(1.0f);
-        }
-        renderer.setImage(pixels, size);
-        frame.contentPeak = frame.contentLuminancePeak = level;
-        std::vector<float> rgba;
-        if (!renderer.renderToBuffer(frame, output, size, &rgba, &error)) {
-            out << "error: " << error << Qt::endl;
-            return 4;
-        }
-        double y[cells];
-        for (int c = 0; c < cells; ++c)
-            y[c] = relativeLuminance(&rgba[(std::size_t(cell / 2) * size.width() + c * cell + cell / 2) * 4]);
-        const double labelContrast = contrast(y[1], level <= 1.0f ? y[0] : y[3]);
-        out << "under " << level << ": background " << y[0] << ", label " << y[1] << ", value " << y[2]
-            << ", outline " << y[3] << ", glyph edge " << y[4] << ", half-opaque text " << y[5]
-            << ", label contrast " << labelContrast << " against the " << (level <= 1.0f ? "background" : "outline")
-            << '\n';
-        if (!(labelContrast >= 4.5)) {
-            out << "FAIL: label contrast below 4.5:1" << '\n';
-            ++failures;
-        }
-        for (int c = 0; c < cells; ++c) {
-            const double expected = sdrLike(c, level);
-            if (!(std::abs(y[c] - expected) <= 0.005 * std::max(1.0, expected))) {
-                out << "FAIL: cell " << c << " under " << level << ": " << y[c] << ", " << expected << " as in SDR" << '\n';
-                ++failures;
-            }
-        }
-        if (level >= stage.peak / stage.scale)
-            break; // an SDR output: its peak is SDR white
-    }
-    out.flush();
-    return failures == 0 ? 0 : 3;
-}
-
-// `imageviewer --render <file>`: the fidelity harness (docs/PLAN.md §10). Draws the
-// image 1:1 offscreen through the real shader for a chosen output, reads the target
-// back and compares every pixel with color::applyOutputStage().
-int renderHarness(const QString &path, const RenderOptions &opt, QVulkanInstance *vulkan)
-{
-    QTextStream out(stdout);
-    Image image = decodeImage(path, 0);
-    if (!image.isValid()) {
-        out << "error: " << image.error << Qt::endl;
-        return 1;
-    }
-
-    Renderer::Output output;
-    if (!harnessOutput(opt, &output)) {
-        out << "error: unknown output " << opt.output << Qt::endl;
-        return 2;
-    }
-
-    Renderer::Frame frame;
-    frame.imageRect = QRectF(0, 0, image.width, image.height);
-    frame.nearest = true;
-    frame.background[0] = frame.background[1] = frame.background[2] = 0.0f; // translucency over black
-    frame.exposure = std::exp2(opt.exposureEv);
-    frame.toneMap = opt.toneMap;
-    frame.contentPeak = image.maxComponent;
-    frame.contentLuminancePeak = image.maxLuminance;
-    frame.absoluteLuminance = image.colour.isAbsolute();
-    const color::OutputStage stage = Renderer::stageFor(output, frame);
-
-    Renderer renderer(nullptr);
-    renderer.setVulkanInstance(vulkan);
-    QString error;
-    if (!renderer.initialize(&error)) {
-        out << "error: " << error << Qt::endl;
-        return 4;
-    }
-    const std::vector<qfloat16> &source = *image.pixels; // shared with the renderer, never modified
-    const QSize size(image.width, image.height);
-    renderer.setImage(image.pixels, size);
-    std::vector<float> gpu;
-    if (!renderer.renderToBuffer(frame, output, size, &gpu, &error)) {
-        out << "error: " << error << Qt::endl;
-        return 4;
-    }
-
-    double worst = 0.0;
-    std::size_t worstAt = 0;
-    float expected[4];
-    for (std::size_t i = 0; i < gpu.size(); i += 4) {
-        for (int c = 0; c < 4; ++c)
-            expected[c] = float(source[i + c]);
-        color::applyOutputStage(stage, expected);
-        for (int c = 0; c < 4; ++c) {
-            // A NaN or infinity on either side is the worst possible error, never a silent pass.
-            const double e = std::isfinite(gpu[i + c]) && std::isfinite(expected[c])
-                                 ? std::abs(double(gpu[i + c]) - expected[c]) / std::max(1.0, std::abs(double(expected[c])))
-                                 : std::numeric_limits<double>::infinity();
-            if (!(e <= worst)) {
-                worst = e;
-                worstAt = i + c;
-            }
-        }
-    }
-
-    const double toNits = output.nitsPerUnit;
-    out << "file:      " << path << '\n'
-        << "backend:   " << renderer.backendName() << " (" << renderer.deviceName() << ")\n"
-        << "output:    " << output.description << '\n'
-        << "stage:     scale " << stage.scale << ", peak " << stage.peak << " (" << stage.peak * toNits
-        << " nits), exposure " << stage.exposure << '\n';
-    if (stage.sourcePeak > stage.peak)
-        out << "tone map:  BT.2390 " << stage.sourcePeak * toNits << " -> " << stage.peak * toNits << " nits, knee "
-            << color::eetfKneeNits(float(stage.sourcePeak * toNits), float(stage.peak * toNits)) << " nits\n";
-    else
-        out << "tone map:  none (clip at " << stage.peak * toNits << " nits)\n";
-    const std::size_t px = worstAt / 4;
-    out << "max error: " << worst << " at (" << px % std::size_t(size.width()) << ',' << px / std::size_t(size.width())
-        << ") channel " << worstAt % 4 << '\n'
-        << "pixel[0,0]: " << gpu[0] << ' ' << gpu[1] << ' ' << gpu[2] << " a=" << gpu[3] << Qt::endl;
-
-    if (!opt.pfm.isEmpty() && !writePfm(opt.pfm, gpu, size.width(), size.height())) {
-        out << "error: cannot write " << opt.pfm << Qt::endl;
-        return 5;
-    }
-    if (worst > opt.tolerance) {
-        out << "FAIL: GPU output differs from the reference by more than " << opt.tolerance << Qt::endl;
-        return 3;
-    }
-    return 0;
-}
 
 // Qt's plugins from this Qt's own plugin directory and the application's only, never from a
 // directory in QT_PLUGIN_PATH (D-68): Qt asks a plugin library before OiioImagePlugin, a static
@@ -554,6 +312,16 @@ int main(int argc, char *argv[])
         QStringLiteral("Measure the information panels' contrast offscreen for --output, --white, --peak; exit."));
     parser.addOptions({renderOption, outputOption, whiteOption, peakOption, exposureOption, noToneMapOption,
                        toleranceOption, pfmOption, panelCheckOption});
+#ifdef IMAGEVIEWER_COMPARISON
+    // A/B comparison (D-140): its harness.
+    const QCommandLineOption compareOption(QStringLiteral("compare"), QStringLiteral("--render: B, compared with the file."),
+                                           QStringLiteral("file"));
+    const QCommandLineOption compareModeOption(QStringLiteral("compare-mode"),
+                                               QStringLiteral("--compare mode: wipe, toggle, side or difference."),
+                                               QStringLiteral("mode"));
+    const QCommandLineOption compareSwapOption(QStringLiteral("compare-swap"), QStringLiteral("--compare: A and B swapped."));
+    parser.addOptions({compareOption, compareModeOption, compareSwapOption});
+#endif
     parser.addPositionalArgument(QStringLiteral("file"), QStringLiteral("Image or folder to open."));
     parser.process(*app);
     const QStringList files = parser.positionalArguments();
@@ -612,6 +380,13 @@ int main(int argc, char *argv[])
             return 2;
         opt.toneMap = !parser.isSet(noToneMapOption);
         opt.pfm = parser.value(pfmOption);
+#ifdef IMAGEVIEWER_COMPARISON
+        opt.compare = parser.value(compareOption); // A/B comparison (D-140)
+        opt.compareMode = parser.value(compareModeOption);
+        opt.compareSwap = parser.isSet(compareSwapOption);
+        if (!panels && !opt.compare.isEmpty())
+            return compareHarness(files.first(), opt, vulkan);
+#endif
         return panels ? panelCheck(opt, vulkan) : renderHarness(files.first(), opt, vulkan);
     }
 

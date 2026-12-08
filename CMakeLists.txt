@@ -75,8 +75,17 @@ find_path(WEBP_INCLUDE_DIR webp/demux.h)
 find_library(WEBP_LIBRARY NAMES webp libwebp)
 find_library(WEBP_DEMUX_LIBRARY NAMES webpdemux libwebpdemux)
 
+# The A/B comparison (D-138, D-140), a module that can be switched off: OFF builds the application without
+# it, as before it existed (its commands, keys, menus, toolbar button and code). Every point where it meets
+# the rest is marked "A/B comparison (D-140)" and compiled only with it; CI builds it OFF as well.
+option(IMAGEVIEWER_COMPARISON "Build the A/B comparison module (D-140)" ON)
+set(IMAGEVIEWER_COMPARISON_SOURCES)
+if(IMAGEVIEWER_COMPARISON)
+    set(IMAGEVIEWER_COMPARISON_SOURCES src/compare.h src/compare.cpp)
+endif()
+
 qt_add_executable(imageviewer
-    src/main.cpp
+    src/main.cpp src/harness.h src/harness.cpp
     src/viewer.h src/viewer.cpp src/navigation.cpp src/overlays.cpp src/commands.cpp src/menus.cpp src/files.cpp src/playback.cpp src/input.cpp src/pointertools.cpp src/toolbars.cpp src/windowstates.cpp
     src/gallery.h src/gallery.cpp src/slideshow.h src/slideshow.cpp src/detail.h src/detail.cpp
     src/toolbar.h src/toolbar.cpp src/glyphs.h src/glyphs.cpp
@@ -92,7 +101,12 @@ qt_add_executable(imageviewer
     src/color.h src/color.cpp
     src/folder.h src/folder.cpp
     src/openwith.h src/openwith.cpp
+    ${IMAGEVIEWER_COMPARISON_SOURCES}
 )
+if(IMAGEVIEWER_COMPARISON)
+    target_sources(imageviewer PRIVATE src/comparing.cpp src/comparingview.cpp)
+    target_compile_definitions(imageviewer PRIVATE IMAGEVIEWER_COMPARISON)
+endif()
 
 # The application's icon (D-66, D-78): packaging/icons, made by scripts/make_icons.py. The PNG is
 # compiled in (:/imageviewer.png: the windows' icon on Windows and Linux, the About dialog); Windows
@@ -301,8 +315,9 @@ qt_generate_deploy_app_script(TARGET imageviewer
 install(SCRIPT ${deploy_script})
 
 # Unit tests (D-102): the window's parts with state of their own (the gallery, the slideshow's clock,
-# the zoom's detail of an SVG, the toolbar), each driven alone with its decoding handed in. A second executable,
-# for the tests only: never installed nor packaged. CI runs it on the three systems.
+# the zoom's detail of an SVG, the toolbar, the color picker and the histogram with color::Encoder, the
+# magnifier, and the A/B comparison when it is built), each driven alone with its decoding handed in. A second
+# executable, for the tests only: never installed nor packaged. CI runs it on the three systems.
 option(IMAGEVIEWER_UNIT_TESTS "Build the unit tests (tests/unit_tests.cpp)" ON)
 if(IMAGEVIEWER_UNIT_TESTS)
     find_package(Qt6 REQUIRED COMPONENTS Test)
@@ -312,7 +327,11 @@ if(IMAGEVIEWER_UNIT_TESTS)
         src/toolbar.h src/toolbar.cpp src/glyphs.h src/glyphs.cpp
         src/colorpicker.h src/colorpicker.cpp src/histogram.h src/histogram.cpp src/color.h src/color.cpp
         src/magnifier.h src/magnifier.cpp
+        ${IMAGEVIEWER_COMPARISON_SOURCES}
     )
+    if(IMAGEVIEWER_COMPARISON)
+        target_compile_definitions(imageviewer_tests PRIVATE IMAGEVIEWER_COMPARISON)
+    endif()
     set_target_properties(imageviewer_tests PROPERTIES MACOSX_BUNDLE OFF WIN32_EXECUTABLE OFF)
     target_include_directories(imageviewer_tests PRIVATE src)
     target_compile_definitions(imageviewer_tests PRIVATE QT_NO_KEYWORDS)

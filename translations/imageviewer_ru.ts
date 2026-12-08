@@ -265,6 +265,11 @@
         <translation>Открывать последнее изображение при запуске</translation>
     </message>
     <message>
+        <source>Show how to switch between A and B when Toggle A/B starts</source>
+        <extracomment>&quot;Toggle A/B&quot; is the A/B comparison&apos;s mode, named as in its menu.</extracomment>
+        <translation>Показывать, как переключаться между A и B, при запуске режима «Поочерёдно A/B»</translation>
+    </message>
+    <message>
         <source>General</source>
         <translation>Общие</translation>
     </message>
@@ -1769,6 +1774,76 @@
         <source>Copied: %1</source>
         <extracomment>A notice: a color picker&apos;s value was copied, e.g. &quot;Copied: #F79134&quot;.</extracomment>
         <translation>Скопировано: %1</translation>
+    </message>
+    <message>
+        <source>A/B Comparison</source>
+        <extracomment>The A/B comparison&apos;s menu and toolbar button: the image open (A) beside another (B).</extracomment>
+        <translation>Сравнение A/B</translation>
+    </message>
+    <message>
+        <source>Show Comparison</source>
+        <extracomment>Turns the A/B comparison on and off.</extracomment>
+        <translation>Показать сравнение</translation>
+    </message>
+    <message>
+        <source>Wipe</source>
+        <extracomment>The A/B comparison&apos;s mode: a divider dragged across the image, A on one side, B on the other.</extracomment>
+        <translation>Разделитель</translation>
+    </message>
+    <message>
+        <source>Toggle A/B</source>
+        <extracomment>The A/B comparison&apos;s mode: A and B in the same place, one at a time, a click or a key showing the other.</extracomment>
+        <translation>Поочерёдно A/B</translation>
+    </message>
+    <message>
+        <source>Side by Side</source>
+        <extracomment>The A/B comparison&apos;s mode: A and B each in one half of the window.</extracomment>
+        <translation>Рядом</translation>
+    </message>
+    <message>
+        <source>Difference</source>
+        <extracomment>The A/B comparison&apos;s mode: a map of the colour difference between A and B.</extracomment>
+        <translation>Разница</translation>
+    </message>
+    <message>
+        <source>Load Image A…</source>
+        <translation>Загрузить изображение A…</translation>
+    </message>
+    <message>
+        <source>Load Image B…</source>
+        <translation>Загрузить изображение B…</translation>
+    </message>
+    <message>
+        <source>Swap A and B</source>
+        <translation>Поменять A и B местами</translation>
+    </message>
+    <message>
+        <source>Load Image B</source>
+        <translation>Загрузить изображение B</translation>
+    </message>
+    <message>
+        <source>Load Image A</source>
+        <translation>Загрузить изображение A</translation>
+    </message>
+    <message>
+        <source>no image with this name</source>
+        <extracomment>The A/B comparison&apos;s label when the image open (A) has no image B of its name.</extracomment>
+        <translation>нет изображения с таким именем</translation>
+    </message>
+    <message>
+        <source>Mouse click to toggle between images A and B.</source>
+        <extracomment>The A/B comparison&apos;s hint when Toggle A/B starts, the command having no key.</extracomment>
+        <translation>Щёлкните мышью, чтобы переключаться между изображениями A и B.</translation>
+    </message>
+    <message>
+        <source>Mouse click or %1 to toggle between images A and B.</source>
+        <extracomment>The A/B comparison&apos;s hint when Toggle A/B starts. %1 is a key, as in &quot;Shift+A&quot;.</extracomment>
+        <translation>Щёлкните мышью или нажмите %1, чтобы переключаться между изображениями A и B.</translation>
+    </message>
+    <message>
+        <source>Don&apos;t show again</source>
+        <extracomment>Under the A/B comparison&apos;s hint: ticked, the hint is not shown again (Settings → General turns it on again).</extracomment>
+        <translation>Больше не показывать</translation>
     </message>
 </context>
 </TS>

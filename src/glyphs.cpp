@@ -523,6 +523,35 @@ void drawGlyph(QPainter &p, Glyph glyph, const QColor &colour)
         p.drawLine(QPointF(15.4, 15.4), QPointF(20.5, 20.5));
         p.drawRoundedRect(QRectF(7.9, 7.9, 5.2, 5.2), 0.8, 0.8);
         break;
+#ifdef IMAGEVIEWER_COMPARISON
+    case Glyph::Compare: { // A/B comparison (D-140): a picture cut by a divider with a round handle, A's half
+        // solid and B's dashed (the flip's language)
+        QPainterPath a;
+        a.moveTo(12, 4);
+        a.lineTo(5.2, 4);
+        a.arcTo(QRectF(3, 4, 4.4, 4.4), 90, 90);
+        a.lineTo(3, 17.8);
+        a.arcTo(QRectF(3, 15.6, 4.4, 4.4), 180, 90);
+        a.lineTo(12, 20);
+        p.drawPath(a);
+        const auto dashed = [&p](QPointF from, QPointF to, int dashes) { // each end a dash, as dashedPolygon()'s
+            constexpr double gap = 3.6;
+            const double length = std::hypot(to.x() - from.x(), to.y() - from.y());
+            const double dash = std::max(0.0, (length - (dashes - 1) * gap) / dashes);
+            const QPointF unit = (to - from) / length;
+            for (int k = 0; k < dashes; ++k)
+                p.drawLine(from + unit * (k * (dash + gap)), from + unit * (k * (dash + gap) + dash));
+        };
+        dashed(QPointF(14.6, 4), QPointF(21, 4), 2);
+        dashed(QPointF(21, 4), QPointF(21, 20), 4);
+        dashed(QPointF(21, 20), QPointF(14.6, 20), 2);
+        p.drawLine(QPointF(12, 2), QPointF(12, 22));
+        p.setPen(Qt::NoPen);
+        p.setBrush(colour);
+        p.drawEllipse(QPointF(12, 12), 2.7, 2.7);
+        break;
+    }
+#endif
     case Glyph::ExposureUp:
     case Glyph::ExposureDown:
         sun(p, QPointF(10, 14), 3.4);

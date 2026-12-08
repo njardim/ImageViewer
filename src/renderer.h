@@ -59,18 +59,20 @@ public:
     // that changing one (hover feedback) does not re-upload the others.
     // The color picker's panel (D-115) right above the information panel: its loupe and swatches are
     // drawn from the image under the layers that follow it.
+    // The A/B comparison's labels and its difference's legend (D-140) over the gallery; the previous and
+    // the next image's buttons in one layer, as they never show together (D-140).
     // The information panel's menu of what its histogram shows (D-117) with the toolbar's "…" panel;
     // the tooltip (D-116) over everything else.
     enum OverlayLayer {
-        InfoLayer, PickerLayer, InfoBarLayer, GalleryLayer, PreviousButtonLayer, NextButtonLayer, SlideshowLayer,
+        InfoLayer, PickerLayer, InfoBarLayer, GalleryLayer, ComparisonLayer, NavigationButtonLayer, SlideshowLayer,
         ToolbarLayer, ToolbarMenuLayer, HistogramMenuLayer, MessageLayer, TooltipLayer,
         OverlayLayerCount // twelve: the shaders' layers[] and overlay samplers follow
     };
-    // image.frag samples the image, each overlay layer and the zoom's detail (bindings 1 to
-    // 2 + OverlayLayerCount): Direct3D 11 and Metal give a shader stage 16 samplers, as many as
-    // Vulkan promises at least. Fourteen now: a layer beyond two more needs another way to draw.
+    // image.frag samples the image, each overlay layer, the zoom's detail and a second image (bindings 1 to
+    // 3 + OverlayLayerCount): Direct3D 11 and Metal give a shader stage 16 samplers, as many as
+    // Vulkan promises at least. Fifteen now: a layer beyond one more needs another way to draw.
     static constexpr int kSamplersPerStage = 16;
-    static_assert(1 + OverlayLayerCount + 1 <= kSamplersPerStage, "image.frag's samplers must fit one shader stage");
+    static_assert(1 + OverlayLayerCount + 1 + 1 <= kSamplersPerStage, "image.frag's samplers must fit one shader stage");
 
     // Swapchain choice; IMAGEVIEWER_OUTPUT=sdr|hdr10 still overrides it (tests, diagnosis).
     enum class OutputPreference { Automatic, Sdr, Hdr10 };
@@ -127,14 +129,46 @@ public:
         int gridParts = 0;
         float gridLine = 1.0f;
         float gridDash = 4.0f;
+        // A second image (setSecondImage(); the A/B comparison, D-140), drawn while `second` is set and
+        // the image is shown: in place of the image quad, a quad over the whole target shows the image
+        // only within `firstClip` and the second, turned and mirrored as the image, at `secondRect` within
+        // `secondClip` (device pixels; empty: nowhere); or, with `difference`, their colour difference
+        // (ΔE_ITP, ITU-R BT.2124, in Comparison's bands) over the image's texels within `firstClip`, the
+        // second resampled to the image's grid where they differ in size. The second keeps its own scale
+        // (`secondAbsoluteLuminance`: PQ content); exposure, the clipping warning and the EETF are shared,
+        // the EETF's source peak the brighter of the two (stageFor()). Its own interpolation
+        // (`secondNearest`) and checkerboard (`secondCheckerCells` across its texture; 0: none). The color
+        // picker's loupe reads the second where `loupeOnSecond` (loupeTexel then its texel). A divider at
+        // `dividerX` (device pixels; < 0: none), `dividerWidth` wide in the interface's grey
+        // (`dividerGrey`, sRGB-encoded, at `dividerOpacity`) with a dark line `dividerLine` wide on either
+        // side, and a round handle of `dividerHandle` radius (0: none) centred at `dividerHandleY`.
+        bool second = false;
+        QRectF secondRect;
+        QRectF firstClip;
+        QRectF secondClip;
+        bool difference = false;
+        bool secondNearest = false;
+        float secondContentPeak = 0.0f;
+        float secondContentLuminancePeak = 0.0f;
+        bool secondAbsoluteLuminance = false;
+        float secondCheckerCells[2] = {0.0f, 0.0f};
+        bool loupeOnSecond = false;
+        double dividerX = -1.0;
+        float dividerWidth = 2.0f;
+        float dividerGrey = 240.0f / 255.0f;
+        float dividerOpacity = 1.0f;
+        float dividerLine = 1.0f;
+        float dividerHandle = 0.0f;
+        float dividerHandleY = 0.0f;
     };
 
     // The texture coordinates (0 to 1 across the texture, x then y) under `position` (device pixels)
     // as `frame` places the image, turned and mirrored: what the image quad draws there.
     static QPointF textureCoordinates(const Frame &frame, const QPointF &position);
 
-    // The output-stage parameters the shader receives for the image layer.
-    static color::OutputStage stageFor(const Output &output, const Frame &frame);
+    // The output-stage parameters the shader receives for the image layer; `second`: for the second image,
+    // its own scale (Frame::secondAbsoluteLuminance), the rest shared (D-140).
+    static color::OutputStage stageFor(const Output &output, const Frame &frame, bool second = false);
 
     enum class RenderResult { Done, NotReady, DeviceLost };
 
@@ -163,6 +197,12 @@ public:
     // frame asks for it (Frame::detail), through the same output stage. A new image clears it.
     void setDetail(std::shared_ptr<const std::vector<qfloat16>> pixels, QSize size, QRectF rect);
     void clearDetail();
+    // A second image (the A/B comparison, D-140), as setImage(), in a texture of its own: drawn while a
+    // frame asks for it (Frame::second); otherwise nothing changes. clearSecondImage() gives its memory back.
+    void setSecondImage(std::shared_ptr<const std::vector<qfloat16>> pixels, QSize size);
+    void clearSecondImage();
+    // True once after the second image could not be put on the GPU; it is then not drawn.
+    bool takeSecondImageUploadFailure();
     void setOverlay(int layer, const QImage &overlay); // RGBA8888_Premultiplied, device pixels; null hides
     void setOutputPreference(OutputPreference preference);
 
@@ -188,8 +228,9 @@ public:
 private:
     static constexpr int kVertexStride = 4 * sizeof(float); // x, y, u, v
     static constexpr int kQuadBytes = 4 * kVertexStride;
-    static constexpr int kUniformBytes = 592; // the shaders' uniform block (offscreen.cpp's Uniforms)
-    static constexpr int kQuads = 2 + OverlayLayerCount; // the image's, the magnifier's (D-125), one per layer
+    static constexpr int kUniformBytes = 768; // the shaders' uniform block (offscreen.cpp's Uniforms)
+    // The image's, one per layer, the magnifier's (D-125), the window's while two images are compared (D-140).
+    static constexpr int kQuads = 3 + OverlayLayerCount;
 
     bool createRhi();
     int chooseFormat() const; // QRhiSwapChain::Format
@@ -221,6 +262,7 @@ private:
     QRhiTexture *m_placeholderTexture = nullptr; // transparent (createPlaceholder()), bound while there is no image
     QRhiTexture *m_imageTexture = nullptr;       // null when there is no image
     QRhiTexture *m_detailTexture = nullptr;      // the zoom's detail; null when there is none
+    QRhiTexture *m_secondTexture = nullptr;      // the second image (D-140); null when there is none
     QRhiTexture *m_boundImage = nullptr;         // the image texture or the placeholder
     QRhiShaderResourceBindings *m_imageBindingsLinear = nullptr;
     QRhiShaderResourceBindings *m_imageBindingsNearest = nullptr;
@@ -244,6 +286,10 @@ private:
     QRectF m_pendingDetailRect;
     QRectF m_detailRect; // what m_detailTexture covers, texture coordinates
     bool m_detailPending = false;
+    std::shared_ptr<const std::vector<qfloat16>> m_pendingSecond; // as m_pendingPixels, for the second image
+    QSize m_pendingSecondSize;
+    bool m_secondPending = false;
+    bool m_secondUploadFailed = false;
     bool m_imagePending = false;
     bool m_uploadInFlight = false; // m_pendingPixels back an upload until the frame ends
     bool m_hasImage = false;

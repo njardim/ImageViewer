@@ -733,7 +733,8 @@ try:
             xdotool("key", "ctrl+l", "ctrl+l", "ctrl+l", "ctrl+l")
             wait_until("Ctrl+L: thirds, halves, none, and none again",
                        lambda: grid_gone() and stored(r"(?m)^gridLines=none$") and stored(r"(?m)^gridLinesLast=halves$"))
-            # The choices as a menu (the toolbar's button's): the sixth row, Sixths, chosen with the keys.
+            # The choices as a menu (the toolbar's button's), None set apart (D-142): the sixth, Sixths,
+            # chosen with the keys.
             xdotool("key", "j")
             time.sleep(1)
             xdotool("key", *(["Down"] * 6), "Return")

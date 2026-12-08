@@ -457,7 +457,7 @@ void ViewerWindow::renameFile()
     });
     m_files[m_index] = target;
     // The cache keeps only the paths it was last told to (scheduleWork): the new name among them.
-    m_cache.retain(m_settings.preload ? neighbourhood() : QStringList());
+    m_cache.retain(retained());
     const QString shownName = displayFileName(QFileInfo(target).fileName());
     updateTitle();
     showNotice(tr("Renamed to “%1”").arg(shownName));

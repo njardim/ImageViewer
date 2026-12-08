@@ -1,5 +1,6 @@
 // The main window: a QWindow presented through QRhi so it can use an HDR
-// swapchain (decision D-09). ViewerWindow is implemented in eleven files:
+// swapchain (decision D-09). ViewerWindow is implemented in eleven files, and two more with the A/B
+// comparison (D-140, D-142):
 //   viewer.cpp      display and view state;
 //   windowstates.cpp the window's states: the session's place, full screen (the image gliding), minimized;
 //   navigation.cpp  the folder, loading, preloading (D-33) and watching for changes;
@@ -12,14 +13,22 @@
 //   files.cpp       file operations: show, copy, rename, trash and undo, delete (D-41);
 //   playback.cpp    animation playback and the slideshow (E6, E11, D-41);
 //   input.cpp       the keyboard, the mouse and the wheel, the side zones and the pointer;
-//   pointertools.cpp the pointer's tools: the color picker (D-115) and the magnifier (D-125).
+//   pointertools.cpp the pointer's tools: the color picker (D-115) and the magnifier (D-125);
+//   comparing.cpp   the A/B comparison (D-138, D-140), a module built only with the CMake option
+//                   IMAGEVIEWER_COMPARISON: every point where it meets the rest is marked "A/B comparison";
+//   comparingview.cpp the comparison on screen: its layout, the wipe's divider, the labels, the picker on B (D-142),
+//                   the toggle's hint (D-145).
 // Its parts with state of their own are classes (D-102): Gallery (gallery.h), Slideshow
 // (slideshow.h, the slideshow's clock), VectorDetails (detail.h, the zoom's detail of an SVG),
-// Toolbar and AutoHide (toolbar.h), ColorPicker (colorpicker.h) and Magnifier (magnifier.h).
+// Toolbar and AutoHide (toolbar.h), ColorPicker (colorpicker.h), Magnifier (magnifier.h) and
+// Comparison (compare.h).
 #pragma once
 
 #include "cache.h"
 #include "colorpicker.h"
+#ifdef IMAGEVIEWER_COMPARISON
+#include "compare.h" // A/B comparison (D-140)
+#endif
 #include "detail.h"
 #include "gallery.h"
 #include "histogram.h"
@@ -58,6 +67,7 @@
 // edges and rounds its corners by kPanelRadius (D-58, D-60), logical pixels.
 inline constexpr double kEdgeMargin = 16.0;
 inline constexpr double kPanelRadius = 8.0;
+inline constexpr int kFolderSettleMs = 300; // changes on disk come in bursts: listed again once they settle
 // How long the pointer rests on a toolbar's button or a gallery's thumbnail before its tooltip
 // shows (D-116): one time for every tooltip of ours (the owner, D-122).
 inline constexpr int kTooltipDelayMs = 500;
@@ -68,6 +78,14 @@ inline constexpr QSize kMinWindowSize(320, 240);
 QString fileSizeText(qint64 bytes, const QLocale &locale);
 // Between the information bar's facts, the title's and a gallery tooltip's.
 inline const QString kFieldSeparator = QStringLiteral("   ·   ");
+// The panels' painting, shared by overlays.cpp and comparing.cpp: a transparent canvas of `logical`
+// pixels at the screen's ratio; text in the panels' look (D-49), with its optional outline; a text
+// isolated from the layout's direction.
+class QPainter;
+QImage overlayCanvas(const QSizeF &logical, qreal dpr);
+void drawPanelText(QPainter &painter, const QRectF &rect, int flags, const QString &text, const QColor &colour,
+                   bool outline);
+QString isolated(const QString &text);
 
 // One step of Zoom In or Zoom Out, and of a wheel notch.
 inline constexpr double kZoomStep = 1.25;
@@ -108,6 +126,10 @@ public:
         FullScreen, Minimize, Info, InfoBar, GridLines, ShowGridLines, MoreGridLines, FewerGridLines, Checkerboard,
         Gallery, Toolbar,
         RotateClockwise, RotateCounterclockwise, FlipHorizontal, FlipVertical, ColorPicker, Magnifier,
+#ifdef IMAGEVIEWER_COMPARISON // A/B comparison (D-140): its menu, A on and off, its modes, loading A and B, the swap
+        Comparison, Compare, CompareWipe, CompareToggle, CompareSideBySide, CompareDifference, LoadComparisonA,
+        LoadComparisonB, SwapComparison,
+#endif
         ExposureUp, ExposureDown, ExposureReset, ToneMap, ClipWarning,
         PlayPause, PreviousFrame, NextFrame, Slideshow,
         About, CheckForUpdates, AboutQt,
@@ -149,12 +171,17 @@ private:
     void saveSession() const;
 
     QSizeF deviceSize() const;
+    // Where the image is laid out, device pixels: the window, or its half while two images are compared
+    // side by side (D-140); fitting and panning follow it.
+    QSizeF viewSize() const;
+    QPointF viewCentre() const;
     QSizeF displayedImageSize() const; // after view rotation
     double fitZoom(FitMode mode, QSizeF view = {}) const; // in `view` (default: the window's device size)
     double currentZoom() const; // of the texture: device pixels per texel
     double sourceScale() const; // the file's pixels per texel: above 1 for a texture drawn smaller
     double naturalZoom() const; // the texture's zoom at 100 %: an SVG's own pixels one per device pixel (D-94)
-    double shownZoom() const;   // of the file's own pixels (the information bar's per cent)
+    double shownZoom() const;   // of the file's own pixels
+    double percentZoom() const; // the per cent shown: 100 % one pixel of the larger image compared per device pixel (D-140)
     QRectF imageRect() const;
     void zoomAt(double factor, const QPointF &devicePos);
     void chooseFit(FitMode mode); // a command: the mode stays for the next images (D-65)
@@ -222,7 +249,11 @@ private:
     void goTo(int index, int direction);
     void step(int delta);
     bool hasNeighbour(int delta) const; // false at either end when navigation does not loop
+    bool canStep(int delta) const;      // Previous and Next: A's neighbour, or B's while it stays (D-142)
+    bool hasOtherImages() const;        // First, Last and the slideshow: likewise
+    void goToEnd(bool last);            // First and Last
     QStringList neighbourhood() const;  // current image, then the neighbours, direction of travel first
+    QStringList retained() const;       // what the preload cache keeps (D-33): the neighbourhood, or the comparison's
     bool needsDisplay(const QString &path, int limit) const; // not what the window shows now
     void scheduleWork();                // show from the cache, else decode; then preload
     void startDecode(const QString &path, int limit, qint64 maxPixels, bool redraw = false);
@@ -322,6 +353,7 @@ private:
     void updateOverlay();               // everything over the image: the information panel, the information bar...
     void updateInfoBar();
     void updateMessage();               // m_error, in the middle of the window (D-63)
+    QRectF messageRect() const;         // ...its place, device pixels; empty: none
     // The gallery (m_gallery, D-60), laid out for the window; navigation.cpp.
     void updateGallery();
     void galleryClicked(int slot);
@@ -349,6 +381,7 @@ private:
     void chooseHistogramMode(int row);
     void updateNavigationButtons();
     void showNotice(const QString &text); // brief message, in a panel over the information panel
+    const Image &panelImage() const; // the image the information panel describes: the one under the pointer (D-140)
 
     // commands.cpp
     struct CommandInfo {
@@ -359,6 +392,7 @@ private:
     static const QList<CommandInfo> &commands();
     static QString commandKey(Command command);
     QList<QKeySequence> shortcutsFor(Command command) const; // the user's, else the defaults
+    QString shortcutText(Command command) const;             // ...the first, as a tooltip names it; empty: none
     QString commandText(Command command) const;
     bool isCommandEnabled(Command command) const;
     bool isCommandChecked(Command command, bool *checkable) const;
@@ -367,6 +401,7 @@ private:
     const CommandInfo *commandForKey(const QKeyEvent *e) const; // the command a key press gives, if any
     bool executeShortcut(QKeyEvent *e); // true when a command took the key
     void showOpenDialog();
+    QString chooseImageFile(const QString &title, QString start); // the Open dialog's; empty: cancelled
     void toggleInfoBar();
     // The grid lines (D-132, D-134, D-135): L on and off, Shift+L more parts and Ctrl+L fewer, each with a
     // notice; and their choices as a menu, the toolbar's button's and the View menu's.
@@ -571,6 +606,8 @@ private:
     QSize m_pickerTextureSize;     // ...and its size
     int m_pickerPress = -1;        // a value pressed, copied when released on it
     bool m_pickPress = false;      // a press on the image that picks when released without a drag
+    bool m_pressOnImage = false;   // the last press fell on the image: no control, panel or side took it
+    bool m_previousPressOnImage = false; // ...and the one before: a double click needs both (mouseDoubleClickEvent())
     QString m_pickPath;            // the file of the pixel picked
     double m_pickerOffset = 0;     // logical pixels from the information layer's bottom to the panel's
 
@@ -580,4 +617,111 @@ private:
     QFutureWatcher<std::shared_ptr<const FileSamples>> m_samplesWatcher;
     bool m_samplesBusy = false;    // as m_decodeBusy
     QString m_samplesPath;         // the file being read
+
+#ifdef IMAGEVIEWER_COMPARISON
+    // comparing.cpp: the A/B comparison (m_comparison, D-138, D-140). B beside the image shown (A): chosen
+    // with Ctrl+B, following A by name, decoded through A's path and the preload cache, shown only together
+    // with its A; its commands and menu, the divider and the labels.
+    static bool isComparisonCommand(Command command);
+    QString comparisonCommandText(Command command) const;
+    bool isComparisonCommandEnabled(Command command) const;
+    bool isComparisonCommandChecked(Command command) const;
+    void executeComparison(Command command);
+    void fillComparisonMenu(QMenu *menu); // the Image menu's A/B Comparison and the toolbar button's
+    void showComparisonMenu(const QPoint &globalPos);
+    void setComparisonOn(bool on);
+    void setComparisonMode(Comparison::Mode mode);
+    void loadComparisonImage(bool second, const QString &forA = QString()); // Ctrl+A (A, as Open) and Ctrl+B (B)
+    void setUpComparison();                   // the constructor: B's folder and file watched
+    QString secondPathFor(const QString &aPath) const; // B for A: its counterpart or the B chosen; empty: none
+    bool secondKnown() const;                 // B's folder's names are known (or B stays)
+    void listSecondFolder(bool again = false); // ...listed off the interface's thread; `again`: changed on disk
+    void forgetSecondFolder();
+    void watchSecond();                       // B's folder and the B shown, watched as A's (D-142)
+    void refreshSecond();                     // ...changed on disk
+    bool comparingReference() const;          // a B that stays: the arrows move it, A stays (D-142)
+    bool secondAwaited() const;               // ...moved, and not on screen yet
+    bool secondHasNeighbour(int delta) const; // ...another image of B's folder that way
+    bool hasOtherSecond() const;              // ...any other
+    void stepSecond(int delta);
+    void endSecond(bool last);                // ...B's folder's first or last image
+    void moveSecond(qsizetype index, int direction);
+    QStringList comparedNeighbourhood() const; // A, its B, then each neighbour and its B
+    bool secondReady(const QString &bPath);   // on screen, decoded and waiting, or in the cache
+    bool scheduleComparison();                // scheduleWork(): B first, then the pair together
+    void secondDecoded(const Image &image, int limit); // decodeFinished()
+    bool holdForSecond(Image &image, int limit);       // showImage(): a new A waits for its B
+    void showSecond();                        // B as wanted for the A on screen
+    void clearSecond();
+    void checkSecondUpload();                 // render(): B refused by the GPU shows as B's error
+    bool secondShown() const;                 // B drawn beside the A on screen
+    double comparisonUnit() const;            // A's zoom at 100 %: the larger image one pixel per device pixel
+    QSizeF orientedSecondSize() const;        // B's texture as the view turns it
+    Comparison::Layout comparisonLayout(const QRectF &aRect) const; // device pixels, A at `aRect`
+    void placeComparison(Renderer::Frame *frame) const;
+    void fillSecondStage(Renderer::Frame *frame) const; // B's peaks, for the output stage the panel describes
+    void updateComparisonLabels();
+    QRectF comparisonLabelsRect() const;      // device pixels; empty: none
+    bool overDivider(const QPointF &position) const; // logical pixels: on the wipe's divider or its handle
+    bool pressDivider(const QPointF &position);
+    bool dragDivider(const QPointF &position);
+    bool releaseDivider();
+    bool flipsOnClick(const QPointF &position) const; // toggling: a click on the image flips A and B (D-143)
+    // While two images are compared, the one the view shows at `position` (logical pixels), 'A' or 'B', or
+    // 0 for neither (the background, or an image hidden there); with `side`, whose side it is on. -1: none compared.
+    int comparedImageAt(const QPointF &position, bool side = false) const;
+    QPointF comparisonViewPoint(const QPointF &devicePos) const; // side by side: a point of B's half in A's
+    bool pickCompared(const QPointF &position); // the color picker's click on B (true: handled)
+    void keepSecondPixels();                    // the picker on: B's pixels kept, as A's
+    void followPointerImage();                  // the information panel follows the image under the pointer
+    // The toggle's hint (D-145): how to flip A and B, in the window's middle when Toggle A/B starts, for two
+    // seconds and while the pointer is on it, gone at the first flip; its "Don't show again" turns
+    // Settings::toggleHint off.
+    void showToggleHint();
+    void hideToggleHint();
+    bool updateToggleHint();       // updateMessage(): drawn in the message's place; false: not shown
+    QRectF toggleHintRect() const; // device pixels; empty: none
+    bool overToggleHintCheck(const QPointF &position) const; // logical pixels: on its "Don't show again"
+    void tickToggleHint();         // ...clicked
+
+    Comparison m_comparison;
+    Image m_second;             // B on screen (its pixels on the GPU; kept while the color picker reads them)
+    int m_secondLimit = 0;      // ...the texture limit it was decoded at
+    bool m_secondStale = false; // ...to be uploaded again (a lost device) or decoded again (changed on disk)
+    std::optional<Image> m_secondWaiting; // B decoded, waiting for its A
+    struct WaitingImage {
+        Image image;
+        int limit = 0;
+    };
+    std::optional<WaitingImage> m_firstWaiting; // A decoded, waiting for its B
+    struct SecondListing { // what B's folder is listed with (listSecondFolder())
+        QString folder;    // empty: none
+        bool follows = false;
+        FolderSort sort = FolderSort::Name;
+        bool descending = false;
+        QSet<QString> only;
+        bool operator==(const SecondListing &) const = default;
+    };
+    SecondListing wantedSecondListing() const;
+    void applySecondListing(QStringList files); // a listing arrived
+    SecondListing m_secondListed;  // m_secondFiles' listing
+    QStringList m_secondFiles;     // B's folder's images: a batch's to follow by name, a reference's to step through
+    qsizetype m_secondIndex = -1;  // ...the B chosen among them; -1: not listed
+    SecondListing m_secondListing; // being listed
+    quint64 m_secondListingGeneration = 0;
+    mutable QHash<QString, QString> m_counterparts; // secondPathFor()'s answers for m_secondFiles
+    QFileSystemWatcher m_secondWatcher; // B's folder and the B shown (D-142)
+    QTimer m_secondTimer;               // as m_folderTimer
+    int m_secondDirection = 1;          // the arrows' last way through B's folder: preloaded first
+    bool m_dividerDrag = false;
+    bool m_flipPress = false;      // a press that flips A and B when released without a drag (D-143)
+    bool m_panelSecond = false;    // the pointer is over B: the information panel describes it
+    QSize m_comparisonLabelsSize;  // the labels' texture, device pixels; empty: none
+    QString m_comparisonLabelsKey; // what it shows
+    bool m_toggleHint = false;       // the toggle's hint shown (D-145)
+    bool m_toggleHintTicked = false; // ...its "Don't show again" ticked
+    bool m_toggleHintPress = false;  // ...a press on it: a click when released there
+    QRectF m_toggleHintCheck;        // ...its place in the message's texture, device pixels
+    QTimer m_toggleHintTimer;
+#endif
 };

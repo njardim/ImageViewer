@@ -16,14 +16,6 @@
 #include <cmath>
 #include <utility>
 
-namespace {
-constexpr double kNavigationButtonSize = 56.0; // logical pixels
-constexpr double kWarningSign = 128.0;          // logical pixels, square (D-63)
-constexpr double kWarningGap = 12.0;            // between the sign and the message
-constexpr int kNoticeMs = 3000;
-
-
-
 // What an overlay is painted on: transparent, `logical` pixels at the screen's device pixel ratio.
 QImage overlayCanvas(const QSizeF &logical, qreal dpr)
 {
@@ -32,6 +24,34 @@ QImage overlayCanvas(const QSizeF &logical, qreal dpr)
     image.fill(Qt::transparent);
     return image;
 }
+
+// In right-to-left interfaces a value (a path, a file name) is laid out in its own direction,
+// as a unit: without the isolate, "/tmp/a" showed as "tmp/a/" and "(1) photo" as "photo (1)".
+QString isolated(const QString &text)
+{
+    return QGuiApplication::layoutDirection() == Qt::RightToLeft ? QChar(0x2068) + text + QChar(0x2069) : text;
+}
+
+// Both information panels share one look (D-49, Settings::panelBackground()): the optional dark
+// ring around the glyphs keeps the text readable over anything, HDR highlights included.
+void drawPanelText(QPainter &painter, const QRectF &rect, int flags, const QString &text, const QColor &colour,
+                   bool outline)
+{
+    if (outline) {
+        painter.setPen(QColor(0, 0, 0, colour.alpha()));
+        for (const QPointF offset : {QPointF(-1, -1), QPointF(0, -1), QPointF(1, -1), QPointF(-1, 0), QPointF(1, 0),
+                                     QPointF(-1, 1), QPointF(0, 1), QPointF(1, 1)})
+            painter.drawText(rect.translated(offset), flags, text);
+    }
+    painter.setPen(colour);
+    painter.drawText(rect, flags, text);
+}
+
+namespace {
+constexpr double kNavigationButtonSize = 56.0; // logical pixels
+constexpr double kWarningSign = 128.0;          // logical pixels, square (D-63)
+constexpr double kWarningGap = 12.0;            // between the sign and the message
+constexpr int kNoticeMs = 3000;
 
 // The round previous/next button of a side zone, drawn at `pixels` (device) size.
 // The panels' background and ink (D-114), and while pressed the highlight, as a toolbar's button.
@@ -56,28 +76,6 @@ QImage navigationButton(bool next, int pixels, const QColor &disc, const QColor 
     chevron.lineTo(c - dir * depth, c + half);
     painter.drawPath(chevron);
     return image;
-}
-
-// In right-to-left interfaces a value (a path, a file name) is laid out in its own direction,
-// as a unit: without the isolate, "/tmp/a" showed as "tmp/a/" and "(1) photo" as "photo (1)".
-QString isolated(const QString &text)
-{
-    return QGuiApplication::layoutDirection() == Qt::RightToLeft ? QChar(0x2068) + text + QChar(0x2069) : text;
-}
-
-// Both information panels share one look (D-49, Settings::panelBackground()): the optional dark
-// ring around the glyphs keeps the text readable over anything, HDR highlights included.
-void drawPanelText(QPainter &painter, const QRectF &rect, int flags, const QString &text, const QColor &colour,
-                   bool outline)
-{
-    if (outline) {
-        painter.setPen(QColor(0, 0, 0, colour.alpha()));
-        for (const QPointF offset : {QPointF(-1, -1), QPointF(0, -1), QPointF(1, -1), QPointF(-1, 0), QPointF(1, 0),
-                                     QPointF(-1, 1), QPointF(0, 1), QPointF(1, 1)})
-            painter.drawText(rect.translated(offset), flags, text);
-    }
-    painter.setPen(colour);
-    painter.drawText(rect, flags, text);
 }
 
 // The warning sign over an error (D-63), the shape of the ⚠️ emoji: drawn rather than taken from
@@ -162,6 +160,9 @@ void ViewerWindow::updateOverlay()
     updateMainToolbar();      // the window's width and the device pixel ratio may have changed
     updateSlideshowToolbar(); // likewise
     updatePicker();           // the color picker's panel: its look, its values (D-115)
+#ifdef IMAGEVIEWER_COMPARISON
+    updateComparisonLabels(); // A/B comparison (D-140): its labels and the difference's legend
+#endif
     m_overlayOutput = m_renderer.output().description;
     const QLocale locale;
     const QString dot = QStringLiteral("  ·  ");
@@ -175,47 +176,48 @@ void ViewerWindow::updateOverlay()
 
     // The panel's rows while it is on and not hidden by itself (D-113); the notices stay either way.
     const bool panel = m_settings.showInfo && !m_panelHide.hidden();
+    const Image &image = panelImage(); // A, or the image compared under the pointer (D-140)
     // Its histogram at the top (D-115), counted when the image (the frame on screen) was decoded: a
     // row with the choice of what it shows, which stays when it shows none, and the plot (D-116).
-    const std::shared_ptr<const Histogram> counted = m_frameHistogram ? m_frameHistogram : m_image.histogram;
-    const bool histogramRow = panel && m_image.width > 0 && m_image.error.isEmpty() && counted;
+    const std::shared_ptr<const Histogram> counted = m_frameHistogram && &image == &m_image ? m_frameHistogram : image.histogram;
+    const bool histogramRow = panel && image.width > 0 && image.error.isEmpty() && counted;
     const bool histogram = histogramRow && m_settings.histogram != HistogramMode::Off;
     // The color picker's panel goes between the information panel and the notices (D-115).
     const bool picker = m_pickerOn && m_image.width > 0;
     const QSizeF pickerSize = picker ? m_picker.size() : QSizeF();
     QList<Row> rows;
-    if (panel && !m_image.path.isEmpty()) {
-        const QFileInfo file(m_image.path);
+    if (panel && !image.path.isEmpty()) {
+        const QFileInfo file(image.path);
         // Names are shown without bidi and other format characters, as in the title: a file
         // named "photo\u202Egpj.exe" must not read "photoexe.jpg".
         rows.append({tr("File"), displayFileName(file.fileName())});
         rows.append({tr("Folder"), displayFileName(QDir::toNativeSeparators(file.absolutePath()))});
-        if (const QStringList position = infoBarParts({InfoBarField::Position}); !position.isEmpty())
+        if (const QStringList position = infoBarParts({InfoBarField::Position}); !position.isEmpty() && &image == &m_image)
             rows.append({tr("Position"), position.constFirst()}); // as the information bar writes it (D-58)
-        if (m_image.fileSize >= 0)
-            rows.append({tr("Size"), fileSizeText(m_image.fileSize, locale)});
-        if (m_image.modified.isValid())
-            rows.append({tr("Modified"), locale.toString(m_image.modified, QLocale::ShortFormat)});
+        if (image.fileSize >= 0)
+            rows.append({tr("Size"), fileSizeText(image.fileSize, locale)});
+        if (image.modified.isValid())
+            rows.append({tr("Modified"), locale.toString(image.modified, QLocale::ShortFormat)});
     }
-    if (panel && m_image.width > 0) {
+    if (panel && image.width > 0) {
         //: Megapixels, e.g. "24.0 MP".
-        QString dimensions = QStringLiteral("%1 × %2").arg(locale.toString(m_image.sourceWidth),
-                                                          locale.toString(m_image.sourceHeight))
+        QString dimensions = QStringLiteral("%1 × %2").arg(locale.toString(image.sourceWidth),
+                                                          locale.toString(image.sourceHeight))
                              + dot
-                             + tr("%1 MP").arg(locale.toString(double(m_image.sourceWidth) * m_image.sourceHeight / 1e6,
+                             + tr("%1 MP").arg(locale.toString(double(image.sourceWidth) * image.sourceHeight / 1e6,
                                                                'f', 1));
-        if (m_image.width != m_image.sourceWidth && !m_image.vector) // an SVG is drawn at the size shown (D-94)
+        if (image.width != image.sourceWidth && !image.vector) // an SVG is drawn at the size shown (D-94)
             dimensions += dot + tr("reduced to %1 × %2 for the GPU")
-                                    .arg(locale.toString(m_image.width), locale.toString(m_image.height));
+                                    .arg(locale.toString(image.width), locale.toString(image.height));
         rows.append({tr("Dimensions"), dimensions, true});
         //: Bits per channel of the image file, e.g. "16-bit".
-        QStringList format = {m_image.codec, tr("%1-bit").arg(locale.toString(m_image.sourceBits))};
-        if (m_image.sourceFloat)
+        QStringList format = {image.codec, tr("%1-bit").arg(locale.toString(image.sourceBits))};
+        if (image.sourceFloat)
             format << tr("floating point");
-        if (m_image.hasAlpha)
+        if (image.hasAlpha)
             format << tr("alpha");
         rows.append({tr("Format"), format.join(dot)});
-        if (m_animation) {
+        if (m_animation && &image == &m_image) {
             const int count = m_animation->frameCount();
             //: The frame of an animation on screen, e.g. "frame 3 of 24".
             QString frames = count > 0 ? tr("frame %1 of %2").arg(locale.toString(m_frameIndex + 1), locale.toString(count))
@@ -224,22 +226,22 @@ void ViewerWindow::updateOverlay()
                 frames += dot + tr("paused");
             rows.append({tr("Animation"), frames});
         }
-        if (m_image.orientation > 1) {
+        if (image.orientation > 1) {
             //: The EXIF orientation tag (2 to 8) of the file, already applied to the image.
-            const QString orientation = tr("EXIF %1, applied").arg(locale.toString(m_image.orientation));
+            const QString orientation = tr("EXIF %1, applied").arg(locale.toString(image.orientation));
             rows.append({tr("Orientation"), orientation});
         }
-        rows.append({tr("Color"), m_image.colour.description});
+        rows.append({tr("Color"), image.colour.description});
         //: nits: candela per square metre, the unit of luminance.
         const QString peak = tr("%1× SDR white (≈%2 nits)")
-                                 .arg(locale.toString(double(m_image.maxComponent), 'f', 2),
-                                      locale.toString(double(m_image.maxComponent * color::kSdrReferenceWhiteNits), 'f', 0));
+                                 .arg(locale.toString(double(image.maxComponent), 'f', 2),
+                                      locale.toString(double(image.maxComponent * color::kSdrReferenceWhiteNits), 'f', 0));
         rows.append({tr("Peak"), peak});
         //: Unit after a duration in milliseconds.
-        const QString decoded = tr("%1 ms").arg(locale.toString(m_image.decodeMs, 'f', 0));
+        const QString decoded = tr("%1 ms").arg(locale.toString(image.decodeMs, 'f', 0));
         rows.append({tr("Decoded in"), decoded});
 
-        if (const CameraInfo &camera = m_image.camera; !camera.isEmpty()) {
+        if (const CameraInfo &camera = image.camera; !camera.isEmpty()) {
             // "Canon" and "Canon EOS R5": the model often repeats the make.
             QString body = camera.model;
             if (!camera.make.isEmpty() && !camera.model.startsWith(camera.make, Qt::CaseInsensitive))
@@ -272,9 +274,9 @@ void ViewerWindow::updateOverlay()
     }
     if (panel) {
         QStringList view;
-        if (m_image.width > 0) {
+        if (image.width > 0) {
             //: A zoom percentage, e.g. "100 %"; write the percent sign as your language does.
-            view << tr("%1 %").arg(zoomNumber(shownZoom(), locale));
+            view << tr("%1 %").arg(zoomNumber(percentZoom(), locale));
             if (m_quarterTurns != 0)
                 //: The view is rotated clockwise by this many degrees.
                 view << tr("rotated %1°").arg(locale.toString(m_quarterTurns * 90));
@@ -291,10 +293,14 @@ void ViewerWindow::updateOverlay()
         if (!view.isEmpty())
             rows.append({infoBarFieldName(InfoBarField::Zoom), view.join(dot), true});
         rows.append({tr("Output"), m_renderer.output().description + dot + m_renderer.backendName(), view.isEmpty()});
-        if (m_image.width > 0) {
+        if (image.width > 0) {
             // Whether the image is shown as is, tone mapped or clipped (criteria H4, H6).
             const Renderer::Output &out = m_renderer.output();
-            const color::OutputStage stage = Renderer::stageFor(out, imageFrame());
+            Renderer::Frame frame = imageFrame();
+#ifdef IMAGEVIEWER_COMPARISON
+            fillSecondStage(&frame); // A/B comparison (D-140): one EETF for both, each image its scale
+#endif
+            const color::OutputStage stage = Renderer::stageFor(out, frame, &image != &m_image);
             const double toNits = out.nitsPerUnit;
             const double peakNits = stage.peak * toNits;
             if (stage.sourcePeak > stage.peak) {
@@ -305,11 +311,11 @@ void ViewerWindow::updateOverlay()
                                         locale.toString(color::eetfKneeNits(float(stage.sourcePeak * toNits),
                                                                             float(peakNits)),
                                                         'f', 0));
-                if (m_image.maxComponent * stage.exposure * stage.scale * toNits > color::kPqPeakNits)
+                if (double(image.maxComponent) * stage.exposure * stage.scale * toNits > color::kPqPeakNits)
                     //: nits: candela per square metre, the unit of luminance.
                     line += dot + tr("clipped above %1 nits").arg(locale.toString(double(color::kPqPeakNits), 'f', 0));
                 rows.append({tr("Highlights"), line});
-            } else if (m_image.maxComponent * stage.exposure * stage.scale > stage.peak) {
+            } else if (image.maxComponent * stage.exposure * stage.scale > stage.peak) {
                 rows.append({tr("Highlights"),
                              //: nits: candela per square metre, the unit of luminance.
                              (m_settings.toneMap ? tr("clipped above %1 nits (colors outside the output gamut)")
@@ -527,6 +533,10 @@ void ViewerWindow::updateMessage()
 {
     // An error, in the middle of the window (D-63): the warning sign and, below it, the message
     // in the panels' look (D-49), its lines wrapped and centred.
+#ifdef IMAGEVIEWER_COMPARISON
+    if (updateToggleHint()) // A/B comparison (D-145): the toggle's hint, in its place while no error shows
+        return;
+#endif
     const qreal dpr = devicePixelRatio();
     const QFont font = QGuiApplication::font();
     const QString key = m_error.isEmpty() ? QString()
@@ -643,7 +653,7 @@ QStringList ViewerWindow::infoBarParts(const QList<InfoBarField> &fields, int *n
             break;
         case InfoBarField::Zoom:
             if (hasImage)
-                parts << tr("%1 %").arg(zoomNumber(shownZoom(), locale));
+                parts << tr("%1 %").arg(zoomNumber(percentZoom(), locale));
             break;
         case InfoBarField::ColorSpace:
             if (hasImage)
@@ -745,15 +755,20 @@ QRectF ViewerWindow::infoPanelRect() const
                   QSizeF(m_panelSize));
 }
 
+QRectF ViewerWindow::messageRect() const
+{
+    if (m_messageSize.isEmpty())
+        return {};
+    return QRectF(QPointF(std::round((deviceSize().width() - m_messageSize.width()) / 2.0),
+                          std::round((deviceSize().height() - m_messageSize.height()) / 2.0)),
+                  QSizeF(m_messageSize));
+}
+
 void ViewerWindow::placeOverlays(Renderer::Frame *frame) const
 {
     if (galleryShown())
         frame->overlayRects[Renderer::GalleryLayer] = m_gallery.rect();
-    if (!m_messageSize.isEmpty())
-        frame->overlayRects[Renderer::MessageLayer] =
-            QRectF(QPointF(std::round((deviceSize().width() - m_messageSize.width()) / 2.0),
-                           std::round((deviceSize().height() - m_messageSize.height()) / 2.0)),
-                   QSizeF(m_messageSize));
+    frame->overlayRects[Renderer::MessageLayer] = messageRect();
     frame->overlayRects[Renderer::InfoLayer] = infoPanelRect();
     frame->overlayRects[Renderer::InfoBarLayer] = infoBarRect();
     frame->overlayRects[Renderer::ToolbarLayer] = mainToolbarRect();
@@ -762,11 +777,18 @@ void ViewerWindow::placeOverlays(Renderer::Frame *frame) const
     placePicker(frame); // the color picker's panel, loupe and swatches (D-115)
     frame->overlayRects[Renderer::HistogramMenuLayer] = histogramMenuRect(); // D-117
     frame->overlayRects[Renderer::TooltipLayer] = tipRect(); // over everything (D-116)
-    if (m_hoverZone == Zone::Previous)
-        frame->overlayRects[Renderer::PreviousButtonLayer] = zoneButtonRect(Zone::Previous);
-    else if (m_hoverZone == Zone::Next)
-        frame->overlayRects[Renderer::NextButtonLayer] = zoneButtonRect(Zone::Next);
+    if (m_hoverZone == Zone::Previous || m_hoverZone == Zone::Next) // one at a time: one layer (D-140)
+        frame->overlayRects[Renderer::NavigationButtonLayer] = zoneButtonRect(m_hoverZone);
     placeMagnifier(frame); // under every layer (D-125)
+}
+
+const Image &ViewerWindow::panelImage() const
+{
+#ifdef IMAGEVIEWER_COMPARISON
+    if (m_panelSecond && secondShown()) // A/B comparison (D-140): B under the pointer
+        return m_second;
+#endif
+    return m_image;
 }
 
 QRectF ViewerWindow::infoBarRect() const
@@ -787,11 +809,10 @@ void ViewerWindow::updateNavigationButtons()
     const bool pressed = m_pressZone != Zone::None && m_pressZone == m_hoverZone && !m_pressMoved;
     const QColor disc = pressed ? m_settings.highlightTile(false) : m_settings.panelBackground();
     const QColor ink = m_settings.panelText(Settings::kPanelValueGrey);
-    m_renderer.setOverlay(Renderer::PreviousButtonLayer, m_hoverZone == Zone::Previous
-                                                             ? navigationButton(false, pixels, disc, ink)
-                                                             : QImage());
-    m_renderer.setOverlay(Renderer::NextButtonLayer,
-                          m_hoverZone == Zone::Next ? navigationButton(true, pixels, disc, ink) : QImage());
+    m_renderer.setOverlay(Renderer::NavigationButtonLayer,
+                          m_hoverZone == Zone::Previous || m_hoverZone == Zone::Next
+                              ? navigationButton(m_hoverZone == Zone::Next, pixels, disc, ink)
+                              : QImage());
     requestUpdate();
 }
 

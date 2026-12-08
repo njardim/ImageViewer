@@ -48,6 +48,29 @@ layout(std140, binding = 0) uniform Params {
     // The grid lines (D-132): grid.x the parts the image's width and height are each cut into (< 2: none),
     // grid.y a line's width and grid.z a dash's length, device pixels.
     vec4 grid;
+    // A second image, from the texture `secondTex` (the A/B comparison, D-140). compare.x: 0 none, 1 each
+    // image within its clip, 2 their colour difference within the image's clip; compare.y the second's
+    // output units per working unit (its own scale: PQ content is absolute); compare.z 1: the second drawn
+    // without interpolation; compare.w 1: the color picker's loupe reads the second. secondRect: the second
+    // on screen, device pixels; secondUvMap and secondUvMapY.xy its texture coordinates there, as uvMap and
+    // uvMapY give the image's; secondUvMapY.zw its checkerboard's cells across its texture (0: none).
+    // firstClip and secondClip: where each shows, device pixels (width 0: nowhere). secondSize.xy its
+    // texture's size in texels, secondSize.zw the image's. firstToSecond.xy + u * firstToSecond.zw + v *
+    // firstToSecondY.xy: the second's texture coordinates at the image's (u, v); firstToSecondY.z 1: both on
+    // one grid, texel for texel. divider.x the divider's centre (device pixels, < 0: none), divider.y its
+    // width, divider.z its round handle's radius (0: none), divider.w the handle's centre's y; dividerLook.x
+    // its grey (sRGB-encoded), dividerLook.y its opacity, dividerLook.z the width of the dark line beside it.
+    vec4 compare;
+    vec4 secondRect;
+    vec4 secondUvMap;
+    vec4 secondUvMapY;
+    vec4 firstClip;
+    vec4 secondClip;
+    vec4 secondSize;
+    vec4 firstToSecond;
+    vec4 firstToSecondY;
+    vec4 divider;
+    vec4 dividerLook;
 };
 
 layout(binding = 1) uniform sampler2D tex; // the image
@@ -64,6 +87,7 @@ layout(binding = 11) uniform sampler2D overlay9;
 layout(binding = 12) uniform sampler2D overlay10;
 layout(binding = 13) uniform sampler2D overlay11;
 layout(binding = 14) uniform sampler2D detail; // the zoom's detail: part of the image drawn again at the scale shown
+layout(binding = 15) uniform sampler2D secondTex; // a second image (the A/B comparison, D-140)
 
 const int MODE_SDR = 0;
 const int MODE_SCRGB = 1;
@@ -108,12 +132,13 @@ const mat3 BT2020_TO_BT709 = mat3(1.6604910, -0.1245505, -0.0181507,
                                   -0.5876411, 1.1328999, -0.1005789,
                                   -0.0728499, -0.0083494, 1.1187296);
 
-// A texel of the image (premultiplied) shown over `under`: linear, output units, before the encoding.
-vec3 shade(vec4 texel, vec3 under)
+// A texel of an image (premultiplied) shown over `under`: linear, output units, before the encoding;
+// `scale` the image's output units per working unit (the second image has its own, D-140).
+vec3 shadeAt(vec4 texel, vec3 under, float scale)
 {
     float alpha = texel.a;
     vec3 rgb = alpha > 0.0 ? texel.rgb / alpha : vec3(0.0);
-    rgb *= adjust.x * adjust.y;
+    rgb *= adjust.x * scale;
 
     float peak = adjust.z;
     bool altered;
@@ -147,6 +172,12 @@ vec3 shade(vec4 texel, vec3 under)
 
     // Composite in linear light, so alpha means the same in every output encoding (F6).
     return rgb * alpha + under * (1.0 - alpha);
+}
+
+// A texel of the image (premultiplied) shown over `under`: linear, output units, before the encoding.
+vec3 shade(vec4 texel, vec3 under)
+{
+    return shadeAt(texel, under, adjust.y);
 }
 
 // What the image shows at texture coordinates `uv`: linear, output units, before the encoding.
@@ -185,12 +216,14 @@ vec3 pickerChecks(vec2 p)
 }
 
 // One texel at its centre, unfiltered and from the full-size level (textureLod: these pixels are
-// not the image's own neighbours), over the checks; the checks alone outside the image.
+// not the image's own neighbours), over the checks; the checks alone outside the image. The second
+// image's while the loupe reads it (D-140).
 vec3 pickerTexel(vec2 uv, vec3 under)
 {
-    vec4 texel = textureLod(tex, uv, 0.0);
+    bool second = compare.w > 0.5;
+    vec4 texel = second ? textureLod(secondTex, uv, 0.0) : textureLod(tex, uv, 0.0);
     bool inside = all(greaterThanEqual(uv, vec2(0.0))) && all(lessThan(uv, vec2(1.0)));
-    return inside ? shade(texel, under) : under;
+    return inside ? shadeAt(texel, under, second ? compare.y : adjust.y) : under;
 }
 
 // The color picker's loupe and swatches at `p`; alpha 0 outside them.
@@ -221,37 +254,204 @@ float onCut(float x, float start, float length, float parts, float width)
     return x >= first && x < first + width ? 1.0 : 0.0;
 }
 
-// The grid lines (D-132) over the image at `p` (a pixel centre): dashes of grid.z pixels, white and black
-// in turn from the image's top (a column) or left edge (a row), as the interface draws them (white at SDR
-// white); a column where both cross.
-vec3 gridded(vec2 p, vec3 rgb)
+// The grid lines (D-132) over the image at `p` (a pixel centre), which lies at `rect` (the second image
+// at its own, D-140): dashes of grid.z pixels, white and black in turn from the image's top (a column) or
+// left edge (a row), as the interface draws them (white at SDR white); a column where both cross.
+vec3 gridded(vec2 p, vec3 rgb, vec4 rect)
 {
-    if (grid.x < 2.0 || !within(p, imageRect))
+    if (grid.x < 2.0 || !within(p, rect))
         return rgb;
     float along;
-    if (onCut(p.x, imageRect.x, imageRect.z, grid.x, grid.y) > 0.5)
-        along = p.y - imageRect.y;
-    else if (onCut(p.y, imageRect.y, imageRect.w, grid.x, grid.y) > 0.5)
-        along = p.x - imageRect.x;
+    if (onCut(p.x, rect.x, rect.z, grid.x, grid.y) > 0.5)
+        along = p.y - rect.y;
+    else if (onCut(p.y, rect.y, rect.w, grid.x, grid.y) > 0.5)
+        along = p.x - rect.x;
     else
         return rgb;
     float white = mod(floor(along / grid.z), 2.0) < 1.0 ? 1.0 : 0.0;
     return overUi(rgb, vec4(vec3(white), 1.0), true);
 }
 
-// The image, or the window's background beyond it, as the view shows it at `p` (device pixels), the
-// grid lines over the image.
-vec3 viewAt(vec2 p)
-{
-    vec2 d = p - imageRect.xy;
-    vec3 rgb = displayed(uvMap.xy + d.x * uvMap.zw + d.y * uvMapY.xy);
-    return within(p, imageRect) ? gridded(p, rgb) : outside.rgb;
-}
-
 // Coverage of the band from radius a to b at the distance r, its edges antialiased over a pixel.
 float band(float r, float a, float b)
 {
     return clamp(r - a + 0.5, 0.0, 1.0) * clamp(b - r + 0.5, 0.0, 1.0);
+}
+
+// What the second image shows at its texture coordinates `uv` (the A/B comparison, D-140), as displayed()
+// for the image: without interpolation, its texel's centre from the full-size level.
+vec3 secondDisplayed(vec2 uv)
+{
+    vec2 size = max(secondSize.xy, vec2(1.0));
+    vec4 texel = texture(secondTex, uv); // read on every pixel, so its mipmaps get well-defined derivatives
+    if (compare.z > 0.5)
+        texel = textureLod(secondTex, (floor(uv * size) + 0.5) / size, 0.0);
+    vec3 under = background.rgb;
+    if (secondUvMapY.z > 0.0) {
+        vec2 cell = floor(uv * secondUvMapY.zw);
+        if (mod(cell.x + cell.y, 2.0) >= 1.0)
+            under = checkerColour.rgb;
+    }
+    return shadeAt(texel, under, compare.y);
+}
+
+// ICtCp (ITU-R BT.2100) of linear BT.709 `rgb` in working units (1.0 = 203 cd/m², ITU-R BT.2408), with T
+// and P as ITU-R BT.2124 scales them (T = Ct / 2): Comparison::deltaEItp()'s terms, in lockstep.
+vec3 itp(vec3 rgb)
+{
+    vec3 nits = max(BT709_TO_BT2020 * rgb, vec3(0.0)) * 203.0;
+    vec3 lms = vec3(dot(vec3(1688.0, 2146.0, 262.0), nits), dot(vec3(683.0, 2951.0, 462.0), nits),
+                    dot(vec3(99.0, 309.0, 3688.0), nits)) / 4096.0;
+    vec3 e = pqEncode(lms);
+    return vec3(0.5 * e.x + 0.5 * e.y, 0.5 * (6610.0 * e.x - 13613.0 * e.y + 7003.0 * e.z) / 4096.0,
+                (17933.0 * e.x - 17390.0 * e.y - 543.0 * e.z) / 4096.0);
+}
+
+// The colour of a difference's band, sRGB-encoded: Comparison::bandColour(Comparison::band()), in lockstep.
+vec3 bandColour(float deltaE)
+{
+    if (deltaE < 1.0)
+        return vec3(58.0) / 255.0;
+    if (deltaE < 2.0)
+        return vec3(48.0, 96.0, 192.0) / 255.0;
+    if (deltaE < 4.0)
+        return vec3(31.0, 158.0, 137.0) / 255.0;
+    if (deltaE < 8.0)
+        return vec3(110.0, 206.0, 88.0) / 255.0;
+    if (deltaE < 16.0)
+        return vec3(253.0, 231.0, 37.0) / 255.0;
+    return vec3(232.0, 56.0, 46.0) / 255.0; // and anything that is not a number
+}
+
+// The colour difference at `p` (D-140): the image's texel there, at its centre and from the full-size
+// level, against the second at the same place (at its texel's centre when both lie on one grid, else
+// interpolated: resampled to the image's grid), as ΔE_ITP (ITU-R BT.2124) on the content, premultiplied
+// (over black), before exposure and the output stage; shown in its band's colour as the interface's colours
+// are, at SDR white: black where the two hold the same values. The background where the second has none.
+vec3 differenceAt(vec2 p)
+{
+    vec2 d = p - imageRect.xy;
+    vec2 uv = uvMap.xy + d.x * uvMap.zw + d.y * uvMapY.xy;
+    vec2 size = max(secondSize.zw, vec2(1.0));
+    vec2 centre = (floor(uv * size) + 0.5) / size;
+    vec2 uvB = firstToSecond.xy + centre.x * firstToSecond.zw + centre.y * firstToSecondY.xy;
+    vec2 sizeB = max(secondSize.xy, vec2(1.0));
+    if (firstToSecondY.z > 0.5)
+        uvB = (floor(uvB * sizeB) + 0.5) / sizeB;
+    vec4 a = textureLod(tex, centre, 0.0);
+    vec4 b = textureLod(secondTex, uvB, 0.0);
+    if (!(all(greaterThanEqual(uvB, vec2(0.0))) && all(lessThan(uvB, vec2(1.0)))))
+        return outside.rgb;
+    vec3 colour = vec3(0.0);
+    if (any(notEqual(a.rgb, b.rgb))) {
+        vec3 x = itp(a.rgb), y = itp(b.rgb);
+        colour = bandColour(720.0 * length(x - y));
+    }
+    return overUi(vec3(0.0), vec4(colour, 1.0), true);
+}
+
+// The divider between the two images (D-140) over `rgb` at `p` (a pixel centre): a line in the interface's
+// grey with a dark line on either side, and its round handle, the same grey, outlined, with two dark arrows.
+vec3 divided(vec2 p, vec3 rgb)
+{
+    if (divider.x < 0.0)
+        return rgb;
+    float dx = abs(p.x - divider.x), halfWidth = 0.5 * divider.y;
+    if (dx < halfWidth + dividerLook.z)
+        rgb = overUi(rgb, dx < halfWidth ? vec4(vec3(dividerLook.x), 1.0) * dividerLook.y : vec4(0.0, 0.0, 0.0, 0.6), true);
+    if (divider.z <= 0.0)
+        return rgb;
+    vec2 q = p - divider.xw;
+    float r = length(q), radius = divider.z;
+    if (r > radius + dividerLook.z + 1.0)
+        return rgb;
+    rgb = overUi(rgb, vec4(0.0, 0.0, 0.0, 0.6 * band(r, radius, radius + dividerLook.z)), true);
+    float disc = clamp(radius - r + 0.5, 0.0, 1.0) * dividerLook.y;
+    rgb = overUi(rgb, vec4(vec3(dividerLook.x * disc), disc), true);
+    // An arrow to each side: a right-angled triangle from 0.2 to 0.6 of the radius out, as tall as long.
+    float along = abs(q.x) - 0.2 * radius, reach = 0.4 * radius;
+    float inside = min(along, (reach - along - abs(q.y)) * 0.70710678);
+    float arrow = clamp(inside + 0.5, 0.0, 1.0);
+    return overUi(rgb, vec4(0.0, 0.0, 0.0, 0.75 * arrow), true);
+}
+
+// The two images at `p` (the A/B comparison, D-140): the second where it lies within its clip, else the
+// image where it lies within its own, else the window's background; or, for the difference, their colour
+// difference within the image's clip; the grid lines over each image, the divider over both.
+vec3 compared(vec2 p)
+{
+    // Both textures are read on every pixel (their mipmaps' derivatives); the clips choose.
+    vec2 d = p - imageRect.xy;
+    vec3 first = displayed(uvMap.xy + d.x * uvMap.zw + d.y * uvMapY.xy);
+    vec2 e = p - secondRect.xy;
+    vec3 other = secondDisplayed(secondUvMap.xy + e.x * secondUvMap.zw + e.y * secondUvMapY.xy);
+    vec3 rgb = outside.rgb;
+    if (compare.x > 1.5) {
+        if (within(p, firstClip) && within(p, imageRect))
+            rgb = gridded(p, differenceAt(p), imageRect);
+    } else if (within(p, secondClip) && within(p, secondRect)) {
+        rgb = gridded(p, other, secondRect);
+    } else if (within(p, firstClip) && within(p, imageRect)) {
+        rgb = gridded(p, first, imageRect);
+    }
+    return divided(p, rgb);
+}
+
+// The image, or the window's background beyond it, as the view shows it at `p` (device pixels), the
+// grid lines over the image; the two images while they are compared (D-140).
+vec3 viewAt(vec2 p)
+{
+    if (compare.x > 0.5)
+        return compared(p);
+    vec2 d = p - imageRect.xy;
+    vec3 rgb = displayed(uvMap.xy + d.x * uvMap.zw + d.y * uvMapY.xy);
+    return within(p, imageRect) ? gridded(p, rgb, imageRect) : outside.rgb;
+}
+
+// What the magnifier shows at `q`, the point of the view it enlarges: each texel a square (its centre, from
+// the full-size level: these pixels are not the view's neighbours), or the zoom's detail where it covers
+// that point (D-126), through the image's output stage.
+vec3 lensView(vec2 q)
+{
+    vec2 dq = q - imageRect.xy;
+    vec2 uv = uvMap.xy + dq.x * uvMap.zw + dq.y * uvMapY.xy;
+    vec2 size = max(lensTexture.xy, vec2(1.0));
+    vec2 texel = (floor(uv * size) + 0.5) / size;
+    vec3 under = background.rgb;
+    if (checker.z > 0.5) {
+        vec2 cell = floor(texel * checker.xy);
+        if (mod(cell.x + cell.y, 2.0) >= 1.0)
+            under = checkerColour.rgb;
+    }
+    vec2 duv = (uv - detailRect.xy) / max(detailRect.zw, vec2(1e-9));
+    bool fine = detailRect.z > 0.0 && all(greaterThanEqual(duv, vec2(0.0))) && all(lessThanEqual(duv, vec2(1.0)));
+    vec2 detailSize = max(lensTexture.zw, vec2(1.0));
+    vec2 detailTexel = (floor(duv * detailSize) + 0.5) / detailSize;
+    vec4 seen = fine ? textureLod(detail, detailTexel, 0.0) : textureLod(tex, texel, 0.0);
+    return within(q, imageRect) ? shade(seen, under) : outside.rgb;
+}
+
+// The same while two images are compared (D-140): the image whose clip holds the lens's centre, as the view
+// shows it there (beyond its rectangle, the window's background; never the other image, hidden there), the
+// second's texels squares as the image's; or their difference, already one colour per texel of the image.
+vec3 lensCompared(vec2 q)
+{
+    if (compare.x > 1.5)
+        return within(q, imageRect) ? differenceAt(q) : outside.rgb;
+    if (!within(lens.xy, secondClip))
+        return within(lens.xy, firstClip) ? lensView(q) : outside.rgb;
+    vec2 e = q - secondRect.xy;
+    vec2 uv = secondUvMap.xy + e.x * secondUvMap.zw + e.y * secondUvMapY.xy;
+    vec2 size = max(secondSize.xy, vec2(1.0));
+    vec2 texel = (floor(uv * size) + 0.5) / size;
+    vec3 under = background.rgb;
+    if (secondUvMapY.z > 0.0) {
+        vec2 cell = floor(texel * secondUvMapY.zw);
+        if (mod(cell.x + cell.y, 2.0) >= 1.0)
+            under = checkerColour.rgb;
+    }
+    vec4 seen = textureLod(secondTex, texel, 0.0);
+    return within(q, secondRect) ? shadeAt(seen, under, compare.y) : outside.rgb;
 }
 
 // The magnifier (D-125) at `p` over `rgb`, what the view shows there: within the lens, the point of
@@ -269,22 +469,7 @@ vec3 lensed(vec2 p, vec3 rgb)
     if (r > lens.z + lensRing.w + 1.0)
         return rgb;
     vec2 q = lens.xy + d / lens.w;
-    vec2 dq = q - imageRect.xy;
-    vec2 uv = uvMap.xy + dq.x * uvMap.zw + dq.y * uvMapY.xy;
-    vec2 size = max(lensTexture.xy, vec2(1.0));
-    vec2 texel = (floor(uv * size) + 0.5) / size;
-    vec3 under = background.rgb;
-    if (checker.z > 0.5) {
-        vec2 cell = floor(texel * checker.xy);
-        if (mod(cell.x + cell.y, 2.0) >= 1.0)
-            under = checkerColour.rgb;
-    }
-    vec2 duv = (uv - detailRect.xy) / max(detailRect.zw, vec2(1e-9));
-    bool fine = detailRect.z > 0.0 && all(greaterThanEqual(duv, vec2(0.0))) && all(lessThanEqual(duv, vec2(1.0)));
-    vec2 detailSize = max(lensTexture.zw, vec2(1.0));
-    vec2 detailTexel = (floor(duv * detailSize) + 0.5) / detailSize;
-    vec4 seen = fine ? textureLod(detail, detailTexel, 0.0) : textureLod(tex, texel, 0.0);
-    vec3 inner = within(q, imageRect) ? shade(seen, under) : outside.rgb;
+    vec3 inner = compare.x > 0.5 ? lensCompared(q) : lensView(q);
     rgb = mix(rgb, inner, clamp(lens.z - r + 0.5, 0.0, 1.0));
     rgb = overUi(rgb, vec4(0.0, 0.0, 0.0, 0.6 * band(r, lens.z, lens.z + lensRing.w)), true);
     float ring = band(r, lens.z - lensRing.x, lens.z) * lensRing.z;
@@ -314,11 +499,12 @@ void main()
 {
     vec2 p = vec2(gl_FragCoord.x, modes.w != 0 ? uvMapY.z - gl_FragCoord.y : gl_FragCoord.y);
     if (v_texcoord.x > -0.5) { // the image quad: coordinates in [0, 1]
-        fragColor = vec4(encodeOutput(gridded(p, displayed(v_texcoord))), 1.0);
+        fragColor = vec4(encodeOutput(gridded(p, displayed(v_texcoord), imageRect)), 1.0);
         return;
     }
     // Overlay quad number `layer` (its texture coordinates carry -1 - layer); after the twelve layers,
-    // the magnifier's quad (D-125), drawn over the image and under every layer.
+    // the magnifier's quad (D-125), drawn over the image and under every layer, and, while two images are
+    // compared, the window's quad that draws them in place of the image quad (D-140).
     int layer = int(-v_texcoord.x + 0.5) - 1;
     // Every texture is read on every pixel of the quad (the same branch for all of them, so the
     // image's mipmaps get well-defined derivatives); the rectangles choose what counts.

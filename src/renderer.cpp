@@ -124,7 +124,7 @@ Renderer::Output Renderer::pqOutput(float whiteNits, float peakNits)
     return out;
 }
 
-color::OutputStage Renderer::stageFor(const Output &output, const Frame &frame)
+color::OutputStage Renderer::stageFor(const Output &output, const Frame &frame, bool second)
 {
     color::OutputStage s;
     s.encoding = output.mode;
@@ -136,8 +136,16 @@ color::OutputStage Renderer::stageFor(const Output &output, const Frame &frame)
     // Tone mapping only when the content's luminance exceeds the output: SDR content with
     // wide-gamut components above 1.0 is a gamut matter, not a luminance one, and stays untouched.
     const float k = s.exposure * s.scale;
-    if (frame.toneMap && frame.contentLuminancePeak * k > s.peak) // PQ, hence the EETF, ends at 10 000 nits
-        s.sourcePeak = std::min(frame.contentPeak * k, color::kPqPeakNits / s.nitsPerUnit);
+    float luminancePeak = frame.contentLuminancePeak * k, peak = frame.contentPeak * k;
+    if (frame.second) { // two images compared: one EETF for both, from the brighter (D-140)
+        const float secondScale = frame.secondAbsoluteLuminance ? output.absoluteScale : output.scale;
+        luminancePeak = std::max(luminancePeak, frame.secondContentLuminancePeak * s.exposure * secondScale);
+        peak = std::max(peak, frame.secondContentPeak * s.exposure * secondScale);
+        if (second)
+            s.scale = secondScale;
+    }
+    if (frame.toneMap && luminancePeak > s.peak) // PQ, hence the EETF, ends at 10 000 nits
+        s.sourcePeak = std::min(peak, color::kPqPeakNits / s.nitsPerUnit);
     for (int c = 0; c < 3; ++c) // the UI grey sits relative to SDR white, like the overlay layers
         s.background[c] = color::srgbToLinear(frame.background[c]) * output.scale;
     return s;
@@ -164,6 +172,7 @@ void Renderer::releaseResources()
     drop(m_imageBindingsNearest);
     drop(m_imageTexture);
     drop(m_detailTexture);
+    drop(m_secondTexture);
     drop(m_placeholderTexture);
     m_boundImage = nullptr;
     for (OverlaySlot &slot : m_overlays) {
@@ -180,7 +189,8 @@ void Renderer::releaseResources()
     m_fallbackSurface.reset();
     m_pendingPixels = {};
     m_pendingDetail = {};
-    m_imagePending = m_detailPending = m_uploadInFlight = m_hasImage = false;
+    m_pendingSecond = {};
+    m_imagePending = m_detailPending = m_secondPending = m_uploadInFlight = m_hasImage = false;
     m_outputDirty = true;
 }
 
@@ -491,6 +501,28 @@ void Renderer::clearDetail()
     }
 }
 
+void Renderer::setSecondImage(std::shared_ptr<const std::vector<qfloat16>> pixels, QSize size)
+{
+    m_pendingSecond = std::move(pixels);
+    m_pendingSecondSize = size;
+    m_secondPending = true;
+}
+
+void Renderer::clearSecondImage()
+{
+    m_pendingSecond = {};
+    m_secondPending = false;
+    if (m_secondTexture) { // the GPU memory back now
+        discard(m_secondTexture);
+        bindImageTexture(m_boundImage);
+    }
+}
+
+bool Renderer::takeSecondImageUploadFailure()
+{
+    return std::exchange(m_secondUploadFailed, false);
+}
+
 void Renderer::setFrame(std::shared_ptr<const std::vector<qfloat16>> pixels, QSize size)
 {
     const bool replacesImage = m_imagePending && !m_frameUpdate; // a new image still waits: keep its path
@@ -595,6 +627,28 @@ QRhiResourceUpdateBatch *Renderer::takeUpdates()
         bindImageTexture(m_boundImage);
     }
 
+    if (m_secondPending) {
+        // As a new image (D-140): the old texture goes first, a fresh object takes the pixels.
+        m_secondPending = false;
+        if (m_secondTexture)
+            discard(m_secondTexture);
+        QRhiTexture *texture = m_rhi->newTexture(QRhiTexture::RGBA16F, m_pendingSecondSize, 1,
+                                                 QRhiTexture::MipMapped | QRhiTexture::UsedWithGenerateMips);
+        const std::size_t expected = rgbaValues(m_pendingSecondSize);
+        if (m_pendingSecond && m_pendingSecond->size() == expected && expected > 0 && texture->create()) {
+            updates->uploadTexture(texture, firstLevel(*m_pendingSecond));
+            updates->generateMips(texture);
+            m_secondTexture = texture;
+            m_uploadInFlight = true; // m_pendingSecond stays alive until the frame has ended
+        } else {
+            qCWarning(lcRender) << "cannot create a texture of" << m_pendingSecondSize << "for the second image";
+            delete texture;
+            m_secondUploadFailed = true;
+            m_pendingSecond = {};
+        }
+        bindImageTexture(m_boundImage);
+    }
+
     bool newOverlayTexture = false;
     for (OverlaySlot &slot : m_overlays) {
         if (!slot.isPending)
@@ -633,6 +687,8 @@ void Renderer::bindImageTexture(QRhiTexture *texture)
                                                                       m_nearestSampler)); // sampled 1:1
         bindings.append(QRhiShaderResourceBinding::sampledTexture(
             2 + OverlayLayerCount, fragment, m_detailTexture ? m_detailTexture : m_placeholderTexture, m_detailSampler));
+        bindings.append(QRhiShaderResourceBinding::sampledTexture( // the second image (D-140)
+            3 + OverlayLayerCount, fragment, m_secondTexture ? m_secondTexture : m_placeholderTexture, m_linearSampler));
         srb->setBindings(bindings.cbegin(), bindings.cend());
         srb->create();
     }
@@ -674,6 +730,7 @@ Renderer::RenderResult Renderer::render(const Frame &frame)
     if (m_uploadInFlight) { // the upload has been submitted; the pixels are no longer needed
         m_pendingPixels = {};
         m_pendingDetail = {};
+        m_pendingSecond = {};
         m_uploadInFlight = false;
     }
     return result == QRhi::FrameOpDeviceLost ? RenderResult::DeviceLost : RenderResult::Done;

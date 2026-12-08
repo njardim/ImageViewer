@@ -31,6 +31,17 @@ layout(std140, binding = 0) uniform Params {
     vec4 lensRing;
     vec4 lensTexture;
     vec4 grid;           // the grid lines: see image.frag
+    vec4 compare;        // a second image (the A/B comparison): see image.frag
+    vec4 secondRect;
+    vec4 secondUvMap;
+    vec4 secondUvMapY;
+    vec4 firstClip;
+    vec4 secondClip;
+    vec4 secondSize;
+    vec4 firstToSecond;
+    vec4 firstToSecondY;
+    vec4 divider;
+    vec4 dividerLook;
 };
 
 out gl_PerVertex { vec4 gl_Position; };

@@ -67,10 +67,10 @@ bool decodeWithQt(const QString &path, const Format *format, qint64 maxPixels, D
     reader.setFileName(path);
     reader.setFormat((suffixes.contains(suffix) ? suffix : suffixes.constFirst()).toLatin1());
     reader.setAutoDetectImageFormat(false);
-    if (const QSize size = reader.size(); maxPixels > 0 && size.isValid() && qint64(size.width()) * size.height() > maxPixels) {
-        out->overLimit = true;
+    // The limits, and this decode's memory reserved among the others' (D-111), before Qt allocates the
+    // image, where the plugin reads its size from the header.
+    if (const QSize size = reader.size(); size.isValid() && !checkDimensions(size.width(), size.height(), 4, 16, maxPixels, out, error))
         return false;
-    }
     reader.setAutoTransform(true); // orientation is applied by Qt
     QImage image = reader.read();
     if (image.isNull()) {

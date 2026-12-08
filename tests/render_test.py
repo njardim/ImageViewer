@@ -9,7 +9,8 @@ checks two things:
      output peak, monotonic, content peak lands on the output peak, hue kept
      by the tone mapping (D-15), and plain clipping when tone mapping is off.
 The backend that actually rendered must be the one requested. It also runs
-`ImageViewer --panel-check` in each output: the information panels' contrast (D-49).
+`ImageViewer --panel-check` in each output: the information panels' contrast (D-49), and the A/B
+comparison's modes against the CPU's reference (`--compare`, D-140).
 
 PQ and HLG files (H1, H2; D-65): ramps in PNG (cICP), JPEG XL and AVIF from tests/hdr_corpus.py
 are decoded and drawn on an extended-range output that neither clips nor maps them (H1: the
@@ -444,6 +445,52 @@ try:
             reference = over_black(np.asarray(Image.open(os.path.join(data_dir, "IV_claude_v5_mix_v1.chromium.png")).convert("RGBA")))
             against("owner's artwork", small, reference, 4.0, 2.0)
 
+    # The A/B comparison (D-140): A and B of one size in each mode, swapped or not, against the CPU's
+    # reference (`--compare`: A's or B's output stage, each at its own scale with the EETF shared; ΔE_ITP's
+    # band colours, Comparison::bandColour()); then A relative and B absolute (PQ) on an scRGB output, where
+    # their scales differ. A build without the module (IMAGEVIEWER_COMPARISON off) has no `--compare`.
+    help_text = subprocess.run([exe, "--help"], env=dict(env, QT_QPA_PLATFORM="offscreen"), capture_output=True,
+                               text=True, encoding="utf-8", errors="replace", timeout=120).stdout
+    compare_cases = 0
+    if "--compare" not in help_text:
+        print("--- A/B comparison: not in this build (IMAGEVIEWER_COMPARISON off)")
+    else:
+        rng = np.random.default_rng(140)
+        first = np.geomspace(1e-3, 30.0, 64 * 48 * 3).reshape(48, 64, 3)
+        second = first * (1.0 + rng.normal(0.0, 0.03, first.shape))
+        second[:10] = first[:10]  # equal rows: the difference's black
+        first_path, second_path = os.path.join(work, "compare-a.pfm"), os.path.join(work, "compare-b.pfm")
+        write_pfm(first_path, first)
+        write_pfm(second_path, second)
+        pairs = [(first_path, second_path, ("sdr", ["--output", "sdr"]), ("pq", ["--output", "pq", "--peak", "1000"]))]
+        # B absolute: a PQ ramp, A the same light as relative values (when this build reads the PNG's cICP).
+        pq_png = pngs["pq"]
+        info = subprocess.run([exe, "--info", pq_png], env=dict(env, QT_QPA_PLATFORM="offscreen"), capture_output=True,
+                              text=True, encoding="utf-8", errors="replace", timeout=120).stdout
+        if re.search(r"^colour:.*PQ", info, re.MULTILINE):
+            light = hdr.reference_nits("pq", hdr.codes(16), 16) @ np.linalg.inv(hdr.BT709_TO_BT2020).T
+            relative_path = os.path.join(work, "compare-relative.pfm")
+            write_pfm(relative_path, light / hdr.REFERENCE_WHITE_NITS * 1.01)
+            pairs.append((relative_path, pq_png, ("scrgb", ["--output", "scrgb", "--white", "240", "--peak", "600"])))
+        elif os.environ.get("CI"):
+            failures.append(f"A/B comparison: {os.path.basename(pq_png)} not read as PQ")
+        for a_path, b_path, *outputs in pairs:
+            for mode in ("wipe", "toggle", "side", "difference"):
+                for swap in ([], ["--compare-swap"]):
+                    for output_name, args in outputs:
+                        run = subprocess.run([exe, "--render", a_path, "--compare", b_path, "--compare-mode", mode,
+                                              *swap, *args], env=env, capture_output=True, text=True,
+                                             encoding="utf-8", errors="replace", timeout=120)
+                        label = f"{os.path.basename(b_path)} {mode}{' swapped' if swap else ''} {output_name}"
+                        last = run.stdout.strip().splitlines()
+                        print(f"--- {rhi} A/B {label}: {last[-1] if last else run.stderr.strip()[-300:]}")
+                        compare_cases += 1
+                        if run.returncode != 0:
+                            failures.append(f"A/B {label}: exit {run.returncode} {run.stdout.strip()[-300:]} "
+                                            f"{run.stderr.strip()[-300:]}")
+                        elif "differing 0 px" in run.stdout and mode == "difference":
+                            failures.append(f"A/B {label}: no pixel differs")
+
     # The information panels (D-49): their background darkens SDR white as in SDR in every
     # output, their labels keep 4.5:1 against it, and against their outline over the brightest
     # content the output shows (the harness measures and judges; exit 3 is a failed check).
@@ -461,5 +508,5 @@ finally:
 if failures:
     print("FAIL\n  " + "\n  ".join(failures))
     sys.exit(1)
-print(f"{rhi}: all {len(CASES)} output-stage cases, the wide-gamut case, the PQ/HLG files"
+print(f"{rhi}: all {len(CASES)} output-stage cases, the wide-gamut case, the PQ/HLG files, {compare_cases} A/B cases"
       + (" and the SVG cases pass" if svg_renderer else " pass (SVG skipped)"))

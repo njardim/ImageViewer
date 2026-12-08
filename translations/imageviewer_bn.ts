@@ -265,6 +265,11 @@
         <translation>চালু হওয়ার সময় শেষ ছবিটি আবার খুলুন</translation>
     </message>
     <message>
+        <source>Show how to switch between A and B when Toggle A/B starts</source>
+        <extracomment>&quot;Toggle A/B&quot; is the A/B comparison&apos;s mode, named as in its menu.</extracomment>
+        <translation>A/B পালাক্রমে শুরু হলে A ও B-এর মধ্যে কীভাবে বদলাবেন তা দেখান</translation>
+    </message>
+    <message>
         <source>General</source>
         <translation>সাধারণ</translation>
     </message>
@@ -1769,6 +1774,76 @@
         <source>Copied: %1</source>
         <extracomment>A notice: a color picker&apos;s value was copied, e.g. &quot;Copied: #F79134&quot;.</extracomment>
         <translation>কপি হয়েছে: %1</translation>
+    </message>
+    <message>
+        <source>A/B Comparison</source>
+        <extracomment>The A/B comparison&apos;s menu and toolbar button: the image open (A) beside another (B).</extracomment>
+        <translation>A/B তুলনা</translation>
+    </message>
+    <message>
+        <source>Show Comparison</source>
+        <extracomment>Turns the A/B comparison on and off.</extracomment>
+        <translation>তুলনা দেখান</translation>
+    </message>
+    <message>
+        <source>Wipe</source>
+        <extracomment>The A/B comparison&apos;s mode: a divider dragged across the image, A on one side, B on the other.</extracomment>
+        <translation>বিভাজক</translation>
+    </message>
+    <message>
+        <source>Toggle A/B</source>
+        <extracomment>The A/B comparison&apos;s mode: A and B in the same place, one at a time, a click or a key showing the other.</extracomment>
+        <translation>A/B পালাক্রমে</translation>
+    </message>
+    <message>
+        <source>Side by Side</source>
+        <extracomment>The A/B comparison&apos;s mode: A and B each in one half of the window.</extracomment>
+        <translation>পাশাপাশি</translation>
+    </message>
+    <message>
+        <source>Difference</source>
+        <extracomment>The A/B comparison&apos;s mode: a map of the colour difference between A and B.</extracomment>
+        <translation>পার্থক্য</translation>
+    </message>
+    <message>
+        <source>Load Image A…</source>
+        <translation>ছবি A লোড করুন…</translation>
+    </message>
+    <message>
+        <source>Load Image B…</source>
+        <translation>ছবি B লোড করুন…</translation>
+    </message>
+    <message>
+        <source>Swap A and B</source>
+        <translation>A ও B অদলবদল করুন</translation>
+    </message>
+    <message>
+        <source>Load Image B</source>
+        <translation>ছবি B লোড করুন</translation>
+    </message>
+    <message>
+        <source>Load Image A</source>
+        <translation>ছবি A লোড করুন</translation>
+    </message>
+    <message>
+        <source>no image with this name</source>
+        <extracomment>The A/B comparison&apos;s label when the image open (A) has no image B of its name.</extracomment>
+        <translation>এই নামে কোনো ছবি নেই</translation>
+    </message>
+    <message>
+        <source>Mouse click to toggle between images A and B.</source>
+        <extracomment>The A/B comparison&apos;s hint when Toggle A/B starts, the command having no key.</extracomment>
+        <translation>A ও B ছবির মধ্যে পালাক্রমে দেখতে মাউস ক্লিক করুন।</translation>
+    </message>
+    <message>
+        <source>Mouse click or %1 to toggle between images A and B.</source>
+        <extracomment>The A/B comparison&apos;s hint when Toggle A/B starts. %1 is a key, as in &quot;Shift+A&quot;.</extracomment>
+        <translation>A ও B ছবির মধ্যে পালাক্রমে দেখতে মাউস ক্লিক করুন বা %1 চাপুন।</translation>
+    </message>
+    <message>
+        <source>Don&apos;t show again</source>
+        <extracomment>Under the A/B comparison&apos;s hint: ticked, the hint is not shown again (Settings → General turns it on again).</extracomment>
+        <translation>আর দেখাবেন না</translation>
     </message>
 </context>
 </TS>

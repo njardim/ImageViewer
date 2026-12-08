@@ -97,12 +97,48 @@ void ViewerWindow::goTo(int index, int direction)
     startLoading(index);
 }
 
+bool ViewerWindow::canStep(int delta) const
+{
+#ifdef IMAGEVIEWER_COMPARISON
+    if (comparingReference()) // A/B comparison (D-142): the arrows move a B that stays, and A stays
+        return secondHasNeighbour(delta);
+#endif
+    return hasNeighbour(delta);
+}
+
+bool ViewerWindow::hasOtherImages() const
+{
+#ifdef IMAGEVIEWER_COMPARISON
+    if (comparingReference()) // A/B comparison (D-142)
+        return hasOtherSecond();
+#endif
+    return m_files.size() > 1;
+}
+
+void ViewerWindow::goToEnd(bool last)
+{
+#ifdef IMAGEVIEWER_COMPARISON
+    if (comparingReference()) { // A/B comparison (D-142): B's folder's first or last image
+        endSecond(last);
+        return;
+    }
+#endif
+    if (!m_files.isEmpty())
+        goTo(last ? int(m_files.size()) - 1 : 0, last ? -1 : 1);
+}
+
 void ViewerWindow::step(int delta)
 {
     // Every way of stepping (keys, menus, mouse buttons, side zones, slideshow) is offered only
     // where there is a neighbour, as Previous and Next are enabled.
-    if (!hasNeighbour(delta))
+    if (!canStep(delta))
         return;
+#ifdef IMAGEVIEWER_COMPARISON
+    if (comparingReference()) { // A/B comparison (D-142)
+        stepSecond(delta);
+        return;
+    }
+#endif
     const int n = int(m_files.size());
     goTo(((m_index + delta) % n + n) % n, delta > 0 ? 1 : -1);
 }
@@ -124,6 +160,15 @@ QStringList ViewerWindow::neighbourhood() const
     return paths;
 }
 
+QStringList ViewerWindow::retained() const
+{
+#ifdef IMAGEVIEWER_COMPARISON
+    if (m_comparison.on()) // A/B comparison (D-140): each image's B after it; A and B even without preloading
+        return comparedNeighbourhood();
+#endif
+    return m_settings.preload ? neighbourhood() : QStringList();
+}
+
 bool ViewerWindow::needsDisplay(const QString &path, int limit) const
 {
     return m_image.path != path || m_imageStale || m_shownLimit != limit;
@@ -132,7 +177,11 @@ bool ViewerWindow::needsDisplay(const QString &path, int limit) const
 void ViewerWindow::scheduleWork()
 {
     // The cache holds the current image and its neighbours only (D-33).
-    m_cache.retain(m_settings.preload ? neighbourhood() : QStringList());
+    m_cache.retain(retained());
+#ifdef IMAGEVIEWER_COMPARISON
+    if (scheduleComparison()) // A/B comparison (D-140): B decoded first, and shown only with its A
+        return;
+#endif
     const QString current = currentPath();
     if (current.isEmpty())
         return;
@@ -176,10 +225,10 @@ void ViewerWindow::scheduleWork()
         startDecode(current, limit, 0, true);
         return;
     }
-    // Then the idle decode thread preloads its neighbours.
+    // Then the idle decode thread preloads its neighbours (with their Bs, D-140).
     if (!m_settings.preload)
         return;
-    const QStringList wanted = neighbourhood();
+    const QStringList wanted = retained();
     for (qsizetype i = 1; i < wanted.size(); ++i) {
         const QString &path = wanted.at(i);
         const int neighbourLimit = textureLimit(path);
@@ -246,6 +295,9 @@ void ViewerWindow::decodeFinished()
         return;
     }
     m_cache.insert(image, limit); // kept only if it is still the current image or a neighbour
+#ifdef IMAGEVIEWER_COMPARISON
+    secondDecoded(image, limit); // A/B comparison (D-140): B kept until its A shows
+#endif
     if (image.path == current && limit == textureLimit(current) && !image.overPixelLimit
         && needsDisplay(current, limit)) {
         qCInfo(lcNavigation).noquote() << "decoded for display:" << QFileInfo(image.path).fileName();
@@ -260,6 +312,10 @@ void ViewerWindow::decodeFinished()
 
 void ViewerWindow::showImage(Image image, int limit, bool redrawn)
 {
+#ifdef IMAGEVIEWER_COMPARISON
+    if (holdForSecond(image, limit)) // A/B comparison (D-140): a new A waits for its B
+        return;
+#endif
     m_details.drop(image.path); // drawn from the image this one replaces
     m_redrawWanted = QSize(); // worked out again for this image at the next frame (D-106)
     m_redrawTimer.stop();
@@ -314,6 +370,9 @@ void ViewerWindow::showImage(Image image, int limit, bool redrawn)
     // Changed while it was being decoded (before the watch above existed): look again.
     if (shown.exists() && (shown.size() != m_image.fileSize || shown.lastModified() != m_image.modified))
         m_folderTimer.start();
+#ifdef IMAGEVIEWER_COMPARISON
+    showSecond(); // A/B comparison (D-140): its B with it
+#endif
     // At either end of a non-looping folder a side button may have nothing left to do.
     setHoverZone(zoneAt(mapFromGlobal(QCursor::pos(screen()))));
     updateOverlay();

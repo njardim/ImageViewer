@@ -14,8 +14,11 @@ enum class Glyph {
     Open, OpenRecent, ShowInFolder, OpenWith, CopyImage, CopyPath, Rename, MoveToTrash, DeletePermanently, UndoTrash,
     Settings, Quit, Previous, Next, First, Last, ZoomIn, ZoomOut, Fit, FitWidth, FitHeight, Fill, ActualSize,
     LockZoom, FullScreen, Minimize, Info, InfoBar, GridLines, Checkerboard, Gallery, RotateClockwise,
-    RotateCounterclockwise, FlipHorizontal, FlipVertical, ColorPicker, Magnifier, ExposureUp, ExposureDown, ExposureReset, ToneMap,
-    ClipWarning, PlayPause, PreviousFrame, NextFrame, Slideshow,
+    RotateCounterclockwise, FlipHorizontal, FlipVertical, ColorPicker, Magnifier,
+#ifdef IMAGEVIEWER_COMPARISON
+    Compare, // A/B comparison (D-140)
+#endif
+    ExposureUp, ExposureDown, ExposureReset, ToneMap, ClipWarning, PlayPause, PreviousFrame, NextFrame, Slideshow,
     // The slideshow's states in its button's place, and the button of what a narrow toolbar cannot hold.
     Pause, Play, Stop, More,
     // The slideshow's first design, a picture on the screen, kept at the owner's word (2026-11-18).

@@ -315,8 +315,9 @@ qt_generate_deploy_app_script(TARGET imageviewer
 install(SCRIPT ${deploy_script})
 
 # Unit tests (D-102): the window's parts with state of their own (the gallery, the slideshow's clock,
-# the zoom's detail of an SVG, the toolbar), each driven alone with its decoding handed in. A second executable,
-# for the tests only: never installed nor packaged. CI runs it on the three systems.
+# the zoom's detail of an SVG, the toolbar, the color picker and the histogram with color::Encoder, the
+# magnifier, and the A/B comparison when it is built), each driven alone with its decoding handed in. A second
+# executable, for the tests only: never installed nor packaged. CI runs it on the three systems.
 option(IMAGEVIEWER_UNIT_TESTS "Build the unit tests (tests/unit_tests.cpp)" ON)
 if(IMAGEVIEWER_UNIT_TESTS)
     find_package(Qt6 REQUIRED COMPONENTS Test)

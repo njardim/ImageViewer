@@ -1828,7 +1828,7 @@
     <message>
         <source>%1: %2</source>
         <extracomment>The A/B comparison&apos;s label while toggling: %1 is a key, %2 the image it shows (A or B), as in &quot;Shift+A: B&quot;.</extracomment>
-        <translation>%1 : %2</translation>
+        <translation>%1&#xa0;: %2</translation>
     </message>
 </context>
 </TS>

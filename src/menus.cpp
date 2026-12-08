@@ -347,6 +347,7 @@ void ViewerWindow::fillGridLinesMenu(QMenu *menu, bool withCommands)
         QAction *action = menu->addAction(gridLinesName(lines));
         action->setCheckable(true);
         action->setChecked(lines == m_settings.gridLines);
+        action->setEnabled(isCommandEnabled(Command::GridLines)); // with an image, as the button (D-145)
         action->setProperty("gridLines", choice); // the menu bar's tick is brought up to date by it
         choices->addAction(action);
         connect(action, &QAction::triggered, this, [this, lines] { m_menuChoice = [this, lines] { setGridLines(lines, false); }; });
@@ -567,6 +568,7 @@ void ViewerWindow::updateMenuBar()
             } else if (const QVariant lines = action->property("gridLines"); lines.isValid()) {
                 action->setText(gridLinesName(GridLines(lines.toInt())));
                 action->setChecked(GridLines(lines.toInt()) == m_settings.gridLines);
+                action->setEnabled(isCommandEnabled(Command::GridLines));
             }
         }
     };

@@ -25,10 +25,11 @@ image's own pixels (D-102: split from tests/ui_test.py, whose harness tests/ui_d
      32:1 through the wheel, its ring, Ctrl and the wheel its radius, never the view's zoom, both
      saved for the next launch, K and Esc leave it;
   8. the A/B comparison (D-140; a build without it skips this): B chosen with A, following A by name,
-     100 % on B's pixels, the wipe's divider dragged, Shift+A, the toggle (its label's key, a click and a
-     double click flipping A and B, D-143), the toolbar button's tooltip
-     with its key and side by side from its menu, the difference's band colour and legend, the mode shown
-     chosen again turning it off, the picker on B, the arrows with pairs and an A without B, B's folder
+     100 % on B's pixels, the wipe's divider dragged, Shift+A, the toggle (a click and a double click
+     flipping A and B, D-143; its hint how to flip them, kept while the pointer is on it, its "Don't
+     show again", and the sides as they were in the next mode, D-145), the toolbar button's tooltip
+     with its key, side by side and Show Comparison from its menu, the difference's band colour and
+     legend, the mode shown chosen again turning it off, the picker on B, the arrows with pairs and an A without B, B's folder
      and file watched on disk, A off, Ctrl+A (with B chosen, and with none: B learnt against the A
      chosen); a B in A's folder moved by the arrows, Home and End, A staying, replaced when deleted (D-142);
      with A alone in its folder, B moved by the side zones and the slideshow; the magnifier and the
@@ -704,8 +705,9 @@ try:
             # 8. The A/B comparison (D-138, D-140, D-142), where this build has it (IMAGEVIEWER_COMPARISON):
             # A with no B opens B's dialog; B, upscaled 2x beside A's folder, follows A by name ("_up") and
             # 100 % becomes B's pixels (A 320 px wide); the wipe's divider at the middle with its handle,
-            # dragged; Shift+A swaps the sides; the toggle shows one image, the other swapped; the toolbar
-            # button's tooltip names A, its key, and side by side from its menu, each in its half; the
+            # dragged; Shift+A swaps the sides; the toggle shows one image, Shift+A the other, and its hint
+            # how (D-145); the toolbar button's tooltip names A, its key, and side by side from its menu,
+            # each in its half; Show Comparison from it turns it off and on; the
             # difference in ΔE_ITP's band; the mode shown, chosen again, turns it off; the color picker
             # reads B; Right shows the next pair, and an A with no B alone with the label, until its B is
             # written into B's folder; a B rewritten on disk shows its new pixels; A turns it off; Ctrl+A
@@ -784,40 +786,101 @@ try:
                 wait_until("Shift+A swaps the sides: B left of the divider",
                            lambda: "swapped true" in log_text()[mark:] and shows((cx + 60, cy, "a1_up"), (cx + 130, cy, "a1")))
                 xdotool("key", "shift+a")
+                wait_until("Shift+A again: A left of the divider",
+                           lambda: re.search(r"swapped true[\s\S]*swapped false", log_text()[mark:]) is not None)
+                # The toggle (D-143, D-145): A alone, its label without a key, and in the window's middle how
+                # to flip them, "Don't show again" under it; the images checked below it.
+                hint_drawn = r"toggle hint drawn: (.*) \| check at (\d+),(\d+) (\d+)x(\d+)"
+
+                def hint_check(since):
+                    """The check box's row of the hint drawn since `since`: its centre on the screen and size."""
+                    found = re.findall(hint_drawn, log_text()[since:])
+                    return None if not found else (x + int(found[-1][1]), y + int(found[-1][2]), int(found[-1][3]),
+                                                   int(found[-1][4]))
+                mark = len(log_text())
                 xdotool("key", "alt+2")
-                wait_until("the toggle shows A alone, its label naming the key that shows B (D-143)",
-                           lambda: "mode toggle" in log_text()[mark:] and "labels: A · a1.png · Shift+A: B |" in log_text()[mark:]
-                           and shows((cx - 60, cy, "a1"), (cx + 60, cy, "a1"), (cx + 150, cy, "a1")))
+                wait_until("the toggle shows A alone, its label without a key, and how to flip them (D-145)",
+                           lambda: "mode toggle" in log_text()[mark:] and "toggle hint shown" in log_text()[mark:]
+                           and re.search(r"(?m)labels: A · a1\.png \| *$", log_text()[mark:]) is not None
+                           and re.search(r"(?m)toggle hint drawn: Mouse click or Shift\+A to toggle between images A and B\. \|",
+                                         log_text()[mark:]) is not None
+                           and shows((cx - 60, cy + 80, "a1"), (cx + 60, cy + 80, "a1"), (cx + 150, cy + 80, "a1")))
+                hx, hy, hw, hh = hint_check(mark)
+                wait_until("the hint's panel in the window's middle, over A",
+                           lambda: shows((hx, hy + hh // 2 + 2, None), (hx, cy + 80, "a1")))
                 mark = len(log_text())
                 xdotool("key", "shift+a")
-                wait_until("...and B alone, swapped, its label naming the key that shows A",
-                           lambda: "labels: B · a1_up.png · Shift+A: A |" in log_text()[mark:]
-                           and shows((cx - 60, cy, "a1_up"), (cx + 150, cy, "a1_up")))
+                wait_until("...Shift+A shows B alone, its label without a key, and the hint goes, read",
+                           lambda: "toggle shows B" in log_text()[mark:] and "toggle hint hidden" in log_text()[mark:]
+                           and re.search(r"(?m)labels: B · a1_up\.png \| *$", log_text()[mark:]) is not None
+                           and shows((cx - 60, cy, "a1_up"), (cx, cy, "a1_up"), (cx + 150, cy, "a1_up")))
                 # A click on the image flips them as Shift+A; a double click flips twice, never full screen.
                 mark = len(log_text())
                 xdotool("mousemove", "--sync", str(cx + 60), str(cy))
                 xdotool("click", "1")
                 wait_until("a click on the image shows A again, through its command (D-143)",
-                           lambda: "command SwapComparison" in log_text()[mark:] and "swapped false" in log_text()[mark:]
+                           lambda: "command SwapComparison" in log_text()[mark:] and "toggle shows A" in log_text()[mark:]
                            and shows((cx - 60, cy, "a1"), (cx + 150, cy, "a1")))
                 mark = len(log_text())
                 xdotool("click", "--repeat", "2", "--delay", "60", "1")
                 wait_until("a double click flips twice: B, then A again",
                            lambda: log_text()[mark:].count("command SwapComparison") == 2
-                           and re.search(r"swapped true[\s\S]*swapped false", log_text()[mark:]) is not None
+                           and re.search(r"toggle shows B[\s\S]*toggle shows A", log_text()[mark:]) is not None
                            and shows((cx - 60, cy, "a1"), (cx + 150, cy, "a1")))
                 if "command FullScreen" in log_text()[mark:]:
                     fail("a double click while toggling went full screen")
+                # The owner's case (D-145): toggled to B, another mode has A on the left again, B on the right.
+                mark = len(log_text())
+                xdotool("mousemove", "--sync", str(cx - 200), str(cy - 150))  # off the image
+                xdotool("key", "shift+a")
+                wait_until("the toggle shows B", lambda: "toggle shows B" in log_text()[mark:])
+                xdotool("key", "alt+1")
+                wait_until("toggled to B, then the wipe: A left of the divider, B right of it, as before the toggle",
+                           lambda: "mode wipe" in log_text()[mark:] and "labels: A · a1.png | B · a1_up.png" in log_text()[mark:]
+                           and shows((cx + 60, cy, "a1"), (cx + 130, cy, "a1_up")))
+                # The hint goes by itself after 2 s, the pointer elsewhere; on it, it stays; a click on its
+                # "Don't show again" ticks it, saved at once, and flips nothing; the next toggle shows none.
+                mark = len(log_text())
+                started = time.monotonic()
+                xdotool("key", "alt+2")
+                wait_until("the hint when the toggle starts again", lambda: "toggle hint shown" in log_text()[mark:])
+                wait_until("...gone by itself, the pointer elsewhere", lambda: "toggle hint hidden" in log_text()[mark:])
+                if time.monotonic() - started < 1.5 or "toggle shows" in log_text()[mark:]:
+                    fail(f"the toggle's hint went after {time.monotonic() - started:.1f} s, not its 2 s, or A and B flipped")
+                xdotool("key", "alt+1")
+                mark = len(log_text())
+                xdotool("key", "alt+2")
+                wait_until("the hint again", lambda: hint_check(mark) is not None)
+                hx, hy, hw, hh = hint_check(mark)
+                xdotool("mousemove", "--sync", str(hx), str(hy))
+                time.sleep(3.0)
+                if "toggle hint hidden" in log_text()[mark:]:
+                    fail("the toggle's hint went with the pointer on it")
+                xdotool("click", "1")
+                wait_until("a click on its \"Don't show again\" ticks it, saved at once",
+                           lambda: "toggle hint: don't show again true" in log_text()[mark:]
+                           and stored(r"(?ms)^\[comparison\]\n(?:[^\[]*\n)?toggleHint=false$"))
+                if "command SwapComparison" in log_text()[mark:]:
+                    fail("a click on the hint's check box flipped A and B")
+                xdotool("mousemove", "--sync", str(cx - 200), str(cy - 150))
+                wait_until("...the pointer away, the hint goes", lambda: "toggle hint hidden" in log_text()[mark:])
+                xdotool("key", "alt+1")
+                mark = len(log_text())
+                xdotool("key", "alt+2")
+                wait_until("the toggle once more", lambda: "mode toggle" in log_text()[mark:])
+                time.sleep(1.0)
+                if "toggle hint shown" in log_text()[mark:]:
+                    fail("the toggle's hint showed after \"Don't show again\"")
                 xdotool("mousemove", "--sync", str(cx - 200), str(cy - 150))  # off the image again
                 # The toolbar's one button (Comparison) in the middle of its bar: its tooltip with A's key
-                # (D-142), then its menu, Side by Side third.
+                # (D-142), then its menu: Show Comparison first (D-145), then the modes, Side by Side third.
                 tip_mark = len(log_text())
                 xdotool("mousemove", "--sync", str(cx), str(y + 16 + 26))
                 wait_until("the toolbar button's tooltip names its key: A/B Comparison (A)",
                            lambda: re.search(r"(?m)tooltip: A/B Comparison \(A\)$", log_text()[tip_mark:]) is not None)
                 xdotool("click", "1")
                 time.sleep(1.0)
-                for key in ("Down", "Down", "Down", "Return"):
+                for key in ("Down", "Down", "Down", "Down", "Return"):
                     xdotool("key", key)
                 wait_until("Side by Side from the toolbar button's menu: A in the left half, B in the right",
                            lambda: "mode side by side" in log_text()[mark:]
@@ -862,6 +925,19 @@ try:
                 xdotool("key", "alt+1")
                 wait_until("...and once more, on in the wipe", lambda: "comparison on wipe" in log_text()[off_mark:]
                            and shows((cx - 60, cy, "a1"), (cx + 140, cy, "a1_up")))
+                # Show Comparison, first in the toolbar button's menu, turns it off and on (the owner, D-145).
+                for state, view in (("off", ((cx + 60, cy, "a1"), (cx + 90, cy, None))),
+                                    ("on", ((cx - 60, cy, "a1"), (cx + 140, cy, "a1_up")))):
+                    off_mark = len(log_text())
+                    xdotool("mousemove", "--sync", str(cx), str(y + 16 + 26))
+                    xdotool("click", "1")
+                    time.sleep(1.0)
+                    for key in ("Down", "Return"):
+                        xdotool("key", key)
+                    wait_until(f"Show Comparison from the toolbar button's menu: {state}",
+                               lambda state=state, view=view: f"comparison {state} wipe" in log_text()[off_mark:]
+                               and shows(*view))
+                focus_viewer()
                 xdotool("key", "k")
                 xdotool("mousemove", "--sync", str(cx + 140), str(cy + 20))
                 xdotool("click", "1")
@@ -912,6 +988,12 @@ try:
                 app = launch([], log)
                 wait_until("the window with no image", lambda: bool(viewer()) and "backend" in log_text()[before:])
                 focus_viewer()
+                # With no image the grid lines, drawn over one, are off as the comparison: L does nothing
+                # (the owner, D-145), the toolbar's button greyed by the same rule.
+                xdotool("key", "l")
+                time.sleep(0.5)
+                if "command ShowGridLines" in log_text()[before:]:
+                    fail("L showed the grid lines with no image")
                 xdotool("key", "ctrl+a")
                 dialog = find_dialog("Load Image A")
                 if not dialog:
@@ -1025,7 +1107,7 @@ try:
                     near = np.abs(shot[:, :, :3].astype(int) - np.array(colours["a2_new"])).max(axis=2) <= 2
                     return int(np.count_nonzero(near))
                 wait_until("the picker's loupe on the bar beside B, A hidden: nothing of A on the screen",
-                           lambda: "labels: B · a3.png · Shift+A: A |" in log_text()[ref_mark:]
+                           lambda: re.search(r"(?m)labels: B · a3\.png \| *$", log_text()[ref_mark:]) is not None
                            and shows((cx, cy + 10, "a3")) and a_pixels() == 0)
                 xdotool("key", "q")
                 app.wait(15)

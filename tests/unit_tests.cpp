@@ -1370,16 +1370,25 @@ private Q_SLOTS:
         c.setDivider(std::numeric_limits<double>::quiet_NaN());
         QCOMPARE(c.divider(), 0.5);
 
-        c.setMode(Comparison::Mode::Toggle);
+        c.setMode(Comparison::Mode::Toggle); // A first, whatever the sides (D-145)
+        l = c.layout(a, QSizeF(1600, 1000), window);
+        QVERIFY(l.clipB.isEmpty());
+        QCOMPARE(Comparison::imageAt(l, QPointF(500, 300)), 'A');
+        c.swap(); // Shift+A or a click: B shows
+        QVERIFY(c.showsSecond());
+        QVERIFY(c.swapped()); // the sides as the wipe left them
         l = c.layout(a, QSizeF(1600, 1000), window);
         QVERIFY(l.clipA.isEmpty());
-        QCOMPARE(Comparison::imageAt(l, QPointF(500, 300)), 'B'); // swapped: B shows
+        QCOMPARE(Comparison::imageAt(l, QPointF(500, 300)), 'B');
         QCOMPARE(Comparison::sideAt(l, QPointF(50, 300)), 'B');   // beside it, B's side: A hidden there
         QCOMPARE(Comparison::imageAt(l, QPointF(50, 300)), char(0));
         c.swap();
         QCOMPARE(Comparison::imageAt(c.layout(a, QSizeF(1600, 1000), window), QPointF(500, 300)), 'A');
+        c.swap(); // B again: the next mode starts from the sides, never from it
 
         c.setMode(Comparison::Mode::SideBySide);
+        QVERIFY(!c.showsSecond());
+        c.swap(); // the wipe's swap undone: A at the left
         QCOMPARE(c.viewSize(QSizeF(1001, 600)), QSizeF(500, 600));
         QCOMPARE(c.viewOrigin(window), QPointF());
         const QRectF half(50, 100, 400, 400); // A in the left half
@@ -1403,6 +1412,43 @@ private Q_SLOTS:
         c.setOn(false);
         c.setMode(Comparison::Mode::SideBySide);
         QCOMPARE(c.viewSize(window), window); // off: the window's
+    }
+
+    // The toggle's flips are its own (the owner, D-145): B shown, another mode keeps A at the left (A/B);
+    // the toggle starts with A, chosen again or turned on again; a swap made outside it stays.
+    void toggleKeepsTheSides()
+    {
+        const QSizeF window(1000, 600);
+        const QRectF a(100, 50, 800, 500);
+        Comparison c;
+        c.setOn(true);
+        c.setMode(Comparison::Mode::Toggle);
+        c.swap();
+        QVERIFY(c.showsSecond());
+        QVERIFY(!c.swapped());
+        for (const Comparison::Mode mode : {Comparison::Mode::Wipe, Comparison::Mode::SideBySide}) {
+            c.setMode(mode);
+            const Comparison::Layout l = c.layout(a, QSizeF(800, 500), window);
+            QCOMPARE(l.clipA.left(), 0.0); // A at the left, B at the right
+            QVERIFY(l.clipB.left() > 0.0);
+            QCOMPARE(c.viewOrigin(window), QPointF());
+            c.setMode(Comparison::Mode::Toggle);
+            QVERIFY(!c.showsSecond()); // A first again
+            c.swap();
+        }
+        c.setOn(false);
+        c.setOn(true);
+        QVERIFY(!c.showsSecond()); // turned on again: A first
+        c.swap();
+        c.setOn(true); // already on: as it was
+        QVERIFY(c.showsSecond());
+        c.setMode(Comparison::Mode::Wipe);
+        c.swap(); // the user's own swap, outside the toggle...
+        c.setMode(Comparison::Mode::Toggle);
+        c.swap();
+        c.setMode(Comparison::Mode::Wipe);
+        QVERIFY(c.swapped()); // ...stays
+        QCOMPARE(c.layout(a, QSizeF(800, 500), window).clipB.left(), 0.0);
     }
 
     // ΔE_ITP (ITU-R BT.2124) on the content, 1.0 = 203 cd/m²: 0 for the same colour, symmetric, about

@@ -271,8 +271,11 @@ bool ViewerWindow::isCommandEnabled(Command command) const
     case Command::ExposureReset: return hasImage;
     case Command::ColorPicker: return m_pickerOn || hasImage; // a picker on can always be left
     case Command::Magnifier: return m_magnifier.on() || hasImage; // likewise the magnifier
-    case Command::MoreGridLines: return m_settings.gridLines != GridLines::ThirtySeconds;
-    case Command::FewerGridLines: return m_settings.gridLines != GridLines::None;
+    // Drawn over the image: none without one, as the A/B comparison (the owner, D-145).
+    case Command::GridLines:
+    case Command::ShowGridLines: return hasImage;
+    case Command::MoreGridLines: return hasImage && m_settings.gridLines != GridLines::ThirtySeconds;
+    case Command::FewerGridLines: return hasImage && m_settings.gridLines != GridLines::None;
     default:
 #ifdef IMAGEVIEWER_COMPARISON
         if (isComparisonCommand(command)) // A/B comparison (D-140)

@@ -1,10 +1,10 @@
 // The A/B comparison (O3; D-138, D-140): the image open (A) beside another (B), zoom and pan shared, in
 // one of four modes. A module of its own: the CMake option IMAGEVIEWER_COMPARISON builds it or leaves it
 // out (D-140 (3)); the window's glue is comparing.cpp, and the renderer only offers a second image
-// (Renderer::Frame::Second). This class holds the comparison's state (on, the mode, the side swapped, the
-// wipe's divider), how B follows A by name, the geometry that places B in A's view, and the difference's
-// measure (ΔE_ITP, ITU-R BT.2124) with its colour bands: the CPU reference of image.frag's. Tested alone
-// by tests/unit_tests.cpp (D-102).
+// (Renderer::Frame::Second). This class holds the comparison's state (on, the mode, the sides swapped, the
+// image the toggle shows, the wipe's divider), how B follows A by name, the geometry that places B in A's
+// view, and the difference's measure (ΔE_ITP, ITU-R BT.2124) with its colour bands: the CPU reference of
+// image.frag's. Tested alone by tests/unit_tests.cpp (D-102).
 #pragma once
 
 #include <QPointF>
@@ -23,13 +23,17 @@ public:
     static constexpr std::array<Mode, 4> kModes = {Mode::Wipe, Mode::Toggle, Mode::SideBySide, Mode::Difference};
 
     bool on() const { return m_on; }
-    void setOn(bool on) { m_on = on; }
+    // Turned on, the toggle shows A first.
+    void setOn(bool on);
     Mode mode() const { return m_mode; }
-    void setMode(Mode mode) { m_mode = mode; }
-    // Shift+A: in the toggle mode B shows instead of A; in the others A and B change sides. The
+    // Another mode: the toggle starts again with A, and what it showed never changes the sides (D-145).
+    void setMode(Mode mode);
+    // Shift+A (Swap A and B): in the toggle mode B shows instead of A, or A again (showsSecond()); in the
+    // others A and B change sides (swapped()), and they keep them through the toggle (D-145). The
     // difference is the same either way.
+    void swap();
     bool swapped() const { return m_swapped; }
-    void swap() { m_swapped = !m_swapped; }
+    bool showsSecond() const { return m_showsSecond; }
     // The wipe's divider across the window, 0 to 1 of its width (the middle at first): it stays where it
     // was left, in proportion, as the window changes size.
     double divider() const { return m_divider; }
@@ -107,7 +111,8 @@ public:
 private:
     bool m_on = false;
     Mode m_mode = Mode::Wipe;
-    bool m_swapped = false;
+    bool m_swapped = false;     // A and B change sides (wipe, side by side)
+    bool m_showsSecond = false; // the toggle shows B
     double m_divider = 0.5;
     QString m_chosen;
     Pairing m_pairing;

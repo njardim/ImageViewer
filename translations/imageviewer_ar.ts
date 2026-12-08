@@ -265,6 +265,11 @@
         <translation>إعادة فتح آخر صورة عند بدء التشغيل</translation>
     </message>
     <message>
+        <source>Show how to switch between A and B when Toggle A/B starts</source>
+        <extracomment>&quot;Toggle A/B&quot; is the A/B comparison&apos;s mode, named as in its menu.</extracomment>
+        <translation>إظهار طريقة التبديل بين A وB عند بدء وضع تناوب A/B</translation>
+    </message>
+    <message>
         <source>General</source>
         <translation>عام</translation>
     </message>
@@ -1826,9 +1831,19 @@
         <translation>لا توجد صورة بهذا الاسم</translation>
     </message>
     <message>
-        <source>%1: %2</source>
-        <extracomment>The A/B comparison&apos;s label while toggling: %1 is a key, %2 the image it shows (A or B), as in &quot;Shift+A: B&quot;.</extracomment>
-        <translation>%1: %2</translation>
+        <source>Mouse click to toggle between images A and B.</source>
+        <extracomment>The A/B comparison&apos;s hint when Toggle A/B starts, the command having no key.</extracomment>
+        <translation>انقر بالفأرة للتبديل بين الصورتين A وB.</translation>
+    </message>
+    <message>
+        <source>Mouse click or %1 to toggle between images A and B.</source>
+        <extracomment>The A/B comparison&apos;s hint when Toggle A/B starts. %1 is a key, as in &quot;Shift+A&quot;.</extracomment>
+        <translation>انقر بالفأرة أو اضغط %1 للتبديل بين الصورتين A وB.</translation>
+    </message>
+    <message>
+        <source>Don&apos;t show again</source>
+        <extracomment>Under the A/B comparison&apos;s hint: ticked, the hint is not shown again (Settings → General turns it on again).</extracomment>
+        <translation>عدم الإظهار مرة أخرى</translation>
     </message>
 </context>
 </TS>

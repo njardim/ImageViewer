@@ -10,6 +10,7 @@
 #include <QLocale>
 #include <QLoggingCategory>
 #include <QPainter>
+#include <QPainterPath>
 
 #include <algorithm>
 #include <cmath>
@@ -23,6 +24,9 @@ constexpr double kDividerReach = 4.0;   // logical pixels around the line and th
 constexpr double kLabelPaddingX = 14.0; // as the information bar's
 constexpr double kLabelPaddingY = 6.0;
 constexpr double kSwatch = 12.0;        // the legend's colour squares, logical pixels
+constexpr double kHintPadding = 10.0;   // the toggle's hint, as the error's in the window's middle
+constexpr double kHintRowGap = 10.0;    // ...between its text and its "Don't show again"
+constexpr double kHintBoxGap = 8.0;     // ...between that check box and its label
 } // namespace
 
 bool ViewerWindow::secondShown() const
@@ -153,8 +157,8 @@ void ViewerWindow::updateComparisonLabels()
     const QLocale locale;
     const QString dot = QStringLiteral(" · ");
     // "A · name" and "B · name" at the window's top corners, where each shows (A at the left unless
-    // swapped); toggling, the one on screen alone, with the key that shows the other ("A · name ·
-    // Shift+A: B", the owner, D-143); the difference's legend under the left one.
+    // swapped); toggling, the one on screen alone, how to flip them told by the toggle's hint instead
+    // (the owner, D-145); the difference's legend under the left one.
     QString left, right;
     const bool comparing = m_comparison.on() && !m_image.path.isEmpty();
     if (comparing) {
@@ -173,10 +177,7 @@ void ViewerWindow::updateComparisonLabels()
             b += dot + m_second.error;
         const bool swapped = m_comparison.swapped();
         if (m_comparison.mode() == Comparison::Mode::Toggle) {
-            left = swapped ? b : a;
-            if (const QString key = shortcutText(Command::SwapComparison); !key.isEmpty())
-                //: The A/B comparison's label while toggling: %1 is a key, %2 the image it shows (A or B), as in "Shift+A: B".
-                left += dot + tr("%1: %2").arg(key, swapped ? QStringLiteral("A") : QStringLiteral("B"));
+            left = m_comparison.showsSecond() ? b : a;
         } else {
             left = swapped && m_comparison.mode() != Comparison::Mode::Difference ? b : a;
             right = swapped && m_comparison.mode() != Comparison::Mode::Difference ? a : b;
@@ -428,4 +429,108 @@ void ViewerWindow::followPointerImage()
     m_panelSecond = second;
     if (m_settings.showInfo)
         updateOverlay();
+}
+
+bool ViewerWindow::updateToggleHint()
+{
+    // In the place of the error, which shows only without an image on screen (reportOpenFailure()): the
+    // panels' look, how to flip A and B, and under it "Don't show again" with a check box of ours (D-86).
+    if (!m_toggleHint || !m_error.isEmpty() || !m_comparison.on() || m_comparison.mode() != Comparison::Mode::Toggle
+        || m_image.width <= 0) {
+        m_toggleHintCheck = {};
+        return false;
+    }
+    // The key the user gave Swap A and B, which flips them while toggling; none, the click alone.
+    const QString key = shortcutText(Command::SwapComparison);
+    const QString text = key.isEmpty()
+                             //: The A/B comparison's hint when Toggle A/B starts, the command having no key.
+                             ? tr("Mouse click to toggle between images A and B.")
+                             //: The A/B comparison's hint when Toggle A/B starts. %1 is a key, as in "Shift+A".
+                             : tr("Mouse click or %1 to toggle between images A and B.").arg(key);
+    //: Under the A/B comparison's hint: ticked, the hint is not shown again (Settings → General turns it on again).
+    const QString check = tr("Don't show again");
+    const qreal dpr = devicePixelRatio();
+    const QFont font = QGuiApplication::font();
+    const QString cacheKey = QStringLiteral("toggle hint|%1|%2|%3|%4|%5|%6|%7|%8|")
+                                 .arg(width())
+                                 .arg(dpr)
+                                 .arg(m_settings.backgroundOpacity)
+                                 .arg(m_settings.textOpacity)
+                                 .arg(m_settings.overlayOutline)
+                                 .arg(int(QGuiApplication::layoutDirection()))
+                                 .arg(font.key())
+                                 .arg(m_toggleHintTicked)
+                             + text + QLatin1Char('|') + check;
+    if (cacheKey == m_messageKey)
+        return true;
+    m_messageKey = cacheKey;
+
+    const QFontMetricsF metrics(font);
+    const int flags = Qt::AlignHCenter | Qt::AlignTop | Qt::TextWordWrap;
+    const double maxText = std::max(120.0, std::min(560.0, width() - 2 * kEdgeMargin - 2 * kHintPadding));
+    const QSizeF textSize = metrics.boundingRect(QRectF(0, 0, maxText, 1e6), flags, text).size();
+    const double box = std::round(metrics.ascent()); // the check box: the text's height
+    const QString label = metrics.elidedText(check, Qt::ElideRight, maxText - box - kHintBoxGap);
+    const double rowWidth = std::ceil(box + kHintBoxGap + metrics.horizontalAdvance(label));
+    const double rowHeight = std::ceil(std::max(box, metrics.height()));
+    const double inner = std::ceil(std::max(textSize.width(), rowWidth));
+    const QSizeF logical(inner + 2 * kHintPadding,
+                         std::ceil(textSize.height()) + kHintRowGap + rowHeight + 2 * kHintPadding);
+
+    QImage image = overlayCanvas(logical, dpr);
+    QPainter painter(&image);
+    painter.setRenderHint(QPainter::Antialiasing);
+    painter.setLayoutDirection(QGuiApplication::layoutDirection());
+    painter.setPen(Qt::NoPen);
+    painter.setBrush(m_settings.panelBackground());
+    painter.drawRoundedRect(QRectF(QPointF(), logical), kPanelRadius, kPanelRadius);
+    painter.setFont(font);
+    const QColor ink = m_settings.panelText(Settings::kPanelValueGrey);
+    drawPanelText(painter, QRectF(kHintPadding, kHintPadding, inner, std::ceil(textSize.height())), flags, text, ink,
+                  m_settings.overlayOutline);
+    // The check box and its label centred under the text; right to left, the box at the right.
+    const bool rtl = QGuiApplication::layoutDirection() == Qt::RightToLeft;
+    const QRectF row((logical.width() - rowWidth) / 2.0, kHintPadding + std::ceil(textSize.height()) + kHintRowGap,
+                     rowWidth, rowHeight);
+    const QRectF boxRect(rtl ? row.right() - box : row.left(), row.top() + (rowHeight - box) / 2.0, box, box);
+    const QRectF labelRect(rtl ? row.left() : boxRect.right() + kHintBoxGap, row.top(), rowWidth - box - kHintBoxGap,
+                           rowHeight);
+    painter.setBrush(Qt::NoBrush);
+    painter.setPen(QPen(ink, 1.5));
+    painter.drawRoundedRect(boxRect.adjusted(0.75, 0.75, -0.75, -0.75), 3.0, 3.0);
+    if (m_toggleHintTicked) {
+        QPainterPath tick;
+        tick.moveTo(boxRect.left() + 0.24 * box, boxRect.top() + 0.52 * box);
+        tick.lineTo(boxRect.left() + 0.43 * box, boxRect.top() + 0.72 * box);
+        tick.lineTo(boxRect.left() + 0.78 * box, boxRect.top() + 0.30 * box);
+        painter.setPen(QPen(ink, 2.0, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+        painter.drawPath(tick);
+    }
+    // Qt::AlignLeft is the leading edge: right to left, the label's right, beside the box.
+    drawPanelText(painter, labelRect, Qt::AlignLeft | Qt::AlignVCenter, label, ink, m_settings.overlayOutline);
+    painter.end();
+    // A press anywhere on the row ticks it, as on a check box's label; 4 px around it too.
+    m_toggleHintCheck = QRectF(row.adjusted(-4.0, -4.0, 4.0, 4.0).topLeft() * dpr, (row.size() + QSizeF(8.0, 8.0)) * dpr);
+    m_messageSize = image.size();
+    m_renderer.setOverlay(Renderer::MessageLayer, image);
+    const QRectF place = messageRect();
+    const QRectF checkPlace = m_toggleHintCheck.translated(place.topLeft());
+    qCInfo(lcComparison).noquote() << QStringLiteral("toggle hint drawn: %1 | check at %2,%3 %4x%5")
+                                          .arg(text)
+                                          .arg(checkPlace.center().x() / dpr, 0, 'f', 0)
+                                          .arg(checkPlace.center().y() / dpr, 0, 'f', 0)
+                                          .arg(checkPlace.width() / dpr, 0, 'f', 0)
+                                          .arg(checkPlace.height() / dpr, 0, 'f', 0);
+    return true;
+}
+
+QRectF ViewerWindow::toggleHintRect() const
+{
+    return m_toggleHintCheck.isEmpty() ? QRectF() : messageRect();
+}
+
+bool ViewerWindow::overToggleHintCheck(const QPointF &position) const
+{
+    const QRectF hint = toggleHintRect();
+    return !hint.isEmpty() && m_toggleHintCheck.translated(hint.topLeft()).contains(position * devicePixelRatio());
 }

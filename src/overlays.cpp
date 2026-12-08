@@ -533,6 +533,10 @@ void ViewerWindow::updateMessage()
 {
     // An error, in the middle of the window (D-63): the warning sign and, below it, the message
     // in the panels' look (D-49), its lines wrapped and centred.
+#ifdef IMAGEVIEWER_COMPARISON
+    if (updateToggleHint()) // A/B comparison (D-145): the toggle's hint, in its place while no error shows
+        return;
+#endif
     const qreal dpr = devicePixelRatio();
     const QFont font = QGuiApplication::font();
     const QString key = m_error.isEmpty() ? QString()
@@ -751,15 +755,20 @@ QRectF ViewerWindow::infoPanelRect() const
                   QSizeF(m_panelSize));
 }
 
+QRectF ViewerWindow::messageRect() const
+{
+    if (m_messageSize.isEmpty())
+        return {};
+    return QRectF(QPointF(std::round((deviceSize().width() - m_messageSize.width()) / 2.0),
+                          std::round((deviceSize().height() - m_messageSize.height()) / 2.0)),
+                  QSizeF(m_messageSize));
+}
+
 void ViewerWindow::placeOverlays(Renderer::Frame *frame) const
 {
     if (galleryShown())
         frame->overlayRects[Renderer::GalleryLayer] = m_gallery.rect();
-    if (!m_messageSize.isEmpty())
-        frame->overlayRects[Renderer::MessageLayer] =
-            QRectF(QPointF(std::round((deviceSize().width() - m_messageSize.width()) / 2.0),
-                           std::round((deviceSize().height() - m_messageSize.height()) / 2.0)),
-                   QSizeF(m_messageSize));
+    frame->overlayRects[Renderer::MessageLayer] = messageRect();
     frame->overlayRects[Renderer::InfoLayer] = infoPanelRect();
     frame->overlayRects[Renderer::InfoBarLayer] = infoBarRect();
     frame->overlayRects[Renderer::ToolbarLayer] = mainToolbarRect();

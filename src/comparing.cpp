@@ -25,6 +25,9 @@
 Q_LOGGING_CATEGORY(lcComparison, "imageviewer.comparison", QtWarningMsg)
 
 namespace {
+constexpr int kToggleHintMs = 2000;    // the toggle's hint on screen (the owner, D-145)...
+constexpr int kToggleHintRestMs = 500; // ...then while the pointer is on it, looked at again this often
+
 const char *modeName(Comparison::Mode mode)
 {
     switch (mode) {
@@ -118,7 +121,12 @@ void ViewerWindow::executeComparison(Command command)
     case Command::LoadComparisonB: loadComparisonImage(true); break;
     case Command::SwapComparison:
         m_comparison.swap();
-        qCInfo(lcComparison) << "swapped" << m_comparison.swapped();
+        if (m_comparison.mode() == Comparison::Mode::Toggle) {
+            qCInfo(lcComparison) << "toggle shows" << (m_comparison.showsSecond() ? "B" : "A");
+            hideToggleHint(); // it was read (D-145)
+        } else {
+            qCInfo(lcComparison) << "swapped" << m_comparison.swapped();
+        }
         clampPan(); // side by side: A's half moves
         updateCursor();
         updateOverlay();
@@ -130,8 +138,11 @@ void ViewerWindow::executeComparison(Command command)
 
 void ViewerWindow::fillComparisonMenu(QMenu *menu)
 {
-    // Its modes, the one shown ticked: a mode chosen shows the comparison in it, the ticked one chosen
-    // again turns it off, A turns it on and off (the owner, D-142); loading A and B; the swap last.
+    // Show Comparison first, set apart, ticked while it is on: the menu's way to turn it off, as A (the
+    // owner, D-145, which brings back D-140's); its modes, the one shown ticked: a mode chosen shows the
+    // comparison in it, the ticked one chosen again turns it off (D-142); loading A and B; the swap last.
+    addCommand(menu, Command::Compare);
+    menu->addSeparator();
     auto *modes = new QActionGroup(menu);
     modes->setExclusionPolicy(QActionGroup::ExclusionPolicy::ExclusiveOptional);
     for (const Command command : {Command::CompareWipe, Command::CompareToggle, Command::CompareSideBySide,
@@ -161,7 +172,10 @@ void ViewerWindow::setComparisonOn(bool on)
     }
     m_comparison.setOn(on);
     qCInfo(lcComparison) << (on ? "comparison on" : "comparison off") << modeName(m_comparison.mode());
+    if (on && m_comparison.mode() == Comparison::Mode::Toggle)
+        showToggleHint(); // the toggle starts (D-145)
     if (!on) {
+        hideToggleHint();
         // B's pixels go; its path stays for the session (D-140). An A held for its B shows now.
         clearSecond();
         m_dividerDrag = false;
@@ -186,8 +200,12 @@ void ViewerWindow::setComparisonMode(Comparison::Mode mode)
         return;
     }
     if (mode != m_comparison.mode()) {
-        m_comparison.setMode(mode);
+        m_comparison.setMode(mode); // the toggle starts again with A, the sides as they were (D-145)
         qCInfo(lcComparison) << "mode" << modeName(mode);
+        if (m_comparison.on() && mode == Comparison::Mode::Toggle)
+            showToggleHint(); // the toggle starts (D-145)
+        else
+            hideToggleHint();
     }
     if (!m_comparison.on()) {
         setComparisonOn(true); // lays the window out for it
@@ -246,6 +264,50 @@ void ViewerWindow::setUpComparison()
     connect(&m_secondTimer, &QTimer::timeout, this, &ViewerWindow::refreshSecond);
     connect(&m_secondWatcher, &QFileSystemWatcher::directoryChanged, &m_secondTimer, qOverload<>(&QTimer::start));
     connect(&m_secondWatcher, &QFileSystemWatcher::fileChanged, &m_secondTimer, qOverload<>(&QTimer::start));
+    m_toggleHintTimer.setSingleShot(true);
+    connect(&m_toggleHintTimer, &QTimer::timeout, this, [this] {
+        // While the pointer is on the hint it stays, for its "Don't show again" (D-145).
+        if (m_pointerIn && toggleHintRect().contains(m_pointer * devicePixelRatio()))
+            m_toggleHintTimer.start(kToggleHintRestMs);
+        else
+            hideToggleHint();
+    });
+}
+
+void ViewerWindow::showToggleHint()
+{
+    // When Toggle A/B starts (the owner, D-145): how to flip A and B, unless the user said "Don't show
+    // again" (Settings::toggleHint, which the Settings dialog turns on again).
+    if (!m_settings.toggleHint)
+        return;
+    m_toggleHint = true;
+    m_toggleHintTicked = false;
+    m_toggleHintTimer.start(kToggleHintMs);
+    qCInfo(lcComparison) << "toggle hint shown";
+    updateOverlay();
+    requestUpdate();
+}
+
+void ViewerWindow::hideToggleHint()
+{
+    m_toggleHintTimer.stop();
+    m_toggleHintPress = false;
+    if (!std::exchange(m_toggleHint, false))
+        return;
+    qCInfo(lcComparison) << "toggle hint hidden";
+    updateOverlay();
+    updateCursor();
+    requestUpdate();
+}
+
+void ViewerWindow::tickToggleHint()
+{
+    // Ticked, the hint shows no more; unticked again before it goes, it does (D-145). Saved at once.
+    m_toggleHintTicked = !m_toggleHintTicked;
+    savePreference([show = !m_toggleHintTicked](Settings &s) { s.toggleHint = show; });
+    qCInfo(lcComparison) << "toggle hint: don't show again" << m_toggleHintTicked;
+    updateOverlay();
+    requestUpdate();
 }
 
 QString ViewerWindow::secondPathFor(const QString &aPath) const

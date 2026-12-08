@@ -85,6 +85,12 @@ void ViewerWindow::mousePressEvent(QMouseEvent *e)
     default:
         return;
     }
+#ifdef IMAGEVIEWER_COMPARISON
+    if (overToggleHintCheck(e->position())) { // A/B comparison (D-145): the toggle hint's "Don't show again"
+        m_toggleHintPress = true;                 // ...ticked when released on it; elsewhere a click flips
+        return;
+    }
+#endif
     if (inMenu) {
         m_toolbarMenuPress = menuRow; // a click when released on the same row
         return;
@@ -217,6 +223,13 @@ void ViewerWindow::mouseReleaseEvent(QMouseEvent *e)
 {
     if (e->button() != Qt::LeftButton)
         return;
+#ifdef IMAGEVIEWER_COMPARISON
+    if (std::exchange(m_toggleHintPress, false)) { // A/B comparison (D-145)
+        if (overToggleHintCheck(e->position()))
+            tickToggleHint();
+        return;
+    }
+#endif
     if (const int row = std::exchange(m_toolbarMenuPress, -1); row != -1) {
         if (toolbarMenuAt(e->position()) == row)
             toolbarButtonClicked(row);
@@ -277,6 +290,7 @@ void ViewerWindow::cancelPress()
 #ifdef IMAGEVIEWER_COMPARISON
     releaseDivider(); // A/B comparison (D-140)
     m_flipPress = false;
+    m_toggleHintPress = false;
 #endif
     if (m_slideshowBar.setPressed(-1))
         updateSlideshowToolbar();
@@ -391,9 +405,9 @@ void ViewerWindow::pointerActive()
 
 void ViewerWindow::updateCursor()
 {
-    const bool onButton = m_hoverZone != Zone::None || m_slideshowBar.hover() != -1 || m_mainToolbar.hover() != -1
-                          || m_mainToolbar.menuHover() != -1 || m_picker.hover() != -1 || m_histogramChoiceHover
-                          || m_histogramMenuHover != -1;
+    bool onButton = m_hoverZone != Zone::None || m_slideshowBar.hover() != -1 || m_mainToolbar.hover() != -1
+                    || m_mainToolbar.menuHover() != -1 || m_picker.hover() != -1 || m_histogramChoiceHover
+                    || m_histogramMenuHover != -1;
     // While picking, a cross over the image, its centre the pixel a click picks.
     bool overImage = m_pointerIn && texelAt(m_pointer).has_value();
     bool divider = false;
@@ -401,6 +415,7 @@ void ViewerWindow::updateCursor()
     if (const int compared = comparedImageAt(m_pointer); m_pointerIn && compared >= 0) // A/B comparison (D-140)
         overImage = compared != 0; // A or B as the view shows them, never an image hidden there
     divider = m_dividerDrag || (m_pointerIn && overDivider(m_pointer));
+    onButton = onButton || (m_pointerIn && overToggleHintCheck(m_pointer)); // the toggle hint's check box (D-145)
 #endif
     const bool picking = m_pickerOn && overImage && !overPicker(m_pointer)
                          && !(galleryShown() && m_gallery.contains(m_pointer));

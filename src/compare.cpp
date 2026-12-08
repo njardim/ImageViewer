@@ -52,6 +52,28 @@ std::array<double, 3> itp(const float rgb[3])
 
 } // namespace
 
+void Comparison::setOn(bool on)
+{
+    if (on && !m_on)
+        m_showsSecond = false;
+    m_on = on;
+}
+
+void Comparison::setMode(Mode mode)
+{
+    if (mode != m_mode)
+        m_showsSecond = false;
+    m_mode = mode;
+}
+
+void Comparison::swap()
+{
+    if (m_mode == Mode::Toggle)
+        m_showsSecond = !m_showsSecond;
+    else
+        m_swapped = !m_swapped;
+}
+
 void Comparison::setDivider(double fraction)
 {
     m_divider = std::isfinite(fraction) ? std::clamp(fraction, 0.0, 1.0) : 0.5;
@@ -216,7 +238,7 @@ Comparison::Layout Comparison::layout(const QRectF &aRect, const QSizeF &bSize, 
     }
     case Mode::Toggle:
         l.b = placeInside(aRect, bSize);
-        (m_swapped ? l.clipB : l.clipA) = whole;
+        (m_showsSecond ? l.clipB : l.clipA) = whole;
         break;
     case Mode::SideBySide: {
         // A is laid out in its half (viewOrigin()); B in the other, at the same place within it.

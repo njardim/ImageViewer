@@ -113,8 +113,8 @@ void SettingsDialog::buildUi()
     tabs->setUsesScrollButtons(false); // every tab in sight: the dialog widens to fit them
     m_tabs = tabs;
 
-    // General (the owner, D-113, D-114, D-124): the language and the text's size; startup; then, on its
-    // own below them, the confirmation before the trash.
+    // General (the owner, D-113, D-114, D-124): the language and the text's size; startup; then, on their
+    // own below them, the confirmation before the trash and the A/B comparison's toggle hint (D-145).
     auto *general = new QWidget;
     auto *generalLayout = new QVBoxLayout(general);
     auto *languageBox = new QGroupBox(tr("Language and text"));
@@ -144,6 +144,12 @@ void SettingsDialog::buildUi()
     generalLayout->addWidget(startupBox);
     m_confirmTrash = new QCheckBox(tr("Confirm before moving an image to the trash"));
     generalLayout->addWidget(m_confirmTrash);
+#ifdef IMAGEVIEWER_COMPARISON
+    // A/B comparison (D-145): the toggle's hint, which its own "Don't show again" turns off.
+    //: "Toggle A/B" is the A/B comparison's mode, named as in its menu.
+    m_toggleHint = new QCheckBox(tr("Show how to switch between A and B when Toggle A/B starts"));
+    generalLayout->addWidget(m_toggleHint);
+#endif
     generalLayout->addStretch();
     tabs->addTab(general, tr("General"));
 
@@ -611,6 +617,9 @@ void SettingsDialog::setValues(const Settings &settings)
     m_language->setCurrentIndex(std::max(0, m_language->findData(settings.language)));
     m_fontSize->setCurrentIndex(std::max(0, m_fontSize->findData(int(settings.fontSize))));
     m_confirmTrash->setChecked(settings.confirmTrash);
+#ifdef IMAGEVIEWER_COMPARISON
+    m_toggleHint->setChecked(settings.toggleHint); // A/B comparison (D-145)
+#endif
     m_reopenLast->setChecked(settings.reopenLastImage);
     m_welcomeScreen->setChecked(settings.welcomeScreen);
     m_autoHide->setValue(settings.autoHideMs / 1000.0);
@@ -754,6 +763,9 @@ Settings SettingsDialog::settings() const
     s.language = m_language->currentData().toString();
     s.fontSize = FontSize(m_fontSize->currentData().toInt());
     s.confirmTrash = m_confirmTrash->isChecked();
+#ifdef IMAGEVIEWER_COMPARISON
+    s.toggleHint = m_toggleHint->isChecked(); // A/B comparison (D-145)
+#endif
     s.reopenLastImage = m_reopenLast->isChecked();
     s.welcomeScreen = m_welcomeScreen->isChecked();
     s.autoHideMs = int(std::lround(m_autoHide->value() * 1000.0));

@@ -222,6 +222,9 @@ Settings Settings::load()
         s.language.clear();
     s.fontSize = fromKey(kFontSizes, store.value(QStringLiteral("app/fontSize")).toString(), defaults.fontSize);
     s.confirmTrash = boolValue(store, QStringLiteral("app/confirmTrash"), defaults.confirmTrash);
+#ifdef IMAGEVIEWER_COMPARISON
+    s.toggleHint = boolValue(store, QStringLiteral("comparison/toggleHint"), defaults.toggleHint); // A/B comparison (D-145)
+#endif
     s.reopenLastImage = boolValue(store, QStringLiteral("app/reopenLastImage"), defaults.reopenLastImage);
     s.welcomeScreen = boolValue(store, QStringLiteral("app/welcomeScreen"), defaults.welcomeScreen);
     s.autoHideMs = timeValue(store, QStringLiteral("app/autoHideMs"), defaults.autoHideMs, kMinAutoHideMs, kMaxAutoHideMs);
@@ -376,6 +379,9 @@ void Settings::save() const
     store.setValue(QStringLiteral("app/language"), language);
     store.setValue(QStringLiteral("app/fontSize"), QString::fromLatin1(keyOf(kFontSizes, fontSize)));
     store.setValue(QStringLiteral("app/confirmTrash"), confirmTrash);
+#ifdef IMAGEVIEWER_COMPARISON
+    store.setValue(QStringLiteral("comparison/toggleHint"), toggleHint); // A/B comparison (D-145)
+#endif
     store.setValue(QStringLiteral("app/reopenLastImage"), reopenLastImage);
     store.setValue(QStringLiteral("app/welcomeScreen"), welcomeScreen);
     store.setValue(QStringLiteral("app/autoHideMs"), autoHideMs);

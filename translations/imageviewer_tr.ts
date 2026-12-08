@@ -659,6 +659,11 @@
         <translation>Bilgi panelini otomatik gizle</translation>
     </message>
     <message>
+        <source>Show how to switch between A and B when Toggle A/B starts</source>
+        <extracomment>&quot;Toggle A/B&quot; is the A/B comparison&apos;s mode, named as in its menu.</extracomment>
+        <translation>A/B dönüşümlü başladığında A ile B arasında nasıl geçiş yapılacağını göster</translation>
+    </message>
+    <message>
         <source>All supported formats</source>
         <translation>Desteklenen tüm biçimler</translation>
     </message>
@@ -1826,9 +1831,19 @@
         <translation>bu adda görüntü yok</translation>
     </message>
     <message>
-        <source>%1: %2</source>
-        <extracomment>The A/B comparison&apos;s label while toggling: %1 is a key, %2 the image it shows (A or B), as in &quot;Shift+A: B&quot;.</extracomment>
-        <translation>%1: %2</translation>
+        <source>Mouse click to toggle between images A and B.</source>
+        <extracomment>The A/B comparison&apos;s hint when Toggle A/B starts, the command having no key.</extracomment>
+        <translation>A ve B görüntüleri arasında geçiş yapmak için fareyle tıklayın.</translation>
+    </message>
+    <message>
+        <source>Mouse click or %1 to toggle between images A and B.</source>
+        <extracomment>The A/B comparison&apos;s hint when Toggle A/B starts. %1 is a key, as in &quot;Shift+A&quot;.</extracomment>
+        <translation>A ve B görüntüleri arasında geçiş yapmak için fareyle tıklayın veya %1 tuşuna basın.</translation>
+    </message>
+    <message>
+        <source>Don&apos;t show again</source>
+        <extracomment>Under the A/B comparison&apos;s hint: ticked, the hint is not shown again (Settings → General turns it on again).</extracomment>
+        <translation>Bir daha gösterme</translation>
     </message>
 </context>
 </TS>

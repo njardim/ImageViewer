@@ -16,7 +16,8 @@
 //   pointertools.cpp the pointer's tools: the color picker (D-115) and the magnifier (D-125);
 //   comparing.cpp   the A/B comparison (D-138, D-140), a module built only with the CMake option
 //                   IMAGEVIEWER_COMPARISON: every point where it meets the rest is marked "A/B comparison";
-//   comparingview.cpp the comparison on screen: its layout, the wipe's divider, the labels, the picker on B (D-142).
+//   comparingview.cpp the comparison on screen: its layout, the wipe's divider, the labels, the picker on B (D-142),
+//                   the toggle's hint (D-145).
 // Its parts with state of their own are classes (D-102): Gallery (gallery.h), Slideshow
 // (slideshow.h, the slideshow's clock), VectorDetails (detail.h, the zoom's detail of an SVG),
 // Toolbar and AutoHide (toolbar.h), ColorPicker (colorpicker.h), Magnifier (magnifier.h) and
@@ -352,6 +353,7 @@ private:
     void updateOverlay();               // everything over the image: the information panel, the information bar...
     void updateInfoBar();
     void updateMessage();               // m_error, in the middle of the window (D-63)
+    QRectF messageRect() const;         // ...its place, device pixels; empty: none
     // The gallery (m_gallery, D-60), laid out for the window; navigation.cpp.
     void updateGallery();
     void galleryClicked(int slot);
@@ -672,6 +674,15 @@ private:
     bool pickCompared(const QPointF &position); // the color picker's click on B (true: handled)
     void keepSecondPixels();                    // the picker on: B's pixels kept, as A's
     void followPointerImage();                  // the information panel follows the image under the pointer
+    // The toggle's hint (D-145): how to flip A and B, in the window's middle when Toggle A/B starts, for two
+    // seconds and while the pointer is on it, gone at the first flip; its "Don't show again" turns
+    // Settings::toggleHint off.
+    void showToggleHint();
+    void hideToggleHint();
+    bool updateToggleHint();       // updateMessage(): drawn in the message's place; false: not shown
+    QRectF toggleHintRect() const; // device pixels; empty: none
+    bool overToggleHintCheck(const QPointF &position) const; // logical pixels: on its "Don't show again"
+    void tickToggleHint();         // ...clicked
 
     Comparison m_comparison;
     Image m_second;             // B on screen (its pixels on the GPU; kept while the color picker reads them)
@@ -707,5 +718,10 @@ private:
     bool m_panelSecond = false;    // the pointer is over B: the information panel describes it
     QSize m_comparisonLabelsSize;  // the labels' texture, device pixels; empty: none
     QString m_comparisonLabelsKey; // what it shows
+    bool m_toggleHint = false;       // the toggle's hint shown (D-145)
+    bool m_toggleHintTicked = false; // ...its "Don't show again" ticked
+    bool m_toggleHintPress = false;  // ...a press on it: a click when released there
+    QRectF m_toggleHintCheck;        // ...its place in the message's texture, device pixels
+    QTimer m_toggleHintTimer;
 #endif
 };

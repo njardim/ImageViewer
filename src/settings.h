@@ -68,6 +68,9 @@ struct Settings {
     QString language;          // empty: follow the system; otherwise a code from uiLanguages()
     FontSize fontSize = FontSize::Small; // dialogs, menus and the panels over the image
     bool confirmTrash = true;  // ask before moving a file to the trash
+#ifdef IMAGEVIEWER_COMPARISON
+    bool toggleHint = true;    // A/B comparison (D-145): how to flip A and B, shown when Toggle A/B starts
+#endif
     bool reopenLastImage = false;
     bool welcomeScreen = false; // the logo for 2 s before the window opens (the owner, D-113)
     // How long the pointer stays still before what hides by itself hides: the toolbars, the
@@ -382,6 +385,9 @@ private:
     QComboBox *m_language = nullptr;
     QComboBox *m_fontSize = nullptr;
     QCheckBox *m_confirmTrash = nullptr;
+#ifdef IMAGEVIEWER_COMPARISON
+    QCheckBox *m_toggleHint = nullptr; // A/B comparison (D-145)
+#endif
     QCheckBox *m_reopenLast = nullptr;
     QCheckBox *m_welcomeScreen = nullptr;
     QDoubleSpinBox *m_autoHide = nullptr;

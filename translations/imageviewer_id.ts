@@ -265,6 +265,11 @@
         <translation>Buka kembali gambar terakhir saat memulai</translation>
     </message>
     <message>
+        <source>Show how to switch between A and B when Toggle A/B starts</source>
+        <extracomment>&quot;Toggle A/B&quot; is the A/B comparison&apos;s mode, named as in its menu.</extracomment>
+        <translation>Tampilkan cara beralih antara A dan B saat Bergantian A/B dimulai</translation>
+    </message>
+    <message>
         <source>General</source>
         <translation>Umum</translation>
     </message>
@@ -1826,9 +1831,19 @@
         <translation>tidak ada gambar dengan nama ini</translation>
     </message>
     <message>
-        <source>%1: %2</source>
-        <extracomment>The A/B comparison&apos;s label while toggling: %1 is a key, %2 the image it shows (A or B), as in &quot;Shift+A: B&quot;.</extracomment>
-        <translation>%1: %2</translation>
+        <source>Mouse click to toggle between images A and B.</source>
+        <extracomment>The A/B comparison&apos;s hint when Toggle A/B starts, the command having no key.</extracomment>
+        <translation>Klik mouse untuk beralih antara gambar A dan B.</translation>
+    </message>
+    <message>
+        <source>Mouse click or %1 to toggle between images A and B.</source>
+        <extracomment>The A/B comparison&apos;s hint when Toggle A/B starts. %1 is a key, as in &quot;Shift+A&quot;.</extracomment>
+        <translation>Klik mouse atau %1 untuk beralih antara gambar A dan B.</translation>
+    </message>
+    <message>
+        <source>Don&apos;t show again</source>
+        <extracomment>Under the A/B comparison&apos;s hint: ticked, the hint is not shown again (Settings → General turns it on again).</extracomment>
+        <translation>Jangan tampilkan lagi</translation>
     </message>
 </context>
 </TS>

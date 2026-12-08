@@ -659,6 +659,11 @@
         <translation>정보 패널 자동 숨기기</translation>
     </message>
     <message>
+        <source>Show how to switch between A and B when Toggle A/B starts</source>
+        <extracomment>&quot;Toggle A/B&quot; is the A/B comparison&apos;s mode, named as in its menu.</extracomment>
+        <translation>A/B 번갈아 보기를 시작할 때 A와 B를 전환하는 방법 표시</translation>
+    </message>
+    <message>
         <source>All supported formats</source>
         <translation>지원되는 모든 형식</translation>
     </message>
@@ -1826,9 +1831,19 @@
         <translation>이 이름의 이미지 없음</translation>
     </message>
     <message>
-        <source>%1: %2</source>
-        <extracomment>The A/B comparison&apos;s label while toggling: %1 is a key, %2 the image it shows (A or B), as in &quot;Shift+A: B&quot;.</extracomment>
-        <translation>%1: %2</translation>
+        <source>Mouse click to toggle between images A and B.</source>
+        <extracomment>The A/B comparison&apos;s hint when Toggle A/B starts, the command having no key.</extracomment>
+        <translation>마우스를 클릭하여 이미지 A와 B를 번갈아 봅니다.</translation>
+    </message>
+    <message>
+        <source>Mouse click or %1 to toggle between images A and B.</source>
+        <extracomment>The A/B comparison&apos;s hint when Toggle A/B starts. %1 is a key, as in &quot;Shift+A&quot;.</extracomment>
+        <translation>마우스를 클릭하거나 %1을(를) 눌러 이미지 A와 B를 번갈아 봅니다.</translation>
+    </message>
+    <message>
+        <source>Don&apos;t show again</source>
+        <extracomment>Under the A/B comparison&apos;s hint: ticked, the hint is not shown again (Settings → General turns it on again).</extracomment>
+        <translation>다시 표시 안 함</translation>
     </message>
 </context>
 </TS>

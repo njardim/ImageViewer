@@ -30,7 +30,8 @@ image's own pixels (D-102: split from tests/ui_test.py, whose harness tests/ui_d
      with its key and side by side from its menu, the difference's band colour and legend, the mode shown
      chosen again turning it off, the picker on B, the arrows with pairs and an A without B, B's folder
      and file watched on disk, A off, Ctrl+A (with B chosen, and with none: B learnt against the A
-     chosen); a B in A's folder moved by the arrows, Home and End, A staying, replaced when deleted (D-142).
+     chosen); a B in A's folder moved by the arrows, Home and End, A staying, replaced when deleted (D-142);
+     with A alone in its folder, B moved by the side zones and the slideshow.
 3 and 4 need the SVG renderer (scripts/build-svg.sh): a build without it skips them, CI fails.
 The application runs with its own HOME, XDG_CONFIG_HOME and XDG_DATA_HOME (trash), so the
 user's settings and trash are never touched.
@@ -966,6 +967,41 @@ try:
                 wait_until("B deleted: the next image takes its place, A stays",
                            lambda: "B gone: a2.png" in log_text()[ref_mark:] and "B moved to a3.png" in log_text()[ref_mark:]
                            and shows((cx - 40, cy, "a1"), (cx + 40, cy, "a3")))
+                xdotool("key", "q")
+                app.wait(15)
+
+                # An A alone in its folder, B a reference in another (a1, a3): the side zones and the
+                # slideshow move B through its folder as the arrows do (D-142).
+                solo_dir = os.path.join(compare_dir, "solo")
+                os.makedirs(solo_dir)
+                Image.fromarray(np.full((120, 160, 3), colours["a2_new"], np.uint8)).save(os.path.join(solo_dir, "photo.png"))
+                edit_settings(("navigation", "slideshowSeconds", "1"), ("navigation", "slideshowFullScreen", "false"))
+                before = len(log_text())
+                app = launch([os.path.join(solo_dir, "photo.png")], log)
+                wait_until("photo.png shown", lambda: "decoded for display: photo.png" in log_text()[before:])
+                focus_viewer()
+                xdotool("key", "a")
+                dialog = find_dialog("Load Image B")
+                if not dialog:
+                    fail("A with no B chosen did not open B's dialog")
+                xdotool("windowfocus", "--sync", dialog)
+                xdotool("type", "--delay", "20", os.path.join(a_dir, "a1.png"))
+                xdotool("key", "Return")
+                wait_until("B in another folder, its name not A's, stays", lambda: "B chosen: a1.png stays" in log_text()[before:])
+                focus_viewer()
+                x, y, w, h = window_geometry()
+                ref_mark = len(log_text())
+                xdotool("mousemove", "--sync", str(x + w - 8), str(y + h // 2))
+                xdotool("click", "1")
+                wait_until("the right side zone moves B to a3", lambda: "B moved to a3.png" in log_text()[ref_mark:])
+                ref_mark = len(log_text())
+                xdotool("mousemove", "--sync", str(x + 8), str(y + h // 2))
+                xdotool("click", "1")
+                wait_until("the left side zone moves B back to a1", lambda: "B moved to a1.png" in log_text()[ref_mark:])
+                ref_mark = len(log_text())
+                xdotool("mousemove", "--sync", str(x + w // 2), str(y + h // 4))
+                xdotool("key", "s")
+                wait_until("the slideshow moves B to a3", lambda: "B moved to a3.png" in log_text()[ref_mark:])
                 xdotool("key", "q")
                 app.wait(15)
 

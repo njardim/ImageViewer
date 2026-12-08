@@ -1,6 +1,6 @@
 // The main window: a QWindow presented through QRhi so it can use an HDR
-// swapchain (decision D-09). ViewerWindow is implemented in eleven files, and a twelfth with the A/B
-// comparison (D-140):
+// swapchain (decision D-09). ViewerWindow is implemented in eleven files, and two more with the A/B
+// comparison (D-140, D-142):
 //   viewer.cpp      display and view state;
 //   windowstates.cpp the window's states: the session's place, full screen (the image gliding), minimized;
 //   navigation.cpp  the folder, loading, preloading (D-33) and watching for changes;
@@ -15,7 +15,8 @@
 //   input.cpp       the keyboard, the mouse and the wheel, the side zones and the pointer;
 //   pointertools.cpp the pointer's tools: the color picker (D-115) and the magnifier (D-125);
 //   comparing.cpp   the A/B comparison (D-138, D-140), a module built only with the CMake option
-//                   IMAGEVIEWER_COMPARISON: every point where it meets the rest is marked "A/B comparison".
+//                   IMAGEVIEWER_COMPARISON: every point where it meets the rest is marked "A/B comparison";
+//   comparingview.cpp the comparison on screen: its layout, the wipe's divider, the labels, the picker on B (D-142).
 // Its parts with state of their own are classes (D-102): Gallery (gallery.h), Slideshow
 // (slideshow.h, the slideshow's clock), VectorDetails (detail.h, the zoom's detail of an SVG),
 // Toolbar and AutoHide (toolbar.h), ColorPicker (colorpicker.h), Magnifier (magnifier.h) and

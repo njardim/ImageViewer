@@ -235,7 +235,7 @@ void ViewerWindow::toggleSlideshow()
         showNotice(tr("Slideshow stopped"));
         return;
     }
-    if (m_files.size() < 2)
+    if (!hasOtherImages()) // in an A/B comparison's reference, B's folder (D-142)
         return;
     m_slideshow.start(int(std::lround(m_settings.slideshowSeconds * 1000)));
     showSlideshowToolbar();

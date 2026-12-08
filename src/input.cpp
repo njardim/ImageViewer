@@ -340,7 +340,7 @@ void ViewerWindow::wheelEvent(QWheelEvent *e)
 
 double ViewerWindow::sideZoneWidth() const
 {
-    if (!m_settings.sideZones || m_files.size() < 2)
+    if (!m_settings.sideZones || !hasOtherImages()) // in an A/B comparison's reference, B's folder (D-142)
         return 0.0;
     // Narrow windows keep a middle for panning and double-clicks.
     return std::min<double>(m_settings.sideZoneWidth, width() / 4.0);

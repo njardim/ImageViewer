@@ -1357,6 +1357,8 @@ private Q_SLOTS:
         QCOMPARE(Comparison::imageAt(l, QPointF(499.5, 300)), 'A');
         QCOMPARE(Comparison::imageAt(l, QPointF(500.5, 300)), 'B');
         QCOMPARE(Comparison::imageAt(l, QPointF(50, 300)), char(0)); // beside the image
+        QCOMPARE(Comparison::sideAt(l, QPointF(50, 300)), 'A');      // ...on A's side
+        QCOMPARE(Comparison::sideAt(l, QPointF(950, 300)), 'B');
         c.setDivider(0.25);
         c.swap();
         l = c.layout(a, QSizeF(1600, 1000), window);
@@ -1372,6 +1374,8 @@ private Q_SLOTS:
         l = c.layout(a, QSizeF(1600, 1000), window);
         QVERIFY(l.clipA.isEmpty());
         QCOMPARE(Comparison::imageAt(l, QPointF(500, 300)), 'B'); // swapped: B shows
+        QCOMPARE(Comparison::sideAt(l, QPointF(50, 300)), 'B');   // beside it, B's side: A hidden there
+        QCOMPARE(Comparison::imageAt(l, QPointF(50, 300)), char(0));
         c.swap();
         QCOMPARE(Comparison::imageAt(c.layout(a, QSizeF(1600, 1000), window), QPointF(500, 300)), 'A');
 

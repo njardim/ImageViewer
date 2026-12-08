@@ -106,13 +106,19 @@ void ViewerWindow::placeComparison(Renderer::Frame *frame) const
         frame->dividerHandle = layout.dividerX >= 0.0 ? float(std::round(kHandleRadius * dpr)) : 0.0f;
         frame->dividerHandleY = float(std::round(deviceSize().height() / 2.0));
     }
-    // The color picker's loupe reads B under the pointer (D-140).
-    if (m_pickerOn && m_pointerIn && Comparison::imageAt(layout, m_pointer * dpr) == 'B') {
-        Renderer::Frame b = *frame;
-        b.imageRect = layout.b;
-        const QPointF uv = Renderer::textureCoordinates(b, m_pointer * dpr);
-        frame->loupeOnSecond = true;
-        frame->loupeTexel = QPoint(int(std::floor(uv.x() * m_second.width)), int(std::floor(uv.y() * m_second.height)));
+    // The color picker's loupe reads the image whose side holds the pointer, beyond its edge too, as A's
+    // alone (placePicker(), D-140); where neither shows, nothing: never the image hidden there.
+    if (m_pickerOn && m_pointerIn) {
+        const char side = Comparison::sideAt(layout, m_pointer * dpr);
+        if (side == 'B') {
+            Renderer::Frame b = *frame;
+            b.imageRect = layout.b;
+            const QPointF uv = Renderer::textureCoordinates(b, m_pointer * dpr);
+            frame->loupeOnSecond = true;
+            frame->loupeTexel = QPoint(int(std::floor(uv.x() * m_second.width)), int(std::floor(uv.y() * m_second.height)));
+        } else if (side == 0) {
+            frame->loupeTexel = QPoint(-1000000, -1000000); // as away from the window: the checks alone
+        }
     }
 }
 

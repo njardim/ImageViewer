@@ -237,16 +237,25 @@ Comparison::Layout Comparison::layout(const QRectF &aRect, const QSizeF &bSize, 
     return l;
 }
 
+namespace {
+// Pixel centres on a rectangle's top or left edge are in, on its bottom or right edge out (image.frag's within()).
+bool holds(const QRectF &r, const QPointF &p)
+{
+    return r.width() > 0 && p.x() >= r.left() && p.x() < r.right() && p.y() >= r.top() && p.y() < r.bottom();
+}
+} // namespace
+
+char Comparison::sideAt(const Layout &layout, const QPointF &p)
+{
+    // The clips never overlap: the wipe and side by side cut the window in two, the toggle and the
+    // difference give it to one.
+    return holds(layout.clipB, p) ? 'B' : holds(layout.clipA, p) ? 'A' : 0;
+}
+
 char Comparison::imageAt(const Layout &layout, const QPointF &p)
 {
-    const auto inside = [&p](const QRectF &r) {
-        return r.width() > 0 && p.x() >= r.left() && p.x() < r.right() && p.y() >= r.top() && p.y() < r.bottom();
-    };
-    if (inside(layout.clipB) && inside(layout.b))
-        return 'B';
-    if (inside(layout.clipA) && inside(layout.a))
-        return 'A';
-    return 0;
+    const char side = sideAt(layout, p);
+    return side != 0 && holds(side == 'B' ? layout.b : layout.a, p) ? side : 0;
 }
 
 double Comparison::deltaEItp(const float a[3], const float b[3])

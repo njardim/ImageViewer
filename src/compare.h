@@ -87,7 +87,10 @@ public:
     QSizeF viewSize(const QSizeF &window) const;
     // Where A's view starts in the window: its right half when A shows there.
     QPointF viewOrigin(const QSizeF &window) const;
-    // Which image shows at `p` (device pixels): 'A', 'B', or 0 for none.
+    // Whose side `p` (device pixels) is on, by the clips alone: 'A', 'B', or 0 for neither. Beyond an
+    // image's rectangle on its side, the view shows the window's background, never the other image.
+    static char sideAt(const Layout &layout, const QPointF &p);
+    // Which image shows at `p`: 'A', 'B', or 0 for none.
     static char imageAt(const Layout &layout, const QPointF &p);
 
     // ΔE_ITP (ITU-R BT.2124) between two colours in linear scRGB working units, premultiplied (1.0: SDR

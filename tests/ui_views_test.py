@@ -31,7 +31,8 @@ image's own pixels (D-102: split from tests/ui_test.py, whose harness tests/ui_d
      chosen again turning it off, the picker on B, the arrows with pairs and an A without B, B's folder
      and file watched on disk, A off, Ctrl+A (with B chosen, and with none: B learnt against the A
      chosen); a B in A's folder moved by the arrows, Home and End, A staying, replaced when deleted (D-142);
-     with A alone in its folder, B moved by the side zones and the slideshow; the magnifier beside B.
+     with A alone in its folder, B moved by the side zones and the slideshow; the magnifier and the
+     picker's loupe beside B.
 3 and 4 need the SVG renderer (scripts/build-svg.sh): a build without it skips them, CI fails.
 The application runs with its own HOME, XDG_CONFIG_HOME and XDG_DATA_HOME (trash), so the
 user's settings and trash are never touched.
@@ -973,7 +974,7 @@ try:
                 # An A alone in its folder, B a reference in another (a1, a3): the side zones and the
                 # slideshow move B through its folder as the arrows do (D-142). A 240 px wide, B 160 px
                 # inside it: the magnifier centred on the bar beside B shows the background, as the view
-                # does there, never A, hidden there.
+                # does there, never A, hidden there; so does the color picker's loupe.
                 solo_dir = os.path.join(compare_dir, "solo")
                 os.makedirs(solo_dir)
                 Image.fromarray(np.full((120, 240, 3), colours["a2_new"], np.uint8)).save(os.path.join(solo_dir, "photo.png"))
@@ -1011,6 +1012,21 @@ try:
                 xdotool("key", "y")
                 wait_until("the magnifier on the bar beside B: the background, not A",
                            lambda: "magnifier on" in log_text()[ref_mark:] and shows((cx + 110, cy + 10, None)))
+                # Toggling with B shown, A hidden: the color picker's loupe on the bar reads nothing, so no
+                # pixel of A's colour is anywhere on the screen.
+                xdotool("key", "k")
+                xdotool("key", "alt+2")
+                xdotool("key", "shift+a")
+
+                def a_pixels():
+                    shot = grab()
+                    if shot is None:
+                        return None
+                    near = np.abs(shot[:, :, :3].astype(int) - np.array(colours["a2_new"])).max(axis=2) <= 2
+                    return int(np.count_nonzero(near))
+                wait_until("the picker's loupe on the bar beside B, A hidden: nothing of A on the screen",
+                           lambda: "labels: B · a3.png · Shift+A: A |" in log_text()[ref_mark:]
+                           and shows((cx, cy + 10, "a3")) and a_pixels() == 0)
                 xdotool("key", "q")
                 app.wait(15)
 

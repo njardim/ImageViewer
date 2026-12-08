@@ -431,14 +431,15 @@ vec3 lensView(vec2 q)
     return within(q, imageRect) ? shade(seen, under) : outside.rgb;
 }
 
-// The same while two images are compared (D-140): the image under the lens's centre, the second's texels
-// squares as the image's; or their difference, already one colour per texel of the image.
+// The same while two images are compared (D-140): the image whose clip holds the lens's centre, as the view
+// shows it there (beyond its rectangle, the window's background; never the other image, hidden there), the
+// second's texels squares as the image's; or their difference, already one colour per texel of the image.
 vec3 lensCompared(vec2 q)
 {
     if (compare.x > 1.5)
         return within(q, imageRect) ? differenceAt(q) : outside.rgb;
-    if (!(within(lens.xy, secondClip) && within(lens.xy, secondRect)))
-        return lensView(q);
+    if (!within(lens.xy, secondClip))
+        return within(lens.xy, firstClip) ? lensView(q) : outside.rgb;
     vec2 e = q - secondRect.xy;
     vec2 uv = secondUvMap.xy + e.x * secondUvMap.zw + e.y * secondUvMapY.xy;
     vec2 size = max(secondSize.xy, vec2(1.0));

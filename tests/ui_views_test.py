@@ -31,7 +31,7 @@ image's own pixels (D-102: split from tests/ui_test.py, whose harness tests/ui_d
      chosen again turning it off, the picker on B, the arrows with pairs and an A without B, B's folder
      and file watched on disk, A off, Ctrl+A (with B chosen, and with none: B learnt against the A
      chosen); a B in A's folder moved by the arrows, Home and End, A staying, replaced when deleted (D-142);
-     with A alone in its folder, B moved by the side zones and the slideshow.
+     with A alone in its folder, B moved by the side zones and the slideshow; the magnifier beside B.
 3 and 4 need the SVG renderer (scripts/build-svg.sh): a build without it skips them, CI fails.
 The application runs with its own HOME, XDG_CONFIG_HOME and XDG_DATA_HOME (trash), so the
 user's settings and trash are never touched.
@@ -971,10 +971,12 @@ try:
                 app.wait(15)
 
                 # An A alone in its folder, B a reference in another (a1, a3): the side zones and the
-                # slideshow move B through its folder as the arrows do (D-142).
+                # slideshow move B through its folder as the arrows do (D-142). A 240 px wide, B 160 px
+                # inside it: the magnifier centred on the bar beside B shows the background, as the view
+                # does there, never A, hidden there.
                 solo_dir = os.path.join(compare_dir, "solo")
                 os.makedirs(solo_dir)
-                Image.fromarray(np.full((120, 160, 3), colours["a2_new"], np.uint8)).save(os.path.join(solo_dir, "photo.png"))
+                Image.fromarray(np.full((120, 240, 3), colours["a2_new"], np.uint8)).save(os.path.join(solo_dir, "photo.png"))
                 edit_settings(("navigation", "slideshowSeconds", "1"), ("navigation", "slideshowFullScreen", "false"))
                 before = len(log_text())
                 app = launch([os.path.join(solo_dir, "photo.png")], log)
@@ -1002,6 +1004,13 @@ try:
                 xdotool("mousemove", "--sync", str(x + w // 2), str(y + h // 4))
                 xdotool("key", "s")
                 wait_until("the slideshow moves B to a3", lambda: "B moved to a3.png" in log_text()[ref_mark:])
+                cx, cy = x + w // 2, y + h // 2
+                wait_until("A left of the divider, B right of it, the bar beside B the background",
+                           lambda: shows((cx - 100, cy + 10, "a2_new"), (cx + 40, cy + 10, "a3"), (cx + 100, cy + 10, None)))
+                xdotool("mousemove", "--sync", str(cx + 100), str(cy))
+                xdotool("key", "y")
+                wait_until("the magnifier on the bar beside B: the background, not A",
+                           lambda: "magnifier on" in log_text()[ref_mark:] and shows((cx + 110, cy + 10, None)))
                 xdotool("key", "q")
                 app.wait(15)
 

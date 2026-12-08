@@ -9,7 +9,7 @@
 - **Professional formats.** 134 file name extensions, recognized by their content rather than their name: JPEG, JPEG XL, PNG, TIFF, WebP, AVIF, OpenEXR, DPX, Cineon, Radiance HDR, camera RAW, and a long tail read in a separate process so that a damaged file cannot take the viewer down.
 - **Out of the way.** The image fills the window; the rest is a key, a click on the window's sides, the toolbar, the gallery or the right-click menu away, in 37 languages.
 
-> Status: **1.2**. The color pipeline, HDR output, format coverage and the viewer are in place and tested on every build; 1.2 adds a magnifier that shows the image's own pixels, exact in SDR and HDR. Installers and signed packages come next. The [plan](docs/PLAN.md) has the details.
+> Status: **1.4**. The color pipeline, HDR output, format coverage and the viewer are in place and tested on every build; 1.4 adds the A/B comparison: two images with a wipe, in turn, side by side or as a map of their colour difference, in SDR and HDR. Installers and signed packages come next. The [plan](docs/PLAN.md) has the details.
 
 ## Download
 
@@ -39,6 +39,7 @@ The packages are **not signed yet**:
 - **Slideshow:** through the folder at the pace you set, optionally in full screen; stop, pause and play on the toolbar, or on a toolbar of their own when the toolbar does not hold the slideshow's button.
 - **Magnifier:** a round lens under the pointer (Y) that shows the image's pixels at 2:1, 4:1, 8:1, 16:1 or 32:1, drawn from the image itself and exact in SDR and HDR. The wheel or a trackpad's two-finger scroll over it changes its zoom, Ctrl+wheel (⌘ on macOS) its radius from 50 to 250 px; both are kept for next time and set in *Settings → Window → Zoom*.
 - **Color picker:** a mode (K) in which a click picks the pixel under the pointer, with a loupe and swatches drawn from the image itself, exact in SDR, HDR and wide gamut; its values in HEX, RGB, HSL, HSV and CMYK (sRGB) and CIE Lab, the value stored in the file, read again from the file itself, and the luminance in cd/m² of an HDR image; a click copies any of them.
+- **A/B comparison:** the image open (A) against another (B), of the same size or not, in four modes: a wipe whose divider you drag, a toggle (a click or Shift+A shows the other), side by side, and a map of their colour difference in ΔE<sub>ITP</sub> (ITU-R BT.2124), measured on the files, not the screen; in HDR both go through the same exposure and tone mapping. B follows A by name through another folder (the same name, or with a prefix or suffix such as `_4x`), or stays a reference that the arrows move through its folder while A stays. The color picker, the magnifier and the information panel read the image under the pointer.
 - **Information:** a compact line at the top (I) with the fields you choose; a panel (P) with everything about the file, the image, its color, its peak luminance, the camera (EXIF), the view and the output, and at its top a histogram of the colors or the luminance on the image's own signal scale (sRGB, Display P3, PQ or HLG), counted from the decoder's own samples; neither ever moves the image, and both stay legible over any image, in SDR and HDR.
 - **Auto-hide:** the toolbars, the gallery, the information bar and the panel can each hide while the pointer is still, and the pointer itself too; what hides gives up its space.
 - **Navigation:** folders filtered to the formats you choose (camera RAW or everything else, JPEG, PNG, GIF, SVG, or the extensions you write) and sorted by name (natural order), date or size; previous and next by keyboard, mouse side buttons or the window's sides; the neighbours loaded in advance; the folder watched, so files changed by other programs show up at once; optional looping.
@@ -71,6 +72,9 @@ The packages are **not signed yet**:
 | L | Grid lines over the image, on and off (the parts chosen in Settings, thirds at first) |
 | Shift+L / Ctrl+L | More or fewer grid lines: halves, thirds and so on to thirty-seconds, or back to none |
 | B | Checkerboard behind transparent areas |
+| A | A/B comparison on and off (with no image B yet, it asks for one) |
+| Ctrl+A / Ctrl+B | Load image A / image B, and compare them |
+| Shift+A | Swap A and B (while toggling, show the other) |
 | Space / Ctrl+← / Ctrl+→ (⌘ on macOS) | Pause the running slideshow, otherwise the animation / previous frame / next frame |
 | S / Esc | Start or stop the slideshow / stop it (or its buttons on the toolbar) |
 | E / Shift+E / Ctrl+E | Exposure +½ / −½ EV / reset |
@@ -94,11 +98,11 @@ On macOS, Ctrl is ⌘. Every shortcut can be changed in *Settings → Shortcuts*
 
 Every change is built and tested on Windows, macOS and Linux; the on-screen and interaction tests need a display server and run on Linux (Xvfb, with Vulkan and OpenGL). The references are the standards themselves, computed independently in the tests, never the viewer's own code.
 - **PQ and HLG:** ramps from 0 to 10,000 nits in BT.2020, as 16-bit PNG (cICP), JPEG XL and 12-bit AVIF, are decoded and drawn, and the GPU's output is compared with SMPTE ST 2084 and ITU-R BT.2100: within 0.1 %, in absolute nits on a PQ display.
-- **Output stage:** the GPU output is read back for SDR, EDR, scRGB and HDR10, with and without tone mapping, and compared with a CPU reference and with BT.2390 computed independently: identity below the knee, the content peak on the display peak, monotonic output, hues preserved.
+- **Output stage:** the GPU output is read back for SDR, EDR, scRGB and HDR10, with and without tone mapping, and compared with a CPU reference and with BT.2390 computed independently: identity below the knee, the content peak on the display peak, monotonic output, hues preserved. The A/B comparison's four modes are compared with a reference pixel by pixel.
 - **On screen:** an 8-bit image shown at 100 % must be identical to the file, bit for bit.
 - **Decoding:** a Display P3 red keeps its value outside sRGB, an EXR its values above SDR white, a 16-bit JPEG XL all 16 bits; every format with a test file decodes it exactly; every frame of the test animations has the right color and duration. The same tests run again on the packaged application on a clean machine.
 - **Damaged files:** every test file, corrupted a dozen ways, must decode or fail cleanly within a time limit.
-- **Interaction:** a simulated user clicks the window's sides, flips and rotates the image (compared pixel for pixel), uses the trash and its undo, renames, deletes, watches files change underneath, uses the gallery, the slideshow and its toolbar, the toolbar, the color picker, the histogram, the zoom modes and the settings, and quits with the session saved. On macOS, the menu bar is tested too (its menus, items and keys, each key and item acting once), and quitting from it.
+- **Interaction:** a simulated user clicks the window's sides, flips and rotates the image (compared pixel for pixel), uses the trash and its undo, renames, deletes, watches files change underneath, uses the gallery, the slideshow and its toolbar, the toolbar, the color picker, the histogram, the magnifier, the A/B comparison, the zoom modes and the settings, and quits with the session saved. On macOS, the menu bar is tested too (its menus, items and keys, each key and item acting once), and quitting from it.
 
 [`docs/PLAN.md`](docs/PLAN.md) lists the fidelity criteria (§7), the decisions behind them (§2) and the test results (§1).
 
@@ -112,7 +116,7 @@ cmake --build --preset <windows|macos|linux>
 tests/smoke.sh <executable>
 ```
 
-To develop on Linux without vcpkg, run `scripts/build-qt-linux.sh` (builds Qt from source) and `scripts/build-svg.sh` (the SVG renderer), and use the `linux-system` preset. `CLAUDE.md` describes the full test set and the rules for working on the code.
+To develop on Linux without vcpkg, run `scripts/build-qt-linux.sh` (builds Qt from source) and `scripts/build-svg.sh` (the SVG renderer), and use the `linux-system` preset. `-DIMAGEVIEWER_COMPARISON=OFF` builds it without the A/B comparison. `CLAUDE.md` describes the full test set and the rules for working on the code.
 
 Command-line tools for diagnosis:
 - `ImageViewer --info <file>` prints what the color pipeline sees.

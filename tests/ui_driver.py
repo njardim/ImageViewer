@@ -98,6 +98,7 @@ def wait_until(what, condition):
             print(f"ok   {what} ({time.monotonic() - start:.1f} s)")
             return
         time.sleep(POLL_S)
+    grab()  # the screen as it is now, not as the last look at it left it: a dialog still open shows
     fail(f"{what}: not after {DEADLINE_S} s (see {shot_path} and {log_path})")
 
 

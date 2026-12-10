@@ -70,9 +70,10 @@ int Gallery::capacity(double windowWidth) const
 
 double Gallery::bottomMargin() const
 {
-    // From the window's bottom to the bar: kComponentSpacing below the enlarged thumbnail's tile where
-    // it reaches below the bar, else below the bar; the bar rises by that reach (the owner, D-149).
-    return kComponentSpacing + overhang();
+    // From the window's bottom to the bar: kComponentSpacing, or more when the enlarged thumbnail's tile
+    // reaches further below the bar; it then touches the bottom, the spacing's one exception, which
+    // saves the screen's height (D-61, the owner again, D-151).
+    return std::max(kComponentSpacing, overhang());
 }
 
 double Gallery::reserve() const

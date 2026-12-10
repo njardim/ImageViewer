@@ -95,9 +95,9 @@ try:
                 count -= 1 - count % 2
                 if count < 3:
                     fail(f"a {w} px window holds only {count} thumbnails of {thumb} px")
-                # Below the bar, the components' spacing (D-149) below the enlarged tile's reach where it
-                # reaches past the bar (100 / 2 + 3 - 8 = 45).
-                margin = SPACING + max(0, enlargement // 2 + 3 - 8)
+                # Below the bar, the components' spacing (D-149), or the enlarged tile's reach where it is
+                # longer (100 / 2 + 3 - 8 = 45): the tile then touches the bottom (D-61, D-151).
+                margin = max(SPACING, enlargement // 2 + 3 - 8)
                 return x + w // 2 + slot * (thumb + 8), y + h - margin - 8 - thumb // 2
 
             def tile_colour(centre_x, top):
@@ -286,18 +286,15 @@ try:
             rx, ry = slot_centre(1, thumb=128, enlargement=100)
             xdotool("mousemove", "--sync", str(rx), str(ry))
 
-            def tile_spaced_from_bottom():
-                # 228 px enlarged, its tile 3 px around: the bar rises by the tile's reach below it, so
-                # the tile keeps the components' spacing from the window's bottom too (the owner, D-149),
-                # the window's background in it.
+            def tile_at_bottom():
+                # 228 px enlarged, its tile 3 px around: it reaches past the components' spacing, down to
+                # the window's bottom row, the spacing's one exception (D-61, D-151).
                 shot = grab()
                 if shot is None:
                     return False
-                pixel = shot[y + h - SPACING - 2, rx]
-                free = shot[y + h - SPACING + 1:y + h, rx, :3].astype(int)
-                return pixel[0] > pixel[1] + 40 and pixel[0] > pixel[2] + 10 and int(abs(free - 0x21).max()) <= 2
-            wait_until(f"enlarged by 100 px, the hovered thumbnail's tile ends {SPACING} px above the window's bottom",
-                       tile_spaced_from_bottom)
+                pixel = shot[y + h - 1, rx]
+                return pixel[0] > pixel[1] + 40 and pixel[0] > pixel[2] + 10
+            wait_until("enlarged by 100 px, the hovered thumbnail's tile reaches the window's bottom", tile_at_bottom)
             xdotool("click", "1")
             wait_until("128 px thumbnails: a click on the next one shows g02.png", shown("g02.png"))
             xdotool("key", "q")

@@ -975,10 +975,10 @@ private Q_SLOTS:
         QCOMPARE(subsub->style(), &style);
         QVERIFY(subsub->testAttribute(Qt::WA_TranslucentBackground));
         QCOMPARE(sub->font(), look().font);
-        // A submenu level with its row, kSubmenuGap past its menu: QMenu puts it at the row's right edge
+        // A submenu level with its row, kMenuSpacing past its menu: QMenu puts it at the row's right edge
         // (kPadding inside the panel) plus the overlap.
         QCOMPARE(style.pixelMetric(QStyle::PM_SubMenuOverlap, nullptr, &menu) - MenuStyle::kPadding - 1,
-                 MenuStyle::kSubmenuGap);
+                 MenuStyle::kMenuSpacing);
     }
 
     void drawsThePanelsLook()

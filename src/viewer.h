@@ -65,9 +65,9 @@
 #include <optional>
 
 // The one space between the interface's components, and between them and the window's edges
-// (the owner, D-149): every panel, bar, tooltip and menu over the image, the gallery and its
-// enlarged thumbnail too, with no exception; what is drawn over the image rounds its corners by
-// kPanelRadius (D-58, D-60). Logical pixels.
+// (the owner, D-149): every panel, bar, tooltip and menu over the image and the gallery; its one
+// exception the gallery's enlarged thumbnail, which touches the window's bottom (D-61, D-151). What
+// is drawn over the image rounds its corners by kPanelRadius (D-58, D-60). Logical pixels.
 inline constexpr double kComponentSpacing = 8.0;
 inline constexpr double kPanelRadius = 8.0;
 inline constexpr int kFolderSettleMs = 300; // changes on disk come in bursts: listed again once they settle

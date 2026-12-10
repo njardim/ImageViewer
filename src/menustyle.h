@@ -42,7 +42,7 @@ public:
     static constexpr int kEndMargin = 12;   // after the keys, or the chevron
     static constexpr int kChevron = 5;      // a submenu's chevron, wide
     static constexpr int kSeparator = 9;    // a separator's row, its line in the middle
-    static constexpr int kSubmenuGap = 8;   // between a menu and its submenu: the components' spacing (D-149)
+    static constexpr int kMenuSpacing = 4;  // between a menu and its submenu: half kComponentSpacing (D-151)
 
     MenuStyle(); // over the system's own style, which still answers how a menu behaves
     void setLook(const Look &look);

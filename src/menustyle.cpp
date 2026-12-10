@@ -98,10 +98,10 @@ int MenuStyle::pixelMetric(PixelMetric metric, const QStyleOption *option, const
     case PM_MenuDesktopFrameWidth: return 0;
     case PM_MenuHMargin:
     case PM_MenuVMargin: return kPadding;
-    // A submenu kSubmenuGap to the right of its menu, its first row level with the row that opened it:
+    // A submenu kMenuSpacing to the right of its menu, its first row level with the row that opened it:
     // QMenu puts it at the row's right edge, which is kPadding inside the panel, plus this
     // (qmenu.cpp, QMenu::internalDelayedPopup()).
-    case PM_SubMenuOverlap: return kPadding + 1 + kSubmenuGap;
+    case PM_SubMenuOverlap: return kPadding + 1 + kMenuSpacing;
     default: return QProxyStyle::pixelMetric(metric, option, widget);
     }
 }

@@ -374,7 +374,6 @@ void ViewerWindow::updateOverlay()
         m_pickerOffset = 0.0; // the picker's panel right above the gallery
         m_panelSize = {};
         m_renderer.setOverlay(Renderer::InfoLayer, QImage());
-        setHistogramMenuOpen(false); // its choice is gone
         updateInfoBar();
         requestUpdate();
         return;
@@ -437,7 +436,6 @@ void ViewerWindow::updateOverlay()
     if (logical.isEmpty()) { // the notices and the panel left no room
         m_panelSize = {};
         m_renderer.setOverlay(Renderer::InfoLayer, QImage());
-        setHistogramMenuOpen(false); // its choice is gone
         updateInfoBar();
         requestUpdate();
         return;
@@ -523,8 +521,6 @@ void ViewerWindow::updateOverlay()
 
     m_panelSize = overlay.size();
     m_renderer.setOverlay(Renderer::InfoLayer, overlay);
-    if (m_histogramMenuOpen)
-        updateHistogramMenu(); // its check follows the choice; it closes with the choice's row
     updateInfoBar();
     requestUpdate();
 }
@@ -592,7 +588,7 @@ InfoBarVisibility ViewerWindow::infoBarMode() const
 
 bool ViewerWindow::infoBarVisible() const
 {
-    // Not while the toolbar's "…" panel is open over its place: its rows would read through it.
+    // Not while the toolbar's "…" menu is open over its place: its rows would read through it.
     if (m_infoBarSize.isEmpty() || m_infoBarHide.hidden() || m_mainToolbar.menuOpen())
         return false;
     switch (infoBarMode()) {
@@ -772,10 +768,8 @@ void ViewerWindow::placeOverlays(Renderer::Frame *frame) const
     frame->overlayRects[Renderer::InfoLayer] = infoPanelRect();
     frame->overlayRects[Renderer::InfoBarLayer] = infoBarRect();
     frame->overlayRects[Renderer::ToolbarLayer] = mainToolbarRect();
-    frame->overlayRects[Renderer::ToolbarMenuLayer] = toolbarMenuRect();
     frame->overlayRects[Renderer::SlideshowLayer] = slideshowToolbarRect();
     placePicker(frame); // the color picker's panel, loupe and swatches (D-115)
-    frame->overlayRects[Renderer::HistogramMenuLayer] = histogramMenuRect(); // D-117
     frame->overlayRects[Renderer::TooltipLayer] = tipRect(); // over everything (D-116)
     if (m_hoverZone == Zone::Previous || m_hoverZone == Zone::Next) // one at a time: one layer (D-140)
         frame->overlayRects[Renderer::NavigationButtonLayer] = zoneButtonRect(m_hoverZone);

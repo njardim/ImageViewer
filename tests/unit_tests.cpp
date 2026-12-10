@@ -14,13 +14,17 @@
 #include "gallery.h"
 #include "histogram.h"
 #include "magnifier.h"
+#include "menustyle.h"
 #include "slideshow.h"
 #include "toolbar.h"
 
 #include <QFile>
 #include <QFileInfo>
 #include <QFontMetricsF>
+#include <QActionGroup>
+#include <QApplication>
 #include <QGuiApplication>
+#include <QMenu>
 #include <QMutex>
 #include <QSemaphore>
 #include <QSignalSpy>
@@ -761,38 +765,28 @@ private Q_SLOTS:
         QVERIFY(hovered != first); // the disc behind the hovered button
     }
 
-    void theMorePanelHoldsWhatANarrowWindowCannot()
+    void moreHoldsWhatANarrowWindowCannot()
     {
+        // The buttons that do not fit go under "…", whose menu is the window's (D-148); "…" looks pressed
+        // while it shows.
         Toolbar bar;
-        QList<Toolbar::Button> buttons = defaults();
-        for (Toolbar::Button &b : buttons)
-            if (!b.separator)
-                b.shortcut = QStringLiteral("Ctrl+%1").arg(b.id);
-        bar.setButtons(buttons);
-        Toolbar::Look l = look();
-        l.menuFont = QGuiApplication::font();
-        bar.setLook(l);
+        bar.setButtons(defaults());
+        bar.setLook(look());
         bar.layout(300);
-        QVERIFY(!bar.menuOpen() && bar.menuSize().isEmpty() && bar.menuTexture().isNull());
+        const QList<Toolbar::Button> hidden = bar.overflow();
+        QVERIFY(!hidden.isEmpty());
+        QVERIFY(bar.button(Toolbar::kMore));
+        const QImage closed = bar.texture();
+        QVERIFY(!bar.menuOpen());
         QVERIFY(bar.setMenuOpen(true));
         QVERIFY(!bar.setMenuOpen(true));
-        const QList<Toolbar::Button> hidden = bar.overflow();
-        QCOMPARE(bar.menuSize().height(), 2 * Toolbar::kPadding + hidden.size() * Toolbar::kRow);
-        // A row each, in order; the padding above and below takes none.
-        for (qsizetype i = 0; i < hidden.size(); ++i)
-            QCOMPARE(bar.menuRowAt(QPointF(20, Toolbar::kPadding + (i + 0.5) * Toolbar::kRow)), hidden.at(i).id);
-        QCOMPARE(bar.menuRowAt(QPointF(20, 2)), -1);
-        QCOMPARE(bar.menuRowAt(QPointF(-1, Toolbar::kPadding + 5)), -1);
-        const QImage first = bar.menuTexture();
-        QCOMPARE(first.size(), (bar.menuSize() * 2.0).toSize());
-        QCOMPARE(bar.menuTexture().cacheKey(), first.cacheKey());
-        QVERIFY(bar.setMenuHover(hidden.first().id));
-        QVERIFY(bar.menuTexture().cacheKey() != first.cacheKey());
-        // Wide enough for every button: nothing under "…", the panel closes, and stays closed.
-        bar.layout(2000);
-        QVERIFY(!bar.menuOpen() && bar.menuTexture().isNull());
-        bar.layout(300);
-        QVERIFY(!bar.menuOpen());
+        QVERIFY(bar.menuOpen());
+        QVERIFY(bar.texture() != closed); // the disc behind "…"
+        QVERIFY(bar.setMenuOpen(false));
+        QCOMPARE(bar.texture(), closed);
+        bar.layout(2000); // wide enough for every button: nothing under "…"
+        QVERIFY(bar.overflow().isEmpty());
+        QVERIFY(!bar.button(Toolbar::kMore));
     }
 
     void theLastGroupStaysOnTheBar()
@@ -883,6 +877,154 @@ private Q_SLOTS:
 
 // color::Encoder against color::Converter, the histogram's counting and the color picker's values
 // and panel (D-115).
+class MenuStyleTest : public QObject {
+    Q_OBJECT
+
+    static MenuStyle::Look look()
+    {
+        MenuStyle::Look l;
+        l.panel = QColor(0, 0, 0, 179);
+        l.ink = QColor(240, 240, 240, 255);
+        l.on = QColor(0, 200, 0, 179);
+        l.hover = QColor(0, 0, 220, 128);
+        l.font = QGuiApplication::font();
+        l.radius = 8.0;
+        return l;
+    }
+    // The menu as it draws itself, at a pixel ratio of 1, on transparent pixels.
+    static QImage drawn(QMenu &menu)
+    {
+        menu.ensurePolished();
+        menu.resize(menu.sizeHint());
+        QImage image(menu.size(), QImage::Format_ARGB32_Premultiplied);
+        image.fill(Qt::transparent);
+        menu.render(&image, QPoint(), QRegion(), QWidget::DrawChildren);
+        return image;
+    }
+
+private Q_SLOTS:
+    void rowsAreTheMorePanelsRows()
+    {
+        // A row of 32 px, a separator's of 9, the panel's padding of 6 around them (D-113, D-148).
+        MenuStyle style;
+        style.setLook(look());
+        QMenu menu;
+        QAction *first = menu.addAction(QStringLiteral("Open"));
+        MenuStyle::setGlyph(first, Glyph::Open);
+        menu.addSeparator();
+        menu.addAction(QStringLiteral("Quit"));
+        style.apply(&menu);
+        QVERIFY(menu.testAttribute(Qt::WA_TranslucentBackground));
+        QVERIFY(menu.windowFlags() & Qt::FramelessWindowHint);
+        QVERIFY(menu.windowFlags() & Qt::NoDropShadowWindowHint);
+        QCOMPARE(menu.style(), &style);
+        menu.ensurePolished();
+        QCOMPARE(menu.sizeHint().height(), 2 * MenuStyle::kPadding + 2 * MenuStyle::kRow + MenuStyle::kSeparator);
+        QCOMPARE(menu.actionGeometry(first).topLeft(), QPoint(MenuStyle::kPadding, MenuStyle::kPadding));
+        QCOMPARE(menu.actionGeometry(first).height(), MenuStyle::kRow);
+        QCOMPARE(MenuStyle::glyph(first), std::optional<Glyph>(Glyph::Open));
+        QCOMPARE(MenuStyle::glyph(menu.actions().constLast()), std::nullopt);
+    }
+
+    void widthIsTheMorePanelsWidth()
+    {
+        // The glyph's square, 8 px, the longest name, 24 px, the longest key and 12 px, in the padding:
+        // the "…" panel's measure (D-113), for the keys of commands and the keys after a tab alike.
+        MenuStyle style;
+        style.setLook(look());
+        QMenu menu;
+        QAction *zoom = menu.addAction(QStringLiteral("Zoom In"));
+        zoom->setShortcut(QKeySequence(Qt::Key_Plus));
+        zoom->setShortcutVisibleInContextMenu(true); // as addCommand() sets it
+        QAction *longer = menu.addAction(QStringLiteral("A rather longer name\tCtrl+Shift+F12"));
+        style.apply(&menu);
+        menu.ensurePolished();
+        const QFontMetrics metrics(look().font);
+        const auto name = [&metrics](const QString &text) { // as QMenu measures a name
+            return metrics.boundingRect(QRect(), Qt::TextSingleLine | Qt::TextShowMnemonic, text).width();
+        };
+        const int names = std::max(name(QStringLiteral("Zoom In")), name(QStringLiteral("A rather longer name")));
+        const int keys = std::max(metrics.horizontalAdvance(QKeySequence(Qt::Key_Plus).toString(QKeySequence::NativeText)),
+                                  metrics.horizontalAdvance(QStringLiteral("Ctrl+Shift+F12")));
+        QCOMPARE(menu.sizeHint().width(), 2 * MenuStyle::kPadding + MenuStyle::kRow + MenuStyle::kNameGap + names
+                                              + MenuStyle::kKeyGap + keys + MenuStyle::kEndMargin);
+        QCOMPARE(menu.actionGeometry(longer).width(), menu.sizeHint().width() - 2 * MenuStyle::kPadding);
+        // Without keys, no gap for them; a submenu's chevron takes the keys' place.
+        QMenu plain;
+        plain.addAction(QStringLiteral("Colors"));
+        style.apply(&plain);
+        plain.ensurePolished();
+        QCOMPARE(plain.sizeHint().width(), 2 * MenuStyle::kPadding + MenuStyle::kRow + MenuStyle::kNameGap
+                                               + name(QStringLiteral("Colors")) + MenuStyle::kEndMargin);
+        QMenu parent;
+        parent.addMenu(QStringLiteral("Colors"));
+        style.apply(&parent);
+        parent.ensurePolished();
+        QCOMPARE(parent.sizeHint().width(), plain.sizeHint().width() + MenuStyle::kKeyGap + MenuStyle::kChevron);
+    }
+
+    void submenusTakeTheStyleToo()
+    {
+        MenuStyle style;
+        style.setLook(look());
+        QMenu menu;
+        QMenu *sub = menu.addMenu(QStringLiteral("View"));
+        QMenu *subsub = sub->addMenu(QStringLiteral("Grid Lines"));
+        style.apply(&menu);
+        QCOMPARE(sub->style(), &style);
+        QCOMPARE(subsub->style(), &style);
+        QVERIFY(subsub->testAttribute(Qt::WA_TranslucentBackground));
+        QCOMPARE(sub->font(), look().font);
+        // A submenu level with its row, kSubmenuGap past its menu: QMenu puts it at the row's right edge
+        // (kPadding inside the panel) plus the overlap.
+        QCOMPARE(style.pixelMetric(QStyle::PM_SubMenuOverlap, nullptr, &menu) - MenuStyle::kPadding - 1,
+                 MenuStyle::kSubmenuGap);
+    }
+
+    void drawsThePanelsLook()
+    {
+        // The panel's colour inside, nothing at its rounded corners; the row under the pointer on the
+        // hover's colour; a switch that is on with the disc behind its glyph, in the ink; a choice of
+        // one, the one made, with its dot.
+        MenuStyle style;
+        style.setLook(look());
+        QMenu menu;
+        QAction *plain = menu.addAction(QStringLiteral("Plain"));
+        QAction *on = menu.addAction(QStringLiteral("Checkerboard"));
+        MenuStyle::setGlyph(on, Glyph::Checkerboard);
+        on->setCheckable(true);
+        on->setChecked(true);
+        auto *group = new QActionGroup(&menu);
+        QAction *choice = menu.addAction(QStringLiteral("Thirds"));
+        choice->setCheckable(true);
+        choice->setChecked(true);
+        group->addAction(choice);
+        style.apply(&menu);
+        menu.setActiveAction(plain);
+        const QImage image = drawn(menu);
+        QCOMPARE(image.pixelColor(0, 0).alpha(), 0); // the corner
+        const QColor inside = image.pixelColor(image.width() / 2, 2);
+        QCOMPARE(inside.alpha(), look().panel.alpha());
+        // The hovered row, between the glyph's square and the name, is the hover's blue over the panel.
+        const QRect plainRow = menu.actionGeometry(plain);
+        const QColor hovered = image.pixelColor(plainRow.left() + MenuStyle::kRow + 2, plainRow.center().y());
+        QVERIFY2(hovered.blue() > hovered.red() + 40, qPrintable(hovered.name(QColor::HexArgb)));
+        // The switch's disc, green, at the edge of its glyph's square, where the glyph does not reach.
+        const QRect onRow = menu.actionGeometry(on);
+        const QColor disc = image.pixelColor(onRow.left() + MenuStyle::kRow / 2, onRow.top() + 3);
+        QVERIFY2(disc.green() > disc.red() + 40, qPrintable(disc.name(QColor::HexArgb)));
+        // The glyph, in the ink, somewhere in its square.
+        bool inked = false;
+        for (int y = onRow.top() + 6; y < onRow.bottom() - 6 && !inked; ++y)
+            for (int x = onRow.left() + 6; x < onRow.left() + MenuStyle::kRow - 6 && !inked; ++x)
+                inked = image.pixelColor(x, y).red() > 200;
+        QVERIFY(inked);
+        // The choice's dot, in the ink, at its square's centre.
+        const QRect choiceRow = menu.actionGeometry(choice);
+        QVERIFY(image.pixelColor(choiceRow.left() + MenuStyle::kRow / 2, choiceRow.center().y()).red() > 200);
+    }
+};
+
 class ColorTest : public QObject {
     Q_OBJECT
 
@@ -1486,7 +1628,7 @@ int main(int argc, char **argv)
 {
     if (!qEnvironmentVariableIsSet("QT_QPA_PLATFORM"))
         qputenv("QT_QPA_PLATFORM", "offscreen");
-    QGuiApplication app(argc, argv);
+    QApplication app(argc, argv); // the menus are widgets (MenuStyleTest)
     qRegisterMetaType<VectorDetail>();
     qRegisterMetaType<Image>();
     int status = 0;
@@ -1508,6 +1650,10 @@ int main(int argc, char **argv)
     }
     {
         ToolbarTest test;
+        status |= QTest::qExec(&test, argc, argv);
+    }
+    {
+        MenuStyleTest test;
         status |= QTest::qExec(&test, argc, argv);
     }
     {

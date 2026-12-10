@@ -307,8 +307,7 @@ bool ViewerWindow::magnifierWheel(const QWheelEvent *e)
 bool ViewerWindow::overInterface(const QPointF &position) const
 {
     const QPointF device = position * devicePixelRatio();
-    for (const QRectF &r : {mainToolbarRect(), toolbarMenuRect(), slideshowToolbarRect(), infoBarRect(),
-                            infoPanelRect(), histogramMenuRect(), pickerRect()})
+    for (const QRectF &r : {mainToolbarRect(), slideshowToolbarRect(), infoBarRect(), infoPanelRect(), pickerRect()})
         if (r.contains(device))
             return true;
     return galleryShown() && m_gallery.contains(position);

@@ -31,7 +31,7 @@ namespace {
 constexpr int kSlideshowPause = 1000; // the id of the slideshow's own pause or play, on either bar
 constexpr double kTipGap = 8.0;       // between a tooltip and what it names, or the pointer (the owner, D-116)
 constexpr double kPointerBody = 16.0; // below the pointer's hot spot, its arrow or hand: a tooltip goes under it
-constexpr double kMenuGap = 6.0;      // between the toolbar and its "…" panel, logical pixels
+constexpr double kMenuGap = 6.0;      // between the toolbar and a menu of its buttons, logical pixels (D-113, D-148)
 
 } // namespace
 
@@ -131,8 +131,7 @@ Toolbar::Look ViewerWindow::toolbarLook() const
     look.ink = m_settings.panelText(Settings::kPanelValueGrey);
     look.on = m_settings.highlightTile(false); // as the gallery's current thumbnail and hovered one (D-114)
     look.hover = m_settings.highlightTile(true);
-    look.menuFont = QGuiApplication::font(); // the panels' own; the names a little smaller
-    look.font = look.menuFont;
+    look.font = QGuiApplication::font(); // the panels' own, the names a little smaller
     if (look.font.pointSizeF() > 0)
         look.font.setPointSizeF(look.font.pointSizeF() * 0.85);
     else
@@ -200,18 +199,10 @@ void ViewerWindow::updateMainToolbar()
         m_mainToolbar.layout(width() - 2 * kEdgeMargin);
     }
     const bool shown = m_settings.showToolbar && !m_mainToolbarHide.hidden();
-    if (!shown)
-        m_mainToolbar.setMenuOpen(false);
     const QImage bar = shown ? m_mainToolbar.texture() : QImage();
     if (const qint64 key = bar.isNull() ? 0 : bar.cacheKey(); key != m_mainToolbarTexture) {
         m_mainToolbarTexture = key;
         m_renderer.setOverlay(Renderer::ToolbarLayer, bar);
-        requestUpdate();
-    }
-    const QImage menu = shown ? m_mainToolbar.menuTexture() : QImage();
-    if (const qint64 key = menu.isNull() ? 0 : menu.cacheKey(); key != m_toolbarMenuTexture) {
-        m_toolbarMenuTexture = key;
-        m_renderer.setOverlay(Renderer::ToolbarMenuLayer, menu);
         requestUpdate();
     }
     if (const bool inToolbar = slideshowInMainToolbar(); inToolbar != m_slideshowInMainToolbar) {
@@ -230,21 +221,6 @@ QRectF ViewerWindow::mainToolbarRect() const
     return QRectF(QPointF(std::round((deviceSize().width() - size.width()) / 2.0), std::round(kEdgeMargin * dpr)), size);
 }
 
-QRectF ViewerWindow::toolbarMenuRect() const
-{
-    const QRectF bar = mainToolbarRect();
-    const QSizeF menu = m_mainToolbar.menuSize();
-    if (bar.isEmpty() || menu.isEmpty())
-        return {};
-    // Below "…", its right edge under the button's, within the window's margins.
-    const double dpr = devicePixelRatio();
-    const QSizeF size((menu * dpr).toSize());
-    const double right = bar.left() + m_mainToolbar.buttonRect(Toolbar::kMore).right() * dpr;
-    const double left = std::clamp(right - size.width(), kEdgeMargin * dpr,
-                                   std::max(kEdgeMargin * dpr, deviceSize().width() - kEdgeMargin * dpr - size.width()));
-    return QRectF(QPointF(std::round(left), std::round(bar.bottom() + kMenuGap * dpr)), size);
-}
-
 double ViewerWindow::mainToolbarReserve() const
 {
     // What it takes from the window's top while it shows: hidden by itself, its place goes to what is
@@ -260,15 +236,6 @@ int ViewerWindow::mainToolbarAt(const QPointF &position) const
         return -1;
     const double dpr = devicePixelRatio();
     return m_mainToolbar.buttonAt((position * dpr - rect.topLeft()) / dpr);
-}
-
-int ViewerWindow::toolbarMenuAt(const QPointF &position) const
-{
-    const QRectF rect = toolbarMenuRect();
-    if (rect.isEmpty())
-        return -1;
-    const double dpr = devicePixelRatio();
-    return m_mainToolbar.menuRowAt((position * dpr - rect.topLeft()) / dpr);
 }
 
 void ViewerWindow::setMainToolbarHover(int id)
@@ -395,7 +362,7 @@ void ViewerWindow::showToolbarTooltip()
     const int id = bar.hover();
     const Toolbar::Button *button = bar.button(id);
     const QRectF rect = main ? mainToolbarRect() : slideshowToolbarRect();
-    if (!button || rect.isEmpty() || QApplication::activePopupWidget() || m_mainToolbar.menuOpen())
+    if (!button || rect.isEmpty() || QApplication::activePopupWidget())
         return;
     //: The toolbar's "…" button, which holds the buttons a narrow window cannot show.
     QString text = id == Toolbar::kMore ? tr("More") : button->name;
@@ -411,15 +378,17 @@ void ViewerWindow::showToolbarTooltip()
 
 void ViewerWindow::toolbarButtonClicked(int id)
 {
-    // A button of either bar, or a row of the "…" panel, which closes first.
+    // A button of either bar, or a row of the "…" menu.
     hideTip();
     m_tooltipTimer.stop();
     if (id == Toolbar::kMore) {
-        m_mainToolbar.setMenuOpen(!m_mainToolbar.menuOpen());
-        updateMainToolbar();
+        if (const QRectF bar = mainToolbarRect(); bar.isValid()) { // its menu below it, its right edge under the button's
+            const double dpr = devicePixelRatio();
+            showMoreMenu(mapToGlobal(QPointF(bar.left() / dpr + m_mainToolbar.buttonRect(Toolbar::kMore).right(),
+                                             bar.bottom() / dpr + kMenuGap).toPoint()));
+        }
         return;
     }
-    closeToolbarMenu();
     if (id == kSlideshowPause) {
         run(Command::PlayPause);
     } else if ((Command(id) == Command::OpenWith || Command(id) == Command::OpenRecent || Command(id) == Command::GridLines
@@ -428,12 +397,12 @@ void ViewerWindow::toolbarButtonClicked(int id)
 #endif
                 )
                && mainToolbarRect().isValid()) {
-        if (isCommandEnabled(Command(id))) { // its menu under the toolbar, below its button (or "…")
+        if (isCommandEnabled(Command(id))) { // its menu under the toolbar, below its button, as "…"'s (D-148)
             const QRectF bar = mainToolbarRect();
             const QRectF button = m_mainToolbar.buttonRect(id);
             const double dpr = devicePixelRatio();
             const double left = button.isEmpty() ? bar.right() / dpr - 4 : bar.left() / dpr + button.left();
-            const QPoint at = mapToGlobal(QPointF(left, bar.bottom() / dpr + 2).toPoint());
+            const QPoint at = mapToGlobal(QPointF(left, bar.bottom() / dpr + kMenuGap).toPoint());
             if (Command(id) == Command::OpenWith)
                 showOpenWithMenu(at);
             else if (Command(id) == Command::GridLines)
@@ -450,10 +419,57 @@ void ViewerWindow::toolbarButtonClicked(int id)
     }
 }
 
-void ViewerWindow::closeToolbarMenu()
+void ViewerWindow::showMoreMenu(const QPoint &topRight)
 {
-    if (m_mainToolbar.setMenuOpen(false))
-        updateMainToolbar();
+    // The buttons a narrow window cannot hold (D-113), as the rows of a menu of ours (D-148): each its
+    // glyph, name and key as on the bar, a switch's disc while it is on; a button that opens a menu opens
+    // it as a submenu, the context menu's own. "…" shows it is open meanwhile.
+    QMenu menu;
+    for (const Toolbar::Button &b : m_mainToolbar.overflow()) {
+        QMenu *submenu = nullptr;
+        switch (Command(b.id)) {
+        case Command::OpenRecent:
+            fillRecentMenu(submenu = addSubmenu(&menu, b.name, b.glyph));
+            break;
+        case Command::OpenWith:
+            submenu = addSubmenu(&menu, b.name, b.glyph);
+            connect(submenu, &QMenu::aboutToShow, this, [this, submenu] { // the applications, as it opens
+                if (submenu->isEmpty())
+                    fillOpenWithMenu(submenu);
+            });
+            break;
+        case Command::GridLines:
+            fillGridLinesMenu(submenu = addSubmenu(&menu, b.name, b.glyph), false);
+            break;
+#ifdef IMAGEVIEWER_COMPARISON
+        case Command::Comparison: // A/B comparison (D-140)
+            fillComparisonMenu(submenu = addSubmenu(&menu, b.name, b.glyph));
+            break;
+#endif
+        default: break;
+        }
+        if (submenu) {
+            submenu->setEnabled(b.enabled);
+            continue;
+        }
+        // The key as the bar's tooltip names it, after a tab: shown, never taken (the window's, D-136).
+        QAction *action = menu.addAction(b.shortcut.isEmpty() ? b.name : b.name + QLatin1Char('\t') + b.shortcut);
+        MenuStyle::setGlyph(action, b.glyph);
+        action->setEnabled(b.enabled);
+        action->setCheckable(b.on);
+        action->setChecked(b.on);
+        connect(action, &QAction::triggered, this, [this, id = b.id] { m_menuChoice = [this, id] { toolbarButtonClicked(id); }; });
+    }
+    if (menu.isEmpty())
+        return;
+    // Its right edge at `topRight`, within the screen (QMenu keeps it there).
+    styleMenu(menu);
+    const QPoint at(topRight.x() - menu.sizeHint().width(), topRight.y());
+    m_mainToolbar.setMenuOpen(true);
+    updateMainToolbar();
+    popUpMenu(menu, at);
+    m_mainToolbar.setMenuOpen(false);
+    updateMainToolbar();
 }
 
 void ViewerWindow::fillOpenWithMenu(QMenu *menu)
@@ -488,7 +504,6 @@ void ViewerWindow::toggleMainToolbar()
 {
     savePreference([on = !m_settings.showToolbar](Settings &s) { s.showToolbar = on; });
     setMainToolbarHover(-1);
-    closeToolbarMenu();
     m_mainToolbarHide.show();
     updateMainToolbar();
     updateOverlay(); // the information bar and the slideshow's toolbar move down below it, or back up

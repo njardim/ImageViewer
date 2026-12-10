@@ -15,8 +15,8 @@ image's own pixels (D-102: split from tests/ui_test.py, whose harness tests/ui_d
      they are read;
   5. the toolbar (D-87, D-112): T shows it, the information bar below it, a click on a button runs its
      command, Open Recent's menu under its button (D-125), the slideshow's buttons on it and the slideshow's own toolbar only without them, the
-     "…" panel of a narrow window, Settings and Quit on the bar beside it (D-115); a double click on
-     a row of the panel is never full screen, one on the image is;
+     "…" menu of a narrow window (D-148), Settings and Quit on the bar beside it (D-115); a double
+     click on a row of the menu is never full screen, one on the image is;
   6. the color picker (D-115): K turns it on, the pointer a cross over the image (D-116), its
      swatch shows the pixel under the pointer as the image shows it, the checks outside the image, a click picks, the file's own value is read
      again, a click on a value copies it, Esc leaves it; a drag in a closed hand; the information
@@ -404,7 +404,8 @@ try:
             # A window of 660 px holds the bar up to the horizontal flip with "…" after it, then Settings
             # and Quit, which stay on the bar after their separator (589 px of 628, D-115): the vertical
             # flip, the color picker, the magnifier, the checkerboard, the gallery and full screen go
-            # under "…", whose panel lists them below it (D-113); a click on a row runs its command.
+            # under "…", whose menu lists them below it (D-113), in the menus' look (D-148): 6 px below
+            # the bar, 6 inside, 32 a row; a click on a row runs its command.
             xdotool("key", "t")
             wait_until("T shows the toolbar again", lambda: stored(r"(?ms)^\[toolbar\]\n(?:[^\[]*\n)?show=true$"))
             xdotool("windowsize", "--sync", xdotool("search", "--onlyvisible", "--name", "ImageViewer$").stdout.split()[0],
@@ -414,10 +415,10 @@ try:
             bar_left = x + (w - 589) // 2
             xdotool("mousemove", "--sync", str(bar_left + 468), str(y + 16 + 26))  # "…"
             xdotool("click", "1")
-            time.sleep(1)  # the panel drawn
+            time.sleep(1)  # the menu shown
             xdotool("mousemove", "--sync", str(bar_left + 468), str(y + 16 + 52 + 6 + 6 + 3 * 32 + 16))  # its fourth row
             xdotool("click", "1")
-            wait_until("the \"…\" panel's fourth row, the checkerboard, runs its command",
+            wait_until("the \"…\" menu's fourth row, the checkerboard, runs its command",
                        lambda: stored(r"(?m)^checkerboard=true$"))
             xdotool("mousemove", "--sync", str(bar_left + 521), str(y + 16 + 26))  # Settings, still on the bar
             xdotool("click", "1")
@@ -426,21 +427,21 @@ try:
             print("ok   Settings and Quit stay on a narrow window's bar; Settings opens Settings")
             xdotool("key", "Escape")
             wait_until("Settings closes", lambda: not xdotool("search", "--onlyvisible", "--name", "^Settings$").stdout.split())
-            # A double click on a row of the "…" panel is the row's click, then a click where the panel was:
+            # A double click on a row of the "…" menu is the row's click, then a click where the menu was:
             # never full screen (the review of 2026-12-07: it went full screen); one on the image is full
             # screen, and F leaves it.
             focus_viewer()
             mark = len(log_text())
             xdotool("mousemove", "--sync", str(bar_left + 468), str(y + 16 + 26))  # "…"
             xdotool("click", "1")
-            time.sleep(1)  # the panel drawn
+            time.sleep(1)  # the menu shown
             xdotool("mousemove", "--sync", str(bar_left + 468), str(y + 16 + 52 + 6 + 6 + 3 * 32 + 16))  # its fourth row
             xdotool("click", "--repeat", "2", "--delay", "80", "1")
-            wait_until("a double click on the panel's fourth row runs the checkerboard's command once",
+            wait_until("a double click on the menu's fourth row runs the checkerboard's command once",
                        lambda: stored(r"(?m)^checkerboard=false$"))
             time.sleep(1)
             if "command FullScreen" in log_text()[mark:]:
-                fail("a double click on a row of the \"…\" panel went full screen")
+                fail("a double click on a row of the \"…\" menu went full screen")
             xdotool("mousemove", "--sync", str(x + w // 2), str(y + h // 2))
             xdotool("click", "--repeat", "2", "--delay", "80", "1")
             wait_until("a double click on the image: full screen", lambda: "command FullScreen" in log_text()[mark:])
@@ -577,9 +578,9 @@ try:
             wait_until("P: the panel's histogram shows the orange's blue, green and red where their codes are",
                        histogram_lines)
             # Its row above the plot (D-116): "Histogram" and the choice, which opens a menu as a combo
-            # box, drawn by us (D-117): its rows 30 px below the choice, the hovered one on the
-            # interface's highlight (ruby since section 1), never the system's; None hides the plot, the
-            # row stays. The choice is the brightest text of the row.
+            # box (D-117) in the menus' look (D-148): its rows 32 px below the choice, the hovered one on
+            # the interface's highlight (ruby since section 1), never the system's; None hides the plot,
+            # the row stays. The choice is the brightest text of the row.
             shot = grab()
             band = shot[y + h // 2:y + h - 16, x:x + w, :3].astype(int)
             spikes = np.nonzero(((band[..., 1] > band[..., 0] + 60) & (band[..., 1] > band[..., 2] + 60)).any(axis=1))[0]
@@ -592,7 +593,7 @@ try:
             choice_x = x + 16 + int(words[-1].mean())
             xdotool("mousemove", "--sync", str(choice_x), str(plot_top - 15))
             xdotool("click", "1")
-            none_y = plot_top + 79  # the third row's middle: the menu 4 px below the row, 6 inside, 30 a row
+            none_y = plot_top + 84  # the third row's middle: the menu 4 px below the row, 6 inside, 32 a row
             xdotool("mousemove", "--sync", str(choice_x), str(none_y))
 
             def hovered_row():

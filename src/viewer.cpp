@@ -44,8 +44,7 @@ ViewerWindow::ViewerWindow(QVulkanInstance *vulkan)
           return QApplication::activePopupWidget() || slideshowBarAt(mapFromGlobal(QCursor::pos(screen()))) != -1;
       }),
       m_mainToolbarHide([this] {
-          return QApplication::activePopupWidget() || m_mainToolbar.menuOpen()
-                 || mainToolbarAt(mapFromGlobal(QCursor::pos(screen()))) != -1;
+          return QApplication::activePopupWidget() || mainToolbarAt(mapFromGlobal(QCursor::pos(screen()))) != -1;
       }),
       m_galleryHide([this] {
           return QApplication::activePopupWidget() || m_gallery.contains(mapFromGlobal(QCursor::pos(screen())));
@@ -56,7 +55,7 @@ ViewerWindow::ViewerWindow(QVulkanInstance *vulkan)
           return QApplication::activePopupWidget() || (at.y() >= 0 && at.y() < topActivationHeight() && at.x() >= 0 && at.x() < width());
       }),
       m_panelHide([this] {
-          return QApplication::activePopupWidget() || m_histogramMenuOpen // its menu, drawn by us (D-117)
+          return QApplication::activePopupWidget() // its histogram's menu among them (D-117)
                  || infoPanelRect().contains(mapFromGlobal(QCursor::pos(screen())) * devicePixelRatio());
       }),
       m_details([](const VectorDetail &job, const std::atomic_bool *cancel) {
@@ -152,10 +151,8 @@ ViewerWindow::ViewerWindow(QVulkanInstance *vulkan)
         updateSlideshowToolbar();
     });
     connect(&m_mainToolbarHide, &AutoHide::hiddenChanged, this, [this](bool hidden) {
-        if (hidden) {
+        if (hidden)
             setMainToolbarHover(-1);
-            closeToolbarMenu();
-        }
         updateMainToolbar();
         requestUpdate();
     });
@@ -258,15 +255,11 @@ bool ViewerWindow::event(QEvent *e)
         setHoverZone(Zone::None);
         setSlideshowBarHover(-1);
         setMainToolbarHover(-1);
-        if (m_mainToolbar.setMenuHover(-1))
-            updateMainToolbar();
         m_gallery.setHover(-1);
         m_tooltipTimer.stop();
         hideTip(); // the pointer has left what the tooltip names
         if (std::exchange(m_histogramChoiceHover, false))
             updateOverlay();
-        if (std::exchange(m_histogramMenuHover, -1) != -1)
-            updateHistogramMenu();
         setPointerAtTop(false);
         break;
     case QEvent::WindowActivate:
@@ -704,8 +697,6 @@ void ViewerWindow::recoverFromDeviceLoss()
         m_slideshowBarTexture = 0;
         m_mainToolbarTexture = 0;
         m_pickerTexture = 0;
-        m_histogramMenuOpen = false; // its texture is gone with the others
-        m_toolbarMenuTexture = 0;
 #ifdef IMAGEVIEWER_COMPARISON
         m_comparisonLabelsKey.clear(); // A/B comparison (D-140): its labels' texture and B's are gone too
         m_secondStale = true;

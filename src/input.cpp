@@ -134,7 +134,7 @@ void ViewerWindow::mouseMoveEvent(QMouseEvent *e)
             updatePicker();
             updateCursor();
         }
-        // Each value's tooltip while the pointer is on it, kTipGap below and right of the pointer (D-116).
+        // Each value's tooltip while the pointer is on it, kComponentSpacing below and right of the pointer (D-116).
         if (pickerRow >= 0 && !m_picker.rows().at(pickerRow).copy.isEmpty()) // not one still read ("…")
             //: The color picker: the tooltip of a value, which a click copies.
             showTip(TipSource::Picker, tr("Copy"), QRectF(e->position(), QSizeF()), TipPlace::Pointer);
@@ -429,7 +429,8 @@ void ViewerWindow::showHistogramMenu()
     }
     const double dpr = devicePixelRatio();
     const QPointF choice = panel.topLeft() / dpr + m_histogramChoice.bottomLeft();
-    popUpMenu(menu, mapToGlobal(QPointF(choice.x(), choice.y() + 4)).toPoint()); // QMenu keeps it on the screen
+    // kComponentSpacing below the choice (D-149); QMenu keeps it on the screen.
+    popUpMenu(menu, mapToGlobal(QPointF(choice.x(), choice.y() + kComponentSpacing)).toPoint());
 }
 
 void ViewerWindow::chooseHistogramMode(HistogramMode mode)

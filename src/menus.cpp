@@ -23,6 +23,9 @@
 #include <iterator>
 #include <utility>
 
+// A submenu keeps the components' one spacing from its menu (D-149).
+static_assert(double(MenuStyle::kSubmenuGap) == kComponentSpacing);
+
 namespace {
 
 // Whether a menu is the menu bar's, or one of its submenus: the system draws those.

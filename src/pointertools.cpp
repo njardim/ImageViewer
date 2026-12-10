@@ -109,7 +109,7 @@ QRectF ViewerWindow::pickerRect() const
         return {};
     // Above the information panel and its notices' place (overlays.cpp), at the window's left edge.
     const double dpr = devicePixelRatio();
-    const double margin = kEdgeMargin * dpr;
+    const double margin = kComponentSpacing * dpr;
     const QSizeF size((m_picker.size() * dpr).toSize());
     const double x = QGuiApplication::layoutDirection() == Qt::RightToLeft ? deviceSize().width() - margin - size.width()
                                                                           : margin;

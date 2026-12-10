@@ -166,8 +166,8 @@ void ViewerWindow::updateOverlay()
     m_overlayOutput = m_renderer.output().description;
     const QLocale locale;
     const QString dot = QStringLiteral("  ·  ");
-    // A command's notice and the status are a panel of their own, kEdgeMargin above the
-    // information panel (D-60, D-81).
+    // A command's notice and the status are a panel of their own, kComponentSpacing above the
+    // information panel (D-81, D-149).
     QList<Row> messages;
     if (!m_notice.isEmpty())
         messages.append({QString(), m_notice});
@@ -411,8 +411,8 @@ void ViewerWindow::updateOverlay()
     // At most half a large window (a long folder path must not cover the image), never larger
     // than a small one: long values are elided, rows that do not fit are left out. The messages
     // come first; the information panel takes the height left, while one line fits.
-    const qreal maxWidth = std::max(120.0, std::min(this->width() - 2 * kEdgeMargin, std::max(480.0, this->width() * 0.5)));
-    const qreal maxHeight = std::max(lineHeight + 2 * padding, this->height() - 2 * kEdgeMargin - m_gallery.reserve());
+    const qreal maxWidth = std::max(120.0, std::min(this->width() - 2 * kComponentSpacing, std::max(480.0, this->width() * 0.5)));
+    const qreal maxHeight = std::max(lineHeight + 2 * padding, this->height() - 2 * kComponentSpacing - m_gallery.reserve());
     const Layout messageLayout = measure(messages), infoLayout = measure(rows);
     const auto panelSize = [&](const Layout &layout, qreal room) {
         return QSizeF(std::ceil(std::min(layout.contentWidth + 2 * padding, maxWidth)), std::ceil(std::min(layout.height, room)));
@@ -423,14 +423,14 @@ void ViewerWindow::updateOverlay()
         infoWithHistogram.height += histogramHeight + histogramGap;
     }
     const QSizeF messageSize = messages.isEmpty() ? QSizeF() : panelSize(messageLayout, maxHeight);
-    const qreal infoRoom = maxHeight - (messages.isEmpty() ? 0.0 : messageSize.height() + kEdgeMargin)
-                           - (picker ? pickerSize.height() + kEdgeMargin : 0.0);
+    const qreal infoRoom = maxHeight - (messages.isEmpty() ? 0.0 : messageSize.height() + kComponentSpacing)
+                           - (picker ? pickerSize.height() + kComponentSpacing : 0.0);
     const QSizeF infoSize =
         rows.isEmpty() || infoRoom < lineHeight + 2 * padding ? QSizeF() : panelSize(infoWithHistogram, infoRoom);
     // From the bottom: the information panel, the picker's place (its own layer), the notices.
-    m_pickerOffset = infoSize.isEmpty() ? 0.0 : infoSize.height() + kEdgeMargin;
-    const qreal pickerPlace = picker ? pickerSize.height() + (infoSize.isEmpty() ? 0.0 : kEdgeMargin) : 0.0;
-    const qreal between = messageSize.isEmpty() || (infoSize.isEmpty() && !picker) ? 0.0 : kEdgeMargin;
+    m_pickerOffset = infoSize.isEmpty() ? 0.0 : infoSize.height() + kComponentSpacing;
+    const qreal pickerPlace = picker ? pickerSize.height() + (infoSize.isEmpty() ? 0.0 : kComponentSpacing) : 0.0;
+    const qreal between = messageSize.isEmpty() || (infoSize.isEmpty() && !picker) ? 0.0 : kComponentSpacing;
     const QSizeF logical(std::max(messageSize.width(), infoSize.width()),
                          messageSize.height() + between + pickerPlace + infoSize.height());
     if (logical.isEmpty()) { // the notices and the panel left no room
@@ -557,7 +557,7 @@ void ViewerWindow::updateMessage()
     const qreal padding = 10.0;
     const int flags = Qt::AlignHCenter | Qt::AlignTop | Qt::TextWordWrap;
     const QString text = isolated(m_error);
-    const qreal maxText = std::max(120.0, std::min(560.0, width() - 2 * kEdgeMargin - 2 * padding));
+    const qreal maxText = std::max(120.0, std::min(560.0, width() - 2 * kComponentSpacing - 2 * padding));
     const QSizeF textSize = metrics.boundingRect(QRectF(0, 0, maxText, 1e6), flags, text).size();
     const QSizeF panel(std::ceil(textSize.width() + 2 * padding), std::ceil(textSize.height() + 2 * padding));
     const QSizeF logical(std::max(panel.width(), kWarningSign), kWarningSign + kWarningGap + panel.height());
@@ -606,10 +606,10 @@ double ViewerWindow::topActivationHeight() const
     // hide the bar, which would move the toolbar up from under the pointer).
     const double dpr = devicePixelRatio();
     const double above = mainToolbarReserve();
-    double band = std::max(48.0, above + m_infoBarSize.height() / dpr + 2 * kEdgeMargin);
+    double band = std::max(48.0, above + m_infoBarSize.height() / dpr + 2 * kComponentSpacing);
     if (m_slideshowBarShown)
-        band = std::max(band, above + m_infoBarSize.height() / dpr + kEdgeMargin + m_slideshowBar.size().height()
-                                  + 2 * kEdgeMargin);
+        band = std::max(band, above + m_infoBarSize.height() / dpr + kComponentSpacing + m_slideshowBar.size().height()
+                                  + 2 * kComponentSpacing);
     return band;
 }
 
@@ -704,7 +704,7 @@ void ViewerWindow::updateInfoBar()
     const QFont font = QGuiApplication::font();
     const QFontMetricsF metrics(font);
     const qreal paddingX = 14.0, paddingY = 6.0;
-    const qreal maxText = std::max(60.0, width() - 2 * kEdgeMargin - 2 * paddingX);
+    const qreal maxText = std::max(60.0, width() - 2 * kComponentSpacing - 2 * paddingX);
     QString text = parts.join(kFieldSeparator);
     // Too wide: shorten the file name first (it is usually the longest part), then the line.
     if (metrics.horizontalAdvance(text) > maxText && nameIndex >= 0) {
@@ -742,7 +742,7 @@ QRectF ViewerWindow::infoPanelRect() const
     if (m_panelSize.isEmpty())
         return {};
     const double dpr = devicePixelRatio();
-    const double margin = kEdgeMargin * dpr;
+    const double margin = kComponentSpacing * dpr;
     const double x = QGuiApplication::layoutDirection() == Qt::RightToLeft ? deviceSize().width() - margin - m_panelSize.width()
                                                                           : margin;
     // Above the gallery while it shows; down in its place while it hides by itself (D-113).
@@ -791,7 +791,7 @@ QRectF ViewerWindow::infoBarRect() const
         return {};
     // Centred below the toolbar (D-112).
     return QRectF(QPointF(std::round((deviceSize().width() - m_infoBarSize.width()) / 2.0),
-                          std::round((kEdgeMargin + mainToolbarReserve()) * devicePixelRatio())),
+                          std::round((kComponentSpacing + mainToolbarReserve()) * devicePixelRatio())),
                   QSizeF(m_infoBarSize));
 }
 

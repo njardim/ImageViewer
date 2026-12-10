@@ -5,7 +5,7 @@
 // A class of its own since D-102 (it was part of ViewerWindow).
 #include "gallery.h"
 
-#include "viewer.h" // kEdgeMargin, kPanelRadius
+#include "viewer.h" // kComponentSpacing, kPanelRadius
 
 #include <QFileInfo>
 #include <QPainter>
@@ -70,9 +70,9 @@ int Gallery::capacity(double windowWidth) const
 
 double Gallery::bottomMargin() const
 {
-    // From the window's bottom to the bar: kEdgeMargin, or more when the enlarged thumbnail's tile
-    // reaches further below the bar; it then touches the bottom (D-61).
-    return std::max(kEdgeMargin, overhang());
+    // From the window's bottom to the bar: kComponentSpacing below the enlarged thumbnail's tile where
+    // it reaches below the bar, else below the bar; the bar rises by that reach (the owner, D-149).
+    return kComponentSpacing + overhang();
 }
 
 double Gallery::reserve() const

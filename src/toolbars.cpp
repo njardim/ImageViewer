@@ -29,9 +29,7 @@
 namespace {
 
 constexpr int kSlideshowPause = 1000; // the id of the slideshow's own pause or play, on either bar
-constexpr double kTipGap = 8.0;       // between a tooltip and what it names, or the pointer (the owner, D-116)
 constexpr double kPointerBody = 16.0; // below the pointer's hot spot, its arrow or hand: a tooltip goes under it
-constexpr double kMenuGap = 6.0;      // between the toolbar and a menu of its buttons, logical pixels (D-113, D-148)
 
 } // namespace
 
@@ -196,7 +194,7 @@ void ViewerWindow::updateMainToolbar()
     if (m_settings.showToolbar) {
         m_mainToolbar.setLook(toolbarLook());
         m_mainToolbar.setButtons(mainToolbarButtons());
-        m_mainToolbar.layout(width() - 2 * kEdgeMargin);
+        m_mainToolbar.layout(width() - 2 * kComponentSpacing);
     }
     const bool shown = m_settings.showToolbar && !m_mainToolbarHide.hidden();
     const QImage bar = shown ? m_mainToolbar.texture() : QImage();
@@ -218,7 +216,7 @@ QRectF ViewerWindow::mainToolbarRect() const
     // Centred at the top margin (D-60), in whole device pixels: its texture is sampled 1:1.
     const double dpr = devicePixelRatio();
     const QSizeF size((m_mainToolbar.size() * dpr).toSize());
-    return QRectF(QPointF(std::round((deviceSize().width() - size.width()) / 2.0), std::round(kEdgeMargin * dpr)), size);
+    return QRectF(QPointF(std::round((deviceSize().width() - size.width()) / 2.0), std::round(kComponentSpacing * dpr)), size);
 }
 
 double ViewerWindow::mainToolbarReserve() const
@@ -226,7 +224,7 @@ double ViewerWindow::mainToolbarReserve() const
     // What it takes from the window's top while it shows: hidden by itself, its place goes to what is
     // below it, as when it is switched off (the owner, D-113).
     const QRectF bar = mainToolbarRect();
-    return bar.isEmpty() ? 0.0 : bar.height() / devicePixelRatio() + kEdgeMargin;
+    return bar.isEmpty() ? 0.0 : bar.height() / devicePixelRatio() + kComponentSpacing;
 }
 
 int ViewerWindow::mainToolbarAt(const QPointF &position) const
@@ -331,13 +329,15 @@ QRectF ViewerWindow::tipRect() const
     const QSizeF size = QSizeF(m_tipSize) / dpr;
     QPointF at;
     switch (m_tipPlace) {
-    case TipPlace::Below: at = QPointF(m_tipAnchor.center().x() - size.width() / 2, m_tipAnchor.bottom() + kTipGap); break;
-    case TipPlace::Above: at = QPointF(m_tipAnchor.center().x() - size.width() / 2, m_tipAnchor.top() - kTipGap - size.height()); break;
-    case TipPlace::Pointer: at = m_tipAnchor.topLeft() + QPointF(kTipGap, kPointerBody + kTipGap); break;
+    case TipPlace::Below: at = QPointF(m_tipAnchor.center().x() - size.width() / 2, m_tipAnchor.bottom() + kComponentSpacing); break;
+    case TipPlace::Above:
+        at = QPointF(m_tipAnchor.center().x() - size.width() / 2, m_tipAnchor.top() - kComponentSpacing - size.height());
+        break;
+    case TipPlace::Pointer: at = m_tipAnchor.topLeft() + QPointF(kComponentSpacing, kPointerBody + kComponentSpacing); break;
     }
-    // Within the window's margins, as every component over the image (D-60).
-    at.setX(std::clamp(at.x(), kEdgeMargin, std::max(kEdgeMargin, width() - kEdgeMargin - size.width())));
-    at.setY(std::clamp(at.y(), kEdgeMargin, std::max(kEdgeMargin, height() - kEdgeMargin - size.height())));
+    // Within the window's margins, as every component over the image (D-149).
+    at.setX(std::clamp(at.x(), kComponentSpacing, std::max(kComponentSpacing, width() - kComponentSpacing - size.width())));
+    at.setY(std::clamp(at.y(), kComponentSpacing, std::max(kComponentSpacing, height() - kComponentSpacing - size.height())));
     return QRectF(QPointF(std::round(at.x() * dpr), std::round(at.y() * dpr)), QSizeF(m_tipSize));
 }
 
@@ -369,7 +369,7 @@ void ViewerWindow::showToolbarTooltip()
     if (!button->shortcut.isEmpty())
         //: A toolbar button's tooltip: %1 its name, %2 its keyboard shortcut, e.g. "Gallery (G)".
         text = tr("%1 (%2)").arg(text, button->shortcut);
-    // Below its button, kTipGap under the bar.
+    // Below its button, kComponentSpacing under the bar (D-149).
     const double dpr = devicePixelRatio();
     const QRectF square = bar.buttonRect(id);
     showTip(TipSource::Toolbar, text, QRectF(rect.left() / dpr + square.left(), rect.top() / dpr, square.width(), rect.height() / dpr),
@@ -385,7 +385,7 @@ void ViewerWindow::toolbarButtonClicked(int id)
         if (const QRectF bar = mainToolbarRect(); bar.isValid()) { // its menu below it, its right edge under the button's
             const double dpr = devicePixelRatio();
             showMoreMenu(mapToGlobal(QPointF(bar.left() / dpr + m_mainToolbar.buttonRect(Toolbar::kMore).right(),
-                                             bar.bottom() / dpr + kMenuGap).toPoint()));
+                                             bar.bottom() / dpr + kComponentSpacing).toPoint()));
         }
         return;
     }
@@ -402,7 +402,7 @@ void ViewerWindow::toolbarButtonClicked(int id)
             const QRectF button = m_mainToolbar.buttonRect(id);
             const double dpr = devicePixelRatio();
             const double left = button.isEmpty() ? bar.right() / dpr - 4 : bar.left() / dpr + button.left();
-            const QPoint at = mapToGlobal(QPointF(left, bar.bottom() / dpr + kMenuGap).toPoint());
+            const QPoint at = mapToGlobal(QPointF(left, bar.bottom() / dpr + kComponentSpacing).toPoint());
             if (Command(id) == Command::OpenWith)
                 showOpenWithMenu(at);
             else if (Command(id) == Command::GridLines)
@@ -542,7 +542,7 @@ void ViewerWindow::updateSlideshowToolbar()
     if (shown) {
         m_slideshowBar.setLook(toolbarLook()); // the toolbar's look (the owner, D-113)
         m_slideshowBar.setButtons(slideshowBarButtons());
-        m_slideshowBar.layout(width() - 2 * kEdgeMargin);
+        m_slideshowBar.layout(width() - 2 * kComponentSpacing);
     }
     const QImage image = shown ? m_slideshowBar.texture() : QImage();
     const bool wasShown = m_slideshowBarShown;
@@ -562,9 +562,9 @@ QRectF ViewerWindow::slideshowToolbarRect() const
         return {};
     // Centred below the toolbar and the information bar where they show, else at the top margin (D-60).
     const double dpr = devicePixelRatio();
-    double top = (kEdgeMargin + mainToolbarReserve()) * dpr;
+    double top = (kComponentSpacing + mainToolbarReserve()) * dpr;
     if (infoBarVisible())
-        top += m_infoBarSize.height() + kEdgeMargin * dpr;
+        top += m_infoBarSize.height() + kComponentSpacing * dpr;
     const QSizeF size((m_slideshowBar.size() * dpr).toSize());
     return QRectF(QPointF(std::round((deviceSize().width() - size.width()) / 2.0), std::round(top)), size);
 }

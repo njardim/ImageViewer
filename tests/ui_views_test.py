@@ -55,7 +55,7 @@ from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ui_driver import (  # noqa: E402  the harness (D-102); it reads the command line
-    edit_settings, exe, fail, find_dialog, focus_viewer, grab, launch, log_path, log_text, open_xfixes, rhi, server, shot_path,
+    SPACING, edit_settings, exe, fail, find_dialog, focus_viewer, grab, launch, log_path, log_text, open_xfixes, rhi, server, shot_path,
     stored, svg_renderer, viewer, wait_until, window_geometry, work, xdotool,
 )
 import xvfb  # noqa: E402
@@ -95,8 +95,9 @@ try:
                 count -= 1 - count % 2
                 if count < 3:
                     fail(f"a {w} px window holds only {count} thumbnails of {thumb} px")
-                # Below the bar, the margin: 16 px, or the enlarged tile's reach (100 / 2 + 3 - 8 = 45).
-                margin = max(16, enlargement // 2 + 3 - 8)
+                # Below the bar, the components' spacing (D-149) below the enlarged tile's reach where it
+                # reaches past the bar (100 / 2 + 3 - 8 = 45).
+                margin = SPACING + max(0, enlargement // 2 + 3 - 8)
                 return x + w // 2 + slot * (thumb + 8), y + h - margin - 8 - thumb // 2
 
             def tile_colour(centre_x, top):
@@ -285,15 +286,18 @@ try:
             rx, ry = slot_centre(1, thumb=128, enlargement=100)
             xdotool("mousemove", "--sync", str(rx), str(ry))
 
-            def tile_at_bottom():
-                # 228 px enlarged, its tile 3 px around: it reaches past the 16 px margin, down to
-                # the window's bottom row (D-61).
+            def tile_spaced_from_bottom():
+                # 228 px enlarged, its tile 3 px around: the bar rises by the tile's reach below it, so
+                # the tile keeps the components' spacing from the window's bottom too (the owner, D-149),
+                # the window's background in it.
                 shot = grab()
                 if shot is None:
                     return False
-                pixel = shot[y + h - 1, rx]
-                return pixel[0] > pixel[1] + 40 and pixel[0] > pixel[2] + 10
-            wait_until("enlarged by 100 px, the hovered thumbnail's tile reaches the window's bottom", tile_at_bottom)
+                pixel = shot[y + h - SPACING - 2, rx]
+                free = shot[y + h - SPACING + 1:y + h, rx, :3].astype(int)
+                return pixel[0] > pixel[1] + 40 and pixel[0] > pixel[2] + 10 and int(abs(free - 0x21).max()) <= 2
+            wait_until(f"enlarged by 100 px, the hovered thumbnail's tile ends {SPACING} px above the window's bottom",
+                       tile_spaced_from_bottom)
             xdotool("click", "1")
             wait_until("128 px thumbnails: a click on the next one shows g02.png", shown("g02.png"))
             xdotool("key", "q")
@@ -335,19 +339,19 @@ try:
             xdotool("key", "t")
             wait_until("T shows the toolbar and saves it", lambda: stored(r"(?ms)^\[toolbar\]\n(?:[^\[]*\n)?show=true$"))
             x, y, w, h = window_geometry()
-            left, middle = x + (w - 810) // 2, y + 16 + 26  # the bar's left edge, its buttons' middle row
+            left, middle = x + (w - 810) // 2, y + SPACING + 26  # the bar's left edge, its buttons' middle row
             panel = 0x21 * (1 - round(70 * 2.55) / 255)  # black at 70 % over the background
 
             def bars_at_top():
                 # The toolbar's panel at the top margin (in the first separator's slot, above its line),
-                # the background in the 16 px below it, the information bar's panel below that.
+                # the background in the 8 px below it (D-149), the information bar's panel below that.
                 shot = grab()
                 if shot is None:
                     return False
                 cx = x + w // 2
-                return (abs(int(shot[y + 20, left + 94][0]) - panel) <= 3 and abs(int(shot[y + 16 + 52 + 8, cx][0]) - 0x21) <= 2
-                        and abs(int(shot[y + 16 + 52 + 16 + 3, cx][0]) - panel) <= 3)
-            wait_until("the toolbar at the top margin, the information bar 16 px below it", bars_at_top)
+                return (abs(int(shot[y + 20, left + 94][0]) - panel) <= 3 and abs(int(shot[y + SPACING + 52 + SPACING // 2, cx][0]) - 0x21) <= 2
+                        and abs(int(shot[y + SPACING + 52 + SPACING + 3, cx][0]) - panel) <= 3)
+            wait_until(f"the toolbar at the top margin, the information bar {SPACING} px below it", bars_at_top)
             xdotool("mousemove", "--sync", str(left + 247), str(middle))  # Next
 
             def toolbar_tip():
@@ -357,7 +361,7 @@ try:
                 shot = grab()
                 if shot is None:
                     return False
-                tip = shot[y + 16 + 52 + 8 + 4, left + 247][:3].astype(int)
+                tip = shot[y + SPACING + 52 + SPACING + 4, left + 247][:3].astype(int)
                 return int(tip.max() - tip.min()) > 30
             wait_until("resting on a button shows its tooltip, 8 px under the bar, on the hover's colour", toolbar_tip)
             xdotool("click", "1")
@@ -374,14 +378,15 @@ try:
             wait_until("Next shows g02.png again", shown("g02.png"))
 
             def slideshow_toolbar():
-                """The slideshow's own toolbar below the information bar: a column a little left of the
-                middle, from below the toolbar's place down, crosses the information bar (30 rows) and, when
-                it shows, the slideshow's toolbar (60 rows); None before a frame."""
+                """The slideshow's own toolbar below the information bar: narrow, in the middle, so a column
+                a little left of the middle crosses it (52 rows) where one further left, which crosses the
+                toolbar and the information bar as that one does, holds the background; None before a frame."""
                 shot = grab()
                 if shot is None:
                     return None
-                column = shot[y + 60:y + 260, x + w // 2 - 30, 0].astype(int)
-                return bool((np.abs(column - 0x21) > 6).sum() > 45)
+                near = np.abs(shot[y:y + 260, x + w // 2 - 30, 0].astype(int) - 0x21) > 6
+                far = np.abs(shot[y:y + 260, x + w // 2 - 200, 0].astype(int) - 0x21) > 6
+                return bool((near & ~far).sum() > 40)
             xdotool("mousemove", "--sync", str(x + w // 2), str(y + h // 2))
             xdotool("key", "s")
             time.sleep(1.5)  # frames to draw what would show
@@ -401,26 +406,26 @@ try:
             xdotool("key", "s")
             wait_until("without the toolbar, the slideshow shows its own toolbar", lambda: slideshow_toolbar())
             xdotool("key", "s")
-            # A window of 660 px holds the bar up to the horizontal flip with "…" after it, then Settings
-            # and Quit, which stay on the bar after their separator (589 px of 628, D-115): the vertical
+            # A window of 644 px holds the bar up to the horizontal flip with "…" after it, then Settings
+            # and Quit, which stay on the bar after their separator (589 px of 628, D-115, D-149): the vertical
             # flip, the color picker, the magnifier, the checkerboard, the gallery and full screen go
-            # under "…", whose menu lists them below it (D-113), in the menus' look (D-148): 6 px below
-            # the bar, 6 inside, 32 a row; a click on a row runs its command.
+            # under "…", whose menu lists them below it (D-113), in the menus' look (D-148): 8 px below
+            # the bar (D-149), 6 inside, 32 a row; a click on a row runs its command.
             xdotool("key", "t")
             wait_until("T shows the toolbar again", lambda: stored(r"(?ms)^\[toolbar\]\n(?:[^\[]*\n)?show=true$"))
             xdotool("windowsize", "--sync", xdotool("search", "--onlyvisible", "--name", "ImageViewer$").stdout.split()[0],
-                    "660", "700")
-            wait_until("the window is 660 px wide", lambda: window_geometry()[2] == 660)
+                    "644", "700")
+            wait_until("the window is 644 px wide", lambda: window_geometry()[2] == 644)
             x, y, w, h = window_geometry()
             bar_left = x + (w - 589) // 2
-            xdotool("mousemove", "--sync", str(bar_left + 468), str(y + 16 + 26))  # "…"
+            xdotool("mousemove", "--sync", str(bar_left + 468), str(y + SPACING + 26))  # "…"
             xdotool("click", "1")
             time.sleep(1)  # the menu shown
-            xdotool("mousemove", "--sync", str(bar_left + 468), str(y + 16 + 52 + 6 + 6 + 3 * 32 + 16))  # its fourth row
+            xdotool("mousemove", "--sync", str(bar_left + 468), str(y + SPACING + 52 + SPACING + 6 + 3 * 32 + 16))  # its fourth row
             xdotool("click", "1")
             wait_until("the \"…\" menu's fourth row, the checkerboard, runs its command",
                        lambda: stored(r"(?m)^checkerboard=true$"))
-            xdotool("mousemove", "--sync", str(bar_left + 521), str(y + 16 + 26))  # Settings, still on the bar
+            xdotool("mousemove", "--sync", str(bar_left + 521), str(y + SPACING + 26))  # Settings, still on the bar
             xdotool("click", "1")
             if not find_dialog("Settings"):
                 fail("the Settings button beside \"…\" did not open Settings")
@@ -432,10 +437,10 @@ try:
             # screen, and F leaves it.
             focus_viewer()
             mark = len(log_text())
-            xdotool("mousemove", "--sync", str(bar_left + 468), str(y + 16 + 26))  # "…"
+            xdotool("mousemove", "--sync", str(bar_left + 468), str(y + SPACING + 26))  # "…"
             xdotool("click", "1")
             time.sleep(1)  # the menu shown
-            xdotool("mousemove", "--sync", str(bar_left + 468), str(y + 16 + 52 + 6 + 6 + 3 * 32 + 16))  # its fourth row
+            xdotool("mousemove", "--sync", str(bar_left + 468), str(y + SPACING + 52 + SPACING + 6 + 3 * 32 + 16))  # its fourth row
             xdotool("click", "--repeat", "2", "--delay", "80", "1")
             wait_until("a double click on the menu's fourth row runs the checkerboard's command once",
                        lambda: stored(r"(?m)^checkerboard=false$"))
@@ -487,7 +492,7 @@ try:
             cross = pointer()
             if cross == arrow or pointer_hidden():
                 fail("while picking, the pointer over the image is not a cross")
-            swatch = (x + 16 + 35, y + h - 16 - 190 + 155)  # the middle of the swatch under the pointer
+            swatch = (x + SPACING + 35, y + h - SPACING - 190 + 155)  # the middle of the swatch under the pointer
 
             def swatch_is(colour):
                 shot = grab()
@@ -513,11 +518,11 @@ try:
                                          log_text()[before:], re.MULTILINE) is not None)
             # The picked panel: its values on the right; the first, HEX, copied by a click on it.
             time.sleep(1)
-            panel_top = y + h - 16 - int(re.findall(r"picker panel (\d+) px", log_text())[-1]) \
+            panel_top = y + h - SPACING - int(re.findall(r"picker panel (\d+) px", log_text())[-1]) \
                 if re.search(r"picker panel \d+ px", log_text()) else None
             if panel_top is None:
                 fail("the picker's panel did not report its height")
-            xdotool("mousemove", "--sync", str(x + 16 + 260), str(panel_top + 10 + 8))
+            xdotool("mousemove", "--sync", str(x + SPACING + 260), str(panel_top + 10 + 8))
             xdotool("click", "1")
             wait_until("a click on HEX copies it", lambda: "copied: #F79134" in log_text()[before:])
             # The P3 image: its file's own 16-bit codes, read again.
@@ -533,7 +538,7 @@ try:
 
             def no_panel():  # the window's background where the panel's bottom left corner was
                 shot = grab()
-                return shot is not None and abs(int(shot[y + h - 16 - 6, x + 16 + 6][0]) - 0x21) <= 2
+                return shot is not None and abs(int(shot[y + h - SPACING - 6, x + SPACING + 6][0]) - 0x21) <= 2
             wait_until("Esc leaves the picker: its panel goes", no_panel)
             # A drag holds the image in a closed hand, whatever the mode (the owner, D-116): the image
             # enlarged past the window, a press and a move; released, the arrow again.
@@ -564,7 +569,7 @@ try:
                 shot = grab()
                 if shot is None:
                     return False
-                band = shot[y + h // 2:y + h - 16, x:x + w, :3].astype(int)
+                band = shot[y + h // 2:y + h - SPACING, x:x + w, :3].astype(int)
                 r, g, b = band[..., 0], band[..., 1], band[..., 2]
 
                 def column(mask):
@@ -582,18 +587,18 @@ try:
             # the interface's highlight (ruby since section 1), never the system's; None hides the plot,
             # the row stays. The choice is the brightest text of the row.
             shot = grab()
-            band = shot[y + h // 2:y + h - 16, x:x + w, :3].astype(int)
+            band = shot[y + h // 2:y + h - SPACING, x:x + w, :3].astype(int)
             spikes = np.nonzero(((band[..., 1] > band[..., 0] + 60) & (band[..., 1] > band[..., 2] + 60)).any(axis=1))[0]
             plot_top = y + h // 2 + int(spikes.min()) - 4
-            row = shot[plot_top - 26:plot_top - 4, x + 16:x + 16 + 400, :3].astype(int).min(axis=2)
+            row = shot[plot_top - 26:plot_top - 4, x + SPACING:x + SPACING + 400, :3].astype(int).min(axis=2)
             columns = np.nonzero((row > 200).any(axis=0))[0]
             if not len(columns):
                 fail("the panel's histogram row: no text above the plot")
             words = np.split(columns, np.nonzero(np.diff(columns) > 12)[0] + 1)  # "Histogram", then the choice
-            choice_x = x + 16 + int(words[-1].mean())
+            choice_x = x + SPACING + int(words[-1].mean())
             xdotool("mousemove", "--sync", str(choice_x), str(plot_top - 15))
             xdotool("click", "1")
-            none_y = plot_top + 84  # the third row's middle: the menu 4 px below the row, 6 inside, 32 a row
+            none_y = plot_top + 88  # the third row's middle: the menu 8 px below the row (D-149), 6 inside, 32 a row
             xdotool("mousemove", "--sync", str(choice_x), str(none_y))
 
             def hovered_row():
@@ -876,7 +881,7 @@ try:
                 # The toolbar's one button (Comparison) in the middle of its bar: its tooltip with A's key
                 # (D-142), then its menu: Show Comparison first (D-145), then the modes, Side by Side third.
                 tip_mark = len(log_text())
-                xdotool("mousemove", "--sync", str(cx), str(y + 16 + 26))
+                xdotool("mousemove", "--sync", str(cx), str(y + SPACING + 26))
                 wait_until("the toolbar button's tooltip names its key: A/B Comparison (A)",
                            lambda: re.search(r"(?m)tooltip: A/B Comparison \(A\)$", log_text()[tip_mark:]) is not None)
                 xdotool("click", "1")
@@ -930,7 +935,7 @@ try:
                 for state, view in (("off", ((cx + 60, cy, "a1"), (cx + 90, cy, None))),
                                     ("on", ((cx - 60, cy, "a1"), (cx + 140, cy, "a1_up")))):
                     off_mark = len(log_text())
-                    xdotool("mousemove", "--sync", str(cx), str(y + 16 + 26))
+                    xdotool("mousemove", "--sync", str(cx), str(y + SPACING + 26))
                     xdotool("click", "1")
                     time.sleep(1.0)
                     for key in ("Down", "Return"):

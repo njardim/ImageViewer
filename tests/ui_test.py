@@ -15,7 +15,7 @@ opened from a folder; every step waits until the expected pixels are on screen, 
      a file created, deleted or rewritten by another program shows up, goes away or is
      shown again (folder watching); I hides and shows the information bar without moving the image
      by a pixel (E14); with the information panel on (P), a notice (Z) is a panel of its own
-     16 px above it (D-81); B shows the checkerboard behind a transparent image; Apply in the
+     8 px above it (D-81, D-149); B shows the checkerboard behind a transparent image; Apply in the
      Settings saves a change while the dialog stays open, and Cancel keeps it; Font size Large
      enlarges the information bar's text (D-85); Open… chosen in the context menu, which runs once
      the menu is gone, opens the file dialog (D-85);
@@ -62,7 +62,7 @@ from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ui_driver import (  # noqa: E402  the harness (D-102); it reads the command line
-    DEADLINE_S, POLL_S, data, edit_settings, fail, find, find_dialog, focus_viewer, grab, launch, log_path,
+    DEADLINE_S, POLL_S, SPACING, data, edit_settings, fail, find, find_dialog, focus_viewer, grab, launch, log_path,
     log_text, open_xfixes, pictures, rhi, server, settings_file, shot_path, stored, viewer, wait_for,
     wait_until, watch_iconify, window_geometry, work, xdotool,
 )
@@ -103,11 +103,11 @@ try:
                 shot = grab()
                 if shot is None:
                     return False
-                tile = shot[y + h - 16 - 8 - 96 + 5, x + w // 2 - 104]
+                tile = shot[y + h - SPACING - 8 - 96 + 5, x + w // 2 - 104]
                 return tile[1] > tile[0] + 40 and tile[1] > tile[2] + 20
             wait_until("at startup the gallery shows, the current thumbnail on its emerald tile", gallery_shown)
             shot = grab()
-            if shot is None or (shot[y + h // 2 + 40:y + h - 16, x + 16:x + 16 + 200].min(axis=2) > 200).any():
+            if shot is None or (shot[y + h // 2 + 40:y + h - SPACING, x + SPACING:x + SPACING + 200].min(axis=2) > 200).any():
                 fail(f"the information panel shows at startup (see {shot_path})")
             print("ok   at startup the information panel does not show")
             xdotool("key", "g")
@@ -266,14 +266,14 @@ try:
             wait_until("I shows it again, the image still exactly in place",
                        lambda: info_bar_visible() and image_in_place())
 
-            # A notice is a panel of its own, 16 px above the information panel (D-60, D-81): down
+            # A notice is a panel of its own, 8 px above the information panel (D-81, D-149): down
             # the window's left margin, just inside both panels' padding, the rows of their dark
-            # background (black at 70 % over #212121) come in two runs, 16 px apart.
+            # background (black at 70 % over #212121) come in two runs, 8 px apart.
             def panel_runs():
                 shot = grab()
                 if shot is None:
                     return []
-                dark = list(shot[y:y + h, x + 16 + 9].max(axis=1) < 20) + [False]
+                dark = list(shot[y:y + h, x + SPACING + 9].max(axis=1) < 20) + [False]
                 runs, start = [], None
                 for row, d in enumerate(dark):
                     if d and start is None:
@@ -285,8 +285,8 @@ try:
             xdotool("key", "p")
             wait_until("P shows the information panel", lambda: len(panel_runs()) == 1)
             xdotool("key", "z")
-            wait_until("Z's notice is a panel of its own, 16 px above the information panel",
-                       lambda: (lambda r: len(r) == 2 and abs(r[1][0] - r[0][1] - 16) <= 1)(panel_runs()))
+            wait_until("Z's notice is a panel of its own, 8 px above the information panel",
+                       lambda: (lambda r: len(r) == 2 and abs(r[1][0] - r[0][1] - SPACING) <= 1)(panel_runs()))
             xdotool("key", "z", "p")
             wait_until("Z unlocks the zoom, P hides the panel, both saved",
                        lambda: stored(r"(?m)^lockZoom=false$") and stored(r"(?m)^showInfo=false$"))

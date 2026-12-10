@@ -64,9 +64,11 @@
 #include <memory>
 #include <optional>
 
-// What is drawn over the image (panels, bars, gallery) keeps kEdgeMargin from the window's
-// edges and rounds its corners by kPanelRadius (D-58, D-60), logical pixels.
-inline constexpr double kEdgeMargin = 16.0;
+// The one space between the interface's components, and between them and the window's edges
+// (the owner, D-149): every panel, bar, tooltip and menu over the image, the gallery and its
+// enlarged thumbnail too, with no exception; what is drawn over the image rounds its corners by
+// kPanelRadius (D-58, D-60). Logical pixels.
+inline constexpr double kComponentSpacing = 8.0;
 inline constexpr double kPanelRadius = 8.0;
 inline constexpr int kFolderSettleMs = 300; // changes on disk come in bursts: listed again once they settle
 // How long the pointer rests on a toolbar's button or a gallery's thumbnail before its tooltip
@@ -326,8 +328,8 @@ private:
     int mainToolbarAt(const QPointF &position) const; // logical pixels: a button's id, Toolbar::kMore, or -1
     void setMainToolbarHover(int id);
     void setSlideshowBarHover(int id);
-    // Tooltips over the image (D-116): drawn by us in the panels' look on the hover's colour, kTipGap
-    // from what they name (below a button, above a thumbnail) or from the pointer (a picker's value).
+    // Tooltips over the image (D-116): drawn by us in the panels' look on the hover's colour,
+    // kComponentSpacing from what they name (below a button, above a thumbnail) or from the pointer (a picker's value).
     enum class TipSource { None, Toolbar, Gallery, Picker };
     enum class TipPlace { Below, Above, Pointer };
     void showTip(TipSource source, const QString &text, const QRectF &anchor, TipPlace place); // anchor: logical pixels

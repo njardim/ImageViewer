@@ -23,6 +23,8 @@ import xvfb
 
 DEADLINE_S = 60
 POLL_S = 0.3
+# kComponentSpacing in src/viewer.h: between every two components, and from the window's edges (D-149).
+SPACING = 8
 
 exe = os.path.abspath(sys.argv[1])
 svg_renderer = re.search(r"^ *svg \| .* \| yes \| ", subprocess.run(

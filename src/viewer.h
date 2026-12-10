@@ -67,7 +67,7 @@
 // The one space between the interface's components, and between them and the window's edges
 // (the owner, D-149): every panel, bar and tooltip over the image, and the gallery; its one exception
 // the gallery's enlarged thumbnail, which touches the window's bottom (D-61, D-151, D-152). The menus
-// keep their own, MenuStyle::kMenuSpacing, from their menu or the toolbar (D-151, D-152). What is drawn
+// keep their own, MenuStyle::kMenuSpacing, from what opens them (D-151 to D-153). What is drawn
 // over the image rounds its corners by kPanelRadius (D-58, D-60). Logical pixels.
 inline constexpr double kComponentSpacing = 8.0;
 inline constexpr double kPanelRadius = 8.0;

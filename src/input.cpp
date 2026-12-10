@@ -429,8 +429,9 @@ void ViewerWindow::showHistogramMenu()
     }
     const double dpr = devicePixelRatio();
     const QPointF choice = panel.topLeft() / dpr + m_histogramChoice.bottomLeft();
-    // kComponentSpacing below the choice (D-149); QMenu keeps it on the screen.
-    popUpMenu(menu, mapToGlobal(QPointF(choice.x(), choice.y() + kComponentSpacing)).toPoint());
+    // Every menu of ours at the menus' own spacing, MenuStyle::kMenuSpacing, below the choice (the owner,
+    // D-153); QMenu keeps it on the screen.
+    popUpMenu(menu, mapToGlobal(QPointF(choice.x(), choice.y() + MenuStyle::kMenuSpacing)).toPoint());
 }
 
 void ViewerWindow::chooseHistogramMode(HistogramMode mode)

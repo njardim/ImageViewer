@@ -611,7 +611,8 @@ try:
             choice_x = x + SPACING + int(words[-1].mean())
             xdotool("mousemove", "--sync", str(choice_x), str(plot_top - 15))
             xdotool("click", "1")
-            none_y = plot_top + 88  # the third row's middle: the menu 8 px below the row (D-149), 6 inside, 32 a row
+            # The third row's middle: the menu MENU_SPACING below the row (D-153), 6 inside, 32 a row.
+            none_y = plot_top + 80 + MENU_SPACING
             xdotool("mousemove", "--sync", str(choice_x), str(none_y))
 
             def hovered_row():

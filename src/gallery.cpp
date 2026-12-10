@@ -60,11 +60,6 @@ double Gallery::overhang() const
     return std::max(0.0, zoom() / 2.0 + kTileMargin - kBorder);
 }
 
-double Gallery::reach() const
-{
-    return m_hover >= 0 ? overhang() : 0.0; // while a thumbnail is enlarged
-}
-
 int Gallery::capacity(double windowWidth) const
 {
     // n thumbnails of side t take n·t + (n + 1)·8 px, the zoom widens the row by its own size, and 128 px
@@ -75,17 +70,18 @@ int Gallery::capacity(double windowWidth) const
 
 double Gallery::bottomMargin() const
 {
-    // From the window's bottom to the bar: kComponentSpacing; while a thumbnail is enlarged, more when
-    // its tile reaches further below the bar, which rises so that the tile touches the bottom, the
-    // spacing's one exception, and comes down again with it (D-61, the owner, D-151, D-152).
-    return std::max(kComponentSpacing, reach());
+    // From the window's bottom to the bar: kComponentSpacing, or more when the zoom's enlarged tile
+    // reaches further below the bar; it then touches the bottom, the spacing's one exception (D-61,
+    // the owner, D-151). The bar stays there whether a thumbnail is enlarged or not (the owner,
+    // D-154: never rising and coming down with the pointer).
+    return std::max(kComponentSpacing, overhang());
 }
 
 double Gallery::reserve() const
 {
-    // The bar with the enlarged tile's reach above and below it, and its margin, as while a thumbnail
-    // is enlarged: the information panel stays above all of it, and never moves with the bar.
-    return m_size.isEmpty() ? 0.0 : std::max(kComponentSpacing, overhang()) + thumbnailSide() + 2 * kBorder + overhang();
+    // The bar with the tile's reach above and below it, and its margin: the information panel
+    // stays above all of it.
+    return m_size.isEmpty() ? 0.0 : bottomMargin() + thumbnailSide() + 2 * kBorder + overhang();
 }
 
 int Gallery::fileAt(int slot) const
@@ -106,6 +102,7 @@ void Gallery::hide()
     m_size = QSize();
     m_key.clear(); // drawn again when it shows again
     m_slots.clear();
+    m_columns.clear();
     m_hover = -1;
     Q_EMIT textureChanged(QImage());
 }
@@ -162,7 +159,7 @@ void Gallery::update(const Scene &scene)
     startThumbnails();
 
     const int zoom = this->zoom();
-    const double overhang = reach(); // the enlarged tile's room above and below the bar; none without one
+    const double overhang = this->overhang(); // the enlarged tile's room above and below the bar
     const double side = thumbnailSide();
     const double barHeight = side + 2 * kBorder;
     const QSizeF logical(shown * (side + kBorder) + kBorder + zoom, barHeight + 2 * overhang);
@@ -184,14 +181,19 @@ void Gallery::update(const Scene &scene)
         return;
     m_key = key;
 
-    // The places: the thumbnail under the pointer is larger by the zoom, the others move aside.
-    const double rowWidth = shown * (side + kBorder) + kBorder + (m_hover >= 0 ? zoom : 0);
+    // The bar is as wide with a thumbnail enlarged as without one (the owner, D-154): without one,
+    // the zoom's room is shared out evenly among the gaps between the thumbnails and at the bar's
+    // ends, each place on a whole device pixel; with one, the gaps are kBorder again and the thumbnail
+    // under the pointer is larger by the zoom, the others moving aside. The zoom off, both are the same.
+    const double rowWidth = logical.width();
+    const double gap = kBorder + double(zoom) / (shown + 1);
     const double middle = overhang + barHeight / 2.0; // thumbnails grow evenly about it
     QList<QRectF> places;
-    double x = (logical.width() - rowWidth) / 2.0 + kBorder;
+    double x = kBorder;
     for (int i = 0; i < shown; ++i) {
         const double size = side + (i == m_hover ? zoom : 0);
-        places << QRectF(x, middle - size / 2.0, size, size);
+        const double left = m_hover >= 0 ? x : std::round((gap + i * (side + gap)) * dpr) / dpr;
+        places << QRectF(left, middle - size / 2.0, size, size);
         x += size + kBorder;
     }
     const auto tileOf = [](const QRectF &place) {
@@ -208,8 +210,7 @@ void Gallery::update(const Scene &scene)
     // The background: the bar, and around the enlarged thumbnail exactly its tile, in one path
     // filled once (two translucent shapes would darken where they overlap).
     QPainterPath background;
-    background.addRoundedRect(QRectF((logical.width() - rowWidth) / 2.0, overhang, rowWidth, barHeight),
-                              kPanelRadius, kPanelRadius);
+    background.addRoundedRect(QRectF(0, overhang, rowWidth, barHeight), kPanelRadius, kPanelRadius);
     if (m_hover >= 0) {
         QPainterPath tile;
         tile.addRoundedRect(tileOf(places.at(m_hover)), kPanelRadius / 2, kPanelRadius / 2);
@@ -219,12 +220,16 @@ void Gallery::update(const Scene &scene)
     painter.fillPath(background, m_settings.panelBackground()); // the one opacity over the image (D-114)
     m_shape = background;
 
-    // The pointer is matched against the places without the zoom: matched against the enlarged
-    // one, a thumbnail growing under the pointer pushed it onto its neighbour, which grew in turn,
-    // and the hover flickered between them. Each place takes half the gap either side.
+    // The pointer is matched against the places without a thumbnail enlarged: matched against the
+    // enlarged one, a thumbnail growing under the pointer pushed it onto its neighbour, which grew in
+    // turn, and the hover flickered between them. Each place takes half the gap either side, so the
+    // slots fill the bar. A slot's column, for its tooltip, is its thumbnail's as drawn.
     m_slots.clear();
-    for (int i = 0; i < shown; ++i)
-        m_slots << QRectF((zoom + kBorder) / 2.0 + i * (side + kBorder), 0, side + kBorder, logical.height());
+    m_columns.clear();
+    for (int i = 0; i < shown; ++i) {
+        m_slots << QRectF(gap / 2.0 + i * (side + gap), 0, side + gap, logical.height());
+        m_columns << QRectF(places.at(i).left(), 0, places.at(i).width(), logical.height());
+    }
 
     for (int i = 0; i < shown; ++i) {
         const QRectF &place = places.at(i);
@@ -351,9 +356,9 @@ int Gallery::slotAt(const QPointF &position) const
 
 QRectF Gallery::slotRect(int slot) const
 {
-    if (m_size.isEmpty() || slot < 0 || slot >= m_slots.size())
+    if (m_size.isEmpty() || slot < 0 || slot >= m_columns.size())
         return {};
-    return m_slots.at(slot).translated(m_rect.topLeft() / m_scene.devicePixelRatio);
+    return m_columns.at(slot).translated(m_rect.topLeft() / m_scene.devicePixelRatio);
 }
 
 bool Gallery::contains(const QPointF &position) const

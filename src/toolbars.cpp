@@ -268,6 +268,12 @@ void ViewerWindow::showTip(TipSource source, const QString &text, const QRectF &
 {
     if (!m_rendererReady || text.isEmpty())
         return;
+    if (source == m_tipExpired && text == m_tipExpiredText)
+        return; // timed out: not again while the pointer stays on what it names (D-154)
+    // Its time from when it shows, not from the pointer's last move nor from its text completed
+    // (a thumbnail's facts arriving): what it names changing hides it first (hideTip()).
+    if (source != m_tipSource)
+        m_tipExpiry.start(kTooltipTimeoutMs);
     const bool redraw = source != m_tipSource || text != m_tipText || m_tipSize.isEmpty() || m_tipDpr != devicePixelRatio();
     m_tipSource = source;
     m_tipAnchor = anchor;
@@ -313,14 +319,32 @@ void ViewerWindow::showTip(TipSource source, const QString &text, const QRectF &
 
 void ViewerWindow::hideTip(TipSource source)
 {
+    // The pointer has left what a timed-out tooltip named: it may show again (D-154).
+    if (source == TipSource::None || source == m_tipExpired) {
+        m_tipExpired = TipSource::None;
+        m_tipExpiredText.clear();
+    }
     if (m_tipSource == TipSource::None || (source != TipSource::None && source != m_tipSource))
         return;
+    m_tipExpiry.stop();
     m_tipSource = TipSource::None;
     m_tipText.clear();
     m_tipSize = QSize();
     if (m_rendererReady)
         m_renderer.setOverlay(Renderer::TooltipLayer, QImage());
     requestUpdate();
+}
+
+void ViewerWindow::tipExpired()
+{
+    // Hidden after kTooltipTimeoutMs, as every tooltip of the application (the owner, D-154), and not
+    // shown again while the pointer stays on what it names: hideTip() for its source forgets it.
+    const TipSource source = m_tipSource;
+    const QString text = m_tipText;
+    hideTip();
+    m_tipExpired = source;
+    m_tipExpiredText = text;
+    qCDebug(lcTooltip) << "tooltip timed out";
 }
 
 QRectF ViewerWindow::tipRect() const

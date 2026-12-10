@@ -131,6 +131,7 @@ void ViewerWindow::mouseMoveEvent(QMouseEvent *e)
         const bool overBar = barButton != -1 || slideshowButton != -1;
         const int pickerRow = overBar ? -1 : pickerRowAt(e->position());
         if (m_picker.setHover(pickerRow)) {
+            hideTip(TipSource::Picker); // another value: its own tooltip, its own time (D-154)
             updatePicker();
             updateCursor();
         }

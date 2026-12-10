@@ -610,6 +610,12 @@ void ViewerWindow::showSettings()
     makeTransient(dialog, this);
     // Apply and OK both deliver the values here; Cancel keeps whatever Apply already applied.
     connect(&dialog, &SettingsDialog::applied, this, &ViewerWindow::applySettings);
+    // The reset closes the panels the settings hold; the color picker's, which none holds, with
+    // them; the magnifier, a pointer, stays (the owner, D-154).
+    connect(&dialog, &SettingsDialog::defaultsApplied, this, [this] {
+        if (m_pickerOn)
+            togglePicker();
+    });
     dialog.exec();
 }
 

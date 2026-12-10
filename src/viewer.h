@@ -75,6 +75,10 @@ inline constexpr int kFolderSettleMs = 300; // changes on disk come in bursts: l
 // How long the pointer rests on a toolbar's button or a gallery's thumbnail before its tooltip
 // shows (D-116): one time for every tooltip of ours (the owner, D-122).
 inline constexpr int kTooltipDelayMs = 500;
+// How long every tooltip of the application stays before it hides by itself (the owner, D-154):
+// ours over the image (the toolbars', the gallery's, the color picker's) and Qt's in the menus and
+// dialogs (main.cpp). One that timed out shows again once the pointer leaves what it names.
+inline constexpr int kTooltipTimeoutMs = 10000;
 // The window's least size, logical pixels; also when the window takes an image's size.
 inline constexpr QSize kMinWindowSize(320, 240);
 // File sizes as the platform's file manager shows them: Explorer counts in 1024s, Finder and the
@@ -337,6 +341,7 @@ private:
     enum class TipPlace { Below, Above, Pointer };
     void showTip(TipSource source, const QString &text, const QRectF &anchor, TipPlace place); // anchor: logical pixels
     void hideTip(TipSource source = TipSource::None); // None: whichever shows
+    void tipExpired(); // kTooltipTimeoutMs after it showed (D-154)
     QRectF tipRect() const;         // device pixels; empty: none
     void showPendingTip();          // the pointer rests on a toolbar's button or a thumbnail
     void showToolbarTooltip();      // the hovered button's name and key
@@ -504,6 +509,9 @@ private:
     TipPlace m_tipPlace = TipPlace::Below;
     QSize m_tipSize;              // ...its texture's size, device pixels...
     qreal m_tipDpr = 1.0;         // ...at this pixel ratio
+    QTimer m_tipExpiry;           // kTooltipTimeoutMs from when a tooltip shows (D-154)
+    TipSource m_tipExpired = TipSource::None; // the tooltip that timed out, not shown again...
+    QString m_tipExpiredText;     // ...until the pointer leaves what it names
     AutoHide m_galleryHide;       // the gallery (Settings::galleryAutoHide)
     AutoHide m_infoBarHide;       // the information bar (Settings::infoBarAutoHide, D-113)
     AutoHide m_panelHide;         // the information panel (Settings::panelAutoHide); its notices stay

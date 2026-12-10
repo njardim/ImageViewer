@@ -318,6 +318,9 @@ public:
 Q_SIGNALS:
     // Apply, or OK with changes not applied yet: the viewer takes the values at once.
     void applied(const Settings &settings);
+    // Apply or OK after Restore Defaults, after `applied` if anything changed: the viewer closes
+    // the panels no setting holds, as the reset closes those the settings hold (the owner, D-154).
+    void defaultsApplied();
 
 protected:
     void changeEvent(QEvent *event) override;
@@ -364,6 +367,7 @@ private:
 
     Settings m_initial; // fields the dialog does not show are kept as they were
     Settings m_applied; // what the viewer uses now; Apply is enabled while the dialog differs
+    bool m_defaults = false; // Restore Defaults pressed since the last Apply or OK
     bool m_rebuildQueued = false;
 
     std::function<QList<ShortcutCommand>()> m_commandsSource;

@@ -171,6 +171,8 @@ ViewerWindow::ViewerWindow(QVulkanInstance *vulkan)
     setCursor(Qt::ArrowCursor);
     m_tooltipTimer.setSingleShot(true);
     connect(&m_tooltipTimer, &QTimer::timeout, this, &ViewerWindow::showPendingTip);
+    m_tipExpiry.setSingleShot(true);
+    connect(&m_tipExpiry, &QTimer::timeout, this, &ViewerWindow::tipExpired);
     connect(&m_copyWatcher, &QFutureWatcher<QImage>::finished, this, &ViewerWindow::imageCopied);
     m_samplesPool.setMaxThreadCount(1);
     connect(&m_samplesWatcher, &QFutureWatcher<std::shared_ptr<const FileSamples>>::finished, this,

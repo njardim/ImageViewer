@@ -56,6 +56,7 @@ void ViewerWindow::togglePicker()
         m_fileSamples.reset();
         pointerActive();
     }
+    qCInfo(lcPicker) << (m_pickerOn ? "picker on" : "picker off");
     updateCursor();
     updateOverlay(); // the panel, and the information layer's room for it
 }

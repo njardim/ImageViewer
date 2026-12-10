@@ -330,6 +330,53 @@ private Q_SLOTS:
         QCOMPARE(m_gallery->fileAt(3), int(m_files.size()) - 1); // before the first, the last
     }
 
+    // The zoom on (the owner, D-154): the bar as wide with a thumbnail enlarged as without one, the
+    // zoom's room shared out among the gaps while none is; and at one height from the window's bottom,
+    // the enlarged tile's reach, whether one is enlarged or not.
+    void theZoomSharesItsRoomAmongTheGaps()
+    {
+        m_settings.galleryZoom = true;
+        m_settings.galleryEnlargement = 50;
+        m_settings.galleryThumbnailSize = 96;
+        QSignalSpy texture(m_gallery.get(), &Gallery::textureChanged);
+        m_gallery->update(scene());
+        QTRY_VERIFY(m_gallery->idle());
+        m_gallery->update(scene());
+        // Five of 96 px: 5 · 104 + 8 + 50 = 578 px wide; 96 + 16 high, the reach of 50 / 2 + 3 - 8 = 20
+        // above and below it, and the bar that reach above the window's bottom.
+        const QImage plain = texture.last().first().value<QImage>();
+        QCOMPARE(plain.size(), QSize(578, 152));
+        const QRectF rect = m_gallery->rect();
+        QCOMPARE(rect, QRectF(311, 800 - 20 - 112 - 20, 578, 152));
+        QVERIFY(plain.pixelColor(1, 76).alpha() > 0); // the bar to the texture's ends
+        // The gaps 8 + 50 / 6 = 16.33 px, each place on a whole pixel: the fourth thumbnail at 353 to 449,
+        // the fifth at 466 to 562, the bar's end 16 px past it.
+        const auto red = [](const QImage &image, int x) { return image.pixelColor(x, 76).red() > 200; };
+        QVERIFY(red(plain, 354) && red(plain, 448) && !red(plain, 451) && !red(plain, 464) && red(plain, 467)
+                && red(plain, 561) && !red(plain, 563));
+        // The slots fill the bar, half a gap either side of each thumbnail, as they lie without the zoom.
+        const double y = rect.center().y();
+        QCOMPARE(m_gallery->slotAt(QPointF(311 + 6, y)), -1);
+        QCOMPARE(m_gallery->slotAt(QPointF(311 + 10, y)), 0);
+        QCOMPARE(m_gallery->slotAt(QPointF(311 + 457, y)), 3);
+        QCOMPARE(m_gallery->slotAt(QPointF(311 + 459, y)), 4);
+        QCOMPARE(m_gallery->slotRect(4).center().x(), 311 + 466 + 48.0);
+        // The fifth under the pointer: the same texture's size and place, the gaps 8 px again, the
+        // fifth 146 px from 424, its tooltip's column with it.
+        m_gallery->setHover(4);
+        const QImage hovered = texture.last().first().value<QImage>();
+        QCOMPARE(hovered.size(), plain.size());
+        QCOMPARE(m_gallery->rect(), rect);
+        QCOMPARE(m_gallery->slotRect(4).center().x(), 311 + 424 + 73.0);
+        QCOMPARE(m_gallery->slotAt(QPointF(311 + 459, y)), 4); // the slots stay
+        // The zoom off: 8 px gaps, the bar 8 px above the bottom.
+        m_gallery->setHover(-1);
+        m_settings.galleryZoom = false;
+        m_gallery->update(scene());
+        QCOMPARE(m_gallery->rect(), QRectF(336, 800 - 8 - 112, 528, 112));
+        QCOMPARE(m_gallery->slotRect(4).center().x(), 336 + 8 + 4 * 104 + 48.0);
+    }
+
 private:
     Gallery::Scene scene() const { return {QSizeF(1200, 800), 1.0, 0, 0}; }
 
@@ -1005,6 +1052,8 @@ private Q_SLOTS:
         QCOMPARE(image.pixelColor(0, 0).alpha(), 0); // the corner
         const QColor inside = image.pixelColor(image.width() / 2, 2);
         QCOMPARE(inside.alpha(), look().panel.alpha());
+        // Black under that opacity, as the panels over the image: nothing of the system's grey (D-154).
+        QCOMPARE(QColor(inside.red(), inside.green(), inside.blue()), QColor(Qt::black));
         // The hovered row, between the glyph's square and the name, is the hover's blue over the panel.
         const QRect plainRow = menu.actionGeometry(plain);
         const QColor hovered = image.pixelColor(plainRow.left() + MenuStyle::kRow + 2, plainRow.center().y());

@@ -30,6 +30,7 @@
 #include <cmath>
 #include <iterator>
 #include <memory>
+#include <utility>
 
 namespace {
 // Background presets, sRGB. The default (dark grey) keeps the image's own contrast readable.
@@ -504,6 +505,7 @@ void SettingsDialog::buildUi()
     connect(defaults, &QPushButton::clicked, this, [this] {
         // Every option the dialog shows, the language included; settings() keeps the rest.
         setValues(Settings());
+        m_defaults = true;
     });
 
     auto *layout = new QVBoxLayout(this);
@@ -542,11 +544,14 @@ void SettingsDialog::buildUi()
 void SettingsDialog::apply()
 {
     const Settings values = settings();
-    if (values == m_applied)
-        return;
-    m_applied = values;
-    updateApplyButton();
-    Q_EMIT applied(values);
+    const bool defaults = std::exchange(m_defaults, false);
+    if (values != m_applied) {
+        m_applied = values;
+        updateApplyButton();
+        Q_EMIT applied(values);
+    }
+    if (defaults)
+        Q_EMIT defaultsApplied(); // also when they were the values already
 }
 
 void SettingsDialog::updateApplyButton()

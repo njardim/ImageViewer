@@ -590,6 +590,12 @@ try:
             band = shot[y + h // 2:y + h - SPACING, x:x + w, :3].astype(int)
             spikes = np.nonzero(((band[..., 1] > band[..., 0] + 60) & (band[..., 1] > band[..., 2] + 60)).any(axis=1))[0]
             plot_top = y + h // 2 + int(spikes.min()) - 4
+            # The plot 128 px tall (the owner, D-150): the green spike, the tallest bin, nearly fills it (its
+            # anti-aliased top and the axis at its foot are not counted).
+            spike = int(spikes.max() - spikes.min() + 1)
+            if not 128 - 12 <= spike <= 128:
+                fail(f"the histogram's tallest spike is {spike} px: the plot is not 128 px tall (see {shot_path})")
+            print(f"ok   the histogram's plot 128 px tall: its tallest spike {spike} px")
             row = shot[plot_top - 26:plot_top - 4, x + SPACING:x + SPACING + 400, :3].astype(int).min(axis=2)
             columns = np.nonzero((row > 200).any(axis=0))[0]
             if not len(columns):
@@ -612,6 +618,38 @@ try:
             xdotool("click", "1")  # None
             wait_until("the panel's choice, None, hides the plot and is saved",
                        lambda: stored(r"(?m)^histogram=off$") and not histogram_lines())
+            # The panels stacked at the window's side, the information panel and the picker's, take the
+            # widest one's width at once, whichever opens first; alone, each its own (the owner, D-150).
+            # The log tells each one's own width and the width it is drawn at.
+
+            def stacked(after):
+                found = re.findall(r"stacked panels: information (\d+) px \(its own (\d+)\), picker (\d+) px "
+                                   r"\(its own (\d+)\)", log_text()[after:])
+                return tuple(map(int, found[-1])) if found else None
+
+            def aligned(after):
+                s = stacked(after)
+                return s is not None and s[0] == s[2] == max(s[1], s[3]) > 0
+            mark = len(log_text())
+            xdotool("key", "k")  # the picker after the information panel
+            wait_until("K with the information panel on: both panels as wide as the wider", lambda: aligned(mark))
+            mark = len(log_text())
+            xdotool("key", "p")
+            wait_until("P off: the picker alone, its own width",
+                       lambda: (lambda s: s is not None and s[0] == 0 and s[2] == s[3] > 0)(stacked(mark)))
+            mark = len(log_text())
+            xdotool("key", "p")  # the information panel after the picker
+            wait_until("P with the picker on: both panels as wide as the wider again", lambda: aligned(mark))
+            # A long file name widens the information panel as before; the picker follows it.
+            listings = log_text().count("listed:")
+            shutil.copy(os.path.join(picker_dir, "a-orange.png"),
+                        os.path.join(picker_dir, "c-a long file name that widens the information panel.png"))
+            wait_until("the folder listed again with the long name", lambda: log_text().count("listed:") > listings)
+            mark = len(log_text())
+            xdotool("key", "End")
+            wait_until("a long file name: the information panel its own width, wider than the picker's, which follows it",
+                       lambda: (lambda s: s is not None and s[1] > s[3] and s[0] == s[2] == s[1])(stacked(mark)))
+            xdotool("key", "k")
             xdotool("key", "p")
             xdotool("key", "q")
             app.wait(15)

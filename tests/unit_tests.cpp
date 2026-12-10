@@ -1311,6 +1311,39 @@ private Q_SLOTS:
         QVERIFY(!picker.clear());
         QVERIFY(!picker.picked());
     }
+
+    // The panels stacked at the window's side take the widest one's width (the owner, D-150): the
+    // picker widens to the information panel's, its values' rows with it, and goes back to its own.
+    void thePickersWidthInTheStack()
+    {
+        ColorPicker picker;
+        ColorPicker::Look look;
+        look.devicePixelRatio = 1.5;
+        look.panel = QColor(0, 0, 0, 179);
+        look.ink = QColor(240, 240, 240);
+        look.label = QColor(170, 170, 170);
+        look.font = QGuiApplication::font();
+        picker.setLook(look);
+        picker.pick(sample(1, 0.5, 0), ColorPicker::Source(), QLocale(QLocale::C));
+        const QSizeF own = picker.size();
+        QCOMPARE(picker.naturalSize(), own);
+        QVERIFY(!picker.setMinimumWidth(own.width() - 40)); // narrower: its own width
+        QCOMPARE(picker.size(), own);
+        const qint64 before = picker.texture().cacheKey();
+        QVERIFY(picker.setMinimumWidth(own.width() + 120.4)); // a whole logical pixel, as the panel's
+        QCOMPARE(picker.size(), QSizeF(own.width() + 121, own.height()));
+        QCOMPARE(picker.naturalSize(), own);
+        QVERIFY(!picker.setMinimumWidth(own.width() + 121));
+        const QImage wide = picker.texture();
+        QVERIFY(wide.cacheKey() != before);
+        QCOMPARE(wide.size(), (picker.size() * 1.5).toSize());
+        QVERIFY(qAlpha(wide.pixel(wide.width() - 30, wide.height() / 2)) > 0); // the panel, out to its edge
+        QCOMPARE(picker.rowAt(QPointF(picker.size().width() - 20, ColorPicker::kPadding + 0.5 * picker.rowHeight())), 0);
+        picker.pick(sample(0.2, 0.4, 0.6), ColorPicker::Source(), QLocale(QLocale::C)); // values laid out again
+        QCOMPARE(picker.size().width(), std::max(picker.naturalSize().width(), own.width() + 121));
+        QVERIFY(picker.setMinimumWidth(0.0));
+        QCOMPARE(picker.size(), picker.naturalSize());
+    }
 };
 
 class MagnifierTest : public QObject {

@@ -269,14 +269,33 @@ void ColorPicker::layout()
         m_textWidth = std::ceil(metrics.horizontalAdvance(QCoreApplication::translate("ColorPicker", "Click the image to pick a color.")));
     const double values = m_rows.isEmpty() ? m_textWidth : m_labelWidth + 12.0 + m_textWidth;
     const double loupe = kCells * kCell;
-    m_size = QSizeF(std::ceil(kPadding + loupe + 16.0 + values + 12.0 + kPadding),
-                    std::ceil(2 * kPadding + std::max(loupe + kGap + kSwatch, m_rows.size() * rowHeight())));
+    m_natural = QSizeF(std::ceil(kPadding + loupe + 16.0 + values + 12.0 + kPadding),
+                       std::ceil(2 * kPadding + std::max(loupe + kGap + kSwatch, m_rows.size() * rowHeight())));
+    m_size = QSizeF(std::max(m_natural.width(), m_minimumWidth), m_natural.height());
 }
 
 QSizeF ColorPicker::size() const
 {
     const_cast<ColorPicker *>(this)->layout();
     return m_size;
+}
+
+QSizeF ColorPicker::naturalSize() const
+{
+    const_cast<ColorPicker *>(this)->layout();
+    return m_natural;
+}
+
+bool ColorPicker::setMinimumWidth(double width)
+{
+    layout();
+    m_minimumWidth = std::ceil(std::max(0.0, width));
+    const double wide = std::max(m_natural.width(), m_minimumWidth);
+    if (wide == m_size.width())
+        return false;
+    m_size.setWidth(wide);
+    m_dirty = true;
+    return true;
 }
 
 QRectF ColorPicker::loupeRect() const

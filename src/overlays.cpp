@@ -16,6 +16,8 @@
 #include <cmath>
 #include <utility>
 
+Q_DECLARE_LOGGING_CATEGORY(lcPicker) // imageviewer.picker (pointertools.cpp): the tests read it
+
 // What an overlay is painted on: transparent, `logical` pixels at the screen's device pixel ratio.
 QImage overlayCanvas(const QSizeF &logical, qreal dpr)
 {
@@ -182,9 +184,21 @@ void ViewerWindow::updateOverlay()
     const std::shared_ptr<const Histogram> counted = m_frameHistogram && &image == &m_image ? m_frameHistogram : image.histogram;
     const bool histogramRow = panel && image.width > 0 && image.error.isEmpty() && counted;
     const bool histogram = histogramRow && m_settings.histogram != HistogramMode::Off;
-    // The color picker's panel goes between the information panel and the notices (D-115).
+    // The color picker's panel goes between the information panel and the notices (D-115); its own
+    // size here, the panel's width shared below (D-150).
     const bool picker = m_pickerOn && m_image.width > 0;
-    const QSizeF pickerSize = picker ? m_picker.size() : QSizeF();
+    const QSizeF pickerSize = picker ? m_picker.naturalSize() : QSizeF();
+    // The panels stacked at the window's side, the information panel and the color picker's, take the
+    // widest one's width, at once whichever opens first; the notices keep their own (the owner, D-150).
+    // The information panel's is set below; the picker's here, through its minimum width.
+    const auto stackPicker = [&](double infoWidth, double infoOwn) {
+        if (m_picker.setMinimumWidth(infoWidth))
+            updatePicker();
+        if (picker)
+            qCInfo(lcPicker).nospace() << "stacked panels: information " << int(infoWidth) << " px (its own " << int(infoOwn)
+                                       << "), picker " << int(m_picker.size().width()) << " px (its own "
+                                       << int(pickerSize.width()) << ")";
+    };
     QList<Row> rows;
     if (panel && !image.path.isEmpty()) {
         const QFileInfo file(image.path);
@@ -371,7 +385,8 @@ void ViewerWindow::updateOverlay()
 
     m_histogramChoice = QRectF();
     if (messages.isEmpty() && rows.isEmpty()) {
-        m_pickerOffset = 0.0; // the picker's panel right above the gallery
+        stackPicker(0.0, 0.0); // the picker alone: its own width
+        m_pickerOffset = 0.0;  // the picker's panel right above the gallery
         m_panelSize = {};
         m_renderer.setOverlay(Renderer::InfoLayer, QImage());
         updateInfoBar();
@@ -381,8 +396,8 @@ void ViewerWindow::updateOverlay()
 
     const QFontMetricsF metrics(font);
     const qreal padding = 10.0, columnGap = 14.0, sectionGap = 6.0, lineHeight = metrics.height() + 2.0;
-    // The histogram: 256 bins at least one logical pixel each, and as tall as a third of its width.
-    const qreal histogramWidth = Histogram::kBins, histogramHeight = 84.0, histogramGap = 2 * sectionGap;
+    // The histogram: 256 bins at least one logical pixel each, and 128 px tall (the owner, D-150).
+    const qreal histogramWidth = Histogram::kBins, histogramHeight = 128.0, histogramGap = 2 * sectionGap;
     struct Layout {
         qreal labelWidth = 0;
         qreal contentWidth = 0;
@@ -425,8 +440,12 @@ void ViewerWindow::updateOverlay()
     const QSizeF messageSize = messages.isEmpty() ? QSizeF() : panelSize(messageLayout, maxHeight);
     const qreal infoRoom = maxHeight - (messages.isEmpty() ? 0.0 : messageSize.height() + kComponentSpacing)
                            - (picker ? pickerSize.height() + kComponentSpacing : 0.0);
-    const QSizeF infoSize =
+    QSizeF infoSize =
         rows.isEmpty() || infoRoom < lineHeight + 2 * padding ? QSizeF() : panelSize(infoWithHistogram, infoRoom);
+    const double infoOwn = infoSize.isEmpty() ? 0.0 : infoSize.width(); // its rows' (a long name widens it, D-150)
+    if (picker && !infoSize.isEmpty())
+        infoSize.setWidth(std::max(infoOwn, std::min(pickerSize.width(), std::floor(width() - 2 * kComponentSpacing))));
+    stackPicker(infoSize.isEmpty() ? 0.0 : infoSize.width(), infoOwn);
     // From the bottom: the information panel, the picker's place (its own layer), the notices.
     m_pickerOffset = infoSize.isEmpty() ? 0.0 : infoSize.height() + kComponentSpacing;
     const qreal pickerPlace = picker ? pickerSize.height() + (infoSize.isEmpty() ? 0.0 : kComponentSpacing) : 0.0;

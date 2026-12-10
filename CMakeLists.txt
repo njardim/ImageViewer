@@ -198,15 +198,16 @@ if(GRAPHICSMAGICK_INCLUDE_DIR)
     file(STRINGS "${GRAPHICSMAGICK_INCLUDE_DIR}/magick/version.h" gm_version_line REGEX "define MagickLibVersionText")
     string(REGEX MATCH "[0-9]+\\.[0-9]+(\\.[0-9]+)?" GRAPHICSMAGICK_VERSION "${gm_version_line}")
 endif()
-# 1.3.49 or later only (D-38, D-46: MAT, PICT and WPG security fixes): older releases, such as the
-# distributions' builds with loadable coder modules, are not used.
-if(GRAPHICSMAGICK_INCLUDE_DIR AND GRAPHICSMAGICK_LIBRARY AND GRAPHICSMAGICK_VERSION VERSION_GREATER_EQUAL 1.3.49)
+# 1.3.50 or later only (D-38, D-46: MAT, PICT and WPG security fixes; D-147: the worker sets 1.3.50's
+# ProfilesResource): older releases, such as the distributions' builds with loadable coder modules,
+# are not used.
+if(GRAPHICSMAGICK_INCLUDE_DIR AND GRAPHICSMAGICK_LIBRARY AND GRAPHICSMAGICK_VERSION VERSION_GREATER_EQUAL 1.3.50)
     target_include_directories(imageviewer PRIVATE ${GRAPHICSMAGICK_INCLUDE_DIR})
     target_link_libraries(imageviewer PRIVATE ${GRAPHICSMAGICK_LIBRARY})
     target_compile_definitions(imageviewer PRIVATE IMAGEVIEWER_HAVE_GRAPHICSMAGICK)
     message(STATUS "Decode worker: GraphicsMagick ${GRAPHICSMAGICK_VERSION} ${GRAPHICSMAGICK_LIBRARY}")
 elseif(IMAGEVIEWER_REQUIRE_ALL_DECODERS)
-    message(FATAL_ERROR "GraphicsMagick 1.3.49 or later not found (decode worker; found '${GRAPHICSMAGICK_VERSION}')")
+    message(FATAL_ERROR "GraphicsMagick 1.3.50 or later not found (decode worker; found '${GRAPHICSMAGICK_VERSION}')")
 endif()
 # SVG (svg.cpp, D-90): ImageViewer's SVG renderer, the contract imageviewer_svg.h implemented with resvg
 # (overlay port packaging/vcpkg/ports/imageviewer-svg; locally scripts/build-svg.sh). Without it, no SVG.

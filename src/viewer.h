@@ -65,9 +65,10 @@
 #include <optional>
 
 // The one space between the interface's components, and between them and the window's edges
-// (the owner, D-149): every panel, bar, tooltip and menu over the image and the gallery; its one
-// exception the gallery's enlarged thumbnail, which touches the window's bottom (D-61, D-151). What
-// is drawn over the image rounds its corners by kPanelRadius (D-58, D-60). Logical pixels.
+// (the owner, D-149): every panel, bar and tooltip over the image, and the gallery; its one exception
+// the gallery's enlarged thumbnail, which touches the window's bottom (D-61, D-151, D-152). The menus
+// keep their own, MenuStyle::kMenuSpacing, from their menu or the toolbar (D-151, D-152). What is drawn
+// over the image rounds its corners by kPanelRadius (D-58, D-60). Logical pixels.
 inline constexpr double kComponentSpacing = 8.0;
 inline constexpr double kPanelRadius = 8.0;
 inline constexpr int kFolderSettleMs = 300; // changes on disk come in bursts: listed again once they settle
@@ -126,7 +127,7 @@ public:
         Rename, MoveToTrash, DeletePermanently, UndoTrash, Settings, Quit,
         Previous, Next, First, Last,
         ZoomIn, ZoomOut, Fit, FitWidth, FitHeight, Fill, ActualSize, LockZoom,
-        FullScreen, Minimize, Info, InfoBar, GridLines, ShowGridLines, MoreGridLines, FewerGridLines, Checkerboard,
+        FullScreen, Minimize, FillScreen, CenterWindow, Info, InfoBar, GridLines, ShowGridLines, MoreGridLines, FewerGridLines, Checkerboard,
         Gallery, Toolbar,
         RotateClockwise, RotateCounterclockwise, FlipHorizontal, FlipVertical, ColorPicker, Magnifier,
 #ifdef IMAGEVIEWER_COMPARISON // A/B comparison (D-140): its menu, A on and off, its modes, loading A and B, the swap
@@ -162,6 +163,8 @@ private:
     void leaveFullScreen(); // back to maximized or normal, whichever it was
     void minimize();
     void returnFromMinimized(); // full screen or maximized again, as before minimize()
+    void fillScreen();   // maximized: the screen's free area, not full screen (D-152)
+    void centerWindow(); // in the middle of the screen's free area, a fifth of it free on every side (D-152)
     void startGlide();            // before the window changes: where the image is on the screen
     void windowChanged();         // the window has its new size: the glide starts
     void presentChangedWindow();  // Windows: the first frame of the new size at once
@@ -393,7 +396,8 @@ private:
     QString shortcutText(Command command) const;             // ...the first, as a tooltip names it; empty: none
     QString commandText(Command command) const;
     bool isCommandEnabled(Command command) const;
-    bool isCommandChecked(Command command, bool *checkable) const;
+    bool isCommandChecked(Command command, bool *checkable) const; // and enabled: a switch with nothing to act on shows off
+    bool isCommandOn(Command command, bool *checkable) const;
     void run(Command command);     // every way of giving a command comes here: keys, menus, mouse
     void execute(Command command); // run()'s work, once the command is enabled
     const CommandInfo *commandForKey(const QKeyEvent *e) const; // the command a key press gives, if any

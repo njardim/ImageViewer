@@ -60,8 +60,9 @@ public:
     bool wanted() const;              // on in the settings, with files to show
     double thumbnailSide() const;     // a thumbnail's side
     int zoom() const;                 // added to the thumbnail under the pointer
-    double overhang() const;          // how far its tile reaches beyond the bar, above and below
-    double bottomMargin() const;      // below the bar
+    double overhang() const;          // how far an enlarged thumbnail's tile reaches beyond the bar, above and below
+    double reach() const;             // ...while one is enlarged; 0 without one
+    double bottomMargin() const;      // below the bar: kComponentSpacing, more while a thumbnail's tile reaches the bottom
     double reserve() const;           // what the gallery takes from the window's bottom; 0: hidden
     int capacity(double windowWidth) const; // thumbnails that fit the window's width
     int fileAt(int slot) const;       // the index in the files shown in a slot; -1: none

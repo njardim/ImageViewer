@@ -27,6 +27,23 @@
 
 Q_LOGGING_CATEGORY(lcCommands, "imageviewer.commands", QtWarningMsg)
 
+namespace {
+
+// Fill and Center, macOS's Window menu's alone for now (the owner, D-152): elsewhere in no menu, not in
+// the Shortcuts tab and without keys, a key written in the settings by hand included, though
+// fillScreen() and centerWindow() work there too; offering them is this function (docs/PLAN.md §8.2).
+bool offered(ViewerWindow::Command command)
+{
+#ifdef Q_OS_MACOS
+    Q_UNUSED(command)
+    return true;
+#else
+    return command != ViewerWindow::Command::FillScreen && command != ViewerWindow::Command::CenterWindow;
+#endif
+}
+
+} // namespace
+
 void makeTransient(QWidget &widget, QWindow *parent)
 {
     widget.winId();
@@ -88,6 +105,9 @@ const QList<ViewerWindow::CommandInfo> &ViewerWindow::commands()
                             : QList<K>{K(Qt::Key_F), K(Qt::Key_F11)}, false},
         // In macOS's Window menu; elsewhere keyboard only, in no menu (D-78).
         {C::Minimize, mac ? QList<K>{K(Qt::CTRL | Qt::Key_M), K(Qt::Key_M)} : QList<K>{K(Qt::Key_M)}, false},
+        // In macOS's Window menu, without keys for now; elsewhere not offered (offered(), the owner, D-152).
+        {C::FillScreen, {}, false},
+        {C::CenterWindow, {}, false},
         {C::Info, {K(Qt::Key_P)}, false},
         {C::InfoBar, {K(Qt::Key_I)}, false},
         {C::GridLines, {}, false}, // their choices as a menu: the toolbar's button, the View menu's (D-135)
@@ -175,6 +195,11 @@ QString ViewerWindow::commandText(Command command) const
     case Command::ActualSize: return tr("Actual Size (100 %)");
     case Command::FullScreen: return tr("Full Screen");
     case Command::Minimize: return tr("Minimize");
+    //: The macOS Window menu's item that makes the window fill the screen (maximized, not full screen),
+    //: as macOS's own "Fill"; not the zoom's "Fill Window".
+    case Command::FillScreen: return tr("Fill", "window");
+    //: The macOS Window menu's item that puts the window in the middle of the screen, as macOS's own "Center".
+    case Command::CenterWindow: return tr("Center", "window");
     case Command::Info: return tr("Information Panel");
     case Command::InfoBar: return tr("Information Bar");
     //: Lines over the image that cut it into equal parts (Settings → Window: "Grid lines").
@@ -268,7 +293,21 @@ bool ViewerWindow::isCommandEnabled(Command command) const
     case Command::FlipVertical:
     case Command::ExposureUp:
     case Command::ExposureDown:
-    case Command::ExposureReset: return hasImage;
+    case Command::ExposureReset:
+    // Switches with nothing to act on without an image: the zoom kept, the checks behind its transparent
+    // pixels, its tone mapping and clipping; none until one is open, in the menus and on the toolbar
+    // alike (the owner, D-152).
+    case Command::LockZoom:
+    case Command::Checkerboard:
+    case Command::ToneMap:
+    case Command::ClipWarning: return hasImage;
+    // What describes or lists the file: also one that failed to decode, none without a file (D-152).
+    case Command::Info:
+    case Command::InfoBar:
+    case Command::Gallery: return !m_image.path.isEmpty();
+    // The window's place on the screen: none while full screen, as macOS's own (D-152).
+    case Command::FillScreen:
+    case Command::CenterWindow: return offered(command) && visibility() != QWindow::FullScreen;
     case Command::ColorPicker: return m_pickerOn || hasImage; // a picker on can always be left
     case Command::Magnifier: return m_magnifier.on() || hasImage; // likewise the magnifier
     // Drawn over the image: none without one, as the A/B comparison (the owner, D-145).
@@ -286,6 +325,14 @@ bool ViewerWindow::isCommandEnabled(Command command) const
 }
 
 bool ViewerWindow::isCommandChecked(Command command, bool *checkable) const
+{
+    // A switch that is on but has nothing to act on (the checkerboard before any image) shows off, as
+    // disabled as its command, on the toolbar and in every menu alike (the owner, D-152); its setting
+    // stays as it is.
+    return isCommandOn(command, checkable) && isCommandEnabled(command);
+}
+
+bool ViewerWindow::isCommandOn(Command command, bool *checkable) const
 {
     *checkable = true;
     switch (command) {
@@ -363,6 +410,8 @@ void ViewerWindow::execute(Command command)
     case Command::ActualSize: chooseFit(FitMode::Actual); break;
     case Command::FullScreen: toggleFullScreen(); break;
     case Command::Minimize: minimize(); break;
+    case Command::FillScreen: fillScreen(); break;
+    case Command::CenterWindow: centerWindow(); break;
     case Command::Info: toggleInfo(); break;
     case Command::InfoBar: toggleInfoBar(); break;
     case Command::GridLines: showGridLinesMenu(QCursor::pos()); break;
@@ -411,6 +460,8 @@ QString ViewerWindow::commandKey(Command command)
 
 QList<QKeySequence> ViewerWindow::shortcutsFor(Command command) const
 {
+    if (!offered(command)) // Fill and Center outside macOS: no key, not even one of the user's (D-152)
+        return {};
     const auto user = m_settings.shortcuts.constFind(commandKey(command));
     if (user != m_settings.shortcuts.cend())
         return *user;
@@ -544,6 +595,8 @@ void ViewerWindow::showSettings()
     SettingsDialog dialog(m_settings, [this] {
         QList<ShortcutCommand> list;
         for (const CommandInfo &info : commands()) {
+            if (!offered(info.command)) // Fill and Center outside macOS (D-152)
+                continue;
             QString name = commandText(info.command);
             // Outside their submenu, "Clear List" and "Other Application…" need its title.
             if (info.command == Command::ClearRecent)

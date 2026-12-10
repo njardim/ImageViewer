@@ -1374,6 +1374,18 @@
         <translation>Minimalizovať</translation>
     </message>
     <message>
+        <source>Fill</source>
+        <comment>window</comment>
+        <extracomment>The macOS Window menu&apos;s item that makes the window fill the screen (maximized, not full screen), as macOS&apos;s own &quot;Fill&quot;; not the zoom&apos;s &quot;Fill Window&quot;.</extracomment>
+        <translation>Vyplniť</translation>
+    </message>
+    <message>
+        <source>Center</source>
+        <comment>window</comment>
+        <extracomment>The macOS Window menu&apos;s item that puts the window in the middle of the screen, as macOS&apos;s own &quot;Center&quot;.</extracomment>
+        <translation>Vycentrovať</translation>
+    </message>
+    <message>
         <source>Information Panel</source>
         <translation>Informačný panel</translation>
     </message>

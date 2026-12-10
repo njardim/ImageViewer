@@ -60,6 +60,11 @@ double Gallery::overhang() const
     return std::max(0.0, zoom() / 2.0 + kTileMargin - kBorder);
 }
 
+double Gallery::reach() const
+{
+    return m_hover >= 0 ? overhang() : 0.0; // while a thumbnail is enlarged
+}
+
 int Gallery::capacity(double windowWidth) const
 {
     // n thumbnails of side t take n·t + (n + 1)·8 px, the zoom widens the row by its own size, and 128 px
@@ -70,17 +75,17 @@ int Gallery::capacity(double windowWidth) const
 
 double Gallery::bottomMargin() const
 {
-    // From the window's bottom to the bar: kComponentSpacing, or more when the enlarged thumbnail's tile
-    // reaches further below the bar; it then touches the bottom, the spacing's one exception, which
-    // saves the screen's height (D-61, the owner again, D-151).
-    return std::max(kComponentSpacing, overhang());
+    // From the window's bottom to the bar: kComponentSpacing; while a thumbnail is enlarged, more when
+    // its tile reaches further below the bar, which rises so that the tile touches the bottom, the
+    // spacing's one exception, and comes down again with it (D-61, the owner, D-151, D-152).
+    return std::max(kComponentSpacing, reach());
 }
 
 double Gallery::reserve() const
 {
-    // The bar with the tile's reach above and below it, and its margin: the information panel
-    // stays above all of it.
-    return m_size.isEmpty() ? 0.0 : bottomMargin() + thumbnailSide() + 2 * kBorder + overhang();
+    // The bar with the enlarged tile's reach above and below it, and its margin, as while a thumbnail
+    // is enlarged: the information panel stays above all of it, and never moves with the bar.
+    return m_size.isEmpty() ? 0.0 : std::max(kComponentSpacing, overhang()) + thumbnailSide() + 2 * kBorder + overhang();
 }
 
 int Gallery::fileAt(int slot) const
@@ -157,7 +162,7 @@ void Gallery::update(const Scene &scene)
     startThumbnails();
 
     const int zoom = this->zoom();
-    const double overhang = this->overhang();
+    const double overhang = reach(); // the enlarged tile's room above and below the bar; none without one
     const double side = thumbnailSide();
     const double barHeight = side + 2 * kBorder;
     const QSizeF logical(shown * (side + kBorder) + kBorder + zoom, barHeight + 2 * overhang);

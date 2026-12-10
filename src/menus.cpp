@@ -162,6 +162,8 @@ std::optional<Glyph> ViewerWindow::menuGlyphFor(Command command)
     case Command::MoreGridLines: return Glyph::MoreGridLines;
     case Command::FewerGridLines: return Glyph::FewerGridLines;
     case Command::Toolbar: return Glyph::Toolbar;
+    case Command::FillScreen: return Glyph::FillScreen; // drawn in no menu yet: macOS's menu bar has none (D-152)
+    case Command::CenterWindow: return Glyph::CenterWindow;
     case Command::About: return Glyph::About;
     case Command::AboutQt: return Glyph::AboutQt;
 #ifdef IMAGEVIEWER_COMPARISON
@@ -511,7 +513,9 @@ void ViewerWindow::installMenuBar()
     fillJumpMenu(bar.jump);
 
     bar.window = bar.bar->addMenu(QString());
-    addCommand(bar.window, Command::Minimize);
+    addCommand(bar.window, Command::Minimize); // the owner's order (D-152)
+    addCommand(bar.window, Command::FillScreen);
+    addCommand(bar.window, Command::CenterWindow);
     addCommand(bar.window, Command::FullScreen);
 
     bar.help = bar.bar->addMenu(QString());

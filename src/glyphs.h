@@ -24,8 +24,8 @@ enum class Glyph {
     // The slideshow's first design, a picture on the screen, kept at the owner's word (2026-11-18).
     SlideshowPicture,
     // The menus' own (D-148): the context menu's submenus, and the commands that are no toolbar button.
-    View, Image, ColorAndHdr, JumpTo, Help, Toolbar, ClearRecent, OpenWithOther, MoreGridLines, FewerGridLines,
-    About, AboutQt,
+    View, Image, ColorAndHdr, JumpTo, Help, Toolbar, FillScreen, CenterWindow, ClearRecent, OpenWithOther,
+    MoreGridLines, FewerGridLines, About, AboutQt,
 #ifdef IMAGEVIEWER_COMPARISON
     LoadComparisonA, LoadComparisonB, SwapComparison, // A/B comparison (D-140)
     CompareWipe, CompareToggle, CompareSideBySide, CompareDifference, // ...and its modes

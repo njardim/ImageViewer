@@ -2,7 +2,7 @@
 // the session left it, and the session saved; the window fitted to the image (D-51); full screen
 // and back, the image gliding from the place it had on the screen to its new one rather than
 // jumping (the owner, D-114), Windows' own animation of the window held back meanwhile; minimized
-// and back.
+// and back; filling the screen and centred on it (D-152).
 #include "viewer.h"
 
 #include <QGuiApplication>
@@ -135,6 +135,35 @@ void ViewerWindow::minimize()
     // minimize, and gives back a normal window (returnFromMinimized).
     m_statesBeforeMinimize = windowStates() & (Qt::WindowFullScreen | Qt::WindowMaximized);
     setWindowStates(windowStates() | Qt::WindowMinimized);
+}
+
+void ViewerWindow::fillScreen()
+{
+    // The screen's free area, the window's frame and the system's bars kept: maximized, not full
+    // screen, as macOS's own Fill (the owner, D-152).
+    if (visibility() == QWindow::FullScreen)
+        return;
+    showMaximized();
+}
+
+void ViewerWindow::centerWindow()
+{
+    // In the middle of its screen's free area, a fifth of it free on every side, its frame included
+    // (the owner, D-152); a maximized window is a normal one first.
+    QScreen *display = screen();
+    if (!display || visibility() == QWindow::FullScreen)
+        return;
+    if (windowStates().testFlag(Qt::WindowMaximized))
+        showNormal();
+    const QRect available = display->availableGeometry();
+    const int marginX = int(std::lround(available.width() * 0.2));
+    const int marginY = int(std::lround(available.height() * 0.2));
+    // The frame inside that place: setGeometry() places the window's content.
+    QRect target = available.marginsRemoved(QMargins(marginX, marginY, marginX, marginY)).marginsRemoved(frameMargins());
+    const QPoint centre = target.center();
+    target.setSize(target.size().expandedTo(kMinWindowSize));
+    target.moveCenter(centre);
+    setGeometry(target);
 }
 
 void ViewerWindow::returnFromMinimized()

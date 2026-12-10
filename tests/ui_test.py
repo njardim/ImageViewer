@@ -29,7 +29,8 @@ opened from a folder; every step waits until the expected pixels are on screen, 
   7. shortcuts (D-52): an unknown key name in the settings leaves the defaults, Shift+1 runs
      the command bound to "!" before Actual Size ("1"), and a key recorded in the Shortcuts
      tab replaces the first shortcut while the others stay; O opens a file, Shift+O another
-     application (D-79), M asks the window manager to minimize the viewer (D-78);
+     application (D-79), Center (macOS's Window menu's) takes no key elsewhere, not even one
+     written in the settings (D-152), M asks the window manager to minimize the viewer (D-78);
   8. a still pointer hides after 2 s and a move shows it again; T and C, toggled from the
      keyboard, are saved as settings (D-56); I and the information bar's checkbox in Settings are one
      switch; the Settings dialog opens again on the tab it last closed on, after a restart too
@@ -485,9 +486,19 @@ try:
             # 7. Shortcuts (D-52): a hand-written unknown key leaves the defaults; a shifted symbol
             # ("!", Shift+1 on a US keyboard) is matched before the digit (Actual Size); the
             # Shortcuts tab records a key in place of the first shortcut and keeps the others.
-            edit_settings(("window", "matchImage", "never"), ("shortcuts", "Next", "Foo"), ("shortcuts", "AboutQt", "!"))
+            # Center (D-152), macOS's Window menu's alone: a key written here by hand gives nothing elsewhere.
+            edit_settings(("window", "matchImage", "never"), ("shortcuts", "Next", "Foo"), ("shortcuts", "AboutQt", "!"),
+                          ("shortcuts", "CenterWindow", "F9"))
             app = launch([os.path.join(zoom_dir, "small.png")], log)
             wait_until("small.png shown", lambda: viewer()[0] == "small.png — ImageViewer")
+            # Center (D-152), offered on macOS alone: outside it, even a key the settings give it does nothing.
+            focus_viewer()
+            before = window_geometry()
+            xdotool("key", "F9")
+            time.sleep(1)
+            if "command CenterWindow" in log_text() or window_geometry() != before:
+                fail("outside macOS, a key written in the settings for Center ran it")
+            print("ok   outside macOS, Center takes no key, not even one written in the settings (D-152)")
             xdotool("key", "Right")
             wait_until("Right still goes to the next image when the settings name an unknown key (Next=Foo)",
                        lambda: viewer()[0] == "big1.png — ImageViewer")

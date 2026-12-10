@@ -103,6 +103,8 @@ std::optional<Glyph> ViewerWindow::glyphFor(Command command)
     case Command::MoreGridLines:
     case Command::FewerGridLines:
     case Command::Toolbar:
+    case Command::FillScreen: // macOS's Window menu's (D-152)
+    case Command::CenterWindow:
     case Command::About:
     case Command::CheckForUpdates:
     case Command::AboutQt: break;
@@ -383,9 +385,10 @@ void ViewerWindow::toolbarButtonClicked(int id)
     m_tooltipTimer.stop();
     if (id == Toolbar::kMore) {
         if (const QRectF bar = mainToolbarRect(); bar.isValid()) { // its menu below it, its right edge under the button's
+            // A menu opened from the toolbar: the menus' spacing below it (the owner, D-152).
             const double dpr = devicePixelRatio();
             showMoreMenu(mapToGlobal(QPointF(bar.left() / dpr + m_mainToolbar.buttonRect(Toolbar::kMore).right(),
-                                             bar.bottom() / dpr + kComponentSpacing).toPoint()));
+                                             bar.bottom() / dpr + MenuStyle::kMenuSpacing).toPoint()));
         }
         return;
     }
@@ -397,12 +400,12 @@ void ViewerWindow::toolbarButtonClicked(int id)
 #endif
                 )
                && mainToolbarRect().isValid()) {
-        if (isCommandEnabled(Command(id))) { // its menu under the toolbar, below its button, as "…"'s (D-148)
+        if (isCommandEnabled(Command(id))) { // its menu below its button, MenuStyle::kMenuSpacing under the bar, as "…"'s (D-148, D-152)
             const QRectF bar = mainToolbarRect();
             const QRectF button = m_mainToolbar.buttonRect(id);
             const double dpr = devicePixelRatio();
             const double left = button.isEmpty() ? bar.right() / dpr - 4 : bar.left() / dpr + button.left();
-            const QPoint at = mapToGlobal(QPointF(left, bar.bottom() / dpr + kComponentSpacing).toPoint());
+            const QPoint at = mapToGlobal(QPointF(left, bar.bottom() / dpr + MenuStyle::kMenuSpacing).toPoint());
             if (Command(id) == Command::OpenWith)
                 showOpenWithMenu(at);
             else if (Command(id) == Command::GridLines)

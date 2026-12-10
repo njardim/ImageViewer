@@ -55,7 +55,7 @@ from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ui_driver import (  # noqa: E402  the harness (D-102); it reads the command line
-    SPACING, edit_settings, exe, fail, find_dialog, focus_viewer, grab, launch, log_path, log_text, open_xfixes, rhi, server, shot_path,
+    MENU_SPACING, SPACING, edit_settings, exe, fail, find_dialog, focus_viewer, grab, launch, log_path, log_text, open_xfixes, rhi, server, shot_path,
     stored, svg_renderer, viewer, wait_until, window_geometry, work, xdotool,
 )
 import xvfb  # noqa: E402
@@ -95,10 +95,9 @@ try:
                 count -= 1 - count % 2
                 if count < 3:
                     fail(f"a {w} px window holds only {count} thumbnails of {thumb} px")
-                # Below the bar, the components' spacing (D-149), or the enlarged tile's reach where it is
-                # longer (100 / 2 + 3 - 8 = 45): the tile then touches the bottom (D-61, D-151).
-                margin = max(SPACING, enlargement // 2 + 3 - 8)
-                return x + w // 2 + slot * (thumb + 8), y + h - margin - 8 - thumb // 2
+                # Below the bar, the components' spacing (D-149) while no thumbnail is enlarged, the zoom on
+                # or off; it rises while one is, so that its tile touches the window's bottom (D-61, D-152).
+                return x + w // 2 + slot * (thumb + 8), y + h - SPACING - 8 - thumb // 2
 
             def tile_colour(centre_x, top):
                 """The highlight above a thumbnail: 160 × 120 fills 96 × 72, the tile shows above it."""
@@ -283,12 +282,23 @@ try:
             def ruby(colour):
                 return colour is not None and colour[0] > colour[1] + 60 and colour[0] > colour[2] + 20
             wait_until("the highlight follows the setting: ruby", lambda: ruby(tile_colour(mx, my - 64)))
+
+            def bar_spaced_from_bottom():
+                # The zoom on, no thumbnail enlarged: the bar's last row, then the components' spacing of
+                # the window's background below it (the owner, D-152: it stayed risen by the tile's reach).
+                shot = grab()
+                if shot is None:
+                    return False
+                free = shot[y + h - SPACING:y + h, mx, :3].astype(int)
+                bar = shot[y + h - SPACING - 1, mx, :3].astype(int)
+                return int(abs(free - 0x21).max()) <= 2 and int(abs(bar - 0x21).max()) > 6
+            wait_until(f"the zoom on, the bar {SPACING} px above the window's bottom", bar_spaced_from_bottom)
             rx, ry = slot_centre(1, thumb=128, enlargement=100)
             xdotool("mousemove", "--sync", str(rx), str(ry))
 
             def tile_at_bottom():
                 # 228 px enlarged, its tile 3 px around: it reaches past the components' spacing, down to
-                # the window's bottom row, the spacing's one exception (D-61, D-151).
+                # the window's bottom row, the bar risen by that reach, the spacing's one exception (D-61, D-151).
                 shot = grab()
                 if shot is None:
                     return False
@@ -406,8 +416,8 @@ try:
             # A window of 644 px holds the bar up to the horizontal flip with "…" after it, then Settings
             # and Quit, which stay on the bar after their separator (589 px of 628, D-115, D-149): the vertical
             # flip, the color picker, the magnifier, the checkerboard, the gallery and full screen go
-            # under "…", whose menu lists them below it (D-113), in the menus' look (D-148): 8 px below
-            # the bar (D-149), 6 inside, 32 a row; a click on a row runs its command.
+            # under "…", whose menu lists them below it (D-113), in the menus' look (D-148): 4 px below
+            # the bar (MenuStyle::kMenuSpacing, D-152), 6 inside, 32 a row; a click on a row runs its command.
             xdotool("key", "t")
             wait_until("T shows the toolbar again", lambda: stored(r"(?ms)^\[toolbar\]\n(?:[^\[]*\n)?show=true$"))
             xdotool("windowsize", "--sync", xdotool("search", "--onlyvisible", "--name", "ImageViewer$").stdout.split()[0],
@@ -418,7 +428,7 @@ try:
             xdotool("mousemove", "--sync", str(bar_left + 468), str(y + SPACING + 26))  # "…"
             xdotool("click", "1")
             time.sleep(1)  # the menu shown
-            xdotool("mousemove", "--sync", str(bar_left + 468), str(y + SPACING + 52 + SPACING + 6 + 3 * 32 + 16))  # its fourth row
+            xdotool("mousemove", "--sync", str(bar_left + 468), str(y + SPACING + 52 + MENU_SPACING + 6 + 3 * 32 + 16))  # its fourth row
             xdotool("click", "1")
             wait_until("the \"…\" menu's fourth row, the checkerboard, runs its command",
                        lambda: stored(r"(?m)^checkerboard=true$"))
@@ -437,7 +447,7 @@ try:
             xdotool("mousemove", "--sync", str(bar_left + 468), str(y + SPACING + 26))  # "…"
             xdotool("click", "1")
             time.sleep(1)  # the menu shown
-            xdotool("mousemove", "--sync", str(bar_left + 468), str(y + SPACING + 52 + SPACING + 6 + 3 * 32 + 16))  # its fourth row
+            xdotool("mousemove", "--sync", str(bar_left + 468), str(y + SPACING + 52 + MENU_SPACING + 6 + 3 * 32 + 16))  # its fourth row
             xdotool("click", "--repeat", "2", "--delay", "80", "1")
             wait_until("a double click on the menu's fourth row runs the checkerboard's command once",
                        lambda: stored(r"(?m)^checkerboard=false$"))
@@ -1035,6 +1045,15 @@ try:
                 time.sleep(0.5)
                 if "command ShowGridLines" in log_text()[before:]:
                     fail("L showed the grid lines with no image")
+                # So are the switches with nothing to act on, and what describes the file (the owner, D-152):
+                # the checkerboard, the zoom's lock, the tone mapping, the clipping, the panel, the bar, the gallery.
+                xdotool("key", "b", "z", "ctrl+t", "c", "p", "i", "g")
+                time.sleep(0.5)
+                given = [c for c in ("Checkerboard", "LockZoom", "ToneMap", "ClipWarning", "Info", "InfoBar", "Gallery")
+                         if f"command {c}" in log_text()[before:]]
+                if given:
+                    fail(f"with no image these commands ran: {given}")
+                print("ok   with no image, B, Z, Ctrl+T, C, P, I and G give no command (D-152)")
                 xdotool("key", "ctrl+a")
                 dialog = find_dialog("Load Image A")
                 if not dialog:

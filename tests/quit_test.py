@@ -17,7 +17,9 @@ menu's Check for Updates, About ImageViewer, a separator, Settings… (our words
 Settings open their windows; an item chosen with the mouse gives its command once, and so does a
 key that an item shows, whichever of the window and the menu bar takes it (the viewer's log of its
 commands); Edit's first item reads Undo, then Undo Move to Trash once the image is moved to the
-trash, and Undo again once that is undone through it (D-139). Then the window's close button,
+trash, and Undo again once that is undone through it (D-139); Window > Fill maximizes the window to
+the screen's free area, not full screen, and Window > Center puts it in the middle of that area, a
+fifth of it free on every side (D-152). Then the window's close button,
 which must quit the viewer as before.
 
 Meant for CI machines: macOS keeps preferences in cfprefsd, which no environment variable
@@ -28,6 +30,7 @@ env:   QUIT_TEST_DIR  where to keep the images and the logs (default: a temp dir
 """
 import glob
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -72,7 +75,7 @@ ITEMS = {  # the context menu's groups, in its order and its words (D-137), but 
                     "Tone Mapping (BT.2390)", "Highlight Altered Pixels", "missing value", "Color Picker"],
     "Jump to": ["First Image", "Last Image", "missing value", "Previous Image", "Next Image", "missing value", "Pause",
                 "Previous Frame", "Next Frame"],
-    "Window": ["Minimize", "Full Screen"],
+    "Window": ["Minimize", "Fill", "Center", "Full Screen"],  # the owner's order (D-152)
     "Help": ["About ImageViewer", "About Qt"],
 }
 # The A/B comparison's submenu heads the Image menu, a separator after it (the owner, D-142), where this build
@@ -177,6 +180,43 @@ def check_menu_bar(pid, log_path):
         if failure := once(log_path, command, action):
             return f"{label}: {failure}"
         print(f"menu bar: {label} gives {command} once")
+
+    # Window > Fill and Center (the owner, D-152): Fill maximizes the window, not full screen, to the screen's
+    # free area; Center puts it in the middle of that area, a fifth of it free on every side, its frame
+    # included. Fill's frame is that area, which Center's is checked against (±2 px).
+    window_menu = 'menu 1 of menu bar item "Window" of menu bar 1'
+
+    def frame():
+        ok, value = osascript(process + "get {position, size} of window 1\nend tell")
+        numbers = [int(round(float(n))) for n in re.findall(r"-?\d+(?:\.\d+)?", value)] if ok else []
+        return numbers if len(numbers) == 4 else None
+
+    def settled():
+        last = None
+        for _ in range(40):
+            time.sleep(0.25)
+            now = frame()
+            if now is not None and now == last:
+                return now
+            last = now
+        return last
+
+    before = settled()
+    if failure := once(log_path, "FillScreen", click(f'menu item "Fill" of {window_menu}')):
+        return f"Window > Fill: {failure}"
+    filled = settled()
+    ok, full = osascript(process + 'value of attribute "AXFullScreen" of window 1\nend tell')
+    if before is None or filled is None or (ok and full == "true") or filled[2] * filled[3] < before[2] * before[3]:
+        return f"Window > Fill took the window from {before} to {filled} (full screen: {full})"
+    if failure := once(log_path, "CenterWindow", click(f'menu item "Center" of {window_menu}')):
+        return f"Window > Center: {failure}"
+    centred = settled()
+    x, y, w, h = filled
+    mx, my = round(w * 0.2), round(h * 0.2)
+    expected = [x + mx, y + my, w - 2 * mx, h - 2 * my]
+    if centred is None or any(abs(a - b) > 2 for a, b in zip(centred, expected)):
+        return f"Window > Center put the window at {centred} (position, size), not {expected}, in the free area {filled}"
+    print(f"menu bar: Fill fills the free area {filled}; Center puts the window at {centred}, a fifth free on every side")
 
     # Edit's first item (the owner, D-139): "Undo" while there is nothing to undo, "Undo Move to Trash"
     # once the image is in the trash (File > Move to Trash, its confirmation, when it asks, accepted

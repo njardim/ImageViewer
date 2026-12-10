@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <cmath>
 #include <numbers>
+#include <tuple>
 
 namespace {
 
@@ -677,6 +678,21 @@ void drawGlyph(QPainter &p, Glyph glyph, const QColor &colour)
     case Glyph::Toolbar: // a window, a bar near its top
         p.drawRoundedRect(QRectF(3, 4, 18, 16), 1.8, 1.8);
         p.drawRoundedRect(QRectF(6.5, 7, 11, 3.6), 1.8, 1.8);
+        break;
+    case Glyph::FillScreen: // the screen, the window spread to its four edges
+        p.drawRoundedRect(QRectF(3, 4, 18, 16), 1.8, 1.8);
+        for (const auto &[from, to, degrees] : {std::tuple(QPointF(15, 12), QPointF(18, 12), 0.0),
+                                                std::tuple(QPointF(9, 12), QPointF(6, 12), 180.0),
+                                                std::tuple(QPointF(12, 9.8), QPointF(12, 7), 90.0),
+                                                std::tuple(QPointF(12, 14.2), QPointF(12, 17), -90.0)}) {
+            p.drawLine(from, to);
+            arrowHead(p, to, degrees, 2.2, 45);
+        }
+        break;
+    case Glyph::CenterWindow: // the screen, a window in its middle, a fifth of it free on every side
+        p.drawRoundedRect(QRectF(3, 4, 18, 16), 1.8, 1.8);
+        p.drawRoundedRect(QRectF(6.6, 7.2, 10.8, 9.6), 1.4, 1.4);
+        p.drawLine(QPointF(6.6, 10), QPointF(17.4, 10));
         break;
     case Glyph::ClearRecent: // a list, crossed out
         p.drawLine(QPointF(3.5, 6.5), QPointF(16, 6.5));

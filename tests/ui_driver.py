@@ -25,6 +25,8 @@ DEADLINE_S = 60
 POLL_S = 0.3
 # kComponentSpacing in src/viewer.h: between every two components, and from the window's edges (D-149).
 SPACING = 8
+# MenuStyle::kMenuSpacing in src/menustyle.h: a submenu from its menu, a toolbar's menu from the bar (D-151, D-152).
+MENU_SPACING = 4
 
 exe = os.path.abspath(sys.argv[1])
 svg_renderer = re.search(r"^ *svg \| .* \| yes \| ", subprocess.run(

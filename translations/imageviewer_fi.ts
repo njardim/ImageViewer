@@ -712,6 +712,24 @@
         <translation>Piilota diaesityksen työkalurivi automaattisesti</translation>
     </message>
     <message>
+        <source>Above</source>
+        <comment>gallery enlargement</comment>
+        <extracomment>Where the gallery&apos;s enlarged thumbnail grows: upward, its bottom staying where it was.</extracomment>
+        <translation>Ylöspäin</translation>
+    </message>
+    <message>
+        <source>Center</source>
+        <comment>gallery enlargement</comment>
+        <extracomment>Where the gallery&apos;s enlarged thumbnail grows: evenly about the gallery&apos;s middle line.</extracomment>
+        <translation>Keskitetty</translation>
+    </message>
+    <message>
+        <source>Position:</source>
+        <comment>gallery enlargement</comment>
+        <extracomment>Beside &quot;Enlargement:&quot;: where the gallery&apos;s enlarged thumbnail grows.</extracomment>
+        <translation>Sijainti:</translation>
+    </message>
+    <message>
         <source>Show the image&apos;s tooltip information</source>
         <translation>Näytä kuvan tiedot työkaluvihjeessä</translation>
     </message>

@@ -712,6 +712,24 @@
         <translation>Automaticky skrýt panel prezentace</translation>
     </message>
     <message>
+        <source>Above</source>
+        <comment>gallery enlargement</comment>
+        <extracomment>Where the gallery&apos;s enlarged thumbnail grows: upward, its bottom staying where it was.</extracomment>
+        <translation>Nahoru</translation>
+    </message>
+    <message>
+        <source>Center</source>
+        <comment>gallery enlargement</comment>
+        <extracomment>Where the gallery&apos;s enlarged thumbnail grows: evenly about the gallery&apos;s middle line.</extracomment>
+        <translation>Na střed</translation>
+    </message>
+    <message>
+        <source>Position:</source>
+        <comment>gallery enlargement</comment>
+        <extracomment>Beside &quot;Enlargement:&quot;: where the gallery&apos;s enlarged thumbnail grows.</extracomment>
+        <translation>Pozice:</translation>
+    </message>
+    <message>
         <source>Show the image&apos;s tooltip information</source>
         <translation>Zobrazit informace o obrázku v popisku</translation>
     </message>

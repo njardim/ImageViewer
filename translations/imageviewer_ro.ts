@@ -712,6 +712,24 @@
         <translation>Ascunde automat bara prezentării</translation>
     </message>
     <message>
+        <source>Above</source>
+        <comment>gallery enlargement</comment>
+        <extracomment>Where the gallery&apos;s enlarged thumbnail grows: upward, its bottom staying where it was.</extracomment>
+        <translation>În sus</translation>
+    </message>
+    <message>
+        <source>Center</source>
+        <comment>gallery enlargement</comment>
+        <extracomment>Where the gallery&apos;s enlarged thumbnail grows: evenly about the gallery&apos;s middle line.</extracomment>
+        <translation>La centru</translation>
+    </message>
+    <message>
+        <source>Position:</source>
+        <comment>gallery enlargement</comment>
+        <extracomment>Beside &quot;Enlargement:&quot;: where the gallery&apos;s enlarged thumbnail grows.</extracomment>
+        <translation>Poziție:</translation>
+    </message>
+    <message>
         <source>Show the image&apos;s tooltip information</source>
         <translation>Afișează informațiile imaginii în sfatul ecranului</translation>
     </message>

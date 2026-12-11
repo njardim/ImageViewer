@@ -324,6 +324,24 @@
         <translation>Texte de la barre de titre&#xa0;:</translation>
     </message>
     <message>
+        <source>Above</source>
+        <comment>gallery enlargement</comment>
+        <extracomment>Where the gallery&apos;s enlarged thumbnail grows: upward, its bottom staying where it was.</extracomment>
+        <translation>Vers le haut</translation>
+    </message>
+    <message>
+        <source>Center</source>
+        <comment>gallery enlargement</comment>
+        <extracomment>Where the gallery&apos;s enlarged thumbnail grows: evenly about the gallery&apos;s middle line.</extracomment>
+        <translation>Au centre</translation>
+    </message>
+    <message>
+        <source>Position:</source>
+        <comment>gallery enlargement</comment>
+        <extracomment>Beside &quot;Enlargement:&quot;: where the gallery&apos;s enlarged thumbnail grows.</extracomment>
+        <translation>Position&#xa0;:</translation>
+    </message>
+    <message>
         <source>Toolbar</source>
         <translation>Barre d’outils</translation>
     </message>

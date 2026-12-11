@@ -61,6 +61,10 @@ enum class FontSize { Small, Medium, Large };
 // in dashes 4, 8 or 12 long, white and black in turn.
 enum class GridLines { None, Halves, Thirds, Quarters, Fifths, Sixths, Eighths, Sixteenths, ThirtySeconds };
 enum class GridLineSize { Small, Medium, Large };
+// Where the gallery's enlarged thumbnail grows (the owner, D-159): upward from its square's bottom, which
+// stays, the bar at the components' spacing from the window's bottom; or about the bar's middle line, the
+// bar risen so that the enlarged tile touches the bottom (D-61, D-151).
+enum class GalleryZoomPosition { Above, Center };
 
 // Preferences the user sets (Settings dialog and a few toggles that persist).
 struct Settings {
@@ -135,6 +139,7 @@ struct Settings {
     int galleryThumbnailSize = 96;    // logical pixels, one of kGalleryThumbnailSizes (D-63)
     bool galleryZoom = false;         // the thumbnail under the pointer enlarges
     int galleryEnlargement = 50;      // logical pixels added to the thumbnail under the pointer
+    GalleryZoomPosition galleryZoomPosition = GalleryZoomPosition::Above; // where it grows (the owner, D-159)
     // Toolbar (D-87, D-112).
     bool showToolbar = true;          // a toggle, T; on at first, with the gallery (the owner, D-114)
     bool toolbarNames = true;         // each button's name under it
@@ -435,6 +440,7 @@ private:
     QComboBox *m_galleryThumbnailSize = nullptr;
     QCheckBox *m_galleryZoom = nullptr;
     QSpinBox *m_galleryEnlargement = nullptr;
+    QComboBox *m_galleryZoomPosition = nullptr;
     QCheckBox *m_galleryAutoHide = nullptr;
     QCheckBox *m_galleryTooltips = nullptr;
     QCheckBox *m_showToolbar = nullptr;

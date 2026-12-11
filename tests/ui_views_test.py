@@ -89,8 +89,9 @@ try:
             wait_until("the window is 1280 px wide", lambda: window_geometry()[2] == 1280)
             x, y, w, h = window_geometry()
 
-            def slot_centre(slot, thumb=96, enlargement=0):
-                """Screen centre of a thumbnail: `slot` from the middle one (0), for an odd count."""
+            def slot_centre(slot, thumb=96, enlargement=0, centred=False):
+                """Screen centre of a thumbnail: `slot` from the middle one (0), for an odd count; `centred`:
+                the enlarged thumbnail grows about the bar's middle line (Center, D-159), else upward."""
                 count = (w - 2 * 128 - 8 - enlargement) // (thumb + 8)
                 count -= 1 - count % 2
                 if count < 3:
@@ -98,9 +99,10 @@ try:
                 # The zoom on, its room shared out among the gaps between the thumbnails while none is
                 # enlarged, the bar's ends kept at 8 px (D-154, D-155).
                 gap = 8 + enlargement / (count - 1)
-                # Below the bar, the components' spacing (D-149), or the enlarged tile's reach, so that it
-                # touches the window's bottom (D-61, D-151), enlarged or not (D-154).
-                below = max(SPACING, enlargement // 2 + 3 - 8)
+                # Below the bar, the components' spacing (D-149), or, growing about its middle line, the
+                # enlarged tile's reach, so that it touches the window's bottom (D-61, D-151), enlarged or
+                # not (D-154); growing upward, the spacing (D-159).
+                below = max(SPACING, enlargement // 2 + 3 - 8) if centred else SPACING
                 return x + w // 2 + round(slot * (thumb + gap)), y + h - below - 8 - thumb // 2
 
             def tile_colour(centre_x, top):
@@ -282,16 +284,17 @@ try:
             xdotool("key", "q")
             app.wait(15)
 
-            # Large thumbnails (128 px) in ruby, enlarged by the most (100 px), chosen in the settings.
+            # Large thumbnails (128 px) in ruby, enlarged by the most (100 px) about the bar's middle line
+            # (Center, D-159), chosen in the settings.
             edit_settings(("gallery", "show", "true"), ("gallery", "thumbnailSize", "128"), ("app", "highlight", "#e0115f"),
-                          ("gallery", "zoom", "true"), ("gallery", "enlargement", "100"))
+                          ("gallery", "zoom", "true"), ("gallery", "enlargement", "100"), ("gallery", "position", "center"))
             app = launch([os.path.join(gallery_dir, "g01.png")], log)
             wait_until("g01.png shown with the gallery", shown("g01.png"))
             xdotool("windowsize", "--sync", xdotool("search", "--onlyvisible", "--name", "ImageViewer$").stdout.split()[0],
                     "1280", "800")
             wait_until("the window is 1280 px wide", lambda: window_geometry()[2] == 1280)
             x, y, w, h = window_geometry()
-            mx, my = slot_centre(0, thumb=128, enlargement=100)
+            mx, my = slot_centre(0, thumb=128, enlargement=100, centred=True)
             xdotool("mousemove", "--sync", str(x + w // 2), str(y + h // 3))
 
             def ruby(colour):
@@ -314,7 +317,7 @@ try:
                 return (int(abs(free - 0x21).max()) <= 2 and int(abs(bar - 0x21).max()) > 6
                         and int(abs(outside - 0x21).max()) <= 2 and int(abs(inside - 0x21).max()) > 6)
             wait_until(f"the zoom on, the bar {reach} px above the window's bottom and 788 px wide", bar_placed)
-            rx, ry = slot_centre(1, thumb=128, enlargement=100)
+            rx, ry = slot_centre(1, thumb=128, enlargement=100, centred=True)
             xdotool("mousemove", "--sync", str(rx), str(ry))
 
             def tile_at_bottom():
@@ -344,6 +347,43 @@ try:
             wait_until("P again: the panel goes", lambda: panel_above_the_bar(False))
             xdotool("click", "1")
             wait_until("128 px thumbnails: a click on the next one shows g02.png", shown("g02.png"))
+            xdotool("key", "q")
+            app.wait(15)
+
+            # Growing upward (Above, the default, the owner, D-159): the bar the components' spacing above
+            # the window's bottom, a thumbnail enlarged or not; the enlarged square's bottom where it was
+            # (the images are 160 × 120, centred in their squares: the tile shows above and below them), its
+            # tile 100 + 3 - 8 = 95 px above the bar and never below it.
+            edit_settings(("gallery", "position", "above"))
+            app = launch([os.path.join(gallery_dir, "g01.png")], log)
+            wait_until("g01.png shown with the gallery", shown("g01.png"))
+            xdotool("windowsize", "--sync", xdotool("search", "--onlyvisible", "--name", "ImageViewer$").stdout.split()[0],
+                    "1280", "800")
+            wait_until("the window is 1280 px wide", lambda: window_geometry()[2] == 1280)
+            x, y, w, h = window_geometry()
+            xdotool("mousemove", "--sync", str(x + w // 2), str(y + h // 3))
+            reach, bar_row = SPACING, y + h - SPACING - 72
+            mx, my = slot_centre(0, thumb=128, enlargement=100)
+            wait_until(f"growing upward, the zoom on, the bar {SPACING} px above the window's bottom and 788 px wide",
+                       bar_placed)
+            rx, ry = slot_centre(1, thumb=128, enlargement=100)
+            xdotool("mousemove", "--sync", str(rx), str(ry))
+            square_bottom = y + h - SPACING - 8  # 8 px inside the bar, enlarged or not
+
+            def grown_upward():
+                shot = grab()
+                if shot is None:
+                    return False
+                top = shot[square_bottom - 228 + 4, rx]  # the tile above the image, inside the 228 px square
+                bottom = shot[square_bottom - 4, rx]     # the tile below the image, at its square's bottom
+                free = shot[y + h - SPACING:y + h, rx, :3].astype(int)  # nothing below the bar
+
+                def hovered(pixel):  # the hovered tile, a little fainter than the current one's (D-85)
+                    return pixel[0] > pixel[1] + 40 and pixel[0] > pixel[2] + 10
+                return hovered(top) and hovered(bottom) and int(abs(free - 0x21).max()) <= 2
+            wait_until("enlarged by 100 px, the hovered square grows upward from its bottom, nothing below the bar",
+                       grown_upward)
+            wait_until("a thumbnail enlarged, the bar where it was and as wide", bar_placed)
             xdotool("key", "q")
             app.wait(15)
 

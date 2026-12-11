@@ -332,13 +332,15 @@ private Q_SLOTS:
     }
 
     // The zoom on (the owner, D-154): the bar as wide with a thumbnail enlarged as without one, the
-    // zoom's room shared out among the gaps while none is; and at one height from the window's bottom,
-    // the enlarged tile's reach, whether one is enlarged or not.
+    // zoom's room shared out among the gaps while none is; and, growing about the bar's middle line
+    // (Center, D-159), at one height from the window's bottom, the enlarged tile's reach, whether one is
+    // enlarged or not.
     void theZoomSharesItsRoomAmongTheGaps()
     {
         m_settings.galleryZoom = true;
         m_settings.galleryEnlargement = 50;
         m_settings.galleryThumbnailSize = 96;
+        m_settings.galleryZoomPosition = GalleryZoomPosition::Center;
         QSignalSpy texture(m_gallery.get(), &Gallery::textureChanged);
         m_gallery->update(scene());
         QTRY_VERIFY(m_gallery->idle());
@@ -388,11 +390,14 @@ private Q_SLOTS:
         // The owner, D-157: at every scale, a thumbnail enlarged or not, the bar's two ends are the same
         // pixels (at 125 % the last thumbnail moved by half a pixel, and the union of the bar and the
         // enlarged tile redrew its rounded corners); what the rounding leaves goes beside the enlarged one.
+        // Growing about the bar's middle line (Center) and upward (Above, D-159) alike.
         m_settings.galleryZoom = true;
         m_settings.galleryEnlargement = 50;
         m_settings.galleryThumbnailSize = 96;
         QSignalSpy texture(m_gallery.get(), &Gallery::textureChanged);
+        for (const GalleryZoomPosition position : {GalleryZoomPosition::Center, GalleryZoomPosition::Above})
         for (const double dpr : {1.0, 1.25, 1.5, 1.75, 2.0}) {
+            m_settings.galleryZoomPosition = position;
             const Gallery::Scene at{QSizeF(1200, 800), dpr, 0, 0};
             disconnect(m_gallery.get(), &Gallery::changed, this, nullptr);
             connect(m_gallery.get(), &Gallery::changed, this, [this, at] { m_gallery->update(at); });
@@ -414,7 +419,7 @@ private Q_SLOTS:
             const auto red = [&](const QImage &image, int x) { return image.pixelColor(x, row).red() > 200; };
             const auto firstRed = [&](const QImage &image) { int x = 0; while (x < width && !red(image, x)) ++x; return x; };
             const auto lastRed = [&](const QImage &image) { int x = width - 1; while (x >= 0 && !red(image, x)) --x; return x; };
-            const QString scale = QString::number(dpr);
+            const QString scale = QString::number(dpr) + (position == GalleryZoomPosition::Above ? " above" : " center");
             m_gallery->setHover(2);
             QVERIFY2(same(texture.last().first().value<QImage>(), true, true), qPrintable(scale));
             m_gallery->setHover(0); // the first enlarged: its left edge stays, and the far end
@@ -425,12 +430,58 @@ private Q_SLOTS:
             QVERIFY2(same(last, true, false) && lastRed(last) == lastRed(plain), qPrintable(scale));
         }
         // The panels stay the components' spacing above the bar, the zoom on or off (the owner, D-157):
-        // the bar 20 px above the window's bottom, 112 px high.
-        QCOMPARE(m_gallery->reserve(), 20.0 + 112);
-        m_settings.galleryZoom = false;
+        // the bar 20 px above the window's bottom, 112 px high, growing about its middle line; 8 px
+        // growing upward (D-159).
         m_gallery->setHover(-1);
+        m_settings.galleryZoomPosition = GalleryZoomPosition::Center;
+        m_gallery->update(scene());
+        QCOMPARE(m_gallery->reserve(), 20.0 + 112);
+        m_settings.galleryZoomPosition = GalleryZoomPosition::Above;
         m_gallery->update(scene());
         QCOMPARE(m_gallery->reserve(), 8.0 + 112);
+        m_settings.galleryZoom = false;
+        m_gallery->update(scene());
+        QCOMPARE(m_gallery->reserve(), 8.0 + 112);
+    }
+
+    // Growing upward (Above, the default, the owner, D-159): the bar the components' spacing above the
+    // window's bottom, a thumbnail enlarged or not; the enlarged square's bottom where it was, on the
+    // others' line, its tile reaching zoom + 3 - 8 px above the bar and never below it.
+    void theZoomGrowsUpwardFromTheBottom()
+    {
+        QCOMPARE(Settings().galleryZoomPosition, GalleryZoomPosition::Above);
+        m_settings.galleryZoom = true;
+        m_settings.galleryEnlargement = 50;
+        m_settings.galleryThumbnailSize = 96;
+        QSignalSpy texture(m_gallery.get(), &Gallery::textureChanged);
+        m_gallery->update(scene());
+        QTRY_VERIFY(m_gallery->idle());
+        m_gallery->update(scene());
+        // Five of 96 px, 578 px wide as at Center; 45 px above the bar, 112 px of bar, nothing below it.
+        const QImage plain = texture.last().first().value<QImage>();
+        QCOMPARE(plain.size(), QSize(578, 45 + 112));
+        const QRectF rect = m_gallery->rect();
+        QCOMPARE(rect, QRectF(311, 800 - 8 - 112 - 45, 578, 157));
+        QCOMPARE(m_gallery->reserve(), 8.0 + 112);
+        // Without one enlarged, nothing drawn above the bar: the room is the image's; the thumbnails
+        // 8 px inside the bar, from 53 to 149 (red: the test images fill their squares).
+        const auto red = [](const QImage &image, int x, int y) { return image.pixelColor(x, y).red() > 200; };
+        QCOMPARE(plain.pixelColor(240, 20).alpha(), 0);
+        QVERIFY(!red(plain, 9, 51) && red(plain, 9, 54) && red(plain, 9, 148) && !red(plain, 9, 151));
+        QVERIFY(!m_gallery->contains(QPointF(311 + 240, rect.top() + 20)));
+        // The third under the pointer: 146 px, its bottom at 149 still, its top at 3, its tile from 0;
+        // the texture and the bar where they were.
+        m_gallery->setHover(2);
+        const QImage hovered = texture.last().first().value<QImage>();
+        QCOMPARE(hovered.size(), plain.size());
+        QCOMPARE(m_gallery->rect(), rect);
+        const int middle = int(m_gallery->slotRect(2).center().x() - 311);
+        QVERIFY(!red(hovered, middle, 1) && red(hovered, middle, 4) && red(hovered, middle, 148)
+                && !red(hovered, middle, 151));
+        QVERIFY(hovered.pixelColor(middle, 1).alpha() > 0); // its tile, 3 px around it
+        QVERIFY(m_gallery->contains(QPointF(311 + middle, rect.top() + 4))); // the pointer stays over it
+        // Its neighbours unmoved upward: their bottom on the same line.
+        QVERIFY(red(hovered, 9, 148) && !red(hovered, 9, 151) && !red(hovered, 9, 51));
     }
 
 private:

@@ -110,6 +110,22 @@ def once(log_path, command, action):
     return "" if given == 1 else f"gave {command} {given} times"
 
 
+def free_area():
+    """The main screen's free area, its visibleFrame, as [x, y, width, height] from the screen's top-left;
+    None when this machine lets no script read it."""
+    script = ('ObjC.import("AppKit"); var s = $.NSScreen.mainScreen; var f = s.frame, v = s.visibleFrame; '
+              '[v.origin.x, f.size.height - v.origin.y - v.size.height, v.size.width, v.size.height].join(" ")')
+    try:
+        result = subprocess.run(["osascript", "-l", "JavaScript", "-e", script], capture_output=True, text=True, timeout=30)
+    except subprocess.TimeoutExpired:
+        return None
+    try:
+        numbers = [int(round(float(n))) for n in result.stdout.split()] if result.returncode == 0 else []
+    except ValueError:
+        return None
+    return numbers if len(numbers) == 4 else None
+
+
 def check_menu_bar(pid, log_path):
     """The menu bar (D-96, D-136): None when this machine lets no script read the menu bar,
     otherwise "" or what is wrong; every menu's differences are reported together."""
@@ -213,12 +229,17 @@ def check_menu_bar(pid, log_path):
     if failure := once(log_path, "CenterWindow", click(f'menu item "Center" of {window_menu}')):
         return f"Window > Center: {failure}"
     centred = settled()
-    x, y, w, h = filled
+    # The screen's free area itself, NSScreen's visibleFrame (Qt's availableGeometry()): the frame macOS
+    # gives a filled window can be a few pixels shorter (681 px of 683 on CI's runner), which a tenth
+    # of it then misses by 3 px. From the top-left, as the accessibility API gives a window's frame.
+    area = free_area() or filled
+    x, y, w, h = area
     mx, my = round(w * 0.1), round(h * 0.1)
     expected = [x + mx, y + my, w - 2 * mx, h - 2 * my]
     if centred is None or any(abs(a - b) > 2 for a, b in zip(centred, expected)):
-        return f"Window > Center put the window at {centred} (position, size), not {expected}, in the free area {filled}"
-    print(f"menu bar: Fill fills the free area {filled}; Center puts the window at {centred}, a tenth free on every side")
+        return (f"Window > Center put the window at {centred} (position, size), not {expected}, in the free area {area} "
+                f"(the filled window: {filled})")
+    print(f"menu bar: Fill fills the free area {area} ({filled}); Center puts the window at {centred}, a tenth free on every side")
 
     def full_screen():
         ok, value = osascript(process + 'value of attribute "AXFullScreen" of window 1\nend tell')

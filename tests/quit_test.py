@@ -19,7 +19,8 @@ key that an item shows, whichever of the window and the menu bar takes it (the v
 commands); Edit's first item reads Undo, then Undo Move to Trash once the image is moved to the
 trash, and Undo again once that is undone through it (D-139); Window > Fill maximizes the window to
 the screen's free area, not full screen, and Window > Center puts it in the middle of that area, a
-fifth of it free on every side (D-152). Then the window's close button,
+tenth of it free on every side (D-152, D-158); ⌘F fills it again; from full screen, Center and ⌘F
+leave full screen first and then place the window as they do (D-158). Then the window's close button,
 which must quit the viewer as before.
 
 Meant for CI machines: macOS keeps preferences in cfprefsd, which no environment variable
@@ -83,9 +84,9 @@ ITEMS = {  # the context menu's groups, in its order and its words (D-137), but 
 if "--compare" in subprocess.run([exe, "--help"], capture_output=True, text=True, timeout=60).stdout:
     ITEMS["Image"][:0] = ["A/B Comparison", "missing value"]
 # Keys the items show: the character and the modifiers as the accessibility API gives them
-# (0: ⌘; 4: ⌃⌘; 8: no ⌘).
-KEYS = [("File", "Open…", "O", 0), ("View", "Gallery", "G", 8), ("Window", "Full Screen", "F", 4),
-        ("Window", "Minimize", "M", 0), ("Edit", "Copy Image", "C", 0)]
+# (0: ⌘; 8: no ⌘): the plain key wherever a command has one (the owner, D-158).
+KEYS = [("File", "Open…", "O", 8), ("View", "Gallery", "G", 8), ("Window", "Full Screen", "F", 8),
+        ("Window", "Minimize", "M", 8), ("Window", "Fill", "F", 0), ("Edit", "Copy Image", "C", 0)]
 
 
 def command_count(log_path, command):
@@ -182,8 +183,9 @@ def check_menu_bar(pid, log_path):
         print(f"menu bar: {label} gives {command} once")
 
     # Window > Fill and Center (the owner, D-152): Fill maximizes the window, not full screen, to the screen's
-    # free area; Center puts it in the middle of that area, a fifth of it free on every side, its frame
-    # included. Fill's frame is that area, which Center's is checked against (±2 px).
+    # free area; Center puts it in the middle of that area, a tenth of it free on every side, its frame
+    # included (D-158). Fill's frame is that area, which Center's is checked against (±2 px). Then ⌘F, Fill's
+    # key, fills it again; and from full screen, Center and ⌘F leave it first, as Minimize does (D-158).
     window_menu = 'menu 1 of menu bar item "Window" of menu bar 1'
 
     def frame():
@@ -212,11 +214,41 @@ def check_menu_bar(pid, log_path):
         return f"Window > Center: {failure}"
     centred = settled()
     x, y, w, h = filled
-    mx, my = round(w * 0.2), round(h * 0.2)
+    mx, my = round(w * 0.1), round(h * 0.1)
     expected = [x + mx, y + my, w - 2 * mx, h - 2 * my]
     if centred is None or any(abs(a - b) > 2 for a, b in zip(centred, expected)):
         return f"Window > Center put the window at {centred} (position, size), not {expected}, in the free area {filled}"
-    print(f"menu bar: Fill fills the free area {filled}; Center puts the window at {centred}, a fifth free on every side")
+    print(f"menu bar: Fill fills the free area {filled}; Center puts the window at {centred}, a tenth free on every side")
+
+    def full_screen():
+        ok, value = osascript(process + 'value of attribute "AXFullScreen" of window 1\nend tell')
+        return ok and value == "true"
+
+    def until_full_screen(wanted):
+        for _ in range(60):
+            time.sleep(0.25)
+            if full_screen() == wanted:
+                return True
+        return False
+
+    if failure := once(log_path, "FillScreen", keystroke("f", " using {command down}")):
+        return f"Cmd+F: {failure}"
+    if (now := settled()) is None or any(abs(a - b) > 2 for a, b in zip(now, filled)):
+        return f"Cmd+F put the window at {now}, not the free area {filled}"
+    for label, command, action, place, wanted in (
+            ("Window > Center", "CenterWindow", click(f'menu item "Center" of {window_menu}'), "centred", centred),
+            ("Cmd+F", "FillScreen", keystroke("f", " using {command down}"), "filled", filled)):
+        if failure := once(log_path, "FullScreen", keystroke("f")):
+            return f"F, before {label} from full screen: {failure}"
+        if not until_full_screen(True):
+            return f"F did not put the window in full screen before {label}"
+        if failure := once(log_path, command, action):
+            return f"{label} in full screen: {failure}"
+        if not until_full_screen(False):
+            return f"{label} in full screen did not leave full screen"
+        if (now := settled()) is None or any(abs(a - b) > 2 for a, b in zip(now, wanted)):
+            return f"{label} in full screen put the window at {now}, not {place} {wanted}"
+        print(f"menu bar: {label} in full screen leaves it and puts the window at {now}")
 
     # Edit's first item (the owner, D-139): "Undo" while there is nothing to undo, "Undo Move to Trash"
     # once the image is in the trash (File > Move to Trash, its confirmation, when it asks, accepted

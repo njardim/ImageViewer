@@ -168,7 +168,7 @@ private:
     void minimize();
     void returnFromMinimized(); // full screen or maximized again, as before minimize()
     void fillScreen();   // maximized: the screen's free area, not full screen (D-152)
-    void centerWindow(); // in the middle of the screen's free area, a fifth of it free on every side (D-152)
+    void centerWindow(); // in the middle of the screen's free area, a tenth of it free on every side (D-152, D-158)
     void startGlide();            // before the window changes: where the image is on the screen
     void windowChanged();         // the window has its new size: the glide starts
     void presentChangedWindow();  // Windows: the first frame of the new size at once
@@ -595,6 +595,7 @@ private:
     QElapsedTimer m_glideClock; // running while the image glides to its new place
     bool m_glidePending = false; // the window is about to change: the glide starts when it has
     bool m_maximizedBeforeFullScreen = false;
+    bool m_centreOnceNormal = false; // Center chosen in full screen: placed once full screen is left (D-158)
     Qt::WindowStates m_statesBeforeMinimize; // full screen or maximized: given back by returnFromMinimized()
     std::function<void()> m_menuChoice; // what a menu chose: run once the menu is gone (popUpMenu(), D-85)
     MenuStyle m_menuStyle; // every menu's of ours (D-148): outlives them, as a widget's style must

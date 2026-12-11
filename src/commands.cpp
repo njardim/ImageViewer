@@ -60,12 +60,13 @@ const QList<ViewerWindow::CommandInfo> &ViewerWindow::commands()
     // platforms' application commands (files, clipboard, undo, settings, quit, zoom) and resets;
     // never Alt. A key that a MacBook reaches only with fn (Home, End, Page Up and Down, the
     // F keys, forward Delete) is never a command's only shortcut. The first shortcut is the one
-    // menus show, so macOS lists its own first. By the owner's choice (D-78, D-79), Open is O, and
-    // Shift+O, its second command, opens with another application; the information bar, shown at
-    // startup, is I, and the information panel P (D-81). The toolbar is T, and the tone mapping, which
-    // had it, Ctrl+T: a switch of the rendering, harder to press by chance (the owner, D-112).
-    // On macOS also the keys every Mac application has, first, as its menu bar shows them: ⌘O, ⌘M
-    // and ⌃⌘F (Qt::META is Control there) (the owner, D-136).
+    // menus show: a plain key wherever a command has one, on macOS too, its menu bar included (the
+    // owner, D-158), but for one a MacBook reaches only with fn (Move to Trash shows ⌘⌫ there). By
+    // the owner's choice (D-78, D-79), Open is O, and Shift+O, its second command, opens with another
+    // application; the information bar, shown at startup, is I, and the information panel P (D-81).
+    // The toolbar is T, and the tone mapping, which had it, Ctrl+T: a switch of the rendering, harder
+    // to press by chance (the owner, D-112). On macOS also the keys every Mac application has, after
+    // the plain keys: ⌘O, ⌘M and ⌃⌘F (Qt::META is Control there) (D-136, D-158).
 #ifdef Q_OS_MACOS
     constexpr bool mac = true;
 #else
@@ -73,7 +74,7 @@ const QList<ViewerWindow::CommandInfo> &ViewerWindow::commands()
 #endif
     const auto either = [](bool first, const K &a, const K &b) { return first ? QList<K>{a, b} : QList<K>{b, a}; };
     static const QList<CommandInfo> table = {
-        {C::Open, mac ? QList<K>{K(Qt::CTRL | Qt::Key_O), K(Qt::Key_O)} : QList<K>{K(Qt::Key_O)}, false},
+        {C::Open, mac ? QList<K>{K(Qt::Key_O), K(Qt::CTRL | Qt::Key_O)} : QList<K>{K(Qt::Key_O)}, false},
         {C::OpenRecent, {}, false}, // the context menu's submenu, as a menu of its own (the toolbar's button, D-125)
         {C::ClearRecent, {}, false},
         {C::ShowInFolder, {K(Qt::CTRL | Qt::SHIFT | Qt::Key_E)}, false},
@@ -101,12 +102,13 @@ const QList<ViewerWindow::CommandInfo> &ViewerWindow::commands()
         // Toolbar tab's buttons not chosen and of the Shortcuts tab (the owner, D-124).
         {C::ActualSize, {K(Qt::Key_1), K(Qt::CTRL | Qt::Key_1)}, false},
         {C::LockZoom, {K(Qt::Key_Z)}, false},
-        {C::FullScreen, mac ? QList<K>{K(Qt::CTRL | Qt::META | Qt::Key_F), K(Qt::Key_F), K(Qt::Key_F11)}
+        {C::FullScreen, mac ? QList<K>{K(Qt::Key_F), K(Qt::CTRL | Qt::META | Qt::Key_F), K(Qt::Key_F11)}
                             : QList<K>{K(Qt::Key_F), K(Qt::Key_F11)}, false},
         // In macOS's Window menu; elsewhere keyboard only, in no menu (D-78).
-        {C::Minimize, mac ? QList<K>{K(Qt::CTRL | Qt::Key_M), K(Qt::Key_M)} : QList<K>{K(Qt::Key_M)}, false},
-        // In macOS's Window menu, without keys for now; elsewhere not offered (offered(), the owner, D-152).
-        {C::FillScreen, {}, false},
+        {C::Minimize, mac ? QList<K>{K(Qt::Key_M), K(Qt::CTRL | Qt::Key_M)} : QList<K>{K(Qt::Key_M)}, false},
+        // In macOS's Window menu, Fill with ⌘F and Center without a key for now (the owner, D-152,
+        // D-158); elsewhere not offered (offered()).
+        {C::FillScreen, {K(Qt::CTRL | Qt::Key_F)}, false},
         {C::CenterWindow, {}, false},
         {C::Info, {K(Qt::Key_P)}, false},
         {C::InfoBar, {K(Qt::Key_I)}, false},
@@ -306,8 +308,8 @@ bool ViewerWindow::isCommandEnabled(Command command) const
     case Command::InfoBar:
     case Command::Gallery: return !m_image.path.isEmpty();
     // The window's place on the screen: none while full screen, as macOS's own (D-152).
-    case Command::FillScreen:
-    case Command::CenterWindow: return offered(command) && visibility() != QWindow::FullScreen;
+    case Command::FillScreen: // from full screen too: they leave it first (the owner, D-158)
+    case Command::CenterWindow: return offered(command);
     case Command::ColorPicker: return m_pickerOn || hasImage; // a picker on can always be left
     case Command::Magnifier: return m_magnifier.on() || hasImage; // likewise the magnifier
     // Drawn over the image: none without one, as the A/B comparison (the owner, D-145).

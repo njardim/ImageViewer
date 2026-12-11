@@ -139,10 +139,15 @@ MenuStyle::Look MenuStyle::forLinearLight(Look look)
     // blended in linear light, 1 - a: the panel's opacity becomes 1 - decode(1 - a). A tile over it,
     // of opacity t, lets through with it decode((1 - t)(1 - a)) in the panels over the image: its
     // opacity is raised as far, and its colour lowered as its opacity rises, so that the light of its
-    // own colour stays (its premultiplied colour). Black at 70 %: 92.7 %; at 100 %, 100 %. Each opacity
-    // is drawn in 8 bits: rounded up, so that what the rounding leaves makes the menu darker over
-    // white than the panels, never lighter (the owner, D-157); over any darker grey, the linear
-    // blend makes it darker still.
+    // own colour stays (its premultiplied colour). Black at 70 % (179/255): 237/255, 92.9 %; at 100 %,
+    // 100 %. Each opacity is drawn in 8 bits: rounded up, so that what the rounding leaves makes the
+    // menu darker over white than the panels, never lighter (the owner, D-157); over any darker grey,
+    // the linear blend makes it darker still. Over a highlight brighter than SDR white (Windows' HDR)
+    // it lets more through than the panels: at 70 %, 2 levels of 255 at twice SDR white, 6 at four
+    // times, 7.7 at five. The owner keeps it exact over SDR white (D-158); the better alternatives,
+    // in this order: 239/255 at 70 %, exact at five times SDR white and 5 levels darker over white;
+    // then 1 - (1 - a)^2.4, a the panels' opacity (179/255 at 70 %): 242/255, never lighter over any
+    // background and 12 levels darker over white (docs/PLAN.md, D-157 (1), D-158 (1)).
     const auto upward = [](double opacity) { return std::clamp(int(std::ceil(opacity * 255.0 - 1e-6)), 0, 255); };
     const double through = 1.0 - look.panel.alphaF();
     const double throughLinear = srgbDecode(through);

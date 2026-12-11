@@ -499,6 +499,12 @@ try:
             if "command CenterWindow" in log_text() or window_geometry() != before:
                 fail("outside macOS, a key written in the settings for Center ran it")
             print("ok   outside macOS, Center takes no key, not even one written in the settings (D-152)")
+            # Fill's own key, Ctrl+F (⌘F on macOS, the owner, D-158), likewise gives nothing outside macOS.
+            xdotool("key", "ctrl+f")
+            time.sleep(1)
+            if "command FillScreen" in log_text() or window_geometry() != before:
+                fail("outside macOS, Ctrl+F, Fill's key on macOS, ran Fill")
+            print("ok   outside macOS, Ctrl+F, Fill's key on macOS, gives nothing (D-158)")
             xdotool("key", "Right")
             wait_until("Right still goes to the next image when the settings name an unknown key (Next=Foo)",
                        lambda: viewer()[0] == "big1.png — ImageViewer")

@@ -237,6 +237,11 @@ bool ViewerWindow::event(QEvent *e)
         } else if (before.testFlag(Qt::WindowMinimized)) {
             // Once the platform has finished bringing the window back: never from inside its notice.
             QMetaObject::invokeMethod(this, &ViewerWindow::returnFromMinimized, Qt::QueuedConnection);
+        } else if (m_centreOnceNormal && !windowStates().testFlag(Qt::WindowFullScreen)) {
+            // Center chosen in full screen (D-158): placed once the platform has left full screen,
+            // likewise never from inside its notice.
+            m_centreOnceNormal = false;
+            QMetaObject::invokeMethod(this, &ViewerWindow::centerWindow, Qt::QueuedConnection);
         }
         break;
     }

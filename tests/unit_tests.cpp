@@ -383,6 +383,56 @@ private Q_SLOTS:
         QCOMPARE(m_gallery->slotRect(4).center().x(), 336 + 8 + 4 * 104 + 48.0);
     }
 
+    void theOuterEndsNeverMove()
+    {
+        // The owner, D-157: at every scale, a thumbnail enlarged or not, the bar's two ends are the same
+        // pixels (at 125 % the last thumbnail moved by half a pixel, and the union of the bar and the
+        // enlarged tile redrew its rounded corners); what the rounding leaves goes beside the enlarged one.
+        m_settings.galleryZoom = true;
+        m_settings.galleryEnlargement = 50;
+        m_settings.galleryThumbnailSize = 96;
+        QSignalSpy texture(m_gallery.get(), &Gallery::textureChanged);
+        for (const double dpr : {1.0, 1.25, 1.5, 1.75, 2.0}) {
+            const Gallery::Scene at{QSizeF(1200, 800), dpr, 0, 0};
+            disconnect(m_gallery.get(), &Gallery::changed, this, nullptr);
+            connect(m_gallery.get(), &Gallery::changed, this, [this, at] { m_gallery->update(at); });
+            m_gallery->setHover(-1);
+            m_gallery->update(at);
+            QTRY_VERIFY(m_gallery->idle());
+            m_gallery->invalidate();
+            m_gallery->update(at);
+            const QImage plain = texture.last().first().value<QImage>();
+            const int width = plain.width(), band = int(16 * dpr), row = plain.height() / 2;
+            const auto same = [&](const QImage &image, bool left, bool right) {
+                for (int y = 0; y < plain.height(); ++y)
+                    for (int x = 0; x < band; ++x)
+                        if ((left && image.pixel(x, y) != plain.pixel(x, y))
+                            || (right && image.pixel(width - 1 - x, y) != plain.pixel(width - 1 - x, y)))
+                            return false;
+                return true;
+            };
+            const auto red = [&](const QImage &image, int x) { return image.pixelColor(x, row).red() > 200; };
+            const auto firstRed = [&](const QImage &image) { int x = 0; while (x < width && !red(image, x)) ++x; return x; };
+            const auto lastRed = [&](const QImage &image) { int x = width - 1; while (x >= 0 && !red(image, x)) --x; return x; };
+            const QString scale = QString::number(dpr);
+            m_gallery->setHover(2);
+            QVERIFY2(same(texture.last().first().value<QImage>(), true, true), qPrintable(scale));
+            m_gallery->setHover(0); // the first enlarged: its left edge stays, and the far end
+            const QImage first = texture.last().first().value<QImage>();
+            QVERIFY2(same(first, false, true) && firstRed(first) == firstRed(plain), qPrintable(scale));
+            m_gallery->setHover(4); // the last enlarged: its right edge stays, and the far end
+            const QImage last = texture.last().first().value<QImage>();
+            QVERIFY2(same(last, true, false) && lastRed(last) == lastRed(plain), qPrintable(scale));
+        }
+        // The panels stay the components' spacing above the bar, the zoom on or off (the owner, D-157):
+        // the bar 20 px above the window's bottom, 112 px high.
+        QCOMPARE(m_gallery->reserve(), 20.0 + 112);
+        m_settings.galleryZoom = false;
+        m_gallery->setHover(-1);
+        m_gallery->update(scene());
+        QCOMPARE(m_gallery->reserve(), 8.0 + 112);
+    }
+
 private:
     Gallery::Scene scene() const { return {QSizeF(1200, 800), 1.0, 0, 0}; }
 
@@ -1037,30 +1087,51 @@ private Q_SLOTS:
     void asDarkWhereTheSystemBlendsInLinearLight()
     {
         // A menu's window blended in linear light (Windows with Advanced Color, D-155) lets through as
-        // much of white as the panels over the image, blended in sRGB-encoded values (D-49), and nearly
-        // as much of any grey; a row's tile with the panel as much as both, its own colour's light kept.
+        // much of white as the panels over the image, blended in sRGB-encoded values (D-49), to the 8 bits
+        // its opacity is drawn in, what they leave on the dark side (the owner, D-157): at every opacity
+        // the settings offer, the panel's opacity is the lowest 8-bit one that is never lighter than the
+        // panels over white, and the menu is never lighter over any grey; a row's tile with the panel
+        // likewise, its own colour's light kept. These run on Windows, macOS and Linux alike.
         const auto decode = [](double v) { return v <= 0.04045 ? v / 12.92 : std::pow((v + 0.055) / 1.055, 2.4); };
         const auto encode = [](double v) { return v <= 0.0031308 ? 12.92 * v : 1.055 * std::pow(v, 1 / 2.4) - 0.055; };
-        const MenuStyle::Look plain = look();
-        const MenuStyle::Look linear = MenuStyle::forLinearLight(plain);
-        const double a = plain.panel.alphaF();
-        const double raised = linear.panel.alphaF();
-        QVERIFY(qAbs(raised - (1 - decode(1 - a))) < 1e-4);
-        QVERIFY(qAbs(raised - 0.9271) < 1e-3); // 179 / 255, 70.2 %
-        QCOMPARE(QColor(linear.panel.rgb()), QColor(Qt::black));
-        for (const double grey : {1.0, 0.75, 0.5, 0.25}) {
-            const double panels = (1 - a) * grey;                     // encoded, the shader's blend
-            const double menu = encode((1 - raised) * decode(grey)); // linear, then shown
-            QVERIFY2(qAbs(panels - menu) * 255 < (grey == 1.0 ? 0.5 : 9.0),
-                     qPrintable(QStringLiteral("grey %1: %2 against %3").arg(grey).arg(menu * 255).arg(panels * 255)));
+        for (int opacity = 0; opacity <= 100; opacity += Settings::kSizeStep) {
+            Settings settings;
+            settings.backgroundOpacity = opacity;
+            const MenuStyle::Look plain{settings.panelBackground(), settings.panelText(Settings::kPanelValueGrey),
+                                        settings.highlightTile(false), settings.highlightTile(true), QFont(), 8.0};
+            const MenuStyle::Look linear = MenuStyle::forLinearLight(plain);
+            const QString at = QStringLiteral("at %1 %").arg(opacity);
+            QCOMPARE(QColor(linear.panel.rgb()), QColor(Qt::black));
+            QCOMPARE(linear.ink, plain.ink); // opaque: as it is
+            const double through = 1 - plain.panel.alpha() / 255.0; // the panels' over white, encoded
+            const double menuThrough = 1 - linear.panel.alpha() / 255.0; // the menu's, linear
+            QVERIFY2(encode(menuThrough) <= through + 1e-9, qPrintable(at));
+            QVERIFY2(linear.panel.alpha() == 0 || encode(menuThrough + 1 / 255.0) > through - 1e-9, qPrintable(at));
+            for (int grey = 0; grey <= 255; ++grey) {
+                const double panels = through * grey / 255.0;                      // the shader's blend
+                const double menu = encode(menuThrough * decode(grey / 255.0));     // linear, then shown
+                QVERIFY2(menu <= panels + 1e-9, qPrintable(at + QStringLiteral(", grey %1: %2 against %3")
+                                                                     .arg(grey).arg(menu * 255).arg(panels * 255)));
+            }
+            for (const auto &[before, after] : {std::pair(plain.on, linear.on), std::pair(plain.hover, linear.hover)}) {
+                const double t = before.alpha() / 255.0, t2 = after.alpha() / 255.0;
+                if (through <= 0.0 || t <= 0.0) {
+                    QCOMPARE(after, before);
+                    continue;
+                }
+                const double wanted = decode((1 - t) * through); // the tile and the panel over white
+                QVERIFY2((1 - t2) * menuThrough <= wanted + 1e-9, qPrintable(at));
+                QVERIFY2((1 - t2 + 1 / 255.0) * menuThrough > wanted - 1e-9, qPrintable(at));
+                QVERIFY2(qAbs(after.redF() * t2 - before.redF() * t) < 1.5 / 255
+                             && qAbs(after.blueF() * t2 - before.blueF() * t) < 1.5 / 255,
+                         qPrintable(at)); // its premultiplied colour
+            }
         }
-        const double t = plain.hover.alphaF();
-        const double t2 = linear.hover.alphaF();
-        QVERIFY(qAbs((1 - t2) * (1 - raised) - decode((1 - t) * (1 - a))) < 1e-4);
-        QVERIFY(qAbs(linear.hover.blueF() * t2 - plain.hover.blueF() * t) < 2e-3);
-        QCOMPARE(linear.ink, plain.ink); // opaque: as it is
+        // 70 %, the default: 179 / 255 becomes 237 / 255, 92.9 %.
+        Settings settings;
+        QCOMPARE(MenuStyle::forLinearLight(MenuStyle::Look{settings.panelBackground(), {}, {}, {}, QFont(), 8.0}).panel.alpha(), 237);
         // Opaque, nothing to raise; the screen of a system not known to blend so, none of it.
-        MenuStyle::Look opaque = plain;
+        MenuStyle::Look opaque = look();
         opaque.panel.setAlpha(255);
         const MenuStyle::Look same = MenuStyle::forLinearLight(opaque);
         QCOMPARE(same.panel, opaque.panel);

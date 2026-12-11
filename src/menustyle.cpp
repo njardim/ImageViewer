@@ -139,21 +139,28 @@ MenuStyle::Look MenuStyle::forLinearLight(Look look)
     // blended in linear light, 1 - a: the panel's opacity becomes 1 - decode(1 - a). A tile over it,
     // of opacity t, lets through with it decode((1 - t)(1 - a)) in the panels over the image: its
     // opacity is raised as far, and its colour lowered as its opacity rises, so that the light of its
-    // own colour stays (its premultiplied colour). Black at 70 %: 92.7 %; at 100 %, 100 %.
+    // own colour stays (its premultiplied colour). Black at 70 %: 92.7 %; at 100 %, 100 %. Each opacity
+    // is drawn in 8 bits: rounded up, so that what the rounding leaves makes the menu darker over
+    // white than the panels, never lighter (the owner, D-157); over any darker grey, the linear
+    // blend makes it darker still.
+    const auto upward = [](double opacity) { return std::clamp(int(std::ceil(opacity * 255.0 - 1e-6)), 0, 255); };
     const double through = 1.0 - look.panel.alphaF();
     const double throughLinear = srgbDecode(through);
+    const int panel = upward(1.0 - throughLinear);
     if (throughLinear > 0.0) {
+        const double panelThrough = 1.0 - panel / 255.0;
         for (QColor *tile : {&look.on, &look.hover}) {
             const double t = tile->alphaF();
             if (t <= 0.0 || t >= 1.0)
                 continue;
-            const double raised = 1.0 - srgbDecode((1.0 - t) * through) / throughLinear;
-            const double scale = t / raised;
+            const int raised = upward(1.0 - srgbDecode((1.0 - t) * through) / panelThrough);
+            const double scale = t / (raised / 255.0);
             *tile = QColor::fromRgbF(float(tile->redF() * scale), float(tile->greenF() * scale),
-                                     float(tile->blueF() * scale), float(raised));
+                                     float(tile->blueF() * scale));
+            tile->setAlpha(raised);
         }
     }
-    look.panel.setAlphaF(float(1.0 - throughLinear));
+    look.panel.setAlpha(panel);
     return look;
 }
 

@@ -79,9 +79,10 @@ double Gallery::bottomMargin() const
 
 double Gallery::reserve() const
 {
-    // The bar with the tile's reach above and below it, and its margin: the information panel
-    // stays above all of it.
-    return m_size.isEmpty() ? 0.0 : bottomMargin() + thumbnailSide() + 2 * kBorder + overhang();
+    // The bar and its margin below: the information panel, the color picker and the notices stay
+    // kComponentSpacing above the bar, the zoom on or off; the thumbnail the zoom enlarges reaches
+    // over them, the gallery's layer drawn above theirs (the owner, D-157).
+    return m_size.isEmpty() ? 0.0 : bottomMargin() + thumbnailSide() + 2 * kBorder;
 }
 
 int Gallery::fileAt(int slot) const
@@ -186,18 +187,37 @@ void Gallery::update(const Scene &scene)
     // kept at kBorder (the owner, D-155), each place on a whole device pixel; a lone thumbnail, with
     // no gap between, sits in the middle. With one enlarged, the gaps are kBorder again and the
     // thumbnail under the pointer is larger by the zoom, the others moving aside. The zoom off, both
-    // are the same.
+    // are the same. Laid out in device pixels, the first thumbnail's left and the last's on the same
+    // whole device pixels either way, the others moving aside from them: at a scale such as 125 %,
+    // what the rounding leaves (under a pixel) goes into the gaps beside the enlarged thumbnail, and
+    // the outer ends never move (the owner, D-157).
     const double rowWidth = logical.width();
     const double end = shown > 1 ? kBorder : kBorder + zoom / 2.0;  // each end, without one enlarged
     const double gap = shown > 1 ? kBorder + double(zoom) / (shown - 1) : kBorder; // between two
     const double middle = overhang + barHeight / 2.0; // thumbnails grow evenly about it
+    const double first = std::round(kBorder * dpr), last = std::round((rowWidth - kBorder - side) * dpr);
+    const double step = (side + kBorder) * dpr, grown = zoom * dpr; // device pixels
     QList<QRectF> places;
-    double x = kBorder;
     for (int i = 0; i < shown; ++i) {
+        double left; // device pixels
+        if (shown == 1)
+            left = m_hover >= 0 ? kBorder * dpr : std::round(end * dpr);
+        else if (m_hover < 0)
+            left = first + std::round(i * (last - first) / (shown - 1));
+        else if (i < m_hover)
+            left = first + i * step;
+        else if (i > m_hover)
+            left = last - (shown - 1 - i) * step;
+        else if (i == 0)
+            left = first;
+        else if (i == shown - 1)
+            left = last - grown;
+        else { // between its neighbours, the two gaps either side of it equal
+            const double from = first + (i - 1) * step + side * dpr, to = last - (shown - 2 - i) * step;
+            left = (from + to - side * dpr - grown) / 2.0;
+        }
         const double size = side + (i == m_hover ? zoom : 0);
-        const double left = m_hover >= 0 ? x : std::round((end + i * (side + gap)) * dpr) / dpr;
-        places << QRectF(left, middle - size / 2.0, size, size);
-        x += size + kBorder;
+        places << QRectF(left / dpr, middle - size / 2.0, size, size);
     }
     const auto tileOf = [](const QRectF &place) {
         return place.adjusted(-kTileMargin, -kTileMargin, kTileMargin, kTileMargin);
@@ -210,17 +230,23 @@ void Gallery::update(const Scene &scene)
     QPainter painter(&image);
     painter.setRenderHint(QPainter::Antialiasing);
     painter.setRenderHint(QPainter::SmoothPixmapTransform);
-    // The background: the bar, and around the enlarged thumbnail exactly its tile, in one path
-    // filled once (two translucent shapes would darken where they overlap).
+    // The background: the bar, and around the enlarged thumbnail exactly its tile, at one opacity
+    // where they overlap (two translucent shapes drawn over each other would darken there): the
+    // tile replaces what is under it. The bar is drawn as it is either way, so that its rounded ends
+    // stay the same pixels when a thumbnail is enlarged (the owner, D-157; their union, made of
+    // straight lines, moved the corners' edges); the pointer is over the gallery within the union.
     QPainterPath background;
     background.addRoundedRect(QRectF(0, overhang, rowWidth, barHeight), kPanelRadius, kPanelRadius);
+    painter.setPen(Qt::NoPen);
+    painter.fillPath(background, m_settings.panelBackground()); // the one opacity over the image (D-114)
     if (m_hover >= 0) {
         QPainterPath tile;
         tile.addRoundedRect(tileOf(places.at(m_hover)), kPanelRadius / 2, kPanelRadius / 2);
+        painter.setCompositionMode(QPainter::CompositionMode_Source);
+        painter.fillPath(tile, m_settings.panelBackground());
+        painter.setCompositionMode(QPainter::CompositionMode_SourceOver);
         background = background.united(tile);
     }
-    painter.setPen(Qt::NoPen);
-    painter.fillPath(background, m_settings.panelBackground()); // the one opacity over the image (D-114)
     m_shape = background;
 
     // The pointer is matched against the places without a thumbnail enlarged: matched against the

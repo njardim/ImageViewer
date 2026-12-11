@@ -327,6 +327,21 @@ try:
                 return pixel[0] > pixel[1] + 40 and pixel[0] > pixel[2] + 10
             wait_until("enlarged by 100 px, the hovered thumbnail's tile reaches the window's bottom", tile_at_bottom)
             wait_until("a thumbnail enlarged, the bar at the same height and as wide", bar_placed)
+            # The information panel the components' spacing above the bar, the zoom on as off; the enlarged
+            # thumbnail reaches over it (the owner, D-157): the bar's top 45 + 144 px above the bottom.
+            bar_top = y + h - reach - 144
+            xdotool("key", "p")
+
+            def panel_above_the_bar(present=True):
+                shot = grab()
+                if shot is None:
+                    return False
+                gap = shot[bar_top - SPACING:bar_top, x + SPACING + 20, :3].astype(int)
+                panel = shot[bar_top - SPACING - 1, x + SPACING + 20, :3].astype(int)
+                return int(abs(gap - 0x21).max()) <= 2 and (int(abs(panel - 0x21).max()) > 6) == present
+            wait_until(f"the zoom on, the information panel {SPACING} px above the bar", panel_above_the_bar)
+            xdotool("key", "p")
+            wait_until("P again: the panel goes", lambda: panel_above_the_bar(False))
             xdotool("click", "1")
             wait_until("128 px thumbnails: a click on the next one shows g02.png", shown("g02.png"))
             xdotool("key", "q")

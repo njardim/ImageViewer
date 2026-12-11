@@ -318,6 +318,7 @@ bool ViewerWindow::releaseDivider()
         return false;
     qCInfo(lcComparison) << "divider" << m_comparison.divider();
     updateCursor();
+    followPointerImage(); // the side under the pointer, now the divider stays (D-160)
     return true;
 }
 
@@ -423,13 +424,30 @@ void ViewerWindow::keepSecondPixels()
 void ViewerWindow::followPointerImage()
 {
     // The information panel describes the image under the pointer (D-140), the image on its side beside
-    // it (toggling, the one shown): drawn again when it changes.
-    const bool second = m_pointerIn && comparedImageAt(m_pointer, true) == 'B';
+    // it (toggling, the one shown): drawn again when it changes under the pointer that moves. A click, a
+    // key or a menu that changes it draws the panel again, which asks again (updateOverlay(), D-160).
+    const bool second = panelShowsSecond();
     if (second == m_panelSecond)
         return;
     m_panelSecond = second;
     if (m_settings.showInfo)
         updateOverlay();
+}
+
+bool ViewerWindow::panelShowsSecond() const
+{
+    return m_pointerIn && comparedImageAt(m_pointer, true) == 'B';
+}
+
+qsizetype ViewerWindow::secondPosition() const
+{
+    // B's place among its folder's images as last listed (D-142), as A's in the information bar (D-58):
+    // a reference's, the B chosen (found by its name as listed); a batch's, the B that follows A by name.
+    if (m_second.path.isEmpty() || !secondKnown())
+        return -1;
+    if (!m_comparison.pairing().follows)
+        return m_second.path == m_comparison.chosen() ? m_secondIndex : -1;
+    return m_secondFiles.indexOf(m_second.path);
 }
 
 bool ViewerWindow::updateToggleHint()

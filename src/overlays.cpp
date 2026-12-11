@@ -17,6 +17,9 @@
 #include <utility>
 
 Q_DECLARE_LOGGING_CATEGORY(lcPicker) // imageviewer.picker (pointertools.cpp): the tests read it
+#ifdef IMAGEVIEWER_COMPARISON
+Q_DECLARE_LOGGING_CATEGORY(lcComparison) // imageviewer.comparison (comparing.cpp)
+#endif
 
 // What an overlay is painted on: transparent, `logical` pixels at the screen's device pixel ratio.
 QImage overlayCanvas(const QSizeF &logical, qreal dpr)
@@ -178,6 +181,11 @@ void ViewerWindow::updateOverlay()
 
     // The panel's rows while it is on and not hidden by itself (D-113); the notices stay either way.
     const bool panel = m_settings.showInfo && !m_panelHide.hidden();
+#ifdef IMAGEVIEWER_COMPARISON
+    // A/B comparison (D-160): the side under the pointer asked again whatever changed it (a click or a
+    // key that flips A and B, a mode, a B loaded), not only by the pointer that moves.
+    m_panelSecond = panelShowsSecond();
+#endif
     const Image &image = panelImage(); // A, or the image compared under the pointer (D-140)
     // Its histogram at the top (D-115), counted when the image (the frame on screen) was decoded: a
     // row with the choice of what it shows, which stays when it shows none, and the plot (D-116).
@@ -200,19 +208,38 @@ void ViewerWindow::updateOverlay()
                                        << int(pickerSize.width()) << ")";
     };
     QList<Row> rows;
+    QString position; // the image's place in its folder, as the information bar writes it (D-58)
     if (panel && !image.path.isEmpty()) {
         const QFileInfo file(image.path);
         // Names are shown without bidi and other format characters, as in the title: a file
         // named "photo\u202Egpj.exe" must not read "photoexe.jpg".
         rows.append({tr("File"), displayFileName(file.fileName())});
         rows.append({tr("Folder"), displayFileName(QDir::toNativeSeparators(file.absolutePath()))});
-        if (const QStringList position = infoBarParts({InfoBarField::Position}); !position.isEmpty() && &image == &m_image)
-            rows.append({tr("Position"), position.constFirst()}); // as the information bar writes it (D-58)
+        if (&image == &m_image) {
+            if (const QStringList parts = infoBarParts({InfoBarField::Position}); !parts.isEmpty())
+                position = parts.constFirst();
+        }
+#ifdef IMAGEVIEWER_COMPARISON
+        else if (const qsizetype at = secondPosition(); at >= 0) // A/B comparison (D-160): B's, in its folder
+            position = QStringLiteral("%1 / %2").arg(locale.toString(at + 1), locale.toString(m_secondFiles.size()));
+        if (m_comparison.on()) { // what the panel describes, logged when it changes: the tests read it
+            const QString described = QStringLiteral("%1 · %2 · %3").arg(&image == &m_image ? QStringLiteral("A") : QStringLiteral("B"),
+                                                                       file.fileName(), position.isEmpty() ? QStringLiteral("no position") : position);
+            if (described != std::exchange(m_panelDescribed, described))
+                qCInfo(lcComparison).noquote() << "panel describes" << described;
+        }
+#endif
+        if (!position.isEmpty())
+            rows.append({tr("Position"), position});
         if (image.fileSize >= 0)
             rows.append({tr("Size"), fileSizeText(image.fileSize, locale)});
         if (image.modified.isValid())
             rows.append({tr("Modified"), locale.toString(image.modified, QLocale::ShortFormat)});
     }
+#ifdef IMAGEVIEWER_COMPARISON
+    if (!panel || image.path.isEmpty() || !m_comparison.on())
+        m_panelDescribed.clear(); // described again, and logged, when it shows again
+#endif
     if (panel && image.width > 0) {
         //: Megapixels, e.g. "24.0 MP".
         QString dimensions = QStringLiteral("%1 × %2").arg(locale.toString(image.sourceWidth),

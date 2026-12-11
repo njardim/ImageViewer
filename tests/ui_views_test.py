@@ -988,6 +988,25 @@ try:
                            and shows((cx - 60, cy, "a1"), (cx + 150, cy, "a1")))
                 if "command FullScreen" in log_text()[mark:]:
                     fail("a double click while toggling went full screen")
+                # The information panel describes the image shown, B with its place in B's folder, and
+                # follows a click or a key that flips them at once, the pointer still (the owner, D-160).
+                mark = len(log_text())
+                xdotool("key", "p")
+                wait_until("the information panel on, over A: a1.png, 1 / 3 in A's folder",
+                           lambda: "panel describes A · a1.png · 1 / 3" in log_text()[mark:])
+                mark = len(log_text())
+                xdotool("click", "1")
+                wait_until("a click shows B, the panel describing it at once with its place: a1_up.png, 1 / 2 (D-160)",
+                           lambda: "toggle shows B" in log_text()[mark:]
+                           and "panel describes B · a1_up.png · 1 / 2" in log_text()[mark:])
+                mark = len(log_text())
+                xdotool("key", "shift+a")
+                wait_until("...Shift+A shows A, the panel describing it at once",
+                           lambda: "toggle shows A" in log_text()[mark:]
+                           and "panel describes A · a1.png · 1 / 3" in log_text()[mark:])
+                mark = len(log_text())
+                xdotool("key", "p")
+                wait_until("the information panel off", lambda: "command Info" in log_text()[mark:])
                 # The owner's case (D-145): toggled to B, another mode has A on the left again, B on the right.
                 mark = len(log_text())
                 xdotool("mousemove", "--sync", str(cx - 200), str(cy - 150))  # off the image
@@ -997,6 +1016,19 @@ try:
                 wait_until("toggled to B, then the wipe: A left of the divider, B right of it, as before the toggle",
                            lambda: "mode wipe" in log_text()[mark:] and "labels: A · a1.png | B · a1_up.png" in log_text()[mark:]
                            and shows((cx + 60, cy, "a1"), (cx + 130, cy, "a1_up")))
+                # The wipe: the panel describes the side under the pointer, B with its place (D-160).
+                mark = len(log_text())
+                xdotool("key", "p")
+                xdotool("mousemove", "--sync", str(cx + 150), str(cy))
+                wait_until("the wipe, the pointer over B: the panel describes a1_up.png, 1 / 2 (D-160)",
+                           lambda: "panel describes B · a1_up.png · 1 / 2" in log_text()[mark:])
+                mark = len(log_text())
+                xdotool("mousemove", "--sync", str(cx - 100), str(cy))
+                wait_until("...over A: a1.png, 1 / 3", lambda: "panel describes A · a1.png · 1 / 3" in log_text()[mark:])
+                mark = len(log_text())
+                xdotool("key", "p")
+                wait_until("the information panel off", lambda: "command Info" in log_text()[mark:])
+                xdotool("mousemove", "--sync", str(cx - 200), str(cy - 150))  # off the image, as before
                 # The hint goes by itself after 5 s, the pointer elsewhere; on it, it stays; a click on its
                 # "Don't show again" ticks it, saved at once, and flips nothing; the next toggle shows none.
                 mark = len(log_text())

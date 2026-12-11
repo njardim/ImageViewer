@@ -686,6 +686,8 @@ private:
     bool pickCompared(const QPointF &position); // the color picker's click on B (true: handled)
     void keepSecondPixels();                    // the picker on: B's pixels kept, as A's
     void followPointerImage();                  // the information panel follows the image under the pointer
+    bool panelShowsSecond() const;              // ...B is there now (D-160)
+    qsizetype secondPosition() const;           // B's place among its folder's images; -1: unknown (D-160)
     // The toggle's hint (D-145): how to flip A and B, in the window's middle when Toggle A/B starts, for two
     // seconds and while the pointer is on it, gone at the first flip; its "Don't show again" turns
     // Settings::toggleHint off.
@@ -728,6 +730,7 @@ private:
     bool m_dividerDrag = false;
     bool m_flipPress = false;      // a press that flips A and B when released without a drag (D-143)
     bool m_panelSecond = false;    // the pointer is over B: the information panel describes it
+    QString m_panelDescribed;      // ...what it described last, logged when it changes (D-160)
     QSize m_comparisonLabelsSize;  // the labels' texture, device pixels; empty: none
     QString m_comparisonLabelsKey; // what it shows
     bool m_toggleHint = false;       // the toggle's hint shown (D-145)

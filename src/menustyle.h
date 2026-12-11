@@ -19,6 +19,7 @@
 
 class QAction;
 class QMenu;
+class QScreen;
 
 class MenuStyle final : public QProxyStyle {
 public:
@@ -53,6 +54,15 @@ public:
     // The glyph of an action's row; none: nothing, or an exclusive choice's dot while it is the one.
     static void setGlyph(QAction *action, Glyph glyph);
     static std::optional<Glyph> glyph(const QAction *action);
+    // A menu is a window of its own, blended over the image by the system's compositor; the panels
+    // over the image are blended by our shader in sRGB-encoded values (D-49). Windows blends in linear
+    // light where Advanced Color is on (HDR, or automatic colour management, on the screen), where a
+    // translucent black lets through far more light (D-155): true there, for `screen`; false elsewhere.
+    static bool blendedInLinearLight(const QScreen *screen);
+    // `look` for such a compositor: the panel's opacity raised so that it lets through the light the
+    // panels over the image let through over white, exactly; a row's tile over it, the light the two
+    // let through together the same, and its own colour as much (D-155). Opaque colours stay.
+    static Look forLinearLight(Look look);
 
     void polish(QWidget *widget) override;
     void unpolish(QWidget *widget) override;

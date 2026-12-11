@@ -611,10 +611,18 @@ void ViewerWindow::showSettings()
     // Apply and OK both deliver the values here; Cancel keeps whatever Apply already applied.
     connect(&dialog, &SettingsDialog::applied, this, &ViewerWindow::applySettings);
     // The reset closes the panels the settings hold; the color picker's, which none holds, with
-    // them; the magnifier, a pointer, stays (the owner, D-154).
+    // them; the magnifier, a pointer, stays (the owner, D-154). The A/B comparison closes and the
+    // slideshow stops, as their commands do, for what they show; the window's state and the view's
+    // (full screen, the zoom, a turn, a paused animation) stay (the owner, D-155).
     connect(&dialog, &SettingsDialog::defaultsApplied, this, [this] {
         if (m_pickerOn)
             togglePicker();
+#ifdef IMAGEVIEWER_COMPARISON
+        if (m_comparison.on()) // A/B comparison (D-140)
+            run(Command::Compare);
+#endif
+        if (m_slideshow.running())
+            run(Command::Slideshow);
     });
     dialog.exec();
 }

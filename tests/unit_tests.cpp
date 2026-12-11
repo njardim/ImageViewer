@@ -34,6 +34,7 @@
 #include <QWaitCondition>
 
 #include <atomic>
+#include <cmath>
 #include <limits>
 #include <memory>
 
@@ -349,18 +350,23 @@ private Q_SLOTS:
         const QRectF rect = m_gallery->rect();
         QCOMPARE(rect, QRectF(311, 800 - 20 - 112 - 20, 578, 152));
         QVERIFY(plain.pixelColor(1, 76).alpha() > 0); // the bar to the texture's ends
-        // The gaps 8 + 50 / 6 = 16.33 px, each place on a whole pixel: the fourth thumbnail at 353 to 449,
-        // the fifth at 466 to 562, the bar's end 16 px past it.
+        // The zoom's room among the four gaps between them only (D-155): 8 + 50 / 4 = 20.5 px each, the
+        // bar's ends 8 px, each place on a whole pixel: the first thumbnail at 8, the fourth at 358 to
+        // 454, the fifth at 474 to 570, the bar's end 8 px past it.
         const auto red = [](const QImage &image, int x) { return image.pixelColor(x, 76).red() > 200; };
-        QVERIFY(red(plain, 354) && red(plain, 448) && !red(plain, 451) && !red(plain, 464) && red(plain, 467)
-                && red(plain, 561) && !red(plain, 563));
-        // The slots fill the bar, half a gap either side of each thumbnail, as they lie without the zoom.
+        QVERIFY(!red(plain, 6) && red(plain, 9));
+        QVERIFY(red(plain, 359) && red(plain, 453) && !red(plain, 456) && !red(plain, 472) && red(plain, 475)
+                && red(plain, 569) && !red(plain, 572));
+        // The slots fill the bar, half a gap either side of each thumbnail and half an end at either
+        // end, as they lie without the zoom.
         const double y = rect.center().y();
-        QCOMPARE(m_gallery->slotAt(QPointF(311 + 6, y)), -1);
-        QCOMPARE(m_gallery->slotAt(QPointF(311 + 10, y)), 0);
-        QCOMPARE(m_gallery->slotAt(QPointF(311 + 457, y)), 3);
-        QCOMPARE(m_gallery->slotAt(QPointF(311 + 459, y)), 4);
-        QCOMPARE(m_gallery->slotRect(4).center().x(), 311 + 466 + 48.0);
+        QCOMPARE(m_gallery->slotAt(QPointF(311 + 3, y)), -1);
+        QCOMPARE(m_gallery->slotAt(QPointF(311 + 5, y)), 0);
+        QCOMPARE(m_gallery->slotAt(QPointF(311 + 463, y)), 3);
+        QCOMPARE(m_gallery->slotAt(QPointF(311 + 464.5, y)), 4);
+        QCOMPARE(m_gallery->slotAt(QPointF(311 + 573, y)), 4);
+        QCOMPARE(m_gallery->slotAt(QPointF(311 + 575, y)), -1);
+        QCOMPARE(m_gallery->slotRect(4).center().x(), 311 + 474 + 48.0);
         // The fifth under the pointer: the same texture's size and place, the gaps 8 px again, the
         // fifth 146 px from 424, its tooltip's column with it.
         m_gallery->setHover(4);
@@ -368,7 +374,7 @@ private Q_SLOTS:
         QCOMPARE(hovered.size(), plain.size());
         QCOMPARE(m_gallery->rect(), rect);
         QCOMPARE(m_gallery->slotRect(4).center().x(), 311 + 424 + 73.0);
-        QCOMPARE(m_gallery->slotAt(QPointF(311 + 459, y)), 4); // the slots stay
+        QCOMPARE(m_gallery->slotAt(QPointF(311 + 464.5, y)), 4); // the slots stay
         // The zoom off: 8 px gaps, the bar 8 px above the bottom.
         m_gallery->setHover(-1);
         m_settings.galleryZoom = false;
@@ -1026,6 +1032,43 @@ private Q_SLOTS:
         // (kPadding inside the panel) plus the overlap.
         QCOMPARE(style.pixelMetric(QStyle::PM_SubMenuOverlap, nullptr, &menu) - MenuStyle::kPadding - 1,
                  MenuStyle::kMenuSpacing);
+    }
+
+    void asDarkWhereTheSystemBlendsInLinearLight()
+    {
+        // A menu's window blended in linear light (Windows with Advanced Color, D-155) lets through as
+        // much of white as the panels over the image, blended in sRGB-encoded values (D-49), and nearly
+        // as much of any grey; a row's tile with the panel as much as both, its own colour's light kept.
+        const auto decode = [](double v) { return v <= 0.04045 ? v / 12.92 : std::pow((v + 0.055) / 1.055, 2.4); };
+        const auto encode = [](double v) { return v <= 0.0031308 ? 12.92 * v : 1.055 * std::pow(v, 1 / 2.4) - 0.055; };
+        const MenuStyle::Look plain = look();
+        const MenuStyle::Look linear = MenuStyle::forLinearLight(plain);
+        const double a = plain.panel.alphaF();
+        const double raised = linear.panel.alphaF();
+        QVERIFY(qAbs(raised - (1 - decode(1 - a))) < 1e-4);
+        QVERIFY(qAbs(raised - 0.9271) < 1e-3); // 179 / 255, 70.2 %
+        QCOMPARE(QColor(linear.panel.rgb()), QColor(Qt::black));
+        for (const double grey : {1.0, 0.75, 0.5, 0.25}) {
+            const double panels = (1 - a) * grey;                     // encoded, the shader's blend
+            const double menu = encode((1 - raised) * decode(grey)); // linear, then shown
+            QVERIFY2(qAbs(panels - menu) * 255 < (grey == 1.0 ? 0.5 : 9.0),
+                     qPrintable(QStringLiteral("grey %1: %2 against %3").arg(grey).arg(menu * 255).arg(panels * 255)));
+        }
+        const double t = plain.hover.alphaF();
+        const double t2 = linear.hover.alphaF();
+        QVERIFY(qAbs((1 - t2) * (1 - raised) - decode((1 - t) * (1 - a))) < 1e-4);
+        QVERIFY(qAbs(linear.hover.blueF() * t2 - plain.hover.blueF() * t) < 2e-3);
+        QCOMPARE(linear.ink, plain.ink); // opaque: as it is
+        // Opaque, nothing to raise; the screen of a system not known to blend so, none of it.
+        MenuStyle::Look opaque = plain;
+        opaque.panel.setAlpha(255);
+        const MenuStyle::Look same = MenuStyle::forLinearLight(opaque);
+        QCOMPARE(same.panel, opaque.panel);
+        QCOMPARE(same.hover, opaque.hover);
+        QVERIFY(!MenuStyle::blendedInLinearLight(nullptr));
+#if !defined(Q_OS_WIN)
+        QVERIFY(!MenuStyle::blendedInLinearLight(QGuiApplication::primaryScreen()));
+#endif
     }
 
     void drawsThePanelsLook()

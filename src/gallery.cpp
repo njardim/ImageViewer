@@ -182,17 +182,20 @@ void Gallery::update(const Scene &scene)
     m_key = key;
 
     // The bar is as wide with a thumbnail enlarged as without one (the owner, D-154): without one,
-    // the zoom's room is shared out evenly among the gaps between the thumbnails and at the bar's
-    // ends, each place on a whole device pixel; with one, the gaps are kBorder again and the thumbnail
-    // under the pointer is larger by the zoom, the others moving aside. The zoom off, both are the same.
+    // the zoom's room is shared out evenly among the gaps between the thumbnails, the bar's two ends
+    // kept at kBorder (the owner, D-155), each place on a whole device pixel; a lone thumbnail, with
+    // no gap between, sits in the middle. With one enlarged, the gaps are kBorder again and the
+    // thumbnail under the pointer is larger by the zoom, the others moving aside. The zoom off, both
+    // are the same.
     const double rowWidth = logical.width();
-    const double gap = kBorder + double(zoom) / (shown + 1);
+    const double end = shown > 1 ? kBorder : kBorder + zoom / 2.0;  // each end, without one enlarged
+    const double gap = shown > 1 ? kBorder + double(zoom) / (shown - 1) : kBorder; // between two
     const double middle = overhang + barHeight / 2.0; // thumbnails grow evenly about it
     QList<QRectF> places;
     double x = kBorder;
     for (int i = 0; i < shown; ++i) {
         const double size = side + (i == m_hover ? zoom : 0);
-        const double left = m_hover >= 0 ? x : std::round((gap + i * (side + gap)) * dpr) / dpr;
+        const double left = m_hover >= 0 ? x : std::round((end + i * (side + gap)) * dpr) / dpr;
         places << QRectF(left, middle - size / 2.0, size, size);
         x += size + kBorder;
     }
@@ -222,12 +225,16 @@ void Gallery::update(const Scene &scene)
 
     // The pointer is matched against the places without a thumbnail enlarged: matched against the
     // enlarged one, a thumbnail growing under the pointer pushed it onto its neighbour, which grew in
-    // turn, and the hover flickered between them. Each place takes half the gap either side, so the
-    // slots fill the bar. A slot's column, for its tooltip, is its thumbnail's as drawn.
+    // turn, and the hover flickered between them. Each place takes half the gap either side, the
+    // first and the last to half a border from the bar's ends, so the slots fill the bar. A slot's
+    // column, for its tooltip, is its thumbnail's as drawn.
     m_slots.clear();
     m_columns.clear();
     for (int i = 0; i < shown; ++i) {
-        m_slots << QRectF(gap / 2.0 + i * (side + gap), 0, side + gap, logical.height());
+        const double left = end + i * (side + gap);
+        const double from = i == 0 ? kBorder / 2.0 : left - gap / 2.0;
+        const double to = i == shown - 1 ? rowWidth - kBorder / 2.0 : left + side + gap / 2.0;
+        m_slots << QRectF(from, 0, to - from, logical.height());
         m_columns << QRectF(places.at(i).left(), 0, places.at(i).width(), logical.height());
     }
 

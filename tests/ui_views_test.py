@@ -95,8 +95,9 @@ try:
                 count -= 1 - count % 2
                 if count < 3:
                     fail(f"a {w} px window holds only {count} thumbnails of {thumb} px")
-                # The zoom on, its room shared out among the gaps while no thumbnail is enlarged (D-154).
-                gap = 8 + enlargement / (count + 1)
+                # The zoom on, its room shared out among the gaps between the thumbnails while none is
+                # enlarged, the bar's ends kept at 8 px (D-154, D-155).
+                gap = 8 + enlargement / (count - 1)
                 # Below the bar, the components' spacing (D-149), or the enlarged tile's reach, so that it
                 # touches the window's bottom (D-61, D-151), enlarged or not (D-154).
                 below = max(SPACING, enlargement // 2 + 3 - 8)
@@ -151,12 +152,12 @@ try:
             mark = len(log_text())
             xdotool("mousemove", "--sync", str(mx), str(my))
             wait_until("resting on the middle thumbnail shows g01.png's tooltip", tip_since(mark, "g01.png"))
-            # Every tooltip hides by itself after 10 s, kTooltipTimeoutMs (the owner, D-154), and shows
+            # Every tooltip hides by itself after 8 s, kTooltipTimeoutMs (the owner, D-154, D-155), and shows
             # again only once the pointer leaves what it names: not while it moves on the same thumbnail.
             shown_at, mark = time.monotonic(), len(log_text())
             wait_until("the tooltip hides by itself", lambda: "tooltip timed out" in log_text()[mark:])
-            if not 9.0 < time.monotonic() - shown_at < 11.5:
-                fail(f"the tooltip hid after {time.monotonic() - shown_at:.1f} s, not 10 s")
+            if not 7.0 < time.monotonic() - shown_at < 9.5:
+                fail(f"the tooltip hid after {time.monotonic() - shown_at:.1f} s, not 8 s")
             mark = len(log_text())
             xdotool("mousemove", "--sync", str(mx + 3), str(my + 2))
             time.sleep(1.5)
@@ -684,22 +685,29 @@ try:
             with open(settings_file, encoding="utf-8") as f:
                 kept = f.read()
             mark = len(log_text())
-            xdotool("key", "ctrl+comma")
-            dialog = find_dialog("Settings")
-            if not dialog:
-                fail("Ctrl+, did not open the Settings dialog")
-            xdotool("windowfocus", "--sync", dialog)
-            info = dict(line.split("=", 1) for line in xdotool("getwindowgeometry", "--shell", dialog).stdout.split())
-            button_y = str(int(info["Y"]) + int(info["HEIGHT"]) - 24)
-            xdotool("mousemove", "--sync", str(int(info["X"]) + 60), button_y)
-            xdotool("click", "1")  # Restore Defaults, the leftmost button
-            xdotool("mousemove", "--sync", str(int(info["X"]) + int(info["WIDTH"]) - 50), button_y)
-            xdotool("click", "1")  # Apply, the rightmost
+
+            def restore_defaults():
+                """Ctrl+, then Restore Defaults and Apply, the dialog left open."""
+                xdotool("key", "ctrl+comma")
+                dialog = find_dialog("Settings")
+                if not dialog:
+                    fail("Ctrl+, did not open the Settings dialog")
+                xdotool("windowfocus", "--sync", dialog)
+                info = dict(line.split("=", 1) for line in xdotool("getwindowgeometry", "--shell", dialog).stdout.split())
+                button_y = str(int(info["Y"]) + int(info["HEIGHT"]) - 24)
+                xdotool("mousemove", "--sync", str(int(info["X"]) + 60), button_y)
+                xdotool("click", "1")  # Restore Defaults, the leftmost button
+                xdotool("mousemove", "--sync", str(int(info["X"]) + int(info["WIDTH"]) - 50), button_y)
+                xdotool("click", "1")  # Apply, the rightmost
+
+            def close_settings():
+                xdotool("key", "Escape")
+                wait_until("the Settings dialog closes", lambda: not xdotool("search", "--onlyvisible", "--name", "^Settings$").stdout.split())
+                focus_viewer()
+            restore_defaults()
             wait_until("Restore Defaults, applied, closes the information panel", lambda: stored(r"(?m)^showInfo=false$"))
             wait_until("... and the color picker", lambda: "picker off" in log_text()[mark:])
-            xdotool("key", "Escape")
-            wait_until("the Settings dialog closes", lambda: not xdotool("search", "--onlyvisible", "--name", "^Settings$").stdout.split())
-            focus_viewer()
+            close_settings()
             xdotool("key", "q")
             app.wait(15)
             with open(settings_file, "w", encoding="utf-8") as f:
@@ -1214,8 +1222,23 @@ try:
                 wait_until("the picker's loupe on the bar beside B, A hidden: nothing of A on the screen",
                            lambda: re.search(r"(?m)labels: B · a3\.png \| *$", log_text()[ref_mark:]) is not None
                            and shows((cx, cy + 10, "a3")) and a_pixels() == 0)
+                # Restore Defaults, applied, closes the comparison and stops the slideshow, as their
+                # commands do, with the picker (the owner, D-154, D-155); the settings kept and written back.
+                with open(settings_file, encoding="utf-8") as f:
+                    kept = f.read()
+                reset_mark = len(log_text())
+                restore_defaults()
+                wait_until("Restore Defaults, applied, turns the comparison off",
+                           lambda: "comparison off" in log_text()[reset_mark:])
+                wait_until("... stops the slideshow, as its command does",
+                           lambda: re.search(r"(?m)command Slideshow$", log_text()[reset_mark:]) is not None)
+                wait_until("... and closes the color picker", lambda: "picker off" in log_text()[reset_mark:])
+                close_settings()
+                wait_until("A alone on the screen again", lambda: shows((cx, cy + 10, "a2_new")))
                 xdotool("key", "q")
                 app.wait(15)
+                with open(settings_file, "w", encoding="utf-8") as f:
+                    f.write(kept)
 
             # 3 and 4 need the SVG renderer (scripts/build-svg.sh): a build without it skips them,
             # CI ($CI set) fails instead.

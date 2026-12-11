@@ -230,9 +230,15 @@ def check_menu_bar(pid, log_path):
         return f"Window > Center: {failure}"
     centred = settled()
     # The screen's free area itself, NSScreen's visibleFrame (Qt's availableGeometry()): the frame macOS
-    # gives a filled window can be a few pixels shorter (681 px of 683 on CI's runner), which a tenth
-    # of it then misses by 3 px. From the top-left, as the accessibility API gives a window's frame.
+    # gives a filled window can be a few pixels shorter, and not always the same (681 px of 684 from the
+    # first window on CI's runner, 684 from a centred one), which a tenth of it then misses by 3 px. From
+    # the top-left, as the accessibility API gives a window's frame.
     area = free_area() or filled
+
+    def fills(frame):
+        """The window maximized to the free area: at its corner, as wide and high or up to 4 px shorter."""
+        return (frame is not None and all(abs(a - b) <= 2 for a, b in zip(frame[:2], area[:2]))
+                and all(0 <= b - a <= 4 for a, b in zip(frame[2:], area[2:])))
     x, y, w, h = area
     mx, my = round(w * 0.1), round(h * 0.1)
     expected = [x + mx, y + my, w - 2 * mx, h - 2 * my]
@@ -254,11 +260,12 @@ def check_menu_bar(pid, log_path):
 
     if failure := once(log_path, "FillScreen", keystroke("f", " using {command down}")):
         return f"Cmd+F: {failure}"
-    if (now := settled()) is None or any(abs(a - b) > 2 for a, b in zip(now, filled)):
-        return f"Cmd+F put the window at {now}, not the free area {filled}"
-    for label, command, action, place, wanted in (
-            ("Window > Center", "CenterWindow", click(f'menu item "Center" of {window_menu}'), "centred", centred),
-            ("Cmd+F", "FillScreen", keystroke("f", " using {command down}"), "filled", filled)):
+    if not fills(now := settled()):
+        return f"Cmd+F put the window at {now}, not the free area {area}"
+    for label, command, action, place, placed in (
+            ("Window > Center", "CenterWindow", click(f'menu item "Center" of {window_menu}'), f"centred {centred}",
+             lambda frame: frame is not None and all(abs(a - b) <= 2 for a, b in zip(frame, centred))),
+            ("Cmd+F", "FillScreen", keystroke("f", " using {command down}"), f"the free area {area}", fills)):
         if failure := once(log_path, "FullScreen", keystroke("f")):
             return f"F, before {label} from full screen: {failure}"
         if not until_full_screen(True):
@@ -267,8 +274,8 @@ def check_menu_bar(pid, log_path):
             return f"{label} in full screen: {failure}"
         if not until_full_screen(False):
             return f"{label} in full screen did not leave full screen"
-        if (now := settled()) is None or any(abs(a - b) > 2 for a, b in zip(now, wanted)):
-            return f"{label} in full screen put the window at {now}, not {place} {wanted}"
+        if not placed(now := settled()):
+            return f"{label} in full screen put the window at {now}, not {place}"
         print(f"menu bar: {label} in full screen leaves it and puts the window at {now}")
 
     # Edit's first item (the owner, D-139): "Undo" while there is nothing to undo, "Undo Move to Trash"

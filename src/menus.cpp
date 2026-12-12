@@ -221,14 +221,11 @@ QMenu *ViewerWindow::addSubmenu(QMenu *menu, const QString &title, Glyph glyph)
 
 void ViewerWindow::styleMenu(QMenu &menu)
 {
-    // In the panels' look (D-148), as they are now: their colours and opacities, the panels' font; as
-    // dark over the image as the panels where the system blends the menu's window in linear light,
-    // asked again at each menu, for the window's screen, where the menus open (D-155).
-    MenuStyle::Look look{m_settings.panelBackground(), m_settings.panelText(Settings::kPanelValueGrey),
-                         m_settings.highlightTile(false), m_settings.highlightTile(true), QGuiApplication::font(),
-                         kPanelRadius};
-    if (MenuStyle::blendedInLinearLight(screen()))
-        look = MenuStyle::forLinearLight(look);
+    // In the panels' look (D-148), as they are now: their text, tiles and font, on the menus' own opaque
+    // grey, the same on every system (D-160).
+    const MenuStyle::Look look{QColor(MenuStyle::kPanel), m_settings.panelText(Settings::kPanelValueGrey),
+                               m_settings.highlightTile(false), m_settings.highlightTile(true), QGuiApplication::font(),
+                               kPanelRadius};
     m_menuStyle.setLook(look);
     m_menuStyle.apply(&menu);
 }

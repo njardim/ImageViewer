@@ -5,20 +5,9 @@
 #include <QMenu>
 #include <QPainter>
 #include <QPainterPath>
-#include <QScreen>
 #include <QStyleOptionMenuItem>
 
 #include <algorithm>
-#include <cmath>
-
-#if defined(Q_OS_WIN)
-#define NOMINMAX
-#define WIN32_LEAN_AND_MEAN
-#include <windows.h>
-
-#include <cwchar>
-#include <vector>
-#endif
 
 namespace {
 
@@ -42,132 +31,9 @@ int keyColumn(const QMenu *menu)
     return width;
 }
 
-// sRGB's decoding (IEC 61966-2-1), as the shader's (image.frag, srgbDecodeExtended), within [0, 1].
-double srgbDecode(double v)
-{
-    return v <= 0.04045 ? v / 12.92 : std::pow((v + 0.055) / 1.055, 2.4);
-}
-
-#if defined(Q_OS_WIN)
-// What DisplayConfigGetDeviceInfo() answers for DISPLAYCONFIG_DEVICE_INFO_GET_ADVANCED_COLOR_INFO (9,
-// Windows 10 1709) and _2 (15, Windows 11). wingdi.h declares them only for builds that target those
-// versions (NTDDI_VERSION), which ours does not, so their layouts are written here, as wingdi.h has
-// them: the header, a union of bits, the encoding, the bits per channel and, in _2, the mode.
-struct AdvancedColorInfo {
-    DISPLAYCONFIG_DEVICE_INFO_HEADER header;
-    UINT32 bits; // _1: advancedColorEnabled is bit 1
-    UINT32 colorEncoding;
-    UINT32 bitsPerColorChannel;
-};
-struct AdvancedColorInfo2 {
-    DISPLAYCONFIG_DEVICE_INFO_HEADER header;
-    UINT32 bits; // advancedColorActive is bit 1
-    UINT32 colorEncoding;
-    UINT32 bitsPerColorChannel;
-    UINT32 activeColorMode; // DISPLAYCONFIG_ADVANCED_COLOR_MODE: 0 SDR, 1 WCG, 2 HDR
-};
-static_assert(sizeof(AdvancedColorInfo) == 32 && sizeof(AdvancedColorInfo2) == 36);
-constexpr auto kGetAdvancedColorInfo = DISPLAYCONFIG_DEVICE_INFO_TYPE(9);
-constexpr auto kGetAdvancedColorInfo2 = DISPLAYCONFIG_DEVICE_INFO_TYPE(15);
-
-// Whether Advanced Color is on for the display that shows GDI's `device` (\\.\DISPLAY1): the
-// display's mode where Windows 11 tells it (WCG is automatic colour management on an SDR display),
-// else Windows 10's "advanced colour enabled" (HDR on).
-bool advancedColorOn(const wchar_t *device)
-{
-    UINT32 pathCount = 0;
-    UINT32 modeCount = 0;
-    if (GetDisplayConfigBufferSizes(QDC_ONLY_ACTIVE_PATHS, &pathCount, &modeCount) != ERROR_SUCCESS)
-        return false;
-    std::vector<DISPLAYCONFIG_PATH_INFO> paths(pathCount);
-    std::vector<DISPLAYCONFIG_MODE_INFO> modes(modeCount);
-    if (QueryDisplayConfig(QDC_ONLY_ACTIVE_PATHS, &pathCount, paths.data(), &modeCount, modes.data(), nullptr)
-        != ERROR_SUCCESS)
-        return false;
-    for (UINT32 i = 0; i < pathCount; ++i) {
-        const DISPLAYCONFIG_PATH_INFO &path = paths[i];
-        DISPLAYCONFIG_SOURCE_DEVICE_NAME source = {};
-        source.header.type = DISPLAYCONFIG_DEVICE_INFO_GET_SOURCE_NAME;
-        source.header.size = sizeof(source);
-        source.header.adapterId = path.sourceInfo.adapterId;
-        source.header.id = path.sourceInfo.id;
-        if (DisplayConfigGetDeviceInfo(&source.header) != ERROR_SUCCESS
-            || std::wcscmp(source.viewGdiDeviceName, device) != 0)
-            continue;
-        AdvancedColorInfo2 info2 = {};
-        info2.header.type = kGetAdvancedColorInfo2;
-        info2.header.size = sizeof(info2);
-        info2.header.adapterId = path.targetInfo.adapterId;
-        info2.header.id = path.targetInfo.id;
-        if (DisplayConfigGetDeviceInfo(&info2.header) == ERROR_SUCCESS)
-            return info2.activeColorMode != 0;
-        AdvancedColorInfo info = {};
-        info.header.type = kGetAdvancedColorInfo;
-        info.header.size = sizeof(info);
-        info.header.adapterId = path.targetInfo.adapterId;
-        info.header.id = path.targetInfo.id;
-        return DisplayConfigGetDeviceInfo(&info.header) == ERROR_SUCCESS && (info.bits & 0x2u) != 0;
-    }
-    return false;
-}
-#endif
-
 } // namespace
 
 MenuStyle::MenuStyle() = default;
-
-bool MenuStyle::blendedInLinearLight(const QScreen *screen)
-{
-#if defined(Q_OS_WIN)
-    // With Advanced Color on, the desktop window manager composes in scRGB, linear light, and blends
-    // every window there (Microsoft's "High dynamic range and wide color gamut"). A screenshot taken
-    // meanwhile shows the menu as dark as the panels, as the owner saw and Mozilla's bug 1973380 (D-155).
-    const auto *native = screen ? screen->nativeInterface<QNativeInterface::QWindowsScreen>() : nullptr;
-    MONITORINFOEXW monitor = {};
-    monitor.cbSize = sizeof(monitor);
-    return native && GetMonitorInfoW(native->handle(), &monitor) && advancedColorOn(monitor.szDevice);
-#else
-    // macOS and Linux: not known to blend a window in linear light (D-155).
-    Q_UNUSED(screen);
-    return false;
-#endif
-}
-
-MenuStyle::Look MenuStyle::forLinearLight(Look look)
-{
-    // Over white, a black of opacity a in sRGB-encoded values lets through decode(1 - a) of the light;
-    // blended in linear light, 1 - a: the panel's opacity becomes 1 - decode(1 - a). A tile over it,
-    // of opacity t, lets through with it decode((1 - t)(1 - a)) in the panels over the image: its
-    // opacity is raised as far, and its colour lowered as its opacity rises, so that the light of its
-    // own colour stays (its premultiplied colour). Black at 70 % (179/255): 237/255, 92.9 %; at 100 %,
-    // 100 %. Each opacity is drawn in 8 bits: rounded up, so that what the rounding leaves makes the
-    // menu darker over white than the panels, never lighter (the owner, D-157); over any darker grey,
-    // the linear blend makes it darker still. Over a highlight brighter than SDR white (Windows' HDR)
-    // it lets more through than the panels: at 70 %, 2 levels of 255 at twice SDR white, 6 at four
-    // times, 7.7 at five. The owner keeps it exact over SDR white (D-158); the better alternatives,
-    // in this order: 239/255 at 70 %, exact at five times SDR white and 5 levels darker over white;
-    // then 1 - (1 - a)^2.4, a the panels' opacity (179/255 at 70 %): 242/255, never lighter over any
-    // background and 12 levels darker over white (docs/PLAN.md, D-157 (1), D-158 (1)).
-    const auto upward = [](double opacity) { return std::clamp(int(std::ceil(opacity * 255.0 - 1e-6)), 0, 255); };
-    const double through = 1.0 - look.panel.alphaF();
-    const double throughLinear = srgbDecode(through);
-    const int panel = upward(1.0 - throughLinear);
-    if (throughLinear > 0.0) {
-        const double panelThrough = 1.0 - panel / 255.0;
-        for (QColor *tile : {&look.on, &look.hover}) {
-            const double t = tile->alphaF();
-            if (t <= 0.0 || t >= 1.0)
-                continue;
-            const int raised = upward(1.0 - srgbDecode((1.0 - t) * through) / panelThrough);
-            const double scale = t / (raised / 255.0);
-            *tile = QColor::fromRgbF(float(tile->redF() * scale), float(tile->greenF() * scale),
-                                     float(tile->blueF() * scale));
-            tile->setAlpha(raised);
-        }
-    }
-    look.panel.setAlpha(panel);
-    return look;
-}
 
 void MenuStyle::setLook(const Look &look)
 {

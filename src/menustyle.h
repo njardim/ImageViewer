@@ -1,7 +1,7 @@
 // The menus' look (D-148): every menu of ours, the context menu, the toolbar's (its buttons' and its
 // "…"'s) and the information panel's histogram choice, drawn as the panels over the image and the same
 // on Windows, macOS and Linux (the owner, 2026-12-10): rows of a glyph (glyphs.h), a name and a key on
-// the panels' colour with round corners; the row under the pointer, or chosen with the keys, on the
+// an opaque grey, kPanel, with round corners (D-160); the row under the pointer, or chosen with the keys, on the
 // gallery's hovered tile; a switch that is on with the disc of the current thumbnail behind its glyph;
 // an exclusive choice's dot while it is the one; a submenu's chevron in the keys' place. QMenu does all
 // the rest, the keys, the submenus, the screen's edges and accessibility, and the system's own style
@@ -19,12 +19,11 @@
 
 class QAction;
 class QMenu;
-class QScreen;
 
 class MenuStyle final : public QProxyStyle {
 public:
     struct Look {
-        QColor panel; // behind the rows (Settings::panelBackground())
+        QColor panel; // behind the rows (kPanel)
         QColor ink;   // the glyphs and the names (the panels' text, at its opacity)
         QColor on;    // the disc behind a switch that is on (Settings::highlightTile(false))
         QColor hover; // behind the row under the pointer (Settings::highlightTile(true))
@@ -44,6 +43,11 @@ public:
     static constexpr int kChevron = 5;      // a submenu's chevron, wide
     static constexpr int kSeparator = 9;    // a separator's row, its line in the middle
     static constexpr int kMenuSpacing = 4;  // half kComponentSpacing: every menu from what opens it (D-151 to D-153)
+    // Behind the rows: one opaque grey on every system (the owner, D-160). A menu is a window of its own,
+    // which the system's compositor blends over the image as it chooses (Windows in linear light where
+    // Advanced Color is on, and otherwise under Night light), so a translucent menu cannot match the
+    // panels over the image without asking the system what it does; a look never depends on that.
+    static constexpr QRgb kPanel = qRgb(0x3f, 0x3f, 0x3f);
 
     MenuStyle(); // over the system's own style, which still answers how a menu behaves
     void setLook(const Look &look);
@@ -54,15 +58,6 @@ public:
     // The glyph of an action's row; none: nothing, or an exclusive choice's dot while it is the one.
     static void setGlyph(QAction *action, Glyph glyph);
     static std::optional<Glyph> glyph(const QAction *action);
-    // A menu is a window of its own, blended over the image by the system's compositor; the panels
-    // over the image are blended by our shader in sRGB-encoded values (D-49). Windows blends in linear
-    // light where Advanced Color is on (HDR, or automatic colour management, on the screen), where a
-    // translucent black lets through far more light (D-155): true there, for `screen`; false elsewhere.
-    static bool blendedInLinearLight(const QScreen *screen);
-    // `look` for such a compositor: the panel's opacity raised so that it lets through the light the
-    // panels over the image let through over white, exactly; a row's tile over it, the light the two
-    // let through together the same, and its own colour as much (D-155). Opaque colours stay.
-    static Look forLinearLight(Look look);
 
     void polish(QWidget *widget) override;
     void unpolish(QWidget *widget) override;

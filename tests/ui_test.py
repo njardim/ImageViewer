@@ -602,10 +602,13 @@ try:
             xdotool("mousemove", "--sync", str(int(info["X"]) + int(info["WIDTH"]) - 50),
                     str(int(info["Y"]) + int(info["HEIGHT"]) - 24))
             xdotool("click", "1")  # Apply
-            wait_until("the information bar's checkbox, cleared by I, ticked and applied, shows the bar",
-                       lambda: stored(r"(?m)^showInfoBar=true$") and info_bar_visible())
+            wait_until("the information bar's checkbox, cleared by I, ticked and applied, saves the switch",
+                       lambda: stored(r"(?m)^showInfoBar=true$"))
             xdotool("key", "Escape")
             wait_until("Settings closes", lambda: not xdotool("search", "--onlyvisible", "--name", "^Settings$").stdout.split())
+            # The bar looked for once the dialog is gone: open, it covers the band the bar is in, and a
+            # light dialog there read as the bar's text (D-161: the dialog is dark now).
+            wait_until("the information bar's checkbox, ticked and applied, shows the bar", info_bar_visible)
             focus_viewer()
             xdotool("key", "q")
             app.wait(15)

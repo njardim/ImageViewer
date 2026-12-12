@@ -1,5 +1,7 @@
 #include "menustyle.h"
 
+#include "appearance.h"
+
 #include <QAction>
 #include <QFontMetrics>
 #include <QMenu>
@@ -37,12 +39,10 @@ MenuStyle::MenuStyle() = default;
 
 QColor MenuStyle::panelFor(const QPalette &palette)
 {
-    // Dark: a window darker than middle grey, under lighter text. Opaque whatever the palette's alpha.
-    QColor window = palette.color(QPalette::Active, QPalette::Window);
-    const QColor text = palette.color(QPalette::Active, QPalette::WindowText);
-    if (window.lightness() >= 128 || window.lightness() >= text.lightness())
+    if (!isDarkPalette(palette))
         return QColor(kPanel);
-    window.setAlpha(255);
+    QColor window = palette.color(QPalette::Active, QPalette::Window);
+    window.setAlpha(255); // opaque whatever the palette's alpha
     return window;
 }
 

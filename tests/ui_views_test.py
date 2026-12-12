@@ -1605,18 +1605,19 @@ try:
                     fail(f"the interface did not answer for {max(ours)} ms while SVGs were read, outside drawing ({ours})")
                 print(f"ok   the interface answered throughout: no stall but frames drawn ({frames or 'none'} ms)")
 
-            # The system's dark scheme, which the viewer always asks for (the owner, D-161). Without a
-            # desktop Qt knows a theme of (every section above), it is not given: the menus keep their
-            # own grey, #3f3f3f, legible under their light rows. Under GNOME's theme it is: Fusion's dark
-            # palette, whose window colour, #323232, the menus take from the application's palette, the
-            # dialogs' own (the dialogs themselves read black through xwd under Xvfb here, dark or not).
-            if "color scheme: dark" in log_text() or "menu panel #3f3f3f" not in log_text():
-                fail("without a desktop's theme, the menus were not on their own grey, #3f3f3f")
-            print("ok   without a desktop's theme, no dark scheme: the menus on their own grey, #3f3f3f")
+            # Always in a dark scheme (the owner, D-161). Without a desktop Qt knows a theme of (every
+            # section above), the system gives none: Qt's own dark palette, imposed, in Fusion. Under
+            # GNOME's theme the system gives it, the same palette: both #323232, the window colour the
+            # menus take from the application's palette, the dialogs' own (the dialogs themselves read
+            # black through xwd under Xvfb here, dark or not).
+            if "dark palette: Qt's own, in Fusion" not in log_text() or "menu panel #323232" not in log_text() \
+                    or "menu panel #3f3f3f" in log_text():
+                fail("without a desktop's theme, Qt's own dark palette was not imposed, the menus not on #323232")
+            print("ok   without a desktop's theme, Qt's own dark palette imposed: the menus on #323232")
             before = len(log_text())
             app = launch([os.path.join(gallery_dir, "g01.png")], log, desktop="GNOME")
             wait_until("under GNOME's theme, the dark scheme asked for and given",
-                       lambda: "color scheme: dark" in log_text()[before:])
+                       lambda: "dark palette: the system's" in log_text()[before:])
             wait_until("g01.png shown", lambda: "decoded for display: g01.png" in log_text()[before:])
             time.sleep(2)  # the window's first frames
             focus_viewer()

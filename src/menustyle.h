@@ -48,10 +48,9 @@ public:
     // Behind the rows: opaque (the owner, D-160). A menu is a window of its own, which the system's
     // compositor blends over the image as it chooses (Windows in linear light where Advanced Color is
     // on, and otherwise under Night light), so a translucent menu cannot match the panels over the
-    // image. Its colour is the window colour of the system's dark scheme, which the application always
-    // asks for, as the dialogs' behind it (the owner, D-161); kPanel where the system gives no dark
-    // palette (Windows 10's style, high contrast, a Linux desktop without a theme Qt knows), the rows'
-    // light ink kept legible.
+    // image. Its colour is the window colour of the dark palette the application always has, as the
+    // dialogs' behind it (the owner, D-161); kPanel under high contrast with a light palette, the
+    // rows' light ink kept legible.
     static constexpr QRgb kPanel = qRgb(0x3f, 0x3f, 0x3f);
     static QColor panelFor(const QPalette &palette);
 

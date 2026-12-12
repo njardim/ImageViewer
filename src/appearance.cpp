@@ -282,7 +282,7 @@ void applyAppearance(FontSize size)
     // The system's dark scheme, whatever scheme the system is in (the owner, D-161): Qt's request,
     // which macOS gives to every window, its menus and its file dialog, Windows 11 and Linux's
     // GNOME family and KDE to every window Qt draws; a file dialog Windows or Linux draws keeps the
-    // system's own scheme. Logged as Qt gives it, at once and at each change (macOS's comes later).
+    // system's own scheme. Logged as Qt gives it, at once and at each change.
     QStyleHints *hints = QGuiApplication::styleHints();
     const auto report = [hints] {
         static const char *const names[] = {"unknown", "light", "dark"};

@@ -1077,6 +1077,19 @@ try:
                            lambda: "mode side by side" in log_text()[mark:]
                            and shows((x + w // 4, cy, "a1"), (x + 3 * w // 4, cy, "a1_up"), (cx - 2, cy + 130, None)))
                 focus_viewer()
+                # Side by side: the panel describes the half under the pointer, B with its place (D-160).
+                mark = len(log_text())
+                xdotool("key", "p")
+                xdotool("mousemove", "--sync", str(x + 3 * w // 4), str(cy))
+                wait_until("side by side, the pointer over B's half: the panel describes a1_up.png, 1 / 2 (D-160)",
+                           lambda: "panel describes B · a1_up.png · 1 / 2" in log_text()[mark:])
+                mark = len(log_text())
+                xdotool("mousemove", "--sync", str(x + w // 4), str(cy))
+                wait_until("...over A's half: a1.png, 1 / 3", lambda: "panel describes A · a1.png · 1 / 3" in log_text()[mark:])
+                mark = len(log_text())
+                xdotool("key", "p")
+                wait_until("the information panel off", lambda: "command Info" in log_text()[mark:])
+                xdotool("mousemove", "--sync", str(cx - 200), str(cy - 150))  # off the image, as before
                 xdotool("key", "alt+4")
 
                 def delta_e_itp(a, b):

@@ -307,8 +307,9 @@ bool ViewerWindow::isCommandEnabled(Command command) const
     case Command::Info:
     case Command::InfoBar:
     case Command::Gallery: return !m_image.path.isEmpty();
-    // The window's place on the screen: none while full screen, as macOS's own (D-152).
-    case Command::FillScreen: // from full screen too: they leave it first (the owner, D-158)
+    // The window's place on the screen, where offered (D-152): from full screen too, which they
+    // leave first (the owner, D-158).
+    case Command::FillScreen:
     case Command::CenterWindow: return offered(command);
     case Command::ColorPicker: return m_pickerOn || hasImage; // a picker on can always be left
     case Command::Magnifier: return m_magnifier.on() || hasImage; // likewise the magnifier

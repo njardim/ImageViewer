@@ -689,7 +689,7 @@ void drawGlyph(QPainter &p, Glyph glyph, const QColor &colour)
             arrowHead(p, to, degrees, 2.2, 45);
         }
         break;
-    case Glyph::CenterWindow: // the screen, a window in its middle, a fifth of it free on every side
+    case Glyph::CenterWindow: // the screen, a window in its middle, room free on every side
         p.drawRoundedRect(QRectF(3, 4, 18, 16), 1.8, 1.8);
         p.drawRoundedRect(QRectF(6.6, 7.2, 10.8, 9.6), 1.4, 1.4);
         p.drawLine(QPointF(6.6, 10), QPointF(17.4, 10));

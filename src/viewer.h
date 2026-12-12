@@ -66,7 +66,8 @@
 
 // The one space between the interface's components, and between them and the window's edges
 // (the owner, D-149): every panel, bar and tooltip over the image, and the gallery; its one exception
-// the gallery's enlarged thumbnail, which touches the window's bottom (D-61, D-151, D-152). The menus
+// the gallery at its Position Center, its bar raised so that the enlarged thumbnail touches the
+// window's bottom (D-61, D-151, D-152, D-159). The menus
 // keep their own, MenuStyle::kMenuSpacing, from what opens them (D-151 to D-153). What is drawn
 // over the image rounds its corners by kPanelRadius (D-58, D-60). Logical pixels.
 inline constexpr double kComponentSpacing = 8.0;
@@ -423,7 +424,7 @@ private:
     static std::optional<Glyph> menuGlyphFor(Command command);
     QAction *addCommand(QMenu *menu, Command command);
     QMenu *addSubmenu(QMenu *menu, const QString &title, Glyph glyph); // a submenu's row, with its glyph
-    void styleMenu(QMenu &menu); // the panels' look as it is now, on the menu and its submenus
+    void styleMenu(QMenu &menu); // the menus' look (MenuStyle::kPanel, D-160), on the menu and its submenus
     void popUpMenu(QMenu &menu, const QPoint &globalPos); // shows a menu of ours, then runs its choice
     void showContextMenu(const QPoint &globalPos);
     void fillViewMenu(QMenu *view, bool menuBar); // the menu bar's has Full Screen in its Window menu

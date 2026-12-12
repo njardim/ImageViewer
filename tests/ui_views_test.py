@@ -1604,6 +1604,40 @@ try:
                 if ours:
                     fail(f"the interface did not answer for {max(ours)} ms while SVGs were read, outside drawing ({ours})")
                 print(f"ok   the interface answered throughout: no stall but frames drawn ({frames or 'none'} ms)")
+
+            # The system's dark scheme, which the viewer always asks for (the owner, D-161). Without a
+            # desktop Qt knows a theme of (every section above), it is not given: the menus keep their
+            # own grey, #3f3f3f, legible under their light rows. Under GNOME's theme it is: Fusion's dark
+            # palette, whose window colour, #323232, the menus take from the application's palette, the
+            # dialogs' own (the dialogs themselves read black through xwd under Xvfb here, dark or not).
+            if "color scheme: dark" in log_text() or "menu panel #3f3f3f" not in log_text():
+                fail("without a desktop's theme, the menus were not on their own grey, #3f3f3f")
+            print("ok   without a desktop's theme, no dark scheme: the menus on their own grey, #3f3f3f")
+            before = len(log_text())
+            app = launch([os.path.join(gallery_dir, "g01.png")], log, desktop="GNOME")
+            wait_until("under GNOME's theme, the dark scheme asked for and given",
+                       lambda: "color scheme: dark" in log_text()[before:])
+            wait_until("g01.png shown", lambda: "decoded for display: g01.png" in log_text()[before:])
+            time.sleep(2)  # the window's first frames
+            focus_viewer()
+            x, y, w, h = window_geometry()
+            at = (x + w // 3, y + h // 3)
+            xdotool("mousemove", "--sync", str(at[0]), str(at[1]))
+            xdotool("click", "3")
+            wait_until("the context menu on the dark palette's window colour, #323232",
+                       lambda: "menu panel #323232" in log_text()[before:])
+
+            def dark_grey(px, py):
+                shot = grab()
+                return shot is not None and all(abs(int(c) - 0x32) <= 2 for c in shot[py, px][:3])
+            # Its panel: opened down and right of the pointer, its top edge a little below it, above its
+            # first row's glyph and name.
+            wait_until("the context menu drawn on #323232", lambda: dark_grey(at[0] + 150, at[1] + 3))
+            xdotool("key", "Escape")
+            time.sleep(0.5)
+            focus_viewer()
+            xdotool("key", "q")
+            app.wait(15)
         finally:
             if app is not None and app.poll() is None:
                 app.terminate()

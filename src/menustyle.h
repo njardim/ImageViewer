@@ -1,7 +1,8 @@
 // The menus' look (D-148): every menu of ours, the context menu, the toolbar's (its buttons' and its
 // "…"'s) and the information panel's histogram choice, drawn as the panels over the image and the same
 // on Windows, macOS and Linux (the owner, 2026-12-10): rows of a glyph (glyphs.h), a name and a key on
-// an opaque grey, kPanel, with round corners (D-160); the row under the pointer, or chosen with the keys, on the
+// an opaque panel, the system's dark scheme's window colour (panelFor(), D-161), with round corners
+// (D-160); the row under the pointer, or chosen with the keys, on the
 // gallery's hovered tile; a switch that is on with the disc of the current thumbnail behind its glyph;
 // an exclusive choice's dot while it is the one; a submenu's chevron in the keys' place. QMenu does all
 // the rest, the keys, the submenus, the screen's edges and accessibility, and the system's own style
@@ -12,6 +13,7 @@
 #include "glyphs.h"
 
 #include <QColor>
+#include <QPalette>
 #include <QFont>
 #include <QProxyStyle>
 
@@ -23,7 +25,7 @@ class QMenu;
 class MenuStyle final : public QProxyStyle {
 public:
     struct Look {
-        QColor panel; // behind the rows (kPanel)
+        QColor panel; // behind the rows, opaque (panelFor())
         QColor ink;   // the glyphs and the names (the panels' text, at its opacity)
         QColor on;    // the disc behind a switch that is on (Settings::highlightTile(false))
         QColor hover; // behind the row under the pointer (Settings::highlightTile(true))
@@ -43,11 +45,15 @@ public:
     static constexpr int kChevron = 5;      // a submenu's chevron, wide
     static constexpr int kSeparator = 9;    // a separator's row, its line in the middle
     static constexpr int kMenuSpacing = 4;  // half kComponentSpacing: every menu from what opens it (D-151 to D-153)
-    // Behind the rows: one opaque grey on every system (the owner, D-160). A menu is a window of its own,
-    // which the system's compositor blends over the image as it chooses (Windows in linear light where
-    // Advanced Color is on, and otherwise under Night light), so a translucent menu cannot match the
-    // panels over the image without asking the system what it does; a look never depends on that.
+    // Behind the rows: opaque (the owner, D-160). A menu is a window of its own, which the system's
+    // compositor blends over the image as it chooses (Windows in linear light where Advanced Color is
+    // on, and otherwise under Night light), so a translucent menu cannot match the panels over the
+    // image. Its colour is the window colour of the system's dark scheme, which the application always
+    // asks for, as the dialogs' behind it (the owner, D-161); kPanel where the system gives no dark
+    // palette (Windows 10's style, high contrast, a Linux desktop without a theme Qt knows), the rows'
+    // light ink kept legible.
     static constexpr QRgb kPanel = qRgb(0x3f, 0x3f, 0x3f);
+    static QColor panelFor(const QPalette &palette);
 
     MenuStyle(); // over the system's own style, which still answers how a menu behaves
     void setLook(const Look &look);

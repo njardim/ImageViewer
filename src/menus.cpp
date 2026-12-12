@@ -12,6 +12,7 @@
 #include <QFileInfo>
 #include <QMenu>
 #include <QMenuBar>
+#include <QLoggingCategory>
 #include <QTranslator>
 
 #ifdef Q_OS_MACOS
@@ -22,6 +23,8 @@
 
 #include <iterator>
 #include <utility>
+
+Q_DECLARE_LOGGING_CATEGORY(lcCommands) // imageviewer.commands (commands.cpp)
 
 // A submenu keeps the menus' spacing from its menu, half the components' (the owner, D-151).
 static_assert(double(MenuStyle::kMenuSpacing) == kComponentSpacing / 2);
@@ -221,11 +224,14 @@ QMenu *ViewerWindow::addSubmenu(QMenu *menu, const QString &title, Glyph glyph)
 
 void ViewerWindow::styleMenu(QMenu &menu)
 {
-    // In the panels' look (D-148), as they are now: their text, tiles and font, on the menus' own opaque
-    // grey, the same on every system (D-160).
-    const MenuStyle::Look look{QColor(MenuStyle::kPanel), m_settings.panelText(Settings::kPanelValueGrey),
+    // In the panels' look (D-148), as they are now: their text, tiles and font, on the window colour of
+    // the system's dark scheme, opaque, as the dialogs' (D-161), read at every menu so that it follows
+    // the system's changes.
+    const MenuStyle::Look look{MenuStyle::panelFor(QApplication::palette()), m_settings.panelText(Settings::kPanelValueGrey),
                                m_settings.highlightTile(false), m_settings.highlightTile(true), QGuiApplication::font(),
                                kPanelRadius};
+    if (look.panel != m_menuStyle.look().panel)
+        qCInfo(lcCommands).noquote() << "menu panel" << look.panel.name();
     m_menuStyle.setLook(look);
     m_menuStyle.apply(&menu);
 }

@@ -35,6 +35,17 @@ int keyColumn(const QMenu *menu)
 
 MenuStyle::MenuStyle() = default;
 
+QColor MenuStyle::panelFor(const QPalette &palette)
+{
+    // Dark: a window darker than middle grey, under lighter text. Opaque whatever the palette's alpha.
+    QColor window = palette.color(QPalette::Active, QPalette::Window);
+    const QColor text = palette.color(QPalette::Active, QPalette::WindowText);
+    if (window.lightness() >= 128 || window.lightness() >= text.lightness())
+        return QColor(kPanel);
+    window.setAlpha(255);
+    return window;
+}
+
 void MenuStyle::setLook(const Look &look)
 {
     m_look = look;

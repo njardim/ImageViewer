@@ -1,9 +1,12 @@
 // The interface's icons (decision D-86) and the user's font size (D-85). Our icons are the same on
 // Windows, macOS and Linux; everything else keeps each system's own look: its widget style, its
-// palette (light or dark, as the system says), its windows and dialogs, its typeface.
+// palette, its windows and dialogs, its typeface; always in the system's dark scheme, whatever
+// scheme the system itself is in (the owner, D-161).
 #include "appearance.h"
 
 #include <QApplication>
+#include <QLoggingCategory>
+#include <QStyleHints>
 #include <QEvent>
 #include <QFont>
 #include <QFontInfo>
@@ -22,6 +25,8 @@
 #include <functional>
 #include <initializer_list>
 #include <utility>
+
+Q_LOGGING_CATEGORY(lcAppearance, "imageviewer.appearance", QtWarningMsg)
 
 namespace {
 
@@ -237,6 +242,19 @@ const SystemFonts &systemFonts()
 
 void applyAppearance(FontSize size)
 {
+    // The system's dark scheme, whatever scheme the system is in (the owner, D-161): Qt's request,
+    // which each system honours as far as it can: macOS for every window, its menus and its file
+    // dialog; Windows 11 and Linux for every window Qt draws (Windows 10's style keeps its light
+    // palette); a file dialog Windows or Linux draws keeps the system's own scheme. Before the
+    // style, which then polishes the dark palette. Windows ignores it under high contrast.
+    QStyleHints *hints = QGuiApplication::styleHints();
+    const auto report = [hints] {
+        static const char *const names[] = {"unknown", "light", "dark"};
+        qCInfo(lcAppearance).noquote() << "color scheme:" << names[int(hints->colorScheme())];
+    };
+    QObject::connect(hints, &QStyleHints::colorSchemeChanged, qApp, report);
+    hints->setColorScheme(Qt::ColorScheme::Dark);
+    report();
     QApplication::setStyle(new AppStyle); // the application owns it
     // After the style: setting one gives back the system's fonts of the widget classes, which
     // the font size reads first.

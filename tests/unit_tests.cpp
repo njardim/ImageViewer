@@ -1057,6 +1057,25 @@ class MenuStyleTest : public QObject {
     }
 
 private Q_SLOTS:
+    void panelIsTheDarkSchemesWindow()
+    {
+        // The menus on the window colour of the system's dark scheme, as the dialogs (the owner,
+        // D-161), opaque; kPanel where the palette is not dark, the rows' light ink kept legible.
+        QPalette dark;
+        dark.setColor(QPalette::Window, QColor(0x1e, 0x1e, 0x1e));
+        dark.setColor(QPalette::WindowText, Qt::white);
+        QCOMPARE(MenuStyle::panelFor(dark), QColor(0x1e, 0x1e, 0x1e));
+        dark.setColor(QPalette::Window, QColor(0x32, 0x32, 0x32, 200));
+        QCOMPARE(MenuStyle::panelFor(dark), QColor(0x32, 0x32, 0x32)); // opaque whatever its alpha
+        QPalette light; // Windows 10's style keeps a light palette under the dark scheme
+        light.setColor(QPalette::Window, QColor(0xf0, 0xf0, 0xf0));
+        light.setColor(QPalette::WindowText, Qt::black);
+        QCOMPARE(MenuStyle::panelFor(light), QColor(MenuStyle::kPanel));
+        QPalette inverted; // dark, but under darker text: not a dark scheme's
+        inverted.setColor(QPalette::Window, QColor(0x40, 0x40, 0x40));
+        inverted.setColor(QPalette::WindowText, Qt::black);
+        QCOMPARE(MenuStyle::panelFor(inverted), QColor(MenuStyle::kPanel));
+    }
     void rowsAreTheMorePanelsRows()
     {
         // A row of 32 px, a separator's of 9, the panel's padding of 6 around them (D-113, D-148).

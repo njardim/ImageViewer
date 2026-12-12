@@ -51,6 +51,9 @@ server, display = xvfb.start("1600x1000x24")
 env = dict(os.environ, DISPLAY=display, QT_QPA_PLATFORM="xcb", IMAGEVIEWER_RHI=rhi, IMAGEVIEWER_OUTPUT="sdr",
            LC_ALL="C.UTF-8", LANGUAGE="en", HOME=home, XDG_CONFIG_HOME=config, XDG_DATA_HOME=data,
            QT_LOGGING_RULES="imageviewer.*=true")
+# No desktop Qt knows a theme of, whatever the machine running the tests has: the dark scheme the
+# viewer asks for is then not given (D-161), and only launch()'s `desktop` asks one for it.
+env.pop("XDG_CURRENT_DESKTOP", None)
 
 
 class State:
@@ -60,9 +63,11 @@ class State:
 state = State()
 
 
-def launch(args, log):
-    """The viewer started on `args` (files, folders), its output into `log`."""
-    state.app = subprocess.Popen([exe, *args], env=env, stdout=log, stderr=log)
+def launch(args, log, desktop=None):
+    """The viewer started on `args` (files, folders), its output into `log`; under `desktop`'s theme
+    (XDG_CURRENT_DESKTOP, such as GNOME) if given."""
+    state.app = subprocess.Popen([exe, *args], env=dict(env, XDG_CURRENT_DESKTOP=desktop) if desktop else env,
+                                 stdout=log, stderr=log)
     return state.app
 
 

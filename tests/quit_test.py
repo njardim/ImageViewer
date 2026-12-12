@@ -394,6 +394,15 @@ def run_round(label, settle_s, debugger=False):
             return f"{label}: the image was not shown within {DEADLINE_S} s (exit code {app.returncode})"
         time.sleep(settle_s)
         close_button = label == "idle"
+        # The system's dark scheme, which the viewer always asks for (the owner, D-161): macOS gives it
+        # to every window, menu and dialog of the application, whatever scheme the system is in.
+        if close_button and "color scheme: dark" not in open(log_path, encoding="utf-8", errors="replace").read():
+            app.kill()
+            app.wait()
+            print(open(log_path, encoding="utf-8", errors="replace").read())
+            return f"{label}: the viewer asked for the dark scheme and macOS did not give it"
+        if close_button:
+            print("ok   the dark scheme asked for and given by macOS")
         if close_button and (failure := check_menu_bar(pid, log_path)):
             app.kill()
             app.wait()
